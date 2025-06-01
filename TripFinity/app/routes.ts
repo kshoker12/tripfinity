@@ -1,0 +1,3 @@
+import { type RouteConfig, index, layout, route } from '@react-router/dev/routes';
+
+export default [layout('routes/Navigation.tsx', [index('routes/Landing.tsx'), route('explore', 'routes/Explore.tsx'), route('dashboard', 'routes/Dashboard.tsx'), route('login', 'routes/Authentication.tsx')])] satisfies RouteConfig;

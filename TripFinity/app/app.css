@@ -1,0 +1,26 @@
+@import 'tailwindcss';
+
+@theme {
+	--font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+}
+
+.flex-row-center {
+	@apply flex flex-row justify-center items-center;
+}
+
+.flex-col-center {
+	@apply flex flex-col justify-center items-center;
+}
+
+html,
+body {
+	@apply bg-white dark:bg-gray-950;
+
+	@media (prefers-color-scheme: dark) {
+		color-scheme: dark;
+	}
+}
+
+button {
+	@apply cursor-pointer;
+}
