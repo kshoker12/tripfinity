@@ -1,5 +1,5 @@
 export interface AppState {
-	modalState: ModalState
+	modalState: ModalState;
 }
 
 export interface Trip {
@@ -7,13 +7,13 @@ export interface Trip {
 }
 
 export enum ModalState {
-	IDLE = "IDLE",
-	BUDGET = "BUDGET",
-	CHAT = "CHAT",
-	GALLERY = "GALLERY",
-	MAP = "MAP",
-	DOCUMENT = "DOCUMENT",
-	ITINERARIES = "ITINERARIES",
+	IDLE = 'IDLE',
+	BUDGET = 'BUDGET',
+	CHAT = 'CHAT',
+	GALLERY = 'GALLERY',
+	MAP = 'MAP',
+	DOCUMENT = 'DOCUMENT',
+	ITINERARIES = 'ITINERARIES',
 }
 
 export interface User {

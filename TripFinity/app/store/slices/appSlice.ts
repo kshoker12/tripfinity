@@ -7,7 +7,7 @@ import { ModalState, type AppState } from '~/types/appTypes';
 // Initial State
 const initialState: AppState = {
 	// Define initial state here
-	modalState: ModalState.IDLE
+	modalState: ModalState.IDLE,
 };
 
 // App slice
@@ -17,7 +17,7 @@ const appSlice = createSlice({
 	reducers: {
 		setModalState(state, action: PayloadAction<ModalState>) {
 			state.modalState = action.payload;
-		}
+		},
 	},
 });
 

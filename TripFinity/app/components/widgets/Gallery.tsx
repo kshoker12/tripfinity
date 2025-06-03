@@ -10,9 +10,8 @@ export default function Gallery() {
 	return (
 		<>
 			<button onClick={() => dispatch(setModalState(ModalState.GALLERY))} className="h-full w-full border-black border p-2 rounded-xl">
-				Gallery 
+				Gallery
 			</button>
 		</>
-		
 	);
 }

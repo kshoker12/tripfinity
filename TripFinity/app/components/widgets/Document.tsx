@@ -9,9 +9,8 @@ export default function Document() {
 	return (
 		<>
 			<button onClick={() => dispatch(setModalState(ModalState.DOCUMENT))} className="h-full w-full border-black border p-2 rounded-xl">
-				Document 
+				Document
 			</button>
 		</>
-		
 	);
 }

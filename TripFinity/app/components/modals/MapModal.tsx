@@ -1,7 +1,5 @@
-import React from 'react'
+import React from 'react';
 
 export default function MapModal() {
-  return (
-    <div>MapModal</div>
-  )
+	return <div>MapModal</div>;
 }

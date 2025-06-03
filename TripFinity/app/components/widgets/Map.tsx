@@ -10,9 +10,8 @@ export default function Map() {
 	return (
 		<>
 			<button onClick={() => dispatch(setModalState(ModalState.MAP))} className="h-full w-full border-black border p-2 rounded-xl">
-				Map 
+				Map
 			</button>
 		</>
-		
 	);
 }

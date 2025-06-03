@@ -10,9 +10,8 @@ export default function Chat() {
 	return (
 		<>
 			<button onClick={() => dispatch(setModalState(ModalState.CHAT))} className="h-full w-full border-black border p-2 rounded-xl">
-				Chat 
+				Chat
 			</button>
 		</>
-		
 	);
 }

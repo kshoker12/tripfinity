@@ -10,9 +10,8 @@ export default function Budget() {
 	return (
 		<>
 			<button onClick={() => dispatch(setModalState(ModalState.BUDGET))} className="h-full w-full border-black border p-2 rounded-xl">
-				Budget 
+				Budget
 			</button>
 		</>
-		
 	);
 }

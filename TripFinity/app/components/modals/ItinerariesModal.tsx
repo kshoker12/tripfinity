@@ -1,7 +1,5 @@
-import React from 'react'
+import React from 'react';
 
 export default function ItinerariesModal() {
-  return (
-    <div>ItinerariesModal</div>
-  )
+	return <div>ItinerariesModal</div>;
 }

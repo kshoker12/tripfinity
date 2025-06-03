@@ -19,7 +19,7 @@ export default function Dashboard() {
 
 	return (
 		<div className="flex-col-center m-5 h-full">
-			<DashboardModal/>
+			<DashboardModal />
 			<div className="w-full border border-black rounded-xl p-2 m-5">
 				<span>My Trip</span>
 				<div className="flex flex-row justify-start items-center space-x-4">

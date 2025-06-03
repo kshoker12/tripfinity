@@ -10,9 +10,8 @@ export default function Itineraries() {
 	return (
 		<>
 			<button onClick={() => dispatch(setModalState(ModalState.ITINERARIES))} className="h-full w-full border-black border p-2 rounded-xl">
-				Itineraries 
+				Itineraries
 			</button>
 		</>
-		
 	);
 }

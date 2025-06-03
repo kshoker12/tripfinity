@@ -1,7 +1,5 @@
-import React from 'react'
+import React from 'react';
 
 export default function GalleryModal() {
-  return (
-    <div>GalleryModal</div>
-  )
+	return <div>GalleryModal</div>;
 }
