@@ -4,6 +4,7 @@ import type { Route } from './+types/root';
 import './app.css';
 import { Provider } from 'react-redux';
 import { store } from './store/store';
+import '@fortawesome/fontawesome-free/css/all.min.css';
 
 export const links: Route.LinksFunction = () => [
 	{ rel: 'preconnect', href: 'https://fonts.googleapis.com' },

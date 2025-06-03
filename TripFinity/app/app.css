@@ -12,6 +12,11 @@
 	@apply flex flex-col justify-center items-center;
 }
 
+/* A Tailwind‐friendly utility class */
+.animate-fadeDown {
+	animation: fadeDown 0.3s ease-out forwards;
+}
+
 html,
 body {
 	@apply bg-white dark:bg-gray-950;

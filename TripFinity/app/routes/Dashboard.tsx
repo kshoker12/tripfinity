@@ -1,11 +1,12 @@
-import React, { useState } from 'react';
-import Admin from '~/components/Admin';
-import Budget from '~/components/Budget';
-import Chat from '~/components/Chat';
-import Document from '~/components/Document';
-import Gallery from '~/components/Gallery';
-import Itineraries from '~/components/Itineraries';
-import Map from '~/components/Map';
+import React, { useEffect, useState } from 'react';
+import Admin from '~/components/widgets/Admin';
+import Budget from '~/components/widgets/Budget';
+import Chat from '~/components/widgets/Chat';
+import DashboardModal from '~/components/DashboardModal';
+import Document from '~/components/widgets/Document';
+import Gallery from '~/components/widgets/Gallery';
+import Itineraries from '~/components/widgets/Itineraries';
+import Map from '~/components/widgets/Map';
 
 export default function Dashboard() {
 	const [showChat, setShowChat] = useState(true);
@@ -18,6 +19,7 @@ export default function Dashboard() {
 
 	return (
 		<div className="flex-col-center m-5 h-full">
+			<DashboardModal/>
 			<div className="w-full border border-black rounded-xl p-2 m-5">
 				<span>My Trip</span>
 				<div className="flex flex-row justify-start items-center space-x-4">
