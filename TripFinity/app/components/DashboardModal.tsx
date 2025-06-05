@@ -4,7 +4,7 @@ import { selectModalState } from '~/store/selectors/appSelectors';
 import { setModalState } from '~/store/slices/appSlice';
 import { ModalState } from '~/types/appTypes';
 import ChatModal from './modals/ChatModal';
-import BudgetModal from './modals/BudgetModal';
+import BudgetModal from './modals/BudgetModal/BudgetModal';
 import GalleryModal from './modals/GalleryModal';
 import DocumentModal from './modals/DocumentModal';
 import MapModal from './modals/MapModal';
