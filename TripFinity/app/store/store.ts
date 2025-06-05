@@ -2,11 +2,11 @@ import { configureStore } from '@reduxjs/toolkit';
 import { enableMapSet } from 'immer';
 import app from './slices/appSlice';
 import chat from './slices/chatSlice';
-import budget from './slices/chatSlice';
-import map from './slices/chatSlice';
-import document from './slices/chatSlice';
-import gallery from './slices/chatSlice';
-import itineraries from './slices/chatSlice';
+import budget from './slices/budgetSlice';
+import map from './slices/mapSlice';
+import documentReducer from './slices/documentSlice';
+import galleryReducer from './slices/gallerySlice';
+import itineraries from './slices/itinerariesSlice';
 /** @note Lets us use maps and sets inside store */
 enableMapSet();
 
@@ -19,8 +19,8 @@ export const store = configureStore({
 		chat,
 		budget,
 		map,
-		document,
-		gallery,
+		document: documentReducer,
+		gallery: galleryReducer,
 		itineraries,
 	},
 });
