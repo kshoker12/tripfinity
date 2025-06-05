@@ -1,5 +1,7 @@
 export interface AppState {
 	modalState: ModalState;
+	users: User[];
+	activeUser: number;
 }
 
 export interface Trip {
@@ -17,6 +19,7 @@ export enum ModalState {
 }
 
 export interface User {
+	id: number;
 	firstname: string;
 	lastname: string;
 	email: string;

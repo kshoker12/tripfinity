@@ -1,17 +1,23 @@
 import React, { useState } from 'react';
-import DashboardModal from '../DashboardModal';
-import { useAppDispatch } from '~/store/hooks';
-import { setModalState } from '~/store/slices/appSlice';
-import { ModalState } from '~/types/appTypes';
+import Dialog from '../Dialog';
+import ChatBanner from '../chat/ChatBanner';
+import ChatMessages from '../chat/ChatMessages';
+import ChatControls from '../chat/ChatControls';
 
 export default function Chat() {
-	const dispatch = useAppDispatch();
+	const [open, setOpen] = useState(false);
 
 	return (
 		<>
-			<button onClick={() => dispatch(setModalState(ModalState.CHAT))} className="h-full w-full border-black border p-2 rounded-xl">
-				Chat
-			</button>
+			<Dialog open={open} setOpen={setOpen}>
+				<div className="w-96 h-96 bg-red-400"></div>
+			</Dialog>
+
+			<div className="flex flex-col items-center h-full w-full border-[#E0D8D8] border-2 rounded-xl overflow-hidden">
+				<ChatBanner />
+				<ChatMessages />
+				<ChatControls />
+			</div>
 		</>
 	);
 }

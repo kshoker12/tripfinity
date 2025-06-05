@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from 'react';
-import Admin from '~/components/widgets/Admin';
 import Budget from '~/components/widgets/Budget';
 import Chat from '~/components/widgets/Chat';
 import DashboardModal from '~/components/DashboardModal';
@@ -7,27 +6,45 @@ import Document from '~/components/widgets/Document';
 import Gallery from '~/components/widgets/Gallery';
 import Itineraries from '~/components/widgets/Itineraries';
 import Map from '~/components/widgets/Map';
+import Dialog from '~/components/Dialog';
+import { useAppDispatch, useAppSelector } from '~/store/hooks';
+import { selectActiveUser, selectUsers } from '~/store/selectors/appSelectors';
+import { setActiveUser } from '~/store/slices/appSlice';
 
 export default function Dashboard() {
+	const users = useAppSelector(selectUsers);
+	const activeUser = useAppSelector(selectActiveUser);
+	const dispatch = useAppDispatch();
 	const [showChat, setShowChat] = useState(true);
 	const [showItineraries, setShowItineraries] = useState(true);
 	const [showMap, setShowMap] = useState(true);
-	const [showAdmin, setShowAdmin] = useState(true);
 	const [showBudget, setShowBudget] = useState(true);
 	const [showDocument, setShowDocument] = useState(true);
 	const [showGallery, setShowGallery] = useState(true);
+	const [show, setShow] = useState(false);
 
 	return (
 		<div className="flex-col-center m-5 h-full">
 			<DashboardModal />
 			<div className="w-full border border-black rounded-xl p-2 m-5">
-				<span>My Trip</span>
+				<div className="flex justify-between items-center">
+					<span>My Trip</span>
+					<div className="flex-row-center space-x-2">
+						{users.map((user) => (
+							<button className="text-center flex-col-center" onClick={() => dispatch(setActiveUser(user.id))}>
+								<div className={`${activeUser === user.id ? 'bg-blue-100' : 'bg-none'} hover:opacity-50 ease-in-out duration-300 h-10 w-10 rounded-full border border-gray-600 flex-row-center `}>
+									<i className="fas fa-user text-xl text-gray-600" />
+								</div>
+								<span className="text-center">{`${user.firstname} ${user.lastname}`}</span>
+							</button>
+						))}
+					</div>
+				</div>
 				<div className="flex flex-row justify-start items-center space-x-4">
 					{[
 						{ widget: 'Chat', show: showChat, setShow: setShowChat },
 						{ widget: 'Itineraries', show: showItineraries, setShow: setShowItineraries },
 						{ widget: 'Map', show: showMap, setShow: setShowMap },
-						{ widget: 'Admin', show: showAdmin, setShow: setShowAdmin },
 						{ widget: 'Budget', show: showBudget, setShow: setShowBudget },
 						{ widget: 'Document', show: showDocument, setShow: setShowDocument },
 						{ widget: 'Gallery', show: showGallery, setShow: setShowGallery },
@@ -39,9 +56,9 @@ export default function Dashboard() {
 					))}
 				</div>
 			</div>
-			<div className="grid grid-cols-12 grid-rows-12 gap-4 w-full h-full">
+			<div className="grid grid-cols-12 grid-rows-12 gap-4 w-full h-full max-h-[80vh]">
 				{showChat && (
-					<div className="col-span-3 row-span-7 ">
+					<div className="col-span-3 row-span-12 ">
 						{/* Replace this with <Chat /> */}
 						<Chat />
 					</div>
@@ -67,16 +84,6 @@ export default function Dashboard() {
 					</div>
 				)}
 				{/** 
-                4. Admin (3 × 5) 
-                → sits under “Chat,” so start at column 1, row 8 
-                (Chat occupied rows 1–7 in columns 1–3)
-            **/}
-				{showAdmin && (
-					<div className="col-start-1 col-span-3 row-start-8 row-span-5 ">
-						{/* Replace this with <Admin /> */}
-						<Admin />
-					</div>
-				)}
 				{/** 
                 5. Budget (5 × 6) 
                 → sits under “Itineraries,” so start at column 4, row 7 
