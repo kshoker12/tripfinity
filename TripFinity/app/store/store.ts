@@ -4,8 +4,8 @@ import app from './slices/appSlice';
 import chat from './slices/chatSlice';
 import budget from './slices/budgetSlice';
 import map from './slices/mapSlice';
-import documentReducer from './slices/documentSlice';
-import galleryReducer from './slices/gallerySlice';
+import document from './slices/documentSlice';
+import gallery from './slices/gallerySlice';
 import itineraries from './slices/itinerariesSlice';
 /** @note Lets us use maps and sets inside store */
 enableMapSet();
@@ -19,8 +19,8 @@ export const store = configureStore({
 		chat,
 		budget,
 		map,
-		document: documentReducer,
-		gallery: galleryReducer,
+		document,
+		gallery,
 		itineraries,
 	},
 });
