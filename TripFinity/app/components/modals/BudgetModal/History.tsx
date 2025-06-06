@@ -1,7 +1,7 @@
 import { Button } from '@mui/material';
 import { useState } from 'react';
-import groupPurchase from '../../../data/groupPurchase.json';
-import transactions from '../../../data/transaction.json';
+import groupPurchase from '../../../data/groupPurchase2.json';
+import transactions from '../../../data/transaction2.json';
 import { useAppSelector } from '~/store/hooks';
 import { selectActiveUser } from '~/store/selectors/appSelectors';
 

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useAppDispatch, useAppSelector } from '~/store/hooks';
 import { selectActiveUser, selectModalState, selectUsers } from '~/store/selectors/appSelectors';
 // import users from '../../../data/user.json';
-import calculatedPaymentOwed from '../../../data/calculatedPaymentOwed.json';
+import calculatedPaymentOwed from '../../../data/calculatedPaymentOwed2.json';
 
 function Balance(props) {
 	const { pageTitle } = props;

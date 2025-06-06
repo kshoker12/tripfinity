@@ -33,5 +33,12 @@
       "amount": 60.75,
       "date": "2024-06-05T11:20:00Z",
       "method": "E-transfer"
+    },
+    {
+        "senderId": 5,
+        "receiverId": 1,
+        "amount": 60.75,
+        "date": "2024-06-07T11:20:00Z",
+        "method": "E-transfer"
     }
 ]

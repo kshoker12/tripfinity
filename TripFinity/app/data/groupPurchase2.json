@@ -28,5 +28,12 @@
       "purchaserId": 5,
       "cost": 60.00,
       "description": "Tickets for museum visit"
+    },
+    {
+        "date": "2024-06-07T20:00:00Z",
+        "purchaserId": 5,
+        "cost": 78.50,
+        "description": "Bike Rentals"
     }
+    
 ]

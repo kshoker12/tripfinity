@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Box, Button, InputAdornment, TextField } from '@mui/material';
-import users from "../../../data/user.json";
+import users from "../../../data/user2.json";
 import { useAppSelector } from '~/store/hooks';
 import { selectActiveUser } from '~/store/selectors/appSelectors';
 import type { User } from '~/types/appTypes';
