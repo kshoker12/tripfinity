@@ -1,41 +1,44 @@
 {
-  "name": "tripfinity",
-  "private": true,
-  "type": "module",
-  "scripts": {
-    "build": "react-router build",
-    "dev": "react-router dev",
-    "start": "react-router-serve ./build/server/index.js",
-    "typecheck": "react-router typegen && tsc",
-    "format": "prettier --write \"app/**/*.{js,jsx,ts,tsx,css,md,json}\""
-  },
-  "dependencies": {
-    "@emotion/react": "^11.14.0",
-    "@emotion/styled": "^11.14.0",
-    "@fortawesome/fontawesome-free": "^6.7.2",
-    "@mui/icons-material": "^7.1.1",
-    "@mui/material": "^7.1.1",
-    "@react-router/node": "^7.5.3",
-    "@react-router/serve": "^7.5.3",
-    "@reduxjs/toolkit": "^2.8.2",
-    "immer": "^10.1.1",
-    "isbot": "^5.1.27",
-    "react": "^19.1.0",
-    "react-dom": "^19.1.0",
-    "react-redux": "^9.2.0",
-    "react-router": "^7.5.3",
-    "react-textarea-autosize": "^8.5.9",
-    "redux": "^5.0.1"
-  },
-  "devDependencies": {
-    "@react-router/dev": "^7.5.3",
-    "@tailwindcss/vite": "^4.1.4",
-    "@types/node": "^20",
-    "@types/react": "^19.1.6",
-    "@types/react-dom": "^19.1.5",
-    "tailwindcss": "^4.1.4",
-    "typescript": "^5.8.3",
-    "vite": "^6.3.3",
-    "vite-tsconfig-paths": "^5.1.4"
-  }
+    "name": "tripfinity",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "build": "react-router build",
+        "dev": "react-router dev",
+        "start": "react-router-serve ./build/server/index.js",
+        "typecheck": "react-router typegen && tsc",
+        "format": "prettier --write \"app/**/*.{js,jsx,ts,tsx,css,md,json}\""
+    },
+    "dependencies": {
+        "@emotion/react": "^11.14.0",
+        "@emotion/styled": "^11.14.0",
+        "@fortawesome/fontawesome-free": "^6.7.2",
+        "@mui/icons-material": "^7.1.1",
+        "@mui/material": "^7.1.1",
+        "@react-router/node": "^7.5.3",
+        "@react-router/serve": "^7.5.3",
+        "@reduxjs/toolkit": "^2.8.2",
+        "@vis.gl/react-google-maps": "^1.5.2",
+        "immer": "^10.1.1",
+        "isbot": "^5.1.27",
+        "react": "^19.1.0",
+        "react-dom": "^19.1.0",
+        "react-redux": "^9.2.0",
+        "react-router": "^7.5.3",
+        "redux": "^5.0.1",
+        "react-textarea-autosize": "^8.5.9",
+        "uuid": "^11.1.0"
+    },
+    "devDependencies": {
+        "@react-router/dev": "^7.5.3",
+        "@tailwindcss/vite": "^4.1.4",
+        "@types/google.maps": "^3.58.1",
+        "@types/node": "^20",
+        "@types/react": "^19.1.2",
+        "@types/react-dom": "^19.1.2",
+        "tailwindcss": "^4.1.4",
+        "typescript": "^5.8.3",
+        "vite": "^6.3.3",
+        "vite-tsconfig-paths": "^5.1.4"
+    }
 }

@@ -49,8 +49,8 @@ export default function Dashboard() {
 						{ widget: 'Document', show: showDocument, setShow: setShowDocument },
 						{ widget: 'Gallery', show: showGallery, setShow: setShowGallery },
 					].map(({ widget, show, setShow }) => (
-						<div className="flex-row-center">
-							<input type="checkbox" checked={show} onClick={() => setShow(!show)} />
+						<div className="flex-row-center" key={widget}>
+							<input type="checkbox" defaultChecked={show} onClick={() => setShow(!show)} />
 							<span>{widget}</span>
 						</div>
 					))}

@@ -7,7 +7,7 @@ import ChatModal from './modals/ChatModal';
 import BudgetModal from './modals/BudgetModal/BudgetModal';
 import GalleryModal from './modals/GalleryModal';
 import DocumentModal from './modals/DocumentModal';
-import MapModal from './modals/MapModal';
+import MapModal from './modals/map/MapModal';
 import ItinerariesModal from './modals/ItinerariesModal';
 
 export default function DashboardModal() {
@@ -35,7 +35,7 @@ export default function DashboardModal() {
 
 	return (
 		modalState !== ModalState.IDLE && (
-			<div className="absolute ease-out flex flex-col items-center animate-fadeDown z-50 bg-gray-100 shadow-md rounded-2xl overflow-hidden shadow-black">
+			<div className="absolute inset-5 top-15 ease-out flex flex-col items-center animate-fadeDown z-50 bg-gray-100 shadow-md rounded-2xl overflow-hidden shadow-black">
 				<button
 					className="self-end p-2"
 					onClick={() => {

@@ -3,4 +3,6 @@ import type { RootState } from '../store';
 
 export const selectMapState = (state: RootState) => state.map;
 
-/** export const selectVar = createSelector(selectMapState, (appState) => appState.var); */
+export const selectPlannedRoutes = createSelector(selectMapState, (appState) => appState.plannedRoutes);
+export const selectPinnedLocations = createSelector(selectMapState, (appState) => appState.pinnedLocations);
+export const selectRouteTags = createSelector(selectMapState, (appState) => appState.routeTags);
