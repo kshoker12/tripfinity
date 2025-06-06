@@ -12,6 +12,7 @@ export interface Message {
 	type: SendableTypes;
 	active: boolean;
 	pinned: boolean;
+	reactions: MessageReaction[]
 }
 
 export interface PollOption {
@@ -29,4 +30,16 @@ export type Sendable = Message | Poll;
 export interface ChatState {
 	chatName: string;
 	messages: Sendable[];
+	pinnedChat: boolean;
+}
+
+export enum Reactions {
+	LIKE = 'fa-thumbs-up',
+	LOVE = 'fa-heart',
+	DISLIKE = 'fa-thumbs-down',
+}
+
+export interface MessageReaction {
+	userId: number;
+	reaction: Reactions
 }

@@ -21,6 +21,17 @@
 	scrollbar-width: none;
 }
 
+.chat-message {
+	/* allow words to wrap if they’re too long;
+	   but normal words won’t break in the middle */
+	overflow-wrap: break-word;
+	/* older name for overflow-wrap: */
+	word-wrap: break-word;
+  
+	/* optionally, ensure lines break anywhere if really needed: */
+	word-break: break-word; /* or “break-all” if you need more aggressive breaking */
+  }
+
 @keyframes fadeDown {
 	from {
 		opacity: 0;
