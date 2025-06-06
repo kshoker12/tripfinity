@@ -1,22 +1,32 @@
 import { useState } from 'react';
 import { Box, Button, InputAdornment, TextField } from '@mui/material';
+import users from "../../../data/user.json";
+import { useAppSelector } from '~/store/hooks';
+import { selectActiveUser } from '~/store/selectors/appSelectors';
+import type { User } from '~/types/appTypes';
 
 function LogPayment(props) {
 	const { pageTitle } = props;
 
 	const [owesYou, setOwesYou] = useState(true);
-	const [personPaid, setPersonPaid] = useState('');
+	const [personPaid, setPersonPaid] = useState(0);
 	const [paymentMethod, setPaymentMethod] = useState('');
 	const [amount, setAmount] = useState<string>('');
+
+    const activeUser = useAppSelector(selectActiveUser);
 
 	const examplePeopleOweYou = [
 		{ name: 'Lionel Messi', firstName: 'Lionel', lastName: 'Messi' },
 		{ name: 'JT Miller', firstName: 'JT', lastName: 'Miller' },
 	];
-	const examplePeopleYouOwe = [
-		{ name: 'John Lennon', firstName: 'John', lastName: 'Lennon' },
-		{ name: 'Elton John', firstName: 'Elton', lastName: 'John' },
-	];
+
+    const othersInGroup: User[] = [];
+
+    users.map((user) => {
+        if (user.id !== activeUser) {
+            othersInGroup.push(user);
+        }
+    })
 
 	const methodsOfPayment = ['Venmo', 'e-transfer', 'cash', 'Zelle', 'other'];
 
@@ -26,7 +36,7 @@ function LogPayment(props) {
 
 	const handleSubmit = () => {
 		console.log(personPaid, paymentMethod, amount);
-		setPersonPaid('');
+		setPersonPaid(0);
 		setPaymentMethod('');
 		setAmount('');
 	};
@@ -38,15 +48,15 @@ function LogPayment(props) {
 				<div className="flex flex-col space-y-4">
 					<div className="inline-block border rounded-2xl py-4 px-4 self-start">Select who you paid:</div>
 					<Box display="flex" gap={2}>
-						{examplePeopleOweYou.map((person) => (
+						{othersInGroup.map((person) => (
 							<Button
-								variant={personPaid === person.name ? 'contained' : 'outlined'}
+								variant={personPaid === person.id ? 'contained' : 'outlined'}
 								sx={{ borderRadius: '1.5rem', px: 4, py: 1.5, width: 'fit-content', textTransform: 'none', borderColor: 'gray.400' }}
 								onClick={() => {
-									setPersonPaid(person.name);
+									setPersonPaid(person.id);
 								}}
 							>
-								{person.name}
+								{person.firstname} {person.lastname}
 							</Button>
 						))}
 					</Box>

@@ -1,0 +1,32 @@
+[
+    {
+      "date": "2024-06-01T13:00:00Z",
+      "purchaserId": 1,
+      "cost": 120.00,
+      "description": "Dinner at Italian restaurant"
+    },
+    {
+      "date": "2024-06-02T10:30:00Z",
+      "purchaserId": 3,
+      "cost": 45.75,
+      "description": "Grocery run for breakfast"
+    },
+    {
+      "date": "2024-06-03T17:15:00Z",
+      "purchaserId": 2,
+      "cost": 200.00,
+      "description": "Airbnb reservation for weekend trip"
+    },
+    {
+      "date": "2024-06-04T08:50:00Z",
+      "purchaserId": 4,
+      "cost": 30.00,
+      "description": "Gas for road trip"
+    },
+    {
+      "date": "2024-06-05T20:00:00Z",
+      "purchaserId": 5,
+      "cost": 60.00,
+      "description": "Tickets for museum visit"
+    }
+]

@@ -1,0 +1,27 @@
+[
+    {
+      "senderId": 1,
+      "receiverId": 2,
+      "amount": 42.50
+    },
+    {
+      "senderId": 3,
+      "receiverId": 4,
+      "amount": 17.75
+    },
+    {
+      "senderId": 5,
+      "receiverId": 1,
+      "amount": 60.00
+    },
+    {
+      "senderId": 2,
+      "receiverId": 3,
+      "amount": 33.25
+    },
+    {
+      "senderId": 4,
+      "receiverId": 5,
+      "amount": 29.90
+    }
+]

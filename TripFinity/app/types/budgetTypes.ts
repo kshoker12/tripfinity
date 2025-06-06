@@ -3,12 +3,22 @@ import type { User } from './appTypes';
 export interface BudgetState {}
 
 export interface transactionHistory {
-	sender: string;
-	receiver: string;
+	senderId: Number;
+	receiverId: Number;
 	amount: Number;
 	date: Date;
+    method: string;
 }
 
-export interface groupPurchase {}
+export interface groupPurchase {
+    date: Date;
+    purchaserId: Number;
+    cost: Number;
+    description: string;
+}
 
-export interface requestedTransactions {}
+export interface calculatedPaymentsOwed {
+    senderId: Number;
+    receiverId: Number;
+    amount: Number;
+}
