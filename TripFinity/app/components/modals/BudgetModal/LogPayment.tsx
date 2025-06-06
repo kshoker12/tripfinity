@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Box, Button, InputAdornment, TextField } from '@mui/material';
-import users from "../../../data/user2.json";
+import users from '../../../data/user2.json';
 import { useAppSelector } from '~/store/hooks';
 import { selectActiveUser } from '~/store/selectors/appSelectors';
 import type { User } from '~/types/appTypes';
@@ -13,20 +13,20 @@ function LogPayment(props) {
 	const [paymentMethod, setPaymentMethod] = useState('');
 	const [amount, setAmount] = useState<string>('');
 
-    const activeUser = useAppSelector(selectActiveUser);
+	const activeUser = useAppSelector(selectActiveUser);
 
 	const examplePeopleOweYou = [
 		{ name: 'Lionel Messi', firstName: 'Lionel', lastName: 'Messi' },
 		{ name: 'JT Miller', firstName: 'JT', lastName: 'Miller' },
 	];
 
-    const othersInGroup: User[] = [];
+	const othersInGroup: User[] = [];
 
-    users.map((user) => {
-        if (user.id !== activeUser) {
-            othersInGroup.push(user);
-        }
-    })
+	users.map((user) => {
+		if (user.id !== activeUser) {
+			othersInGroup.push(user);
+		}
+	});
 
 	const methodsOfPayment = ['Venmo', 'e-transfer', 'cash', 'Zelle', 'other'];
 

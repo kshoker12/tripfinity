@@ -12,9 +12,12 @@ export default function ChatBanner() {
 		<div className="flex flex-row justify-between items-center w-full border-b bg-[#00385d] p-3 ">
 			<span className="text-sm text-white font-thin">{chatName}</span>
 			<div className="flex-row-center space-x-2">
-				<button className="" onClick={() => {
-					dispatch(togglePinnedChat());
-				}}>
+				<button
+					className=""
+					onClick={() => {
+						dispatch(togglePinnedChat());
+					}}
+				>
 					<i className={`fas fa-map-pin ${pinnedChat ? 'text-blue-300' : 'text-white'} text-xl hover:text-blue-300 ease-in-out duration-300`} />
 				</button>
 				<button className="" onClick={() => {}}>

@@ -1,16 +1,25 @@
 import React, { useState } from 'react';
-import DashboardModal from '../DashboardModal';
 import { useAppDispatch } from '~/store/hooks';
-import { setModalState } from '~/store/slices/appSlice';
-import { ModalState } from '~/types/appTypes';
+import Dialog from '../Dialog';
+import BudgetModal from '../modals/BudgetModal/BudgetModal';
 
 export default function Budget() {
-	const dispatch = useAppDispatch();
+	const [open, setOpen] = useState(false);
 
 	return (
 		<>
-			<button onClick={() => dispatch(setModalState(ModalState.BUDGET))} className="h-full w-full border-black border p-2 rounded-xl">
-				Budget2
+			<Dialog open={open} setOpen={setOpen}>
+				<BudgetModal />
+			</Dialog>
+			<button
+				onClick={() => {
+					setOpen(true);
+				}}
+				className="ease-in-out duration-200 transform hover:scale-102
+            transition-transform flex-row-center space-x-4 h-full w-full control-shadow p-2 rounded-xl bg-gradient-to-r from-blue-500 via-teal-400 to-green-300 "
+			>
+				<span className="text-3xl font-bold text-white">Budget</span>
+				<i className="fas fa-coins text-4xl text-white" />
 			</button>
 		</>
 	);

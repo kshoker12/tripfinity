@@ -7,18 +7,18 @@ export interface transactionHistory {
 	receiverId: Number;
 	amount: Number;
 	date: Date;
-    method: string;
+	method: string;
 }
 
 export interface groupPurchase {
-    date: Date;
-    purchaserId: Number;
-    cost: Number;
-    description: string;
+	date: Date;
+	purchaserId: Number;
+	cost: Number;
+	description: string;
 }
 
 export interface calculatedPaymentsOwed {
-    senderId: Number;
-    receiverId: Number;
-    amount: Number;
+	senderId: Number;
+	receiverId: Number;
+	amount: Number;
 }

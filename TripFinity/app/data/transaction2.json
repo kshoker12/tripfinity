@@ -1,44 +1,44 @@
 [
-    {
-      "senderId": 1,
-      "receiverId": 2,
-      "amount": 25.50,
-      "date": "2024-06-01T14:30:00Z",
-      "method": "Venmo"
-    },
-    {
-      "senderId": 3,
-      "receiverId": 4,
-      "amount": 100.00,
-      "date": "2024-06-02T09:15:00Z",
-      "method": "Zelle"
-    },
-    {
-      "senderId": 2,
-      "receiverId": 5,
-      "amount": 75.25,
-      "date": "2024-06-03T18:00:00Z",
-      "method": "Cash"
-    },
-    {
-      "senderId": 5,
-      "receiverId": 1,
-      "amount": 40.00,
-      "date": "2024-06-04T21:45:00Z",
-      "method": "Venmo"
-    },
-    {
-      "senderId": 4,
-      "receiverId": 3,
-      "amount": 60.75,
-      "date": "2024-06-05T11:20:00Z",
-      "method": "E-transfer"
-    },
-    {
-        "senderId": 5,
-        "receiverId": 1,
-        "amount": 60.75,
-        "date": "2024-06-07T11:20:00Z",
-        "method": "E-transfer"
-    }
+	{
+		"senderId": 1,
+		"receiverId": 2,
+		"amount": 25.5,
+		"date": "2024-06-01T14:30:00Z",
+		"method": "Venmo"
+	},
+	{
+		"senderId": 3,
+		"receiverId": 4,
+		"amount": 100.0,
+		"date": "2024-06-02T09:15:00Z",
+		"method": "Zelle"
+	},
+	{
+		"senderId": 2,
+		"receiverId": 5,
+		"amount": 75.25,
+		"date": "2024-06-03T18:00:00Z",
+		"method": "Cash"
+	},
+	{
+		"senderId": 5,
+		"receiverId": 1,
+		"amount": 40.0,
+		"date": "2024-06-04T21:45:00Z",
+		"method": "Venmo"
+	},
+	{
+		"senderId": 4,
+		"receiverId": 3,
+		"amount": 60.75,
+		"date": "2024-06-05T11:20:00Z",
+		"method": "E-transfer"
+	},
+	{
+		"senderId": 5,
+		"receiverId": 1,
+		"amount": 60.75,
+		"date": "2024-06-07T11:20:00Z",
+		"method": "E-transfer"
+	}
 ]

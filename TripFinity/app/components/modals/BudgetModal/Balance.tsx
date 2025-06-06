@@ -1,36 +1,36 @@
 import { useState } from 'react';
 import { useAppDispatch, useAppSelector } from '~/store/hooks';
-import { selectActiveUser, selectModalState, selectUsers } from '~/store/selectors/appSelectors';
+import { selectActiveUser, selectUsers } from '~/store/selectors/appSelectors';
 // import users from '../../../data/user.json';
 import calculatedPaymentOwed from '../../../data/calculatedPaymentOwed2.json';
 
 function Balance(props) {
 	const { pageTitle } = props;
 
-    const activeUser = useAppSelector(selectActiveUser);
-    // const users = useAppSelector(selectUsers);
+	const activeUser = useAppSelector(selectActiveUser);
+	// const users = useAppSelector(selectUsers);
 
-    const users =  useAppSelector(selectUsers);
+	const users = useAppSelector(selectUsers);
 
-    console.log("activeUser", activeUser);
+	console.log('activeUser', activeUser);
 
-    console.log("calculatedPaymentOwed", calculatedPaymentOwed);
+	console.log('calculatedPaymentOwed', calculatedPaymentOwed);
 
-    const paymentsOwedToYou: { senderId: number; receiverId: number; amount: number; }[] = [];
+	const paymentsOwedToYou: { senderId: number; receiverId: number; amount: number }[] = [];
 
-	const paymentsYouOwe: { senderId: number; receiverId: number; amount: number; }[] = [];
+	const paymentsYouOwe: { senderId: number; receiverId: number; amount: number }[] = [];
 
-    calculatedPaymentOwed.map((payment) => {
-        if (payment.senderId == activeUser) {
-            paymentsYouOwe.push(payment);
-        }
-        if (payment.receiverId == activeUser) {
-            paymentsOwedToYou.push(payment);
-        }
-    })
+	calculatedPaymentOwed.map((payment) => {
+		if (payment.senderId == activeUser) {
+			paymentsYouOwe.push(payment);
+		}
+		if (payment.receiverId == activeUser) {
+			paymentsOwedToYou.push(payment);
+		}
+	});
 
-    console.log("paymentsYouOwe", paymentsYouOwe);
-    console.log("paymentsOwedToYou", paymentsOwedToYou);
+	console.log('paymentsYouOwe', paymentsYouOwe);
+	console.log('paymentsOwedToYou', paymentsOwedToYou);
 
 	const [owesYou, setOwesYou] = useState(true);
 
@@ -62,18 +62,18 @@ function Balance(props) {
 				{owesYou
 					? paymentsOwedToYou.map((paymentOwedToYou) => (
 							<div className="flex space-x-2 mb-2">
-								<div className="w-10 h-10 border rounded-full flex items-center justify-center text-sm font-medium">
-									RS
+								<div className="w-10 h-10 border rounded-full flex items-center justify-center text-sm font-medium">RS</div>
+								<div className="border rounded-2xl px-4 py-2">
+									{paymentOwedToYou.senderId} Owes you ${paymentOwedToYou.amount}
 								</div>
-								<div className="border rounded-2xl px-4 py-2">{paymentOwedToYou.senderId} Owes you ${paymentOwedToYou.amount}</div>
 							</div>
 					  ))
 					: paymentsYouOwe.map((paymentYouOwe) => (
 							<div className="flex space-x-2 mb-2">
-								<div className="w-10 h-10 border rounded-full flex items-center justify-center text-sm font-medium">
-									RS
+								<div className="w-10 h-10 border rounded-full flex items-center justify-center text-sm font-medium">RS</div>
+								<div className="border rounded-2xl px-4 py-2">
+									You owe {paymentYouOwe.receiverId} ${paymentYouOwe.amount}
 								</div>
-								<div className="border rounded-2xl px-4 py-2">You owe {paymentYouOwe.receiverId} ${paymentYouOwe.amount}</div>
 							</div>
 					  ))}
 			</div>

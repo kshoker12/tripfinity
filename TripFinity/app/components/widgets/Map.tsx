@@ -1,16 +1,19 @@
 import React, { useState } from 'react';
-import DashboardModal from '../DashboardModal';
 import { useAppDispatch } from '~/store/hooks';
-import { setModalState } from '~/store/slices/appSlice';
-import { ModalState } from '~/types/appTypes';
+import Dialog from '../Dialog';
+import MapModal from '../modals/map/MapModal';
 
-export default function Map() {
-	const dispatch = useAppDispatch();
-
+export default function Map({ open, setOpen }: { open: boolean; setOpen: (val: boolean) => void }) {
 	return (
 		<>
-			<button onClick={() => dispatch(setModalState(ModalState.MAP))} className="h-full w-full border-black border p-2 rounded-xl">
-				Map
+			<button
+				onClick={() => {
+					setOpen(true);
+				}}
+				className="ease-in-out duration-200 transform hover:scale-102
+            transition-transform flex-row-center space-x-4 h-full w-full control-shadow p-2 rounded-xl "
+			>
+				<span className="text-3xl font-bold text-black">Map</span>
 			</button>
 		</>
 	);

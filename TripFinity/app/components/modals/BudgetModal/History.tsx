@@ -11,7 +11,7 @@ function History(props) {
 	const [owesYou, setOwesYou] = useState(true);
 	const [historyView, setHistoryView] = useState('personalPaymentHistory');
 
-    const activeUser = useAppSelector(selectActiveUser);
+	const activeUser = useAppSelector(selectActiveUser);
 
 	// const examplePeopleOweYou = [
 	// 	{ name: 'Lionel Messi', firstName: 'Lionel', lastName: 'Messi' },
@@ -39,17 +39,17 @@ function History(props) {
 	// 	{ purchaser: examplePeopleOweYou[1], date: 'May 22, 2025', amount: 67.54, description: 'Dinner at Taco Bell' },
 	// ];
 
-	const personalPaymentHistory: { senderId: number; receiverId: number; amount: number; date: string; method: string}[] = []
+	const personalPaymentHistory: { senderId: number; receiverId: number; amount: number; date: string; method: string }[] = [];
 
-    console.log("transactions", transactions);
+	console.log('transactions', transactions);
 
-    transactions.map((transaction) => {
-        if (transaction.receiverId === activeUser || transaction.senderId === activeUser) {
-            personalPaymentHistory.push(transaction);
-        }
-    })
+	transactions.map((transaction) => {
+		if (transaction.receiverId === activeUser || transaction.senderId === activeUser) {
+			personalPaymentHistory.push(transaction);
+		}
+	});
 
-    console.log("personalPaymentHistory", personalPaymentHistory);
+	console.log('personalPaymentHistory', personalPaymentHistory);
 
 	const buttonClass = (key: boolean) => {
 		return `px-4 py-2 rounded-2xl border border-gray-400 px-4 py-2 cursor-pointer transition ${owesYou === key ? 'bg-gray-400 text white' : 'bg-transparent hover:bg-gray-200'}`;
@@ -94,17 +94,21 @@ function History(props) {
 					{personalPaymentHistory.map((payment) => (
 						<div className={'flex space-x-2 mb-2'}>
 							<div className="border rounded-2xl flex items-center justify-center text-sm font-medium px-4">{payment.date}</div>
-							{payment.receiverId === activeUser && <div className="border rounded-2xl px-4 py-2">
-								You paid {payment.receiverId} ${payment.amount} via {payment.method}
-							</div>}
-                            {payment.receiverId !== activeUser && <div className="border rounded-2xl px-4 py-2">
-								{payment.senderId} paid you ${payment.amount} via {payment.method}
-							</div>}
+							{payment.receiverId === activeUser && (
+								<div className="border rounded-2xl px-4 py-2">
+									You paid {payment.receiverId} ${payment.amount} via {payment.method}
+								</div>
+							)}
+							{payment.receiverId !== activeUser && (
+								<div className="border rounded-2xl px-4 py-2">
+									{payment.senderId} paid you ${payment.amount} via {payment.method}
+								</div>
+							)}
 						</div>
 					))}
 				</div>
 			)}
-            {historyView === 'groupExpenseView' && (
+			{historyView === 'groupExpenseView' && (
 				<div className="border rounded-2xl px-4 py-2">
 					{groupPurchase.map((purchase) => (
 						<div className="flex space-x-2 mb-2">

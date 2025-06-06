@@ -15,17 +15,17 @@ export default function DeletedMessage({ message, index }: { message: Sendable; 
 				<button className="flex-row-center p-2 rounded-full border-[1px] border-[#E0D8D8] bg-blue-100  ">
 					<span>{`${messageUser?.firstname.substring(0, 1)}${messageUser?.lastname.substring(0, 1)}`}</span>
 				</button>
-                <div className="flex justify-center">
-                    <div className="bg-gray-100 text-gray-500 italic px-4 py-2 rounded-lg max-w-xs text-center">
-                        {/* 1) Icon + text */}
-                        <div className="flex items-center justify-center space-x-1">
-                        <i className="fas fa-trash-alt text-sm" />
-                        <span>Message deleted</span>
-                        </div>
-                        {/* 2) Timestamp below in smaller, lighter text */}
-                        <div className="text-xs text-gray-400 mt-1">{formatMessageTimestamp(message.time)}</div>
-                    </div>
-                </div>
+				<div className="flex justify-center">
+					<div className="bg-gray-100 text-gray-500 italic px-4 py-2 rounded-lg max-w-xs text-center">
+						{/* 1) Icon + text */}
+						<div className="flex items-center justify-center space-x-1">
+							<i className="fas fa-trash-alt text-sm" />
+							<span>Message deleted</span>
+						</div>
+						{/* 2) Timestamp below in smaller, lighter text */}
+						<div className="text-xs text-gray-400 mt-1">{formatMessageTimestamp(message.time)}</div>
+					</div>
+				</div>
 			</div>
 		</>
 	);

@@ -12,7 +12,7 @@ export interface Message {
 	type: SendableTypes;
 	active: boolean;
 	pinned: boolean;
-	reactions: MessageReaction[]
+	reactions: MessageReaction[];
 }
 
 export interface PollOption {
@@ -41,5 +41,5 @@ export enum Reactions {
 
 export interface MessageReaction {
 	userId: number;
-	reaction: Reactions
+	reaction: Reactions;
 }

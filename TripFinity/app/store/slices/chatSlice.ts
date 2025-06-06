@@ -56,10 +56,10 @@ const chatSlice = createSlice({
 				poll.options[option].votes.add(userId);
 			}
 		},
-		reactToMessage(state, action: PayloadAction<{messageId: number; reaction: MessageReaction}>) {
+		reactToMessage(state, action: PayloadAction<{ messageId: number; reaction: MessageReaction }>) {
 			const { messageId, reaction } = action.payload;
-			const message = state.messages[messageId]; 
-			const currIndex = message.reactions.findIndex((messReaction: MessageReaction)=>messReaction.userId === reaction.userId);
+			const message = state.messages[messageId];
+			const currIndex = message.reactions.findIndex((messReaction: MessageReaction) => messReaction.userId === reaction.userId);
 			if (currIndex !== -1) {
 				const currReaction = message.reactions[currIndex];
 				if (currReaction.reaction === reaction.reaction) {
@@ -70,7 +70,7 @@ const chatSlice = createSlice({
 			} else {
 				message.reactions.push(reaction);
 			}
-		}
+		},
 	},
 });
 

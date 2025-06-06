@@ -48,66 +48,51 @@ export const createUser = (id: number, firstname: string, lastname: string, emai
  */
 export function formatMessageTimestamp(messageDate: Date | string): string {
 	// 1. Ensure we have a Date object
-	const msgDate = typeof messageDate === 'string'
-	  ? new Date(messageDate)
-	  : messageDate;
+	const msgDate = typeof messageDate === 'string' ? new Date(messageDate) : messageDate;
 	const now = new Date();
-  
+
 	// 2. Build a helper that returns a normalized “YYYY‐MM‐DD” string in Pacific Time
 	function pacificYMD(date: Date): string {
-	  // toLocaleDateString with year/month/day in fixed 2‐digit padding
-	  return date.toLocaleDateString('en-US', {
-		timeZone: 'America/Los_Angeles',
-		year: 'numeric',
-		month: '2-digit',
-		day: '2-digit',
-	  });
+		// toLocaleDateString with year/month/day in fixed 2‐digit padding
+		return date.toLocaleDateString('en-US', {
+			timeZone: 'America/Los_Angeles',
+			year: 'numeric',
+			month: '2-digit',
+			day: '2-digit',
+		});
 	}
-  
+
 	const msgYMD = pacificYMD(msgDate);
 	const todayYMD = pacificYMD(now);
-  
+
 	// 3. Case #1: Same calendar day in Pacific → show “h:mm AM/PM”
 	if (msgYMD === todayYMD) {
-	  return msgDate.toLocaleTimeString('en-US', {
-		timeZone: 'America/Los_Angeles',
-		hour: 'numeric',
-		minute: '2-digit',
-		hour12: true,
-	  });
+		return msgDate.toLocaleTimeString('en-US', {
+			timeZone: 'America/Los_Angeles',
+			hour: 'numeric',
+			minute: '2-digit',
+			hour12: true,
+		});
 	}
-  
+
 	// 4. Calculate raw millisecond difference
 	const diffMs = now.getTime() - msgDate.getTime();
 	const diffDays = diffMs / (1000 * 60 * 60 * 24);
-  
+
 	// 5. Case #2: Within the last 7 days → show weekday
 	if (diffDays < 7) {
-	  // e.g. "Mon", "Tue", … or you could use `weekday: 'long'` for full names
-	  return msgDate.toLocaleDateString('en-US', {
-		timeZone: 'America/Los_Angeles',
-		weekday: 'short',
-	  });
+		// e.g. "Mon", "Tue", … or you could use `weekday: 'long'` for full names
+		return msgDate.toLocaleDateString('en-US', {
+			timeZone: 'America/Los_Angeles',
+			weekday: 'short',
+		});
 	}
-  
+
 	// 6. Case #3: Anything older than 7 days → show full date MM/DD/YYYY
 	return msgDate.toLocaleDateString('en-US', {
-	  timeZone: 'America/Los_Angeles',
-	  month: '2-digit',
-	  day: '2-digit',
-	  year: 'numeric',
+		timeZone: 'America/Los_Angeles',
+		month: '2-digit',
+		day: '2-digit',
+		year: 'numeric',
 	});
-  }
-
-  /**
- * Given an array of { userId, reaction } objects,
- * return a mapping from reaction → count.
- */
-export function tallyReactions(
-	reactions: { userId: string; reaction: string }[]
-  ): Record<string, number> {
-	return reactions.reduce<Record<string, number>>((counts, { reaction }) => {
-	  counts[reaction] = (counts[reaction] || 0) + 1;
-	  return counts;
-	}, {});
-  }
+}

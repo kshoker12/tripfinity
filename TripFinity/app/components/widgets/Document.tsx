@@ -1,15 +1,25 @@
 import React, { useState } from 'react';
 import { useAppDispatch } from '~/store/hooks';
-import { setModalState } from '~/store/slices/appSlice';
-import { ModalState } from '~/types/appTypes';
+import Dialog from '../Dialog';
+import DocumentModal from '../modals/DocumentModal';
 
 export default function Document() {
-	const dispatch = useAppDispatch();
+	const [open, setOpen] = useState(false);
 
 	return (
 		<>
-			<button onClick={() => dispatch(setModalState(ModalState.DOCUMENT))} className="h-full w-full border-black border p-2 rounded-xl">
-				Document
+			<Dialog open={open} setOpen={setOpen}>
+				<DocumentModal />
+			</Dialog>
+			<button
+				onClick={() => {
+					setOpen(true);
+				}}
+				className="ease-in-out duration-200 transform hover:scale-102
+            transition-transform flex-row-center space-x-4 h-full w-full control-shadow p-2 rounded-xl bg-gradient-to-r from-orange-600 via-amber-400 to-orange-200"
+			>
+				<span className="text-3xl font-bold text-white">Document</span>
+				<i className="fas fa-file-invoice text-4xl text-white" />
 			</button>
 		</>
 	);

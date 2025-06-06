@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import Budget from '~/components/widgets/Budget';
 import Chat from '~/components/widgets/Chat';
-import DashboardModal from '~/components/DashboardModal';
 import Document from '~/components/widgets/Document';
 import Gallery from '~/components/widgets/Gallery';
 import Itineraries from '~/components/widgets/Itineraries';
@@ -10,6 +9,8 @@ import Dialog from '~/components/Dialog';
 import { useAppDispatch, useAppSelector } from '~/store/hooks';
 import { selectActiveUser, selectUsers } from '~/store/selectors/appSelectors';
 import { setActiveUser } from '~/store/slices/appSlice';
+import Modal from '~/components/modals/Modal';
+import TextAvatar from '~/components/TextAvatar';
 
 export default function Dashboard() {
 	const users = useAppSelector(selectUsers);
@@ -25,22 +26,19 @@ export default function Dashboard() {
 
 	return (
 		<div className="flex-col-center m-5 h-full">
-			<DashboardModal />
-			<div className="w-full border border-black rounded-xl p-2 m-5">
-				<div className="flex justify-between items-center">
-					<span>My Trip</span>
-					<div className="flex-row-center space-x-2">
+			<Modal open={show} setOpen={setShow} />
+			<div className="w-full control-shadow rounded-3xl p-4 m-5">
+				<div className="flex justify-between items-start">
+					<span className="font-bold text-xl">2025 Summer Trip</span>
+					<div className="flex-row-center space-x-4">
 						{users.map((user) => (
 							<button className="text-center flex-col-center" onClick={() => dispatch(setActiveUser(user.id))}>
-								<div className={`${activeUser === user.id ? 'bg-blue-100' : 'bg-none'} hover:opacity-50 ease-in-out duration-300 h-10 w-10 rounded-full border border-gray-600 flex-row-center `}>
-									<i className="fas fa-user text-xl text-gray-600" />
-								</div>
-								<span className="text-center">{`${user.firstname} ${user.lastname}`}</span>
+								<TextAvatar text={`${user.firstname.charAt(0)}${user.lastname.charAt(0)}`} color={activeUser === user.id ? 'bg-blue-200' : 'bg-none'} additionalStyling="hover:bg-blue-200 ease-in-out duration-200" />
 							</button>
 						))}
 					</div>
 				</div>
-				<div className="flex flex-row justify-start items-center space-x-4">
+				<div className="flex flex-row justify-start items-center space-x-2">
 					{[
 						{ widget: 'Chat', show: showChat, setShow: setShowChat },
 						{ widget: 'Itineraries', show: showItineraries, setShow: setShowItineraries },
@@ -49,10 +47,9 @@ export default function Dashboard() {
 						{ widget: 'Document', show: showDocument, setShow: setShowDocument },
 						{ widget: 'Gallery', show: showGallery, setShow: setShowGallery },
 					].map(({ widget, show, setShow }) => (
-						<div className="flex-row-center" key={widget}>
-							<input type="checkbox" defaultChecked={show} onClick={() => setShow(!show)} />
+						<button onClick={() => setShow(!show)} className={`${show ? 'bg-[#0070bb] text-gray-100' : 'text-gray-600 bg-none'} flex-row-center border px-4 py-1  rounded-full text-center`} key={widget}>
 							<span>{widget}</span>
-						</div>
+						</button>
 					))}
 				</div>
 			</div>
@@ -80,7 +77,7 @@ export default function Dashboard() {
 				{showMap && (
 					<div className="col-start-9 col-span-4 row-span-4 ">
 						{/* Replace this with <Map /> */}
-						<Map />
+						<Map open={show} setOpen={setShow} />
 					</div>
 				)}
 				{/** 
