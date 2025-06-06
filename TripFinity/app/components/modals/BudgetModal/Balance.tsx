@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useAppDispatch, useAppSelector } from '~/store/hooks';
 import { selectActiveUser, selectModalState, selectUsers } from '~/store/selectors/appSelectors';
-import users from '../../../data/user.json';
+// import users from '../../../data/user.json';
 import calculatedPaymentOwed from '../../../data/calculatedPaymentOwed.json';
 
 function Balance(props) {
@@ -10,8 +10,7 @@ function Balance(props) {
     const activeUser = useAppSelector(selectActiveUser);
     // const users = useAppSelector(selectUsers);
 
-    console.log("users", users);
-
+    const users =  useAppSelector(selectUsers);
 
     console.log("activeUser", activeUser);
 
