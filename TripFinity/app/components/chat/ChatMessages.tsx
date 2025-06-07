@@ -1,52 +1,46 @@
+// ChatMessages.tsx
 import React, { useEffect, useRef } from 'react';
 import { useAppSelector } from '~/store/hooks';
 import { selectMessages, selectPinnedChat } from '~/store/selectors/chatSelectors';
 import Message from './Message';
-import { formatMessageTimestamp } from '~/utils/helpers';
 import DeletedMessage from './DeletedMessage';
-import { SendableTypes } from '~/types/chatTypes';
 import PollMessage from './PollMessage';
+import { SendableTypes } from '~/types/chatTypes';
 
 export default function ChatMessages() {
 	const messages = useAppSelector(selectMessages);
-	const containerRef = useRef<HTMLDivElement>(null);
 	const pinnedChat = useAppSelector(selectPinnedChat);
+	const containerRef = useRef<HTMLDivElement>(null);
 
+	// auto-scroll to bottom on new messages
 	useEffect(() => {
 		const c = containerRef.current;
-		if (c) {
-			c.scrollTop = c.scrollHeight;
-		}
+		if (c) c.scrollTop = c.scrollHeight;
 	}, [messages]);
 
+	// filter helper
+	const toRender = pinnedChat ? messages.filter((m) => m.pinned) : messages;
+
 	return (
-		<div ref={containerRef} className=" bg-[#F9F9F9] relative flex-1 flex-grow flex flex-col overflow-y-auto items-center w-full hide-scrollbar">
-			<div className="flex flex-col items-center space-y-4 p-3 w-full ">
-				{pinnedChat
-					? messages
-							.filter((message) => message.pinned)
-							.map((message, index) => {
-								if (message.active) {
-									if (message.type === SendableTypes.MESSAGE) {
-										return <Message message={message} index={index} />;
-									} else {
-										return <PollMessage message={message} index={index} />;
-									}
-								} else {
-									return <DeletedMessage message={message} index={index} />;
-								}
-							})
-					: messages.map((message, index) => {
-							if (message.active) {
-								if (message.type === SendableTypes.MESSAGE) {
-									return <Message message={message} index={index} />;
-								} else {
-									return <PollMessage message={message} index={index} />;
-								}
-							} else {
-								return <DeletedMessage message={message} index={index} />;
-							}
-					  })}
+		<div
+			ref={containerRef}
+			className="
+        w-full
+        overflow-y-auto
+        hide-scrollbar
+		flex-1
+        bg-white bg-opacity-50 backdrop-blur-sm
+        p-6
+        space-y-6
+      "
+		>
+			<div className="flex flex-col space-y-4 w-full">
+				{toRender.map((message, idx) => {
+					if (!message.active) {
+						return <DeletedMessage key={idx} message={message} index={idx} />;
+					}
+					return message.type === SendableTypes.MESSAGE ? <Message key={idx} message={message} index={idx} /> : <PollMessage key={idx} message={message} index={idx} />;
+				})}
 			</div>
 		</div>
 	);

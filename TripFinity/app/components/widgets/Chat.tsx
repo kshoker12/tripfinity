@@ -7,7 +7,7 @@ import ChatControls from '../chat/ChatControls';
 export default function Chat() {
 	return (
 		<>
-			<div className="flex flex-col items-center h-full w-full border-[#E0D8D8] border-2 rounded-xl overflow-hidden">
+			<div className="flex flex-col items-center h-[40rem] w-full control-shadow rounded-xl overflow-hidden">
 				<ChatBanner />
 				<ChatMessages />
 				<ChatControls />

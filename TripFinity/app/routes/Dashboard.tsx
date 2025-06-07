@@ -53,7 +53,7 @@ export default function Dashboard() {
 					))}
 				</div>
 			</div>
-			<div className="grid grid-cols-12 grid-rows-12 gap-4 w-full h-full max-h-[80vh]">
+			<div className="grid grid-cols-12 grid-rows-12 gap-4 w-full h-full max-h-[80vh] pb-4">
 				{showChat && (
 					<div className="col-span-3 row-span-12 ">
 						{/* Replace this with <Chat /> */}

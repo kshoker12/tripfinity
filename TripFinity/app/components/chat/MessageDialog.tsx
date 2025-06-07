@@ -18,11 +18,12 @@ export default function MessageDialog({ open, setOpen, children }: DialogProps) 
 		open && (
 			<>
 				{/* 1) Backdrop now covers only the parent (.relative) */}
-				<div className="absolute inset-0 bg-black/20 backdrop-blur-sm" />
+				<div className="absolute inset-0 bg-black/20 backdrop-blur-sm h-full" style={{ zIndex: 999 }} />
 
 				{/* 2) Dialog box is absolutely centered INSIDE the parent */}
 				<div
 					ref={dialogRef}
+					style={{ zIndex: 999 }}
 					className="
             absolute
             flex flex-col

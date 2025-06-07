@@ -15,53 +15,72 @@ export default function ChatControls() {
 	const dispatch = useAppDispatch();
 	const [openPoll, setOpenPoll] = useState(false);
 
+	const handleSend = () => {
+		if (!message.trim()) return;
+		dispatch(
+			sendMessage({
+				text: message,
+				senderId: activeUser,
+				type: SendableTypes.MESSAGE,
+				active: true,
+				pinned: pinnedChat,
+				time: new Date().toISOString(),
+				reactions: [],
+			})
+		);
+		setMessage('');
+	};
+
 	return (
-		<>
-			<div className="flex flex-row justify-between items-end bg-[#F9F9F9] w-full p-2 border-t-2 border-[#E0D8D8]">
-				<div className="flex flex-row items-end justify-center space-x-2">
-					<button>
-						<i className="fas fa-paperclip text-lg text-black -rotate-45 hover:text-blue-300 ease-in-out duration-300" />
-					</button>
-					<ReactTextareaAutosize
-						placeholder="Write Message Here"
-						className="outline-none bg-transparent focus:outline-none ring-0 focus:ring-0 appearance-none w-56 hide-scrollbar p-0.5"
-						value={message}
-						minRows={1}
-						maxRows={4}
-						onChange={(e) => setMessage(e.target.value)}
-					/>
-					<button
-						className="disabled:opacity-50 hover:opacity-50 ease-in-out duration-300"
-						onClick={() => {
-							dispatch(
-								sendMessage({
-									text: message,
-									senderId: activeUser,
-									type: SendableTypes.MESSAGE,
-									active: true,
-									pinned: pinnedChat,
-									time: new Date().toISOString(),
-									reactions: [],
-								})
-							);
-							setMessage('');
-						}}
-						disabled={message.length === 0}
-					>
-						<img src="/send.svg" alt="" className="w-6 h-6 rotate-90" />
-					</button>
-				</div>
+		<div className="flex items-end bg-white bg-opacity-80 backdrop-blur-sm p-4 rounded-b-2xl control-shadow  space-x-3">
+			{/* paperclip */}
+			<button className="p-2 bg-gray-100 rounded-full control-shadow hover:bg-gray-200 transition">
+				<i className="fas fa-paperclip text-lg text-gray-600 -rotate-45" />
+			</button>
 
-				{/* ─── Wrap the button + PollDialog in a relative container ─── */}
-				<div className="relative">
-					<button onClick={() => setOpenPoll(true)}>
-						<i className="fas fa-ellipsis text-xl text-blue-700 hover:text-blue-300 ease-in-out duration-300 -rotate-90"></i>
-					</button>
-
-					{/* PollDialog is absolutely positioned above this button */}
-					<PollDialog open={openPoll} setOpen={setOpenPoll} />
-				</div>
+			{/* message input */}
+			<div className="flex-1 flex flex-row items-end justify-center">
+				<ReactTextareaAutosize
+					placeholder="Write a message..."
+					value={message}
+					minRows={1}
+					maxRows={4}
+					onChange={(e) => setMessage(e.target.value)}
+					className="
+            w-full
+            bg-gray-100
+            rounded-2xl
+			control-shadow
+            py-2 px-4
+            resize-none
+            focus:outline-none focus:ring-0
+            hide-scrollbar
+          "
+				/>
 			</div>
-		</>
+
+			{/* send button */}
+			<button
+				onClick={handleSend}
+				disabled={!message.trim()}
+				className="
+          p-2
+          bg-blue-600 text-white
+          rounded-full control-shadow hover:bg-blue-700
+          disabled:opacity-50 disabled:cursor-not-allowed
+          transition
+        "
+			>
+				<img src="/send.svg" alt="Send" className="w-6 h-6 rotate-90" />
+			</button>
+
+			{/* poll menu */}
+			<div className="relative">
+				<button onClick={() => setOpenPoll(true)} className="p-2 bg-gray-100 rounded-full shadow hover:bg-gray-200 transition">
+					<i className="fas fa-ellipsis text-xl text-gray-600 -rotate-90" />
+				</button>
+				<PollDialog open={openPoll} setOpen={setOpenPoll} />
+			</div>
+		</div>
 	);
 }

@@ -1,5 +1,4 @@
 import React, { useState, useRef } from 'react';
-import ReactDOM from 'react-dom';
 import { useAppDispatch, useAppSelector } from '~/store/hooks';
 import { selectAllImages, selectGalleryLoading, selectGalleryError } from '~/store/selectors/gallerySelectors';
 import { addImage, removeImage, setLoading, setError } from '~/store/slices/gallerySlice';
@@ -48,7 +47,7 @@ export default function GalleryModal() {
 	};
 	const toggleSelectImage = (id: string) => {
 		if (!isSelecting) return;
-		setSelectedIds((prev) => (prev.includes(id) ? prev.filter((pid) => pid !== id) : [...prev, id]));
+		setSelectedIds((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
 	};
 	const handleBulkDelete = () => {
 		selectedIds.forEach((id) => dispatch(removeImage(id)));
@@ -60,62 +59,83 @@ export default function GalleryModal() {
 		setLightboxOpen(true);
 	};
 	const closeLightbox = () => setLightboxOpen(false);
-	const showPrev = () => setCurrentIndex((currentIndex - 1 + images.length) % images.length);
-	const showNext = () => setCurrentIndex((currentIndex + 1) % images.length);
+	const showPrev = () => setCurrentIndex((ci) => (ci - 1 + images.length) % images.length);
+	const showNext = () => setCurrentIndex((ci) => (ci + 1) % images.length);
 
-	const modalUI = (
-		<>
-			<div className="fixed inset-0 flex items-center justify-center z-50" style={{ backgroundColor: 'rgba(0, 0, 0, 0.1)' }}>
-				<div className="bg-white bg-opacity-80 backdrop-blur-sm rounded-xl shadow-xl w-4/5 max-w-2xl relative p-6">
-					<h2 className="text-2xl font-semibold mb-4 text-center">My Trip Gallery</h2>
-					<div className="flex justify-center gap-4 mb-4">
-						<button onClick={handleSelectToggle} className={`px-4 py-2 rounded ${isSelecting ? 'bg-gray-300 text-gray-800' : 'bg-blue-500 text-white hover:bg-blue-600'}`}>
-							{isSelecting ? 'Cancel Select' : 'Select'}
-						</button>
-						<button onClick={handleUploadClick} disabled={isLoading} className="bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600 disabled:opacity-50">
-							Upload
-						</button>
-						{isSelecting && selectedIds.length > 0 && (
-							<button onClick={handleBulkDelete} className="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600">
-								Delete Selected ({selectedIds.length})
-							</button>
-						)}
-					</div>
-					<input type="file" accept="image/*" multiple ref={fileInputRef} onChange={handleFileUpload} className="hidden" />
-					{error && <div className="bg-red-100 text-red-700 px-3 py-2 rounded mb-4 text-center">{error}</div>}
-					{isLoading && images.length === 0 ? (
-						<div className="text-center text-gray-500">Loading images…</div>
-					) : images.length === 0 ? (
-						<div className="text-center text-gray-500">No images yet.</div>
-					) : (
-						<div className="grid grid-cols-3 sm:grid-cols-4 gap-4">
-							{images.map((img, idx) => {
-								const isSelected = selectedIds.includes(img.id);
-								return (
-									<div key={img.id} onClick={() => (isSelecting ? toggleSelectImage(img.id) : openLightbox(idx))} className={`relative group cursor-pointer ${isSelected ? 'ring-4 ring-blue-500' : ''}`}>
-										<img src={img.url} alt={img.title || 'Trip photo'} className="w-full h-32 object-cover rounded-lg transition-transform duration-200 transform hover:scale-105" />
-										<button
-											onClick={(e) => {
-												e.stopPropagation();
-												dispatch(removeImage(img.id));
-												if (isSelected) {
-													setSelectedIds((prev) => prev.filter((pid) => pid !== img.id));
-												}
-											}}
-											className="absolute top-2 right-2 bg-white bg-opacity-75 rounded-full p-1 opacity-0 group-hover:opacity-100 transition"
-										>
-											❌
-										</button>
-									</div>
-								);
-							})}
-						</div>
-					)}
-				</div>
+	return (
+		<div className="space-y-8 p-8 min-w-[50rem] min-h-[35rem]">
+			{/* ——— Title ——— */}
+			<h2 className="text-3xl font-extrabold">My Trip Gallery</h2>
+
+			{/* ——— Action Buttons ——— */}
+			<div className="flex flex-wrap gap-4">
+				<button
+					onClick={handleSelectToggle}
+					className={`h-12 px-6 rounded-full flex items-center justify-center font-medium transition-shadow
+            ${isSelecting ? 'bg-gray-100 text-gray-800 shadow-inner' : 'bg-white text-blue-600 control-shadow hover:opacity-60 ease-in-out duration-300'}`}
+				>
+					{isSelecting ? 'Cancel Select' : 'Select'}
+				</button>
+
+				<button
+					onClick={handleUploadClick}
+					disabled={isLoading}
+					className="h-12 px-6 rounded-full flex items-center justify-center bg-white text-green-600 control-shadow hover:opacity-60 ease-in-out duration-300 disabled:opacity-50 transition-shadow"
+				>
+					Upload
+				</button>
+
+				{isSelecting && selectedIds.length > 0 && (
+					<button onClick={handleBulkDelete} className="h-12 px-6 rounded-full flex items-center justify-center bg-white text-red-600 shadow-lg hover:shadow-xl transition-shadow">
+						Delete ({selectedIds.length})
+					</button>
+				)}
 			</div>
 
+			<input type="file" accept="image/*" multiple ref={fileInputRef} onChange={handleFileUpload} className="hidden" />
+
+			{/* ——— Error / Empty / Loading States ——— */}
+			{error && <div className="rounded-lg bg-red-50 px-4 py-2 text-red-600">{error}</div>}
+
+			{isLoading && images.length === 0 ? (
+				<p className="text-center text-gray-500">Loading images…</p>
+			) : images.length === 0 ? (
+				<p className="text-center text-gray-500">No images yet.</p>
+			) : (
+				/* ——— Image Grid ——— */
+				<div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 max-h-[28rem] overflow-y-auto hide-scrollbar">
+					{images.map((img, idx) => {
+						const isSelected = selectedIds.includes(img.id);
+						return (
+							<div
+								key={img.id}
+								onClick={() => (isSelecting ? toggleSelectImage(img.id) : openLightbox(idx))}
+								className={`relative group rounded-lg overflow-hidden transform transition-all
+                  ${isSelected ? 'ring-4 ring-blue-500 shadow-inner' : 'shadow-lg hover:scale-105'}`}
+							>
+								<img src={img.url} alt={img.title} className="w-full h-32 object-cover" />
+
+								<button
+									onClick={(e) => {
+										e.stopPropagation();
+										dispatch(removeImage(img.id));
+										if (isSelected) {
+											setSelectedIds((p) => p.filter((x) => x !== img.id));
+										}
+									}}
+									className="absolute top-2 right-2 rounded-full bg-white p-1 shadow opacity-0 group-hover:opacity-100 transition-opacity"
+								>
+									❌
+								</button>
+							</div>
+						);
+					})}
+				</div>
+			)}
+
+			{/* ——— Lightbox (unchanged) ——— */}
 			{lightboxOpen && images.length > 0 && (
-				<div className="fixed inset-0 z-50 bg-black bg-opacity-80 flex items-center justify-center" onClick={closeLightbox}>
+				<div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-80" onClick={closeLightbox}>
 					<button
 						onClick={(e) => {
 							e.stopPropagation();
@@ -125,6 +145,7 @@ export default function GalleryModal() {
 					>
 						✖
 					</button>
+
 					<button
 						onClick={(e) => {
 							e.stopPropagation();
@@ -134,10 +155,12 @@ export default function GalleryModal() {
 					>
 						‹
 					</button>
+
 					<div className="max-w-full max-h-full px-4">
 						<img src={images[currentIndex].url} alt={images[currentIndex].title || ''} className="max-h-[80vh] rounded-lg mx-auto" />
 						{images[currentIndex].title && <p className="text-white text-center mt-2">{images[currentIndex].title}</p>}
 					</div>
+
 					<button
 						onClick={(e) => {
 							e.stopPropagation();
@@ -149,8 +172,6 @@ export default function GalleryModal() {
 					</button>
 				</div>
 			)}
-		</>
+		</div>
 	);
-
-	return ReactDOM.createPortal(modalUI, document.body);
 }
