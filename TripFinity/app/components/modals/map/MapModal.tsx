@@ -14,7 +14,7 @@ export default function MapModal() {
 	return (
 		<div className="relative size-full">
             <Map
-                mapId={import.meta.env.VITE_GOOGLE_MAP_ID!}
+                mapId="1085473f24433b55"
                 className="absolute inset-0 z-0"
                 defaultZoom={14.5}
                 defaultCenter={defaultMapCenter}

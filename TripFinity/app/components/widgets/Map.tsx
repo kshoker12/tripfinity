@@ -7,7 +7,7 @@ export default function Map() {
     const [open, setOpen] = useState(false);
 
 	return (
-        <APIProvider apiKey={import.meta.env.VITE_GOOGLE_MAPS_API_KEY!}>
+        <APIProvider apiKey="AIzaSyAltEuTTP6MOB69x3n234qknSAnakrnka0">
             <DashboardModal open={open} setOpen={setOpen}>
                 <MapModal />
             </DashboardModal>
