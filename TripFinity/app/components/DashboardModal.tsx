@@ -9,8 +9,7 @@ interface DialogProps {
 
 export default function DashboardModal({ open, setOpen, children }: DialogProps) {
 	return (
-		open && (
-            <div className="fixed top-20 inset-x-0 bottom-0 z-[100] bg-white animate-fadeUp">
+            <div className={`${!open ? 'hidden' : 'fixed'} top-20 inset-x-0 bottom-0 z-[100] bg-white animate-fadeUp`}>
                 <button className="absolute top-5 right-5 z-[300] text-4xl text-gray-700 flex
                     hover:animate-[rotateModalCloseButton_0.5s_ease-in-out_forwards]"
                         onClick={() => setOpen(false)}>
@@ -20,6 +19,5 @@ export default function DashboardModal({ open, setOpen, children }: DialogProps)
                     {children}
                 </div>
             </div>
-		)
 	);
 }
