@@ -32,14 +32,12 @@ For our first milestone, we laid the groundwork for TripFinity. Our focus was on
 - Designed a flexible, widget-based dashboard layout
 - Created and styled key widgets:
   - **Chat** - for trip-related messaging
-  - **Itineraries** - for scheduling flights, activities, and meals
+  - **Itineraries** - for scheduling flights, activities, and meals (to be implemented)
   - **Budget** - for splitting shared costs fairly
   - **Document** - for uploading and accessing travel docs
   - **Gallery** - for sharing and viewing trip photos
 - Used Tailwind CSS for responsive design
 - Integrated Redux for managing app state
-- Manually tested UI interactions
-- Dockerized the app for easy, consistent deployment
 
 By the end of M1, TripFinity has a complete front-end foundation and is ready to connect to back-end features and real-time functionality.
 
