@@ -5,13 +5,14 @@ import OverviewView from '~/components/modals/map/OverviewView';
 import { RouterPlanner } from '~/components/modals/map/RouterPlanner';
 import { type MapRoute, TravelMode } from '~/types/mapTypes';
 import { v4 as uuid } from 'uuid';
+import PrimaryTextButton from "~/components/PrimaryTextButton";
 
 type Props = {};
 
 const templateRoute: MapRoute = {
 	id: uuid(),
 	name: '',
-	description: 'Description...',
+	description: '',
 	tagIds: [],
 	imageUrls: [],
 	from: {
@@ -52,12 +53,10 @@ export default function SidePanel(props: Props) {
 				<div className="flex flex-row gap-5 justify-between z-20">
 					<SearchBar onFocusChange={setSearchBarInFocus} />
 					{!searchBarInFocus && (
-						<PlanRouteButton
-							onClick={() => {
-								setSelectedRoute(templateRoute);
-								setIsPlanningRoute(true);
-							}}
-						/>
+                        <PrimaryTextButton text="Plan a Route" onClick={() => {
+                            setSelectedRoute(templateRoute);
+                            setIsPlanningRoute(true);
+                        }} />
 					)}
 				</div>
 			)}
@@ -85,7 +84,7 @@ const SearchBar = ({ onFocusChange }: { onFocusChange: (focused: boolean) => voi
 	<div
 		className={`flex flex-row gap-1 justify-between 
         size-full pl-6 pr-2
-        bg-white rounded-4xl control-shadow`}
+        bg-white rounded-4xl panel-shadow`}
 	>
 		<InputBase
 			placeholder="Search..."
@@ -105,22 +104,14 @@ const SearchBar = ({ onFocusChange }: { onFocusChange: (focused: boolean) => voi
 	</div>
 );
 
-const PlanRouteButton = ({ onClick }: { onClick: () => void }) => (
-	<div className="w-fit min-w-fit text-white bg-[#82ab80] hover:bg-[#658063] rounded-4xl control-shadow">
-		<button onClick={onClick} className="size-full">
-			<span className="mx-5 font-medium text-[1rem]">Plan a Route</span>
-		</button>
-	</div>
-);
-
 const PlanRouteActionBar = ({ onCancel, onSave }: { onCancel: () => void; onSave: () => void }) => (
 	<div className="flex flex-row justify-between z-20">
-		<div className="w-fit min-w-fit bg-white hover:bg-gray-100 rounded-4xl control-shadow">
+		<div className="w-fit min-w-fit bg-white hover:bg-gray-100 rounded-full control-shadow">
 			<button onClick={onCancel} className="size-full">
 				<p className="mx-5 my-3 font-medium text-[1.1rem] text-gray-500">Cancel</p>
 			</button>
 		</div>
-		<div className="w-fit min-w-fit bg-[#82ab80] hover:bg-[#658063] rounded-4xl control-shadow">
+		<div className="w-fit min-w-fit button-primary rounded-full control-shadow">
 			<button onClick={onSave} className="size-full">
 				<p className="mx-5 my-3 font-medium text-[1.1rem] text-white">Save Route</p>
 			</button>

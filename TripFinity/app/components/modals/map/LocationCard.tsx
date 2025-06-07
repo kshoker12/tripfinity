@@ -14,7 +14,7 @@ export function LocationCard({ location }: Props) {
 			<div className="flex flex-col w-1/3">
 				<img src={location.imageUrls[0]} alt={`Image: ${location.label}`} className="size-full object-cover rounded-l-4xl" />
 			</div>
-			<div className="flex flex-col gap-1 w-full px-6 pt-4 pb-5 bg-[#d0ebf6] rounded-r-4xl">
+			<div className="flex flex-col gap-1 w-full px-6 pt-4 pb-5 bg-light-beige/60 rounded-r-4xl">
 				<Typography fontWeight="bold" fontSize="1.2rem">
 					{location.label}
 				</Typography>

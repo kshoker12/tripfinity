@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useAppDispatch } from '~/store/hooks';
-import Dialog from '../Dialog';
+import DashboardModal from '../DashboardModal';
 import ItinerariesModal from '../modals/ItinerariesModal';
 
 export default function Itineraries() {
@@ -8,9 +8,9 @@ export default function Itineraries() {
 
 	return (
 		<>
-			<Dialog open={open} setOpen={setOpen}>
+			<DashboardModal open={open} setOpen={setOpen}>
 				<ItinerariesModal />
-			</Dialog>
+			</DashboardModal>
 			<button
 				onClick={() => {
 					setOpen(true);

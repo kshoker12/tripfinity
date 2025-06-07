@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useAppDispatch } from '~/store/hooks';
-import Dialog from '../Dialog';
+import DashboardModal from '../DashboardModal';
 import DocumentModal from '../modals/DocumentModal';
 
 export default function Document() {
@@ -8,9 +8,9 @@ export default function Document() {
 
 	return (
 		<>
-			<Dialog open={open} setOpen={setOpen}>
+			<DashboardModal open={open} setOpen={setOpen}>
 				<DocumentModal />
-			</Dialog>
+			</DashboardModal>
 			<button
 				onClick={() => {
 					setOpen(true);

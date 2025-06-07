@@ -12,7 +12,7 @@ type Props = {
 
 export function RouteCard({ route }: Props) {
 	return (
-		<div className="flex flex-row bg-[#d7ecd6] p-5 rounded-2xl control-shadow">
+		<div className="flex flex-row bg-light-sage/60 p-5 rounded-2xl control-shadow">
 			<div className="flex flex-col gap-3.5 w-1/3 p-3">
 				<div className="h-full rounded-xl control-shadow">
 					<img src={route.imageUrls[0]} alt={`Image: ${route.name}`} className="size-full object-cover rounded-xl" />

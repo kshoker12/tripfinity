@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useAppDispatch } from '~/store/hooks';
-import Dialog from '../Dialog';
+import DashboardModal from '../DashboardModal';
 import GalleryModal from '../modals/GalleryModal';
 
 export default function Gallery() {
@@ -8,9 +8,9 @@ export default function Gallery() {
 
 	return (
 		<>
-			<Dialog open={open} setOpen={setOpen}>
+			<DashboardModal open={open} setOpen={setOpen}>
 				<GalleryModal />
-			</Dialog>
+			</DashboardModal>
 			<button
 				onClick={() => {
 					setOpen(true);

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import Dialog from '../Dialog';
+import DashboardModal from '../DashboardModal';
 import ChatBanner from '../chat/ChatBanner';
 import ChatMessages from '../chat/ChatMessages';
 import ChatControls from '../chat/ChatControls';

@@ -30,7 +30,7 @@ export default function MessageDialog({ open, setOpen, children }: DialogProps) 
             top-1/2 left-1/2
             -translate-x-1/2 -translate-y-1/2
             overflow-hidden rounded-2xl shadow-gray-600 shadow-md bg-white
-            animate-fadeDown ease-out w-[90%]
+            animate-fadeUp ease-out w-[90%]
           "
 				>
 					<button className="self-end p-2" onClick={() => setOpen(false)}>

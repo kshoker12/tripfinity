@@ -5,11 +5,10 @@ import Document from '~/components/widgets/Document';
 import Gallery from '~/components/widgets/Gallery';
 import Itineraries from '~/components/widgets/Itineraries';
 import Map from '~/components/widgets/Map';
-import Dialog from '~/components/Dialog';
+import DashboardModal from '~/components/DashboardModal';
 import { useAppDispatch, useAppSelector } from '~/store/hooks';
 import { selectActiveUser, selectUsers } from '~/store/selectors/appSelectors';
 import { setActiveUser } from '~/store/slices/appSlice';
-import Modal from '~/components/modals/Modal';
 import TextAvatar from '~/components/TextAvatar';
 
 export default function Dashboard() {
@@ -22,12 +21,10 @@ export default function Dashboard() {
 	const [showBudget, setShowBudget] = useState(true);
 	const [showDocument, setShowDocument] = useState(true);
 	const [showGallery, setShowGallery] = useState(true);
-	const [show, setShow] = useState(false);
 
 	return (
-		<div className="flex-col-center m-5 h-full">
-			<Modal open={show} setOpen={setShow} />
-			<div className="w-full control-shadow rounded-3xl p-4 m-5">
+		<div className="flex-col-center gap-5 p-5 h-full">
+			<div className="w-full control-shadow rounded-3xl p-4">
 				<div className="flex justify-between items-start">
 					<span className="font-bold text-xl">2025 Summer Trip</span>
 					<div className="flex-row-center space-x-4">
@@ -53,7 +50,7 @@ export default function Dashboard() {
 					))}
 				</div>
 			</div>
-			<div className="grid grid-cols-12 grid-rows-12 gap-4 w-full h-full max-h-[80vh] pb-4">
+			<div className="grid grid-cols-12 grid-rows-12 gap-4 size-full max-h-[80vh] pb-4">
 				{showChat && (
 					<div className="col-span-3 row-span-12 ">
 						{/* Replace this with <Chat /> */}
@@ -77,7 +74,7 @@ export default function Dashboard() {
 				{showMap && (
 					<div className="col-start-9 col-span-4 row-span-4 ">
 						{/* Replace this with <Map /> */}
-						<Map open={show} setOpen={setShow} />
+                        <Map />
 					</div>
 				)}
 				{/** 

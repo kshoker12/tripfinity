@@ -32,7 +32,7 @@ export default function Navigation() {
 							))}
 						</div>
 						<NavLink to={'login'}>
-							<div className="flex-row-center space-x-2 text-[40px]">
+							<div className="flex-row-center space-x-2 text-[40px] text-gray-600">
 								{/* <button className='text-lg text-gray-600 hover:opacity-black ease-in-out duration-200' >
 									<span>Login/Signup</span>
 								</button>	 */}

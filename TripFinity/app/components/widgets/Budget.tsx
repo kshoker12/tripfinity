@@ -1,16 +1,16 @@
 import React, { useState } from 'react';
 import { useAppDispatch } from '~/store/hooks';
-import Dialog from '../Dialog';
-import BudgetModal from '../modals/BudgetModal/BudgetModal';
+import DashboardModal from '../DashboardModal';
+import BudgetModal from '~/components/modals/budget/BudgetModal';
 
 export default function Budget() {
 	const [open, setOpen] = useState(false);
 
 	return (
 		<>
-			<Dialog open={open} setOpen={setOpen}>
+			<DashboardModal open={open} setOpen={setOpen}>
 				<BudgetModal />
-			</Dialog>
+			</DashboardModal>
 			<button
 				onClick={() => {
 					setOpen(true);
