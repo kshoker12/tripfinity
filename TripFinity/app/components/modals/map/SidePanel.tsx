@@ -6,6 +6,8 @@ import { RouterPlanner } from '~/components/modals/map/RouterPlanner';
 import { type MapRoute, TravelMode } from '~/types/mapTypes';
 import { v4 as uuid } from 'uuid';
 import PrimaryTextButton from "~/components/PrimaryTextButton";
+import {useAppDispatch} from "~/store/hooks";
+import {addRoute} from "~/store/slices/mapSlice";
 
 type Props = {};
 
@@ -40,6 +42,8 @@ export const RouteSelectionContext = createContext<{
 } | null>(null);
 
 export default function SidePanel(props: Props) {
+    const dispatch = useAppDispatch();
+
 	const [searchBarInFocus, setSearchBarInFocus] = useState(false);
 	const [isPlanningRoute, setIsPlanningRoute] = useState(false);
 	const [selectedRoute, setSelectedRoute] = useState<MapRoute | null>(null);
@@ -47,7 +51,7 @@ export default function SidePanel(props: Props) {
 	return (
 		<div
 			className={`absolute inset-y-6 left-6 w-2/5 min-w-[450px] z-0
-		    flex flex-col gap-6 justify-between`}
+			    flex flex-col gap-6 justify-between`}
 		>
 			{!isPlanningRoute && (
 				<div className="flex flex-row gap-5 justify-between z-20">
@@ -70,6 +74,7 @@ export default function SidePanel(props: Props) {
 						}}
 						onSave={() => {
 							/* Validate and save draft route */
+                            dispatch(addRoute(selectedRoute));
 							setSelectedRoute(null);
 							setIsPlanningRoute(false);
 						}}

@@ -311,7 +311,7 @@ const DescriptionTextarea = () => {
 			onChange={(event) => {
 				setSelectedRoute({ ...selectedRoute!, description: event.target.value });
 			}}
-			className="p-3 mb-10 placeholder:text-gray-400 rounded-3xl control-shadow"
+			className="h-[80px] min-h-[60px] p-3 mb-10 placeholder:text-gray-400 rounded-3xl control-shadow"
 		></textarea>
 	);
 };

@@ -32,7 +32,7 @@ export default function ChatControls() {
 	};
 
 	return (
-		<div className="flex items-end bg-white bg-opacity-80 backdrop-blur-sm p-4 rounded-b-2xl control-shadow  space-x-3">
+		<div className="flex w-full items-end bg-white bg-opacity-80 backdrop-blur-sm p-4 rounded-b-2xl control-shadow  space-x-3">
 			{/* paperclip */}
 			<button className="p-2 bg-gray-100 rounded-full control-shadow hover:bg-gray-200 transition">
 				<i className="fas fa-paperclip text-lg text-gray-600 -rotate-45" />
@@ -47,15 +47,14 @@ export default function ChatControls() {
 					maxRows={4}
 					onChange={(e) => setMessage(e.target.value)}
 					className="
-            w-full
-            bg-gray-100
-            rounded-2xl
-			control-shadow
-            py-2 px-4
-            resize-none
-            focus:outline-none focus:ring-0
-            hide-scrollbar
-          "
+					    w-full
+                        bg-gray-100
+                        rounded-2xl
+                        control-shadow
+                        py-2 px-4
+                        resize-none
+                        focus:outline-none focus:ring-0
+                        hide-scrollbar"
 				/>
 			</div>
 

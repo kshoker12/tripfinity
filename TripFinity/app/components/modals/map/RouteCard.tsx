@@ -29,7 +29,7 @@ export function RouteCard({ route }: Props) {
 }
 
 const StopsView = ({ route }: Props) => (
-	<div className={`grid gap-0.5`}>
+	<div className={`grid gap-0.5 grid-cols-[min-content_min-content_auto]`}>
 		{[route.from, ...route.stops, route.to].map((stop, index) => (
 			<Fragment key={index}>
 				<div className={`row-start-${index + 1} col-start-1 justify-self-center`}>

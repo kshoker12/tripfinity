@@ -113,10 +113,14 @@ const initialState: MapState = {
 const mapSlice = createSlice({
 	name: 'Map Reducer',
 	initialState,
-	reducers: {},
+	reducers: {
+        addRoute: (state, action) => {
+            state.plannedRoutes.push(action.payload);
+        }
+    },
 });
 
 // 4) Export actions and reducer
-export const {} = mapSlice.actions;
+export const { addRoute } = mapSlice.actions;
 
 export default mapSlice.reducer;
