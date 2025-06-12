@@ -1,13 +1,26 @@
 import React from 'react';
+import type {ViewType} from "~/components/modals/DocumentModal/DocumentModal";
+import {useAppSelector} from "~/store/hooks";
+import {selectPersonalDocuments, selectSharedDocuments} from "~/store/selectors/documentSelectors";
+import type {VaultDocument} from "~/types/documentTypes";
 
-function Documents() {
+interface DocumentsViewProps {
+	view: ViewType;
+}
+
+function Documents({view}: DocumentsViewProps) {
+	const addDocument = () => {
+		//TODO open dialog to upload document
+	}
+
+	const documents = (view) ? useAppSelector(selectPersonalDocuments) : useAppSelector(selectSharedDocuments);
+
 	return (
 		<>
 			<h1 className="font-sans font-bold text-white">Documents</h1>
 			<div className="flex flex-wrap w-full h-full gap-3">
-				{/** TODO: Populate Documents dynamically */}
-				<Document width={150} height={50} />
-				<Document width={150} height={200} />
+				{/** TODO: Change document size dynamically */}
+				{documents.map((document) => <Document document={document} width={150} height={100} />)}
 
 				{/*Add new document button*/}
 				<div className="flex flex-col w-[150px] h-[200px] min-h-[100px] bg-gray-600 rounded-xl hover:bg-gray-700 cursor-pointer items-center justify-center">
@@ -22,12 +35,13 @@ function Documents() {
 }
 
 interface DocumentProps {
+	document: VaultDocument;
 	width: number;
 	height: number;
 }
 
 /** Individual Document to be shown in Documents section **/
-function Document({ width, height }: DocumentProps) {
+function Document({ document, width, height }: DocumentProps) {
 	//TODO Render preview, name, filesize, etc.
 	//TODO on click, should expand preview to a larger view with more options on side
 	return (

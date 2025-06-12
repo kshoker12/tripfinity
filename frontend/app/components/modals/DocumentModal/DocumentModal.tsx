@@ -2,6 +2,11 @@ import React, { useState } from 'react';
 import Personal from '~/components/modals/DocumentModal/PersonalView';
 import Shared from '~/components/modals/DocumentModal/SharedView';
 
+export enum ViewType {
+	personal,
+	shared,
+}
+
 export default function DocumentModal() {
 	const [buttonSelected, setButtonSelected] = useState('shared');
 
