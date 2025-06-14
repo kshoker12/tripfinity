@@ -1,0 +1,98 @@
+import React, { useEffect, useState } from 'react';
+import { useAppDispatch } from '~/store/hooks';
+import { setTrip } from '~/store/slices/appSlice';
+import { initItineraryDays } from '~/store/slices/itinerariesSlice';
+
+export default function TripSetupModal() {
+	const dispatch = useAppDispatch();
+	const [name, setName] = useState('');
+	const [startDate, setStartDate] = useState('');
+	const [endDate, setEndDate] = useState('');
+	const [description, setDescription] = useState('');
+
+	useEffect(() => {}, []);
+
+	return (
+		<div className="flex flex-col h-full bg-white">
+			<div className="bg-white border-b border-gray-100 p-6">
+				<h2 className="text-2xl font-semibold text-gray-900">Plan Your Trip</h2>
+				<p className="text-sm text-gray-500 mt-1">Set up your travel details</p>
+			</div>
+			<form onSubmit={() => {}} className="flex-1 overflow-y-auto">
+				<div className="p-6 space-y-6">
+					<div className="space-y-2">
+						<label htmlFor="location" className="block text-sm font-medium text-gray-700">
+							Where are you going?
+						</label>
+						<input
+							type="text"
+							id="location"
+							placeholder="e.g., Tokyo, Japan"
+							value={name}
+							onChange={(e) => setName(e.target.value)}
+							className="w-full px-4 py-2 rounded-lg border border-gray-200 focus:outline-none focus:border-[#5a8f7b] focus:ring-2 focus:ring-[#c3e2c2] transition-colors"
+						/>
+					</div>
+					<div className="grid grid-cols-2 gap-4">
+						<div className="space-y-2">
+							<label htmlFor="startDate" className="block text-sm font-medium text-gray-700">
+								Start Date
+							</label>
+							<input
+								value={startDate}
+								onChange={(e) => setStartDate(e.target.value)}
+								type="date"
+								id="startDate"
+								className="w-full px-4 py-2 rounded-lg border focus:outline-none border-gray-200 focus:border-sage focus:ring-2 focus:ring-light-sage transition-colors"
+							/>
+						</div>
+						<div className="space-y-2">
+							<label htmlFor="endDate" className="block text-sm font-medium text-gray-700">
+								End Date
+							</label>
+							<input
+								value={endDate}
+								onChange={(e) => setEndDate(e.target.value)}
+								type="date"
+								id="endDate"
+								className="w-full px-4 py-2 rounded-lg focus:outline-none border border-gray-200 focus:border-sage focus:ring-2 focus:ring-light-sage transition-colors"
+							/>
+						</div>
+					</div>
+					<div className="space-y-2">
+						<label htmlFor="description" className="block text-sm font-medium text-gray-700">
+							Trip Description (Optional)
+						</label>
+						<textarea
+							id="description"
+							value={description}
+							onChange={(e) => setDescription(e.target.value)}
+							rows={3}
+							placeholder="Add some notes about your trip..."
+							className="w-full px-4 py-2 rounded-lg focus:outline-none border border-gray-200 focus:border-sage focus:ring-2 focus:ring-light-sage transition-colors"
+						/>
+					</div>
+				</div>
+			</form>
+			<div className="border-t border-gray-100 p-6">
+				<button
+					disabled={new Set([name.length, startDate.length, endDate.length]).has(0)}
+					onClick={() => {
+						const newTrip = {
+							id: '1',
+							name,
+							startDate,
+							endDate,
+							description,
+						};
+						dispatch(initItineraryDays(newTrip));
+						dispatch(setTrip(newTrip));
+					}}
+					className="w-full disabled:bg-light-sage bg-[#5a8f7b] hover:bg-[#4a7b69] text-white py-3 px-4 rounded-full transition-colors duration-200"
+				>
+					Create Trip
+				</button>
+			</div>
+		</div>
+	);
+}

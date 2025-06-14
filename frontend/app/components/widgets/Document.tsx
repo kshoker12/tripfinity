@@ -3,7 +3,6 @@ import { useAppDispatch } from '~/store/hooks';
 import DashboardModal from '../DashboardModal';
 import DocumentModal from '../modals/DocumentModal/DocumentModal';
 
-
 export default function Document() {
 	const [open, setOpen] = useState(false);
 

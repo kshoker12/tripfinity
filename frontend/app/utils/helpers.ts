@@ -96,3 +96,15 @@ export function formatMessageTimestamp(messageDate: Date | string): string {
 		year: 'numeric',
 	});
 }
+
+/**
+ * @description Formatter for the date
+ * @param date
+ */
+export const formatDate = (date: Date): string => {
+	return date.toLocaleDateString('en-US', {
+		weekday: 'long',
+		month: 'long',
+		day: 'numeric',
+	});
+};

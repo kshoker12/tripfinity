@@ -1,6 +1,6 @@
 import { createSlice } from '@reduxjs/toolkit';
 import type { PayloadAction } from '@reduxjs/toolkit';
-import { type AppState } from '~/types/appTypes';
+import { type AppState, type Trip } from '~/types/appTypes';
 import { createUser } from '~/utils/helpers';
 
 /** @description Globally shared variables among all widgets will be defined here, along with the reducer functions to modify them */
@@ -15,6 +15,7 @@ const initialState: AppState = {
 		createUser(5, 'Billy', 'Li', 'billy.li@student.ubc.ca', 'TripFinity'),
 	],
 	activeUser: 1,
+	trip: null,
 };
 
 // App slice
@@ -25,10 +26,13 @@ const appSlice = createSlice({
 		setActiveUser(state, action: PayloadAction<number>) {
 			state.activeUser = action.payload;
 		},
+		setTrip(state, action: PayloadAction<Trip>) {
+			state.trip = action.payload;
+		},
 	},
 });
 
 // 4) Export actions and reducer
-export const { setActiveUser } = appSlice.actions;
+export const { setActiveUser, setTrip } = appSlice.actions;
 
 export default appSlice.reducer;

@@ -5,9 +5,9 @@ import OverviewView from '~/components/modals/map/OverviewView';
 import { RouterPlanner } from '~/components/modals/map/RouterPlanner';
 import { type MapRoute, TravelMode } from '~/types/mapTypes';
 import { v4 as uuid } from 'uuid';
-import PrimaryTextButton from "~/components/PrimaryTextButton";
-import {useAppDispatch} from "~/store/hooks";
-import {addRoute} from "~/store/slices/mapSlice";
+import PrimaryTextButton from '~/components/PrimaryTextButton';
+import { useAppDispatch } from '~/store/hooks';
+import { addRoute } from '~/store/slices/mapSlice';
 
 type Props = {};
 
@@ -42,7 +42,7 @@ export const RouteSelectionContext = createContext<{
 } | null>(null);
 
 export default function SidePanel(props: Props) {
-    const dispatch = useAppDispatch();
+	const dispatch = useAppDispatch();
 
 	const [searchBarInFocus, setSearchBarInFocus] = useState(false);
 	const [isPlanningRoute, setIsPlanningRoute] = useState(false);
@@ -57,10 +57,13 @@ export default function SidePanel(props: Props) {
 				<div className="flex flex-row gap-5 justify-between z-20">
 					<SearchBar onFocusChange={setSearchBarInFocus} />
 					{!searchBarInFocus && (
-                        <PrimaryTextButton text="Plan a Route" onClick={() => {
-                            setSelectedRoute(templateRoute);
-                            setIsPlanningRoute(true);
-                        }} />
+						<PrimaryTextButton
+							text="Plan a Route"
+							onClick={() => {
+								setSelectedRoute(templateRoute);
+								setIsPlanningRoute(true);
+							}}
+						/>
 					)}
 				</div>
 			)}
@@ -74,7 +77,7 @@ export default function SidePanel(props: Props) {
 						}}
 						onSave={() => {
 							/* Validate and save draft route */
-                            dispatch(addRoute(selectedRoute));
+							dispatch(addRoute(selectedRoute));
 							setSelectedRoute(null);
 							setIsPlanningRoute(false);
 						}}

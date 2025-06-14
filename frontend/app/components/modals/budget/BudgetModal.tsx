@@ -4,9 +4,9 @@ import History from './History';
 import Expenses from './Expenses';
 import PaymentLogEditor from './PaymentLogEditor';
 import ExpenseEditor from './ExpenseEditor';
-import PrimaryTextButton from "~/components/PrimaryTextButton";
-import ButtonGroup from "~/components/ButtonGroup";
-import SegmentedControl from "~/components/SegmentedControl";
+import PrimaryTextButton from '~/components/PrimaryTextButton';
+import ButtonGroup from '~/components/ButtonGroup';
+import SegmentedControl from '~/components/SegmentedControl';
 
 enum TabType {
     Expenses = "expenses",
@@ -15,13 +15,13 @@ enum TabType {
 }
 
 enum BudgetEditor {
-    LogPayment = "logPayment",
-    AddExpense = "addExpense",
+	LogPayment = 'logPayment',
+	AddExpense = 'addExpense',
 }
 
 export default function BudgetModal() {
 	const [selectedButton, setSelectedButton] = useState(TabType.Balance);
-    const [selectedEditor, setSelectedEditor] = useState<BudgetEditor | null>(null);
+	const [selectedEditor, setSelectedEditor] = useState<BudgetEditor | null>(null);
 
 	const renderContent = () => {
 		switch (selectedButton) {
@@ -34,29 +34,36 @@ export default function BudgetModal() {
 		}
 	};
 
-    const renderEditor = () => {
-        switch (selectedEditor) {
-            case BudgetEditor.LogPayment:
-                return <PaymentLogEditor />;
-            case BudgetEditor.AddExpense:
-                return <ExpenseEditor />;
-        }
-    };
+	const renderEditor = () => {
+		switch (selectedEditor) {
+			case BudgetEditor.LogPayment:
+				return <PaymentLogEditor />;
+			case BudgetEditor.AddExpense:
+				return <ExpenseEditor />;
+		}
+	};
 
 	return (
-        <div className="flex flex-col mt-4 h-full overflow-y-auto">
+        <div className="flex flex-col h-full overflow-y-auto">
             <div className="sticky z-500 top-0 flex flex-col px-20 bg-white">
+                <div className="flex flex-row mt-10 mb-7 font-bold text-4xl">
+                    <h1>Smart Split</h1>
+                </div>
                 <div className="flex flex-row h-[3em] min-h-[3em] justify-between">
-                    <div className="flex flex-row items-center font-bold text-4xl">
-                        <h1>Smart Split</h1>
-                    </div>
-                    <div className="w-2/5 max-w-[500px] min-w-[300px]">
+                    <div className="w-1/4 max-w-[500px] min-w-[300px]">
                         <SegmentedControl titles={{
                             "Balance": TabType.Balance,
                             "Expenses": TabType.Expenses,
-                            "History": TabType.History,
                         }} selectedItem={selectedButton} setSelectedItem={setSelectedButton} />
                     </div>
+                    <ButtonGroup titles={{
+                        "Log Payment": BudgetEditor.LogPayment,
+                        "+ Add Group Expense": BudgetEditor.AddExpense,
+                    }}
+                                 selectedItems={selectedEditor}
+                                 setSelectedItems={(items) => setSelectedEditor(items[0] ?? null)}
+                                 allowEmptySelection
+                    />
                 </div>
             </div>
             <div className="grow flex flex-row px-20 pb-20 h-full mt-7">

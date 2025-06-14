@@ -21,12 +21,13 @@
         "@vis.gl/react-google-maps": "^1.5.2",
         "immer": "^10.1.1",
         "isbot": "^5.1.27",
+        "lucide-react": "^0.515.0",
         "react": "^19.1.0",
         "react-dom": "^19.1.0",
         "react-redux": "^9.2.0",
         "react-router": "^7.5.3",
-        "redux": "^5.0.1",
         "react-textarea-autosize": "^8.5.9",
+        "redux": "^5.0.1",
         "uuid": "^11.1.0"
     },
     "devDependencies": {

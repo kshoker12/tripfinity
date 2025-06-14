@@ -6,10 +6,10 @@
 	--color-sage: #5a8f7b;
 	--color-cyan: #81cacf;
 
-    --color-light-sage: #c3e2c2;
-    --color-light-beige: #eaeccc;
-    --color-beige: #dbcc95;
-    --color-peach: #cd8d7a;
+	--color-light-sage: #c3e2c2;
+	--color-light-beige: #eaeccc;
+	--color-beige: #dbcc95;
+	--color-peach: #cd8d7a;
 }
 
 .flex-row-center {
@@ -52,22 +52,22 @@
 }
 
 @keyframes rotateModalCloseButton {
-    from {
-        transform: rotate(0deg);
-    }
-    to {
-        transform: rotate(90deg);
-    }
+	from {
+		transform: rotate(0deg);
+	}
+	to {
+		transform: rotate(90deg);
+	}
 }
 
 /* A Tailwind‐friendly utility class */
 html,
 body {
-    color-scheme: light only;
+	color-scheme: light only;
 }
 
 button {
-    @apply cursor-pointer;
+	@apply cursor-pointer;
 }
 
 .animate-fadeUp {
@@ -75,11 +75,11 @@ button {
 }
 
 .control-shadow {
-    box-shadow: 0 1px 6px 0 rgba(0, 0, 0, 0.25);
+	box-shadow: 0 1px 6px 0 rgba(0, 0, 0, 0.25);
 }
 
 .panel-shadow {
-    box-shadow: 0 0 12px 0 rgba(0, 0, 0, 0.25);
+	box-shadow: 0 0 12px 0 rgba(0, 0, 0, 0.25);
 }
 
 .on-hover {
@@ -87,5 +87,5 @@ button {
 }
 
 .button-primary {
-    @apply text-white bg-sage hover:bg-sage/80 transition-all;
+	@apply text-white bg-sage hover:bg-sage/80 transition-all;
 }

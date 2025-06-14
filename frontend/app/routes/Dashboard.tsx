@@ -74,7 +74,7 @@ export default function Dashboard() {
 				{showMap && (
 					<div className="col-start-9 col-span-4 row-span-4 ">
 						{/* Replace this with <Map /> */}
-                        <Map />
+						<Map />
 					</div>
 				)}
 				{/** 

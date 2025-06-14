@@ -5,7 +5,7 @@ import { selectActiveUser, selectUsers } from '~/store/selectors/appSelectors';
 import { votePoll } from '~/store/slices/chatSlice';
 import { formatMessageTimestamp } from '~/utils/helpers';
 import type { Sendable, Poll, PollOption } from '~/types/chatTypes';
-import TextAvatar from '../TextAvatar';
+import TextAvatar from '../../TextAvatar';
 
 interface PollMessageProps {
 	message: Sendable;

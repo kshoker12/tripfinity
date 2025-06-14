@@ -4,7 +4,7 @@ import groupPurchase from '../../../data/groupPurchase2.json';
 import transactions from '../../../data/transaction2.json';
 import { useAppSelector } from '~/store/hooks';
 import { selectActiveUser } from '~/store/selectors/appSelectors';
-import ButtonGroup from "~/components/ButtonGroup";
+import ButtonGroup from '~/components/ButtonGroup';
 
 export default function Expenses() {
 	const [historyView, setHistoryView] = useState('personalPaymentHistory');
@@ -24,47 +24,53 @@ export default function Expenses() {
 	// console.log('personalPaymentHistory', personalPaymentHistory);
 
 	return (
-        <div className="grow flex flex-col gap-7 px-10 py-7 rounded-3xl panel-shadow text-xl whitespace-nowrap">
-            <div className="flex flex-col gap-5 h-10">
-                <ButtonGroup titles={{
-                    "Your Payment History": "personalPaymentHistory",
-                    "Group Expenses": "groupExpenses"
-                }}
-                             selectedItems={historyView}
-                             setSelectedItems={(items) => setHistoryView(items[0] ?? null)} />
-            </div>
-            <div className="flex flex-col gap-5">
-                {historyView === 'personalPaymentHistory' &&
-                    personalPaymentHistory.map((payment) => (
-                        <div className="flex flex-row rounded-4xl control-shadow">
-                            <div className="flex flex-col w-1/3 items-center justify-center text-lg overflow-hidden">
-                                <p>{payment.date}</p>
-                            </div>
-                            <div className="flex flex-col gap-1 w-full px-6 pt-4 pb-5 bg-light-sage/60 rounded-r-4xl">
-                                {payment.receiverId === activeUser && (
-                                    <p>You paid {payment.receiverId} ${payment.amount} via {payment.method}</p>
-                                )}
-                                {payment.receiverId !== activeUser && (
-                                    <p>{payment.senderId} paid you ${payment.amount} via {payment.method}</p>
-                                )}
-                            </div>
-                        </div>
-                    ))
-                }
-                {historyView === 'groupExpenses' &&
-                    groupPurchase.map((purchase) => (
-                        <div className="flex flex-row rounded-4xl control-shadow">
-                            <div className="flex flex-col w-1/3 items-center justify-center text-lg overflow-hidden">
-                                <p>{purchase.date}</p>
-                            </div>
-                            <div className="flex flex-col gap-1 w-full px-6 pt-4 pb-5 bg-light-sage/60 rounded-r-4xl">
-                                <p>{purchase.purchaserId} paid ${purchase.cost} for {purchase.description}</p>
-                            </div>
-                        </div>
-                    ))
-                }
-            </div>
-        </div>
+		<div className="grow flex flex-col gap-7 px-10 py-7 rounded-3xl panel-shadow text-xl whitespace-nowrap">
+			<div className="flex flex-col gap-5 h-10">
+				<ButtonGroup
+					titles={{
+						'Your Payment History': 'personalPaymentHistory',
+						'Group Expenses': 'groupExpenses',
+					}}
+					selectedItems={historyView}
+					setSelectedItems={(items) => setHistoryView(items[0] ?? null)}
+				/>
+			</div>
+			<div className="flex flex-col gap-5">
+				{historyView === 'personalPaymentHistory' &&
+					personalPaymentHistory.map((payment) => (
+						<div className="flex flex-row rounded-4xl control-shadow">
+							<div className="flex flex-col w-1/3 items-center justify-center text-lg overflow-hidden">
+								<p>{payment.date}</p>
+							</div>
+							<div className="flex flex-col gap-1 w-full px-6 pt-4 pb-5 bg-light-sage/60 rounded-r-4xl">
+								{payment.receiverId === activeUser && (
+									<p>
+										You paid {payment.receiverId} ${payment.amount} via {payment.method}
+									</p>
+								)}
+								{payment.receiverId !== activeUser && (
+									<p>
+										{payment.senderId} paid you ${payment.amount} via {payment.method}
+									</p>
+								)}
+							</div>
+						</div>
+					))}
+				{historyView === 'groupExpenses' &&
+					groupPurchase.map((purchase) => (
+						<div className="flex flex-row rounded-4xl control-shadow">
+							<div className="flex flex-col w-1/3 items-center justify-center text-lg overflow-hidden">
+								<p>{purchase.date}</p>
+							</div>
+							<div className="flex flex-col gap-1 w-full px-6 pt-4 pb-5 bg-light-sage/60 rounded-r-4xl">
+								<p>
+									{purchase.purchaserId} paid ${purchase.cost} for {purchase.description}
+								</p>
+							</div>
+						</div>
+					))}
+			</div>
+		</div>
 	);
 }
 

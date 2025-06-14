@@ -5,7 +5,7 @@ import { Reactions, type Sendable, type MessageReaction } from '~/types/chatType
 import { formatMessageTimestamp } from '~/utils/helpers';
 import MessageDialog from './MessageDialog';
 import { deleteMessage, reactToMessage, togglePinMessage } from '~/store/slices/chatSlice';
-import TextAvatar from '../TextAvatar';
+import TextAvatar from '../../TextAvatar';
 
 export default function Message({ message, index }: { message: Sendable; index: number }) {
 	const activeUser = useAppSelector(selectActiveUser);

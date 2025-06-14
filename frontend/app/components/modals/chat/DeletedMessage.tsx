@@ -3,7 +3,7 @@ import { useAppDispatch, useAppSelector } from '~/store/hooks';
 import { selectActiveUser, selectUsers } from '~/store/selectors/appSelectors';
 import { Reactions, type Sendable, type MessageReaction } from '~/types/chatTypes';
 import { formatMessageTimestamp } from '~/utils/helpers';
-import TextAvatar from '../TextAvatar';
+import TextAvatar from '../../TextAvatar';
 
 export default function DeletedMessage({ message, index }: { message: Sendable; index: number }) {
 	const activeUser = useAppSelector(selectActiveUser);

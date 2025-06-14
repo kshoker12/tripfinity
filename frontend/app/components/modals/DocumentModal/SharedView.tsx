@@ -1,7 +1,7 @@
 import React from 'react';
 import Documents from '~/components/modals/DocumentModal/Documents';
-import Codes from "~/components/modals/DocumentModal/Codes";
-import {ViewType} from "~/components/modals/DocumentModal/DocumentModal";
+import Codes from '~/components/modals/DocumentModal/Codes';
+import { ViewType } from '~/components/modals/DocumentModal/DocumentModal';
 
 /** Shared vault **/
 function Shared() {
@@ -10,7 +10,7 @@ function Shared() {
 		<>
 			{/** Codes **/}
 			<div className="w-full sm:w-1/2 md:w-1/3 lg:w-1/6 h-9/10">
-				<Codes view={ViewType.shared}/>
+				<Codes view={ViewType.shared} />
 			</div>
 
 			{/** Separator **/}

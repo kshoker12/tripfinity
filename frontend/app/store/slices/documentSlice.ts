@@ -1,6 +1,6 @@
 import { createSlice } from '@reduxjs/toolkit';
 import type { PayloadAction } from '@reduxjs/toolkit';
-import type {DocumentState, VaultDocument} from '~/types/documentTypes';
+import type { DocumentState, VaultDocument } from '~/types/documentTypes';
 
 /** @description Document variables along with the reducer functions to modify them */
 /** TODO: @Dylan */
@@ -8,9 +8,9 @@ import type {DocumentState, VaultDocument} from '~/types/documentTypes';
 // Initial State
 const initialState: DocumentState = {
 	sharedDocuments: [],
-	sharedCodes: [{id:"1", value:"TEST1"}],
+	sharedCodes: [{ id: '1', value: 'TEST1' }],
 	personalDocuments: [],
-	personalCodes: [{id:"2", value:"TEST1"}],
+	personalCodes: [{ id: '2', value: 'TEST1' }],
 };
 
 // Document slice
