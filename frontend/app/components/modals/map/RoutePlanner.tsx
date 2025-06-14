@@ -17,28 +17,31 @@ import AddIcon from '@mui/icons-material/Add';
 import ClearIcon from '@mui/icons-material/Clear';
 import SignpostIcon from '@mui/icons-material/Signpost';
 import PlaceIcon from '@mui/icons-material/Place';
+import {AnimatePresence, LayoutGroup, motion} from 'motion/react';
 
-export function RouterPlanner() {
+export function RoutePlanner() {
 	return (
-		<div className="flex flex-col">
-			<span className="pt-15 px-10 pb-6">
-				<p className="font-bold text-3xl">Plan a Route</p>
-			</span>
-			<div className="flex flex-col gap-6 px-10">
-				<NameInput />
-				<div className="flex flex-row gap-4">
-					<TravelModeMenu />
-					<OriginInput />
-					<DropPinButton />
-				</div>
-				<StopsAccordion />
-				<div className="flex flex-row gap-4">
-					<DestinationInput />
-					<DropPinButton />
-				</div>
-				<DescriptionTextarea />
-			</div>
-		</div>
+		<motion.div className="flex flex-col" exit={{ opacity: 0 }} layoutId="routePlanner">
+            <span className="pt-15 px-10 pb-6">
+                <p className="font-bold text-3xl">Plan a Route</p>
+            </span>
+            <motion.div className="flex flex-col gap-6 px-10" layout>
+                <NameInput />
+                <div className="flex flex-row gap-4">
+                    <TravelModeMenu />
+                    <OriginInput />
+                    <DropPinButton />
+                </div>
+                <LayoutGroup>
+                    <StopsAccordion />
+                    <motion.div className="flex flex-row gap-4" layout>
+                        <DestinationInput />
+                        <DropPinButton />
+                    </motion.div>
+                    <DescriptionTextarea />
+                </LayoutGroup>
+            </motion.div>
+		</motion.div>
 	);
 }
 
@@ -192,76 +195,84 @@ const StopsAccordion = () => {
 	}
 
 	return (
-		<div
-			className={`flex flex-col gap-4 py-3
-            rounded-3xl control-shadow
-            text-gray-500 text-[1rem]`}
+		<motion.div
+			className="flex flex-col gap-4 py-3 control-shadow
+            text-gray-500 text-[1rem]"
+            style={{ borderRadius: "20px" }}
+            layout
 		>
-			<div className="flex flex-row justify-between px-4 cursor-pointer" onClick={() => setExpanded(!expanded)}>
+			<motion.div className="flex flex-row justify-between px-4 cursor-pointer"
+                        onClick={() => setExpanded(!expanded)}
+                        layout="position"
+            >
 				<div className="flex flex-row gap-2">
 					<AddLocationAltIcon />
 					<p className="font-medium">Stops</p>
 				</div>
 				{expanded ? <ExpandLessIcon /> : <ExpandMoreIcon />}
-			</div>
-			{expanded && (
-				<div className="flex flex-col">
-					<div className="flex flex-col gap-2">
-						{selectedRoute!.stops.map((stop, index) => (
-							<div key={index} className="flex flex-row gap-2 items-center px-4">
-								{stop.level ? <div className="w-1.5"></div> : <></>}
-								<PlaceIcon />
-								<p className="w-full">{stop.name}</p>
-								<button onClick={() => removeStop(index)}>
-									<ClearIcon />
-								</button>
-							</div>
-						))}
-					</div>
-					{selectedRoute!.stops.length > 0 && <hr className="mt-4 mb-2" />}
-					<div className="flex flex-row gap-2 pl-2 pr-2">
-						<IconButton color="inherit" disableRipple>
-							<SignpostIcon />
-						</IconButton>
-						<InputBase
-							placeholder="Enter a stop point"
-							value={newStop.name}
-							onChange={(event) => {
-								setNewStop({
-									...newStop,
-									name: event.target.value,
-								});
-							}}
-							sx={{
-								width: '100%',
-								fontSize: '1rem',
-								[`& .${inputBaseClasses.input}`]: {
-									paddingBottom: 0.4,
-								},
-							}}
-						/>
-						<IconButton color="inherit" onClick={addStop} disableRipple>
-							<AddIcon />
-						</IconButton>
-					</div>
-					<div className="flex flex-row gap-2 pl-2">
-						<label>
-							<Checkbox
-								checked={!!newStop.level}
-								onChange={(event) =>
-									setNewStop({
-										...newStop,
-										level: event.target.checked ? 1 : 0,
-									})
-								}
-								disableRipple
-							/>
-							<span>Secondary</span>
-						</label>
-					</div>
-				</div>
-			)}
-		</div>
+			</motion.div>
+            {expanded && (
+                <motion.div className="flex flex-col"
+                            layout="position"
+                            initial={{ y: -10, opacity: 0 }}
+                            animate={{ y: 0, opacity: 1 }}
+                            transition={{ delay: 0.05, duration: 0.5 }}>
+                    <div className="flex flex-col gap-2">
+                        {selectedRoute!.stops.map((stop, index) => (
+                            <div key={index} className="flex flex-row gap-2 items-center px-4">
+                                {stop.level ? <div className="w-1.5"></div> : <></>}
+                                <PlaceIcon />
+                                <p className="w-full">{stop.name}</p>
+                                <button onClick={() => removeStop(index)}>
+                                    <ClearIcon />
+                                </button>
+                            </div>
+                        ))}
+                    </div>
+                    {selectedRoute!.stops.length > 0 && <hr className="mt-4 mb-2" />}
+                    <div className="flex flex-row gap-2 pl-2 pr-2">
+                        <IconButton color="inherit" disableRipple>
+                            <SignpostIcon />
+                        </IconButton>
+                        <InputBase
+                            placeholder="Enter a stop point"
+                            value={newStop.name}
+                            onChange={(event) => {
+                                setNewStop({
+                                    ...newStop,
+                                    name: event.target.value,
+                                });
+                            }}
+                            sx={{
+                                width: '100%',
+                                fontSize: '1rem',
+                                [`& .${inputBaseClasses.input}`]: {
+                                    paddingBottom: 0.4,
+                                },
+                            }}
+                        />
+                        <IconButton color="inherit" onClick={addStop} disableRipple>
+                            <AddIcon />
+                        </IconButton>
+                    </div>
+                    <div className="flex flex-row gap-2 pl-2">
+                        <label>
+                            <Checkbox
+                                checked={!!newStop.level}
+                                onChange={(event) =>
+                                    setNewStop({
+                                        ...newStop,
+                                        level: event.target.checked ? 1 : 0,
+                                    })
+                                }
+                                disableRipple
+                            />
+                            <span>Secondary</span>
+                        </label>
+                    </div>
+                </motion.div>
+            )}
+		</motion.div>
 	);
 };
 
@@ -269,10 +280,11 @@ const DestinationInput = () => {
 	const { selectedRoute, setSelectedRoute } = useContext(RouteSelectionContext)!;
 
 	return (
-		<div
+		<motion.div
 			className={`flex flex-row gap-2.5 items-center
             size-full px-4 py-1.5
             bg-white rounded-4xl control-shadow`}
+            layout
 		>
 			<InputBase
 				placeholder="Choose a destination"
@@ -295,7 +307,7 @@ const DestinationInput = () => {
 					},
 				}}
 			/>
-		</div>
+		</motion.div>
 	);
 };
 
@@ -303,7 +315,7 @@ const DescriptionTextarea = () => {
 	const { selectedRoute, setSelectedRoute } = useContext(RouteSelectionContext)!;
 
 	return (
-		<textarea
+		<motion.textarea
 			cols={40}
 			rows={5}
 			placeholder="Enter a description"
@@ -312,6 +324,7 @@ const DescriptionTextarea = () => {
 				setSelectedRoute({ ...selectedRoute!, description: event.target.value });
 			}}
 			className="h-[80px] min-h-[60px] p-3 mb-10 placeholder:text-gray-400 rounded-3xl control-shadow"
-		></textarea>
+            layout
+		></motion.textarea>
 	);
 };

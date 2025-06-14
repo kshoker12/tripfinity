@@ -4,6 +4,7 @@ import { selectPinnedLocations, selectPlannedRoutes } from '~/store/selectors/ma
 import type { MapRoute, PinnedLocation } from '~/types/mapTypes';
 import { RouteCard } from '~/components/modals/map/RouteCard';
 import { LocationCard } from '~/components/modals/map/LocationCard';
+import { motion } from 'motion/react';
 
 type Props = {};
 
@@ -12,28 +13,28 @@ export default function OverviewView(props: Props) {
 	const pinnedLocations = useAppSelector(selectPinnedLocations);
 
 	return (
-		<div className="flex flex-col">
-			<div className="flex flex-col">
-				<div
-					className={`pt-10 pb-5 sticky inset-x-0 top-0 px-10 
+        <motion.div className="flex flex-col" exit={{ opacity: 0 }} layoutId="overviewView">
+            <div className="flex flex-col">
+                <div
+                    className={`pt-10 pb-5 sticky inset-x-0 top-0 px-10 z-30
                     bg-[linear-gradient(180deg,rgba(255,255,255,1)_0%,rgba(255,255,255,1)_90%,rgba(255,255,255,0)_100%)]`}
-				>
-					<p className="font-bold text-2xl">Planned Routes</p>
-				</div>
-				<PlannedRoutesCards routes={plannedRoutes} />
-			</div>
+                >
+                    <p className="font-bold text-2xl">Planned Routes</p>
+                </div>
+                <PlannedRoutesCards routes={plannedRoutes} />
+            </div>
 
-			<div className="flex flex-col">
-				<div
-					className={`pt-10 pb-5 sticky inset-x-0 top-0 px-10 
+            <div className="flex flex-col">
+                <div
+                    className={`pt-10 pb-5 sticky inset-x-0 top-0 px-10 z-30
                     bg-[linear-gradient(180deg,rgba(255,255,255,1)_0%,rgba(255,255,255,1)_90%,rgba(255,255,255,0)_100%)]`}
-				>
-					<p className="font-bold text-2xl">Pinned Locations</p>
-				</div>
-				<PinnedLocationCards locations={pinnedLocations} />
-				<div className="h-14"></div>
-			</div>
-		</div>
+                >
+                    <p className="font-bold text-2xl">Pinned Locations</p>
+                </div>
+                <PinnedLocationCards locations={pinnedLocations} />
+                <div className="h-14"></div>
+            </div>
+        </motion.div>
 	);
 }
 
