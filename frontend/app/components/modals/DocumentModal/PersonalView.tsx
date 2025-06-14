@@ -18,7 +18,7 @@ function Personal() {
 
 			{/** Documents **/}
 			<div className="w-full sm:w-1/2 md:w-2/3 lg:w-5/6 h-fit">
-				<Documents />
+				<Documents view={ViewType.personal} />
 			</div>
 		</>
 	);

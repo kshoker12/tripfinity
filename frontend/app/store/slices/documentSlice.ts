@@ -1,6 +1,6 @@
 import { createSlice } from '@reduxjs/toolkit';
 import type { PayloadAction } from '@reduxjs/toolkit';
-import type { DocumentState, VaultDocument } from '~/types/documentTypes';
+import type {Code, DocumentState, VaultDocument} from '~/types/documentTypes';
 
 /** @description Document variables along with the reducer functions to modify them */
 /** TODO: @Dylan */
@@ -8,9 +8,9 @@ import type { DocumentState, VaultDocument } from '~/types/documentTypes';
 // Initial State
 const initialState: DocumentState = {
 	sharedDocuments: [],
-	sharedCodes: [{ id: '1', value: 'TEST1' }],
+	sharedCodes: [{id:"1", value:"TEST1", name:"airBnB"}],
 	personalDocuments: [],
-	personalCodes: [{ id: '2', value: 'TEST1' }],
+	personalCodes: [{id:"2", value:"TEST1", name:"hello"}],
 };
 
 // Document slice
@@ -60,10 +60,32 @@ const documentSlice = createSlice({
 		removePersonalDocument(state, action: PayloadAction<string>) {
 			state.sharedDocuments = state.sharedDocuments.filter((doc) => doc.id !== action.payload);
 		},
+		/**
+		 * Add a personal Code
+		 * @param state
+		 * @param action
+		 */
+		addPersonalCode(state, action: PayloadAction<Code>) {
+			state.personalCodes.push(action.payload);
+		},
+		removePersonalCode(state, action: PayloadAction<string>) {
+			state.personalCodes = state.personalCodes.filter((code) => code.id !== action.payload);
+		},
+		/**
+		 * Add a shared Code
+		 * @param state
+		 * @param action
+		 */
+		addSharedCode(state, action: PayloadAction<Code>) {
+			state.sharedCodes.push(action.payload);
+		},
+		removeSharedCode(state, action: PayloadAction<string>) {
+			state.sharedCodes = state.sharedCodes.filter((code) => code.id !== action.payload);
+		}
 	},
 });
 
 // 4) Export actions and reducer
-export const {} = documentSlice.actions;
+export const {addPersonalCode, addSharedCode, addPersonalDocument, addSharedDocument} = documentSlice.actions;
 
 export default documentSlice.reducer;
