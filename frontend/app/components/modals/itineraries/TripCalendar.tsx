@@ -61,7 +61,7 @@ export default function TripCalendar() {
 						return (
 							<button
 								key={index}
-								onClick={() => setCurrentDay(index)}
+								onClick={() => dispatch(setCurrentDay(index))}
 								className={`
                 flex-shrink-0 w-10 h-10 rounded-full flex items-center justify-center text-sm
                 transition-all duration-200 ease-in-out
