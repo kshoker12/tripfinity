@@ -152,24 +152,25 @@ export default function Balance() {
 										<div className="px-4 py-2 rounded-2xl control-shadow">
 											You owe {getUsersNameFromId(o.userId)} ${o.amount.toFixed(2)}
 										</div>
-								))}
-						</div>
-						<div className='flex gap-5'>
-							<div className="w-fit px-5 py-3 rounded-2xl control-shadow border border-slate-200 bg-white flex gap-6 items-center">
-								<div>
-									<span className="font-semibold">Owed to you: </span>
-									<span className="text-green-600">${totalOwedToYou.toFixed(2)}</span>
-								</div>
-							</div>
-							<div className="w-fit px-5 py-3 rounded-2xl control-shadow border border-slate-200 bg-white flex gap-6 items-center">
-								<div>
-									<span className="font-semibold">You owe: </span>
-									<span className="text-red-600">${totalYouOwe.toFixed(2)}</span>
-								</div>
+									</div>
+							  ))}
+					</div>
+					<div className="flex gap-5">
+						<div className="w-fit px-5 py-3 rounded-2xl control-shadow border border-slate-200 bg-white flex gap-6 items-center">
+							<div>
+								<span className="font-semibold">Owed to you: </span>
+								<span className="text-green-600">${totalOwedToYou.toFixed(2)}</span>
 							</div>
 						</div>
-					</>	
-			}
+						<div className="w-fit px-5 py-3 rounded-2xl control-shadow border border-slate-200 bg-white flex gap-6 items-center">
+							<div>
+								<span className="font-semibold">You owe: </span>
+								<span className="text-red-600">${totalYouOwe.toFixed(2)}</span>
+							</div>
+						</div>
+					</div>
+				</>
+			)}
 		</div>
 	);
 }
