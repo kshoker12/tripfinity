@@ -17,7 +17,6 @@ export default function AddActivity() {
 	const currentDay = useAppSelector(selectCurrentDay);
 	const [type, setType] = useState(ActivityType.accommodation);
 	const [title, setTitle] = useState('');
-	const [date, setDate] = useState('');
 	const [time, setTime] = useState('');
 	const [notes, setNotes] = useState('');
 
@@ -25,7 +24,6 @@ export default function AddActivity() {
 		if (mode === ItineraryMode.ADD) {
 			setTitle('');
 			setType(ActivityType.accommodation);
-			setDate('');
 			setTime('');
 			setNotes('');
 		}
@@ -67,13 +65,7 @@ export default function AddActivity() {
 						className="w-full px-4 py-2 text-sm focus:outline-none rounded-lg border border-gray-200 focus:border-[#5a8f7b] focus:ring-2 focus:ring-[#c3e2c2] transition-colors"
 					/>
 				</div>
-				<div className="grid grid-cols-2 gap-4">
-					<div className="space-y-2">
-						<label htmlFor="date" className="block text-sm font-medium text-gray-700">
-							Date
-						</label>
-						<input value={date} onChange={(e) => setDate(e.target.value)} type="date" id="date" className="w-full px-4 py-2 text-sm rounded-lg border border-gray-200 focus:border-[#5a8f7b] focus:ring-2 focus:ring-[#c3e2c2] transition-colors" />
-					</div>
+				<div className="gap-4">
 					<div className="space-y-2">
 						<label htmlFor="time" className="block text-sm font-medium text-gray-700">
 							Time
@@ -102,12 +94,11 @@ export default function AddActivity() {
 								title,
 								time,
 								type,
-								date,
 								notes,
 							};
 							dispatch(addActivity({ dayIndex: currentDay, activity }));
 						}}
-						disabled={[title.length, date.length, time.length].includes(0)}
+						disabled={[title.length, time.length].includes(0)}
 						className="w-full bg-[#5a8f7b] hover:bg-[#4a7b69] disabled:bg-light-sage text-white py-3 px-4 rounded-full transition-colors duration-200"
 					>
 						Add Activity

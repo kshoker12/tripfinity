@@ -7,9 +7,10 @@ import Itineraries from '~/components/widgets/Itineraries';
 import Map from '~/components/widgets/Map';
 import DashboardModal from '~/components/DashboardModal';
 import { useAppDispatch, useAppSelector } from '~/store/hooks';
-import { selectActiveUser, selectUsers } from '~/store/selectors/appSelectors';
+import { selectActiveUser, selectTrip, selectUsers } from '~/store/selectors/appSelectors';
 import { setActiveUser } from '~/store/slices/appSlice';
 import TextAvatar from '~/components/TextAvatar';
+import TripModal from '~/components/modals/TripModal';
 
 export default function Dashboard() {
 	const users = useAppSelector(selectUsers);
@@ -21,12 +22,13 @@ export default function Dashboard() {
 	const [showBudget, setShowBudget] = useState(true);
 	const [showDocument, setShowDocument] = useState(true);
 	const [showGallery, setShowGallery] = useState(true);
+	const trip = useAppSelector(selectTrip);
 
 	return (
 		<div className="flex-col-center gap-5 p-5 h-full">
 			<div className="w-full control-shadow rounded-3xl p-4">
 				<div className="flex justify-between items-start">
-					<span className="font-bold text-xl">2025 Summer Trip</span>
+					<span className="font-bold text-xl">{`${trip !== null ? trip.name + ' Trip' : '2025 Summer Trip'}`}</span>
 					<div className="flex-row-center space-x-4">
 						{users.map((user) => (
 							<button className="text-center flex-col-center" onClick={() => dispatch(setActiveUser(user.id))}>
@@ -35,19 +37,22 @@ export default function Dashboard() {
 						))}
 					</div>
 				</div>
-				<div className="flex flex-row justify-start items-center space-x-2">
-					{[
-						{ widget: 'Chat', show: showChat, setShow: setShowChat },
-						{ widget: 'Itineraries', show: showItineraries, setShow: setShowItineraries },
-						{ widget: 'Map', show: showMap, setShow: setShowMap },
-						{ widget: 'Budget', show: showBudget, setShow: setShowBudget },
-						{ widget: 'Document', show: showDocument, setShow: setShowDocument },
-						{ widget: 'Gallery', show: showGallery, setShow: setShowGallery },
-					].map(({ widget, show, setShow }) => (
-						<button onClick={() => setShow(!show)} className={`${show ? 'bg-[#0070bb] text-gray-100' : 'text-gray-600 bg-none'} flex-row-center border px-4 py-1  rounded-full text-center`} key={widget}>
-							<span>{widget}</span>
-						</button>
-					))}
+				<div className="flex flex-row justify-between mt-2 items-end">
+					<div className="flex flex-row justify-start items-center space-x-2">
+						{[
+							{ widget: 'Chat', show: showChat, setShow: setShowChat },
+							{ widget: 'Itineraries', show: showItineraries, setShow: setShowItineraries },
+							{ widget: 'Map', show: showMap, setShow: setShowMap },
+							{ widget: 'Budget', show: showBudget, setShow: setShowBudget },
+							{ widget: 'Document', show: showDocument, setShow: setShowDocument },
+							{ widget: 'Gallery', show: showGallery, setShow: setShowGallery },
+						].map(({ widget, show, setShow }) => (
+							<button onClick={() => setShow(!show)} className={`${show ? 'bg-[#0070bb] text-gray-100' : 'text-gray-600 bg-none'} flex-row-center border px-4 py-1  rounded-full text-center`} key={widget}>
+								<span>{widget}</span>
+							</button>
+						))}
+					</div>
+					<TripModal />
 				</div>
 			</div>
 			<div className="grid grid-cols-12 grid-rows-12 gap-4 size-full max-h-[80vh] pb-4">

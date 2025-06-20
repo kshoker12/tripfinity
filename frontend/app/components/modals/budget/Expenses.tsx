@@ -27,17 +27,17 @@ export default function Expenses() {
 		<div className="grow flex flex-col gap-7 px-10 py-7 rounded-3xl panel-shadow text-xl whitespace-nowrap">
 			<div className="flex flex-col gap-5">
 				{groupPurchase.map((purchase) => (
-						<div className="flex flex-row rounded-4xl control-shadow">
-							<div className="flex flex-col w-1/3 items-center justify-center text-lg overflow-hidden">
-								<p>{purchase.date}</p>
-							</div>
-							<div className="flex flex-col gap-1 w-full px-6 pt-4 pb-5 bg-light-sage/60 rounded-r-4xl">
-								<p>
-									{purchase.purchaserId} paid ${purchase.cost} for {purchase.description}
-								</p>
-							</div>
+					<div className="flex flex-row rounded-4xl control-shadow">
+						<div className="flex flex-col w-1/3 items-center justify-center text-lg overflow-hidden">
+							<p>{purchase.date}</p>
 						</div>
-					))}
+						<div className="flex flex-col gap-1 w-full px-6 pt-4 pb-5 bg-light-sage/60 rounded-r-4xl">
+							<p>
+								{purchase.purchaserId} paid ${purchase.cost} for {purchase.description}
+							</p>
+						</div>
+					</div>
+				))}
 			</div>
 		</div>
 	);

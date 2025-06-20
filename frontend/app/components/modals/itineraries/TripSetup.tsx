@@ -1,14 +1,16 @@
 import React, { useEffect, useState } from 'react';
-import { useAppDispatch } from '~/store/hooks';
+import { useAppDispatch, useAppSelector } from '~/store/hooks';
+import { selectTrip } from '~/store/selectors/appSelectors';
 import { setTrip } from '~/store/slices/appSlice';
 import { initItineraryDays } from '~/store/slices/itinerariesSlice';
 
-export default function TripSetupModal() {
+export default function TripSetupModal({ setOpen }: { setOpen: (val: boolean) => void }) {
 	const dispatch = useAppDispatch();
 	const [name, setName] = useState('');
 	const [startDate, setStartDate] = useState('');
 	const [endDate, setEndDate] = useState('');
 	const [description, setDescription] = useState('');
+	const trip = useAppSelector(selectTrip);
 
 	useEffect(() => {}, []);
 
@@ -87,10 +89,11 @@ export default function TripSetupModal() {
 						};
 						dispatch(initItineraryDays(newTrip));
 						dispatch(setTrip(newTrip));
+						setOpen(false);
 					}}
 					className="w-full disabled:bg-light-sage bg-[#5a8f7b] hover:bg-[#4a7b69] text-white py-3 px-4 rounded-full transition-colors duration-200"
 				>
-					Create Trip
+					{trip !== null ? 'Edit Trip' : 'Create Trip'}
 				</button>
 			</div>
 		</div>

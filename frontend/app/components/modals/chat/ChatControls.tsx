@@ -34,9 +34,9 @@ export default function ChatControls() {
 	return (
 		<div className="flex w-full items-end bg-white bg-opacity-80 backdrop-blur-sm p-4 rounded-b-2xl control-shadow  space-x-3">
 			{/* paperclip */}
-			<button className="p-2 bg-gray-100 rounded-full control-shadow hover:bg-gray-200 transition">
+			{/* <button className="p-2 bg-gray-100 rounded-full control-shadow hover:bg-gray-200 transition">
 				<i className="fas fa-paperclip text-lg text-gray-600 -rotate-45" />
-			</button>
+			</button> */}
 
 			{/* message input */}
 			<div className="flex-1 flex flex-row items-end justify-center">

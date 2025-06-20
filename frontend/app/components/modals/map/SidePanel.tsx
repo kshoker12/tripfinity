@@ -5,10 +5,10 @@ import OverviewView from '~/components/modals/map/OverviewView';
 import { RoutePlanner } from '~/components/modals/map/RoutePlanner';
 import { type MapRoute, TravelMode } from '~/types/mapTypes';
 import { v4 as uuid } from 'uuid';
-import PrimaryTextButton from "~/components/PrimaryTextButton";
-import {useAppDispatch} from "~/store/hooks";
-import {addRoute} from "~/store/slices/mapSlice";
-import {AnimatePresence, motion} from "motion/react";
+import PrimaryTextButton from '~/components/PrimaryTextButton';
+import { useAppDispatch } from '~/store/hooks';
+import { addRoute } from '~/store/slices/mapSlice';
+import { AnimatePresence, motion } from 'motion/react';
 
 type Props = {};
 
@@ -43,73 +43,61 @@ export const RouteSelectionContext = createContext<{
 } | null>(null);
 
 export default function SidePanel(props: Props) {
-    const dispatch = useAppDispatch();
+	const dispatch = useAppDispatch();
 
 	const [searchBarInFocus, setSearchBarInFocus] = useState(false);
 	const [isPlanningRoute, setIsPlanningRoute] = useState(false);
 	const [selectedRoute, setSelectedRoute] = useState<MapRoute | null>(null);
 
-    function planARoute() {
-        setSelectedRoute(templateRoute);
-        setIsPlanningRoute(true);
-    }
+	function planARoute() {
+		setSelectedRoute(templateRoute);
+		setIsPlanningRoute(true);
+	}
 
-    function cancelRoutePlanning() {
-        setSelectedRoute(null);
-        setIsPlanningRoute(false);
-    }
+	function cancelRoutePlanning() {
+		setSelectedRoute(null);
+		setIsPlanningRoute(false);
+	}
 
-    function saveRoutePlanning() {
-        /* Validate and save draft route */
-        dispatch(addRoute(selectedRoute));
-        setSelectedRoute(null);
-        setIsPlanningRoute(false);
-    }
+	function saveRoutePlanning() {
+		/* Validate and save draft route */
+		dispatch(addRoute(selectedRoute));
+		setSelectedRoute(null);
+		setIsPlanningRoute(false);
+	}
 
 	return (
 		<motion.div
 			className={`absolute inset-y-6 left-6 w-2/5 min-w-[450px] z-0
 			    flex flex-col gap-6 justify-between`}
-            layout
+			layout
 		>
-            <AnimatePresence mode="popLayout">
-                {!isPlanningRoute && (
-                    <motion.div className="flex flex-row gap-5 justify-between z-20"
-                                initial={{ opacity: 0, y: -15 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                exit={{ opacity: 0, y: -15 }}
-                    >
-                        <SearchBar onFocusChange={setSearchBarInFocus} />
-                        <AnimatePresence mode="popLayout">
-                            {!searchBarInFocus && (
-                                <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-                                    <PrimaryTextButton text="Plan a Route" onClick={planARoute} />
-                                </motion.div>
-                            )}
-                        </AnimatePresence>
-                    </motion.div>
-                )}
-            </AnimatePresence>
-            <RouteSelectionContext.Provider value={{ selectedRoute, setSelectedRoute }}>
-                <motion.div className={'grow bg-white rounded-4xl control-shadow overflow-y-auto z-10'} layout>
-                    <AnimatePresence>
-                        {isPlanningRoute ? <RoutePlanner /> : <OverviewView />}
-                    </AnimatePresence>
-                </motion.div>
-            </RouteSelectionContext.Provider>
-            <AnimatePresence mode="popLayout">
-                {isPlanningRoute && (
-                    <motion.div
-                        initial={{ opacity: 0, y: 15 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: 15 }}>
-                        <PlanRouteActionBar
-                            onCancel={cancelRoutePlanning}
-                            onSave={saveRoutePlanning}
-                        />
-                    </motion.div>
-                )}
-            </AnimatePresence>
+			<AnimatePresence mode="popLayout">
+				{!isPlanningRoute && (
+					<motion.div className="flex flex-row gap-5 justify-between z-20" initial={{ opacity: 0, y: -15 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -15 }}>
+						<SearchBar onFocusChange={setSearchBarInFocus} />
+						<AnimatePresence mode="popLayout">
+							{!searchBarInFocus && (
+								<motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+									<PrimaryTextButton text="Plan a Route" onClick={planARoute} />
+								</motion.div>
+							)}
+						</AnimatePresence>
+					</motion.div>
+				)}
+			</AnimatePresence>
+			<RouteSelectionContext.Provider value={{ selectedRoute, setSelectedRoute }}>
+				<motion.div className={'grow bg-white rounded-4xl control-shadow overflow-y-auto z-10'} layout>
+					<AnimatePresence>{isPlanningRoute ? <RoutePlanner /> : <OverviewView />}</AnimatePresence>
+				</motion.div>
+			</RouteSelectionContext.Provider>
+			<AnimatePresence mode="popLayout">
+				{isPlanningRoute && (
+					<motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 15 }}>
+						<PlanRouteActionBar onCancel={cancelRoutePlanning} onSave={saveRoutePlanning} />
+					</motion.div>
+				)}
+			</AnimatePresence>
 		</motion.div>
 	);
 }
@@ -119,20 +107,17 @@ const SearchBar = ({ onFocusChange }: { onFocusChange: (focused: boolean) => voi
 		className={`flex flex-row gap-1 justify-between 
         size-full pl-6 pr-2 z-10
         bg-white rounded-full panel-shadow`}
-        style={{ borderRadius: "50px" }}
-        layout="size"
+		style={{ borderRadius: '50px' }}
+		layout="size"
 	>
-        <motion.div className="size-full content-center" layout="position">
-            <input type="search" placeholder="Search..." className="size-full text-lg focus:outline-none"
-                   onFocus={() => onFocusChange(true)}
-                   onBlur={() => onFocusChange(false)}
-            />
-        </motion.div>
-        <motion.div layout="position">
-            <IconButton onClick={() => {}} sx={{ color: 'gray' }} disableRipple>
-                <SearchIcon fontSize="large" />
-            </IconButton>
-        </motion.div>
+		<motion.div className="size-full content-center" layout="position">
+			<input type="search" placeholder="Search..." className="size-full text-lg focus:outline-none" onFocus={() => onFocusChange(true)} onBlur={() => onFocusChange(false)} />
+		</motion.div>
+		<motion.div layout="position">
+			<IconButton onClick={() => {}} sx={{ color: 'gray' }} disableRipple>
+				<SearchIcon fontSize="large" />
+			</IconButton>
+		</motion.div>
 	</motion.div>
 );
 

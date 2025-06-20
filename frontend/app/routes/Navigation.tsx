@@ -20,9 +20,9 @@ export default function Navigation() {
 						</div>
 						<div className="flex justify-center items-center space-x-10">
 							{[
-								{ name: 'Home', route: '/' },
-								{ name: 'Explore', route: '/explore' },
-								{ name: 'Dashboard', route: '/dashboard' },
+								// { name: 'Home', route: '/' },
+								// { name: 'Explore', route: '/explore' },
+								{ name: 'Dashboard', route: '/' },
 							].map(({ name, route }) => (
 								<NavLink to={`${route}`} key={name} className={`${location.pathname === route ? 'text-gray-800 font-semibold' : 'text-gray-500 font-medium'} text-lg hover:text-gray-800 ease-in-out duration-300`}>
 									<button className="">

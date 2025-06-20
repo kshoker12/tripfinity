@@ -27,6 +27,6 @@ export default function ItinerariesModal() {
 			</div>
 		</>
 	) : (
-		<TripSetup />
+		<div className="text-gray-600 flex-col-center size-full">Please choose Trip</div>
 	);
 }
