@@ -54,14 +54,9 @@ export default function History() {
 	const [owesYou, setOwesYou] = useState(true);
 
 	return (
-        <div className="grow flex flex-col gap-7 px-10 py-7 rounded-3xl panel-shadow text-xl">
-			{personalTransactions.length === 0 && 
-				<div className='flex justify-center items-center text-gray-600 py-4'>
-					No payments logged.
-				</div>}
-			{[...personalTransactions]
-				.reverse()
-				.map((pt: transaction) => (
+		<div className="grow flex flex-col gap-7 px-10 py-7 rounded-3xl panel-shadow text-xl">
+			{personalTransactions.length === 0 && <div className="flex justify-center items-center text-gray-600 py-4">No payments logged.</div>}
+			{[...personalTransactions].reverse().map((pt: transaction) => (
 				<div className="flex flex-row rounded-4xl control-shadow">
 					<div className="flex flex-col w-1/3 items-center justify-center text-lg overflow-hidden">
 						<p>{format(new Date(pt.date), 'MMMM d, yyyy')}</p>

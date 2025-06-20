@@ -13,7 +13,7 @@ interface PaymentLogEditorProps {
 	onClose: () => void;
 }
 
-function PaymentLogEditor({ onClose} : PaymentLogEditorProps) {
+function PaymentLogEditor({ onClose }: PaymentLogEditorProps) {
 	const activeUser = useAppSelector(selectActiveUser);
 
 	const dispatch = useAppDispatch();
@@ -45,7 +45,6 @@ function PaymentLogEditor({ onClose} : PaymentLogEditorProps) {
 	const [amount, setAmount] = useState<string>('');
 
 	const handleSubmit = () => {
-
 		const parsedAmount = parseFloat(amount);
 
 		const newTransaction = {
@@ -58,13 +57,7 @@ function PaymentLogEditor({ onClose} : PaymentLogEditorProps) {
 
 		dispatch(addTransaction([newTransaction]));
 		const updatedDebts = [...existingDebts];
-		const remainingDebts = updatedDebts.filter(
-			(d) =>
-				!(
-					(d.senderId === activeUser && d.receiverId === personPaid) ||
-					(d.senderId === personPaid && d.receiverId === activeUser)
-				)
-		);
+		const remainingDebts = updatedDebts.filter((d) => !((d.senderId === activeUser && d.receiverId === personPaid) || (d.senderId === personPaid && d.receiverId === activeUser)));
 
 		let net = 0;
 		for (const d of updatedDebts) {
@@ -78,10 +71,7 @@ function PaymentLogEditor({ onClose} : PaymentLogEditorProps) {
 		net += parsedAmount;
 
 		if (Math.abs(net) > 0.001) {
-			const newDebt =
-				net > 0
-					? { senderId: personPaid, receiverId: activeUser, amount: net }
-					: { senderId: activeUser, receiverId: personPaid, amount: -net };
+			const newDebt = net > 0 ? { senderId: personPaid, receiverId: activeUser, amount: net } : { senderId: activeUser, receiverId: personPaid, amount: -net };
 			remainingDebts.push(newDebt);
 		}
 

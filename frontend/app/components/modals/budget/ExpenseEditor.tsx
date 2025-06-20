@@ -31,8 +31,8 @@ function ExpenseEditor({ onClose }: ExpenseEditorProps) {
 			date: new Date().toISOString(),
 			description,
 			cost: parseFloat(amount),
-			splitType
-		}
+			splitType,
+		};
 		dispatch(addGroupPurchase(newGroupExpense));
 		setAmount('');
 		setDescription('');

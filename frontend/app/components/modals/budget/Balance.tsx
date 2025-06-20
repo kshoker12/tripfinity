@@ -6,7 +6,6 @@ import TextAvatar from '~/components/TextAvatar';
 import PaymentLogEditor from './PaymentLogEditor';
 import { setCalculatedPaymentsOwed } from '~/store/slices/budgetSlice';
 
-
 function calculateNetDebts(rawDebts: any, activeUser: number) {
 	const balances = new Map<number, number>();
 
@@ -97,60 +96,61 @@ export default function Balance() {
 	const [logPaymentForm, setLogPaymentForm] = useState(false);
 	const handleLogPayment = () => {
 		setLogPaymentForm(true);
-	}
+	};
 	const cancelLogPayment = () => {
 		setLogPaymentForm(false);
-	}
+	};
 
 	const [showOwesYou, setShowOwesYou] = useState(true);
 
 	return (
 		<div className="grow flex flex-col gap-7 px-10 py-7 rounded-3xl panel-shadow text-xl">
-			{logPaymentForm ?
-			<div className='flex justify-end'>
-				<div className="w-fit rounded-full border-sage border-[2px] control-shadow bg-sage text-white transition-all">
-					<button onClick={cancelLogPayment} className="px-3.5 py-1 font-medium">
-						<span className="whitespace-nowrap">Cancel</span>
-					</button>
+			{logPaymentForm ? (
+				<div className="flex justify-end">
+					<div className="w-fit rounded-full border-sage border-[2px] control-shadow bg-sage text-white transition-all">
+						<button onClick={cancelLogPayment} className="px-3.5 py-1 font-medium">
+							<span className="whitespace-nowrap">Cancel</span>
+						</button>
+					</div>
 				</div>
-			</div>
-			:
-			<div className='flex justify-end'>
-				<div className="w-fit rounded-full border-sage border-[2px] control-shadow bg-sage text-white transition-all">
-					<button onClick={handleLogPayment} className="px-3.5 py-1 font-medium">
-						<span className="whitespace-nowrap">Log Payment</span>
-					</button>
+			) : (
+				<div className="flex justify-end">
+					<div className="w-fit rounded-full border-sage border-[2px] control-shadow bg-sage text-white transition-all">
+						<button onClick={handleLogPayment} className="px-3.5 py-1 font-medium">
+							<span className="whitespace-nowrap">Log Payment</span>
+						</button>
+					</div>
 				</div>
-			</div>}
-			{logPaymentForm ?
-				<PaymentLogEditor onClose={() => setLogPaymentForm(false)}/> :
-					<>
-						<div className="flex flex-row gap-10 h-10">
-							<ButtonGroup
-								titles={{
-									'Owes You': true,
-									'You owe': false,
-								}}
-								selectedItems={showOwesYou}
-								setSelectedItems={(items) => setShowOwesYou(items[0])}
-							/>
-						</div>
-						<div className="grow flex flex-col gap-5">
-							{showOwesYou
-								? owesYouList.map((o) => (
-										<div className="flex flex-row gap-5 items-center">
-											<TextAvatar text={getInitialsFromId(o.userId)} color="lightcyan" additionalStyling="" />
-											<div className="px-4 py-2 rounded-2xl control-shadow">
-												{getUsersNameFromId(o.userId)} Owes you ${o.amount.toFixed(2)}
-											</div>
+			)}
+			{logPaymentForm ? (
+				<PaymentLogEditor onClose={() => setLogPaymentForm(false)} />
+			) : (
+				<>
+					<div className="flex flex-row gap-10 h-10">
+						<ButtonGroup
+							titles={{
+								'Owes You': true,
+								'You owe': false,
+							}}
+							selectedItems={showOwesYou}
+							setSelectedItems={(items) => setShowOwesYou(items[0])}
+						/>
+					</div>
+					<div className="grow flex flex-col gap-5">
+						{showOwesYou
+							? owesYouList.map((o) => (
+									<div className="flex flex-row gap-5 items-center">
+										<TextAvatar text={getInitialsFromId(o.userId)} color="lightcyan" additionalStyling="" />
+										<div className="px-4 py-2 rounded-2xl control-shadow">
+											{getUsersNameFromId(o.userId)} Owes you ${o.amount.toFixed(2)}
 										</div>
-								))
-								: youOwe.map((o) => (
-										<div className="flex flex-row gap-5 items-center">
-											<TextAvatar text={getInitialsFromId(o.userId)} color="lightcyan" additionalStyling="" />
-											<div className="px-4 py-2 rounded-2xl control-shadow">
-												You owe {getUsersNameFromId(o.userId)} ${o.amount.toFixed(2)}
-											</div>
+									</div>
+							  ))
+							: youOwe.map((o) => (
+									<div className="flex flex-row gap-5 items-center">
+										<TextAvatar text={getInitialsFromId(o.userId)} color="lightcyan" additionalStyling="" />
+										<div className="px-4 py-2 rounded-2xl control-shadow">
+											You owe {getUsersNameFromId(o.userId)} ${o.amount.toFixed(2)}
 										</div>
 								))}
 						</div>

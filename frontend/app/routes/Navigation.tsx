@@ -10,12 +10,19 @@ export default function Navigation() {
 		<div className="flex flex-col h-screen relative">
 			<header className="z-50 bg-white sticky top-0 left-0 right-0 control-shadow px-4">
 				<nav>
-					<div className="flex flex-row justify-between items-center px-4 py-6">
+					<div className="flex flex-row justify-between items-center px-4">
 						<div className="">
 							<NavLink to={'/'}>
-								<button className="">
-									<span className="text-[28px] font-bold text-gray-800">TripFinity</span>
-								</button>
+								<div className="flex flex-row items-start justify-center">
+									<button className="h-16 w-16 ">
+										{/* <span className="text-[28px] font-bold text-gray-800">TripFinity</span> */}
+										<img src={'/logo2.png'} alt="" className="size-full object-contain" />
+									</button>
+									<button className="h-20 w-20">
+										{/* <span className="text-[28px] font-bold text-gray-800">TripFinity</span> */}
+										<img src={'/logo.png'} alt="" className="size-full object-contain" />
+									</button>
+								</div>
 							</NavLink>
 						</div>
 						<div className="flex justify-center items-center space-x-10">

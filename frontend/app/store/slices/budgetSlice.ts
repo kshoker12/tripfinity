@@ -10,7 +10,7 @@ const initialState: BudgetState = {
 	// Define initial state here
 	calculatedPaymentsOwed: [],
 	groupPurchases: [],
-	transactions: []
+	transactions: [],
 };
 
 // Budget slice
@@ -37,12 +37,6 @@ const budgetSlice = createSlice({
 });
 
 // 4) Export actions and reducer
-export const {
-	setCalculatedPaymentsOwed,
-	setGroupPurchases,
-	setTransactions,
-	addTransaction,
-	addGroupPurchase,
-} = budgetSlice.actions;
+export const { setCalculatedPaymentsOwed, setGroupPurchases, setTransactions, addTransaction, addGroupPurchase } = budgetSlice.actions;
 
 export default budgetSlice.reducer;
