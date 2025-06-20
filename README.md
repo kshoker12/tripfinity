@@ -41,6 +41,48 @@ By the end of M1, TripFinity has a complete front-end foundation for its trip da
 
 ---
 
+### Milestone 2 (M2)
+**Focus:** State Management & Back-End Integration
+
+For Milestone 2, we shifted our focus to building out the logic behind the UI. We connected our widgets to Redux, created meaningful default data, and added actions to allow user interaction. This milestone laid the foundation for making TripFinity not just functional, but dynamic and state-driven.
+
+**Here’s what we added in M2:**
+
+1. **Redux Store & Sample Data**
+   - Created Redux slices for Chat, Gallery, Budget, Documents, and Itineraries
+   - Each slice was initialized with realistic placeholder data:
+     - Messages in Chat
+     - Photo entries in Gallery
+     - Expense items in Budget
+     - Document entries
+     - Trip plans in Itineraries
+
+2. **Connected Store to the UI**
+   - Each widget now reads from Redux state and updates dynamically
+     - Chat renders messages
+     - Gallery shows default image URLs
+     - Budget displays expenses and totals
+     - Document Drawer lists uploaded files
+     - Itineraries widget shows and submits form input
+
+3. **Actions & Reducers**
+   - Implemented at least 3 Redux actions per slice, including:
+     - `addMessage` / `deleteMessage`
+     - `addImage` / `removeImage`
+     - `addExpense` / `removeExpense`
+     - `addDocument` / `removeDocument`
+     - `addItinerary` / `removeItinerary`
+
+4. **New Widget: Itineraries**
+   - A new widget where users can plan their trip:
+     - Destination (ex. Tokyo, Japan)
+     - Start Date
+     - End Date
+     - Trip Description (optional)
+   - Form input is connected to Redux for real-time updates
+
+---
+
 ### Running the App
 
 To build and run the TripFinity front-end using Docker using the following commands:
