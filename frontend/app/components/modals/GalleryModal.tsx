@@ -103,7 +103,7 @@ export default function GalleryModal() {
 				<p className="text-center text-gray-500">No images yet.</p>
 			) : (
 				/* ——— Image Grid ——— */
-				<div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 max-h-[28rem] overflow-y-auto hide-scrollbar">
+				<div className="grid gap-4 overflow-y-auto hide-scrollbar grid-cols-[repeat(auto-fill,minmax(300px,1fr))]">
 					{images.map((img, idx) => {
 						const isSelected = selectedIds.includes(img.id);
 						return (
@@ -113,7 +113,7 @@ export default function GalleryModal() {
 								className={`relative group rounded-lg overflow-hidden transform transition-all
                   ${isSelected ? 'ring-4 ring-blue-500 shadow-inner' : 'shadow-lg hover:scale-105'}`}
 							>
-								<img src={img.url} alt={img.title} className="w-full h-32 object-cover" />
+								<img src={img.url} alt={img.title} className="w-full aspect-square object-cover rounded-lg transition-transform duration-200 transform hover:scale-105" />
 
 								<button
 									onClick={(e) => {
