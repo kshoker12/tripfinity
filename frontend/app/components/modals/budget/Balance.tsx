@@ -154,14 +154,19 @@ export default function Balance() {
 										</div>
 								))}
 						</div>
-						<div className="w-fit px-5 py-3 rounded-2xl control-shadow border border-slate-200 bg-white">
-							<span className="font-semibold">Balance:</span>{' '}
-							<span className={netBalance >= 0 ? 'text-green-600' : 'text-red-600'}>
-								{netBalance >= 0 ? '+' : '-'}${Math.abs(netBalance).toFixed(2)}
-							</span>{' '}
-							<span className="italic">
-								({netBalance >= 0 ? 'owed to you' : 'you owe the group'})
-							</span>
+						<div className='flex gap-5'>
+							<div className="w-fit px-5 py-3 rounded-2xl control-shadow border border-slate-200 bg-white flex gap-6 items-center">
+								<div>
+									<span className="font-semibold">Owed to you: </span>
+									<span className="text-green-600">${totalOwedToYou.toFixed(2)}</span>
+								</div>
+							</div>
+							<div className="w-fit px-5 py-3 rounded-2xl control-shadow border border-slate-200 bg-white flex gap-6 items-center">
+								<div>
+									<span className="font-semibold">You owe: </span>
+									<span className="text-red-600">${totalYouOwe.toFixed(2)}</span>
+								</div>
+							</div>
 						</div>
 					</>	
 			}
