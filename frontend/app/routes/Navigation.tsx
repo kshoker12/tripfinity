@@ -36,7 +36,7 @@ export default function Navigation() {
 								{/* <button className='text-lg text-gray-600 hover:opacity-black ease-in-out duration-200' >
 									<span>Login/Signup</span>
 								</button>	 */}
-								<AccountCircleIcon fontSize="inherit" />
+								{/* <AccountCircleIcon fontSize="inherit" /> */}
 							</div>
 						</NavLink>
 					</div>
