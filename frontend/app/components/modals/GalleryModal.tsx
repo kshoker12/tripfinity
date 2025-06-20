@@ -136,7 +136,7 @@ export default function GalleryModal() {
 			{/* ——— Lightbox (unchanged) ——— */}
 			{lightboxOpen && images.length > 0 && (
 				<div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-80" onClick={closeLightbox}>
-					<button
+					{/* <button
 						onClick={(e) => {
 							e.stopPropagation();
 							closeLightbox();
@@ -144,7 +144,7 @@ export default function GalleryModal() {
 						className="absolute top-4 right-4 text-white text-3xl"
 					>
 						✖
-					</button>
+					</button> */}
 
 					<button
 						onClick={(e) => {
