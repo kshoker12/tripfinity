@@ -4,7 +4,14 @@ import {useAppDispatch, useAppSelector} from "~/store/hooks";
 import {selectPersonalDocuments, selectSharedDocuments} from "~/store/selectors/documentSelectors";
 import type {VaultDocument} from "~/types/documentTypes";
 import AddDocumentDialog from "~/components/modals/DocumentModal/AddDocumentDialog";
-import {addPersonalDocument, addSharedDocument} from "~/store/slices/documentSlice";
+import {
+	addPersonalDocument,
+	addSharedDocument,
+	removePersonalDocument,
+	removeSharedDocument
+} from "~/store/slices/documentSlice";
+import {selectActiveUser} from "~/store/selectors/appSelectors";
+import DocumentLightbox from "~/components/modals/DocumentModal/DocumentLightbox";
 
 interface DocumentsViewProps {
 	view: ViewType;
@@ -14,16 +21,21 @@ function Documents({view}: DocumentsViewProps) {
 	const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
 	const dispatch = useAppDispatch();
 
+	const activeUser = useAppSelector(selectActiveUser);
+
 	const handleSaveDocument = (document: VaultDocument) => {
 		// Document already has all required properties from the dialog
 		if (view) {
-			dispatch(addPersonalDocument(document));
+			dispatch(addPersonalDocument({
+				userID: activeUser,
+				document: document
+			}));
 		} else {
 			dispatch(addSharedDocument(document));
 		}
 	};
 
-	const documents = view ? useAppSelector(selectPersonalDocuments) : useAppSelector(selectSharedDocuments);
+	const documents = (view) ? useAppSelector(selectPersonalDocuments) : useAppSelector(selectSharedDocuments);
 
 	return (
 		<>
@@ -32,10 +44,10 @@ function Documents({view}: DocumentsViewProps) {
 				{/** TODO: Change document size dynamically */}
 				{documents.map((document) => (
 					<Document
+						view={view}
 						document={document}
 					/>
 				))}
-
 
 				{/*Add new document button*/}
 				<button
@@ -58,12 +70,14 @@ function Documents({view}: DocumentsViewProps) {
 }
 
 interface DocumentProps {
+	view: ViewType;
 	document: VaultDocument;
 }
 
-function Document({ document }: DocumentProps) {
+function Document({ view, document }: DocumentProps) {
 	// TODO render preview for PDF's
 	const [aspectRatio, setAspectRatio] = useState(document.aspectRatio || 1);
+	const [isLightboxOpen, setIsLightboxOpen] = useState(false);
 	const containerRef = useRef<HTMLDivElement>(null);
 
 	useEffect(() => {
@@ -118,32 +132,90 @@ function Document({ document }: DocumentProps) {
 		);
 	};
 
-
 	return (
-		<div
-			ref={containerRef}
-			className="flex flex-col bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-xl transition-shadow"
-			style={{
-				width: `${width}px`,
-				height: `${height + 40}px`, // Add 40px for the name container
-			}}
-		>
+		<>
 			<div
-				className="flex-1 overflow-hidden"
+				ref={containerRef}
+				className="relative group flex flex-col bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-xl transition-shadow cursor-pointer"
 				style={{
-					height: `${height}px`
+					width: `${width}px`,
+					height: `${height + 40}px`, // Add 40px for the name container
 				}}
+				onClick={() => setIsLightboxOpen(true)}
 			>
-				{renderPreview()}
+				<DeleteButton docID={document.id} view={view}/>
+				<div
+					className="flex-1 overflow-hidden"
+					style={{
+						height: `${height}px`
+					}}
+				>
+					{renderPreview()}
+				</div>
+
+				<div className="px-3 py-2 bg-gray-800">
+					<p className="text-sm text-white truncate" title={document.name}>
+						{document.name}
+					</p>
+				</div>
 			</div>
 
-			<div className="px-3 py-2 bg-gray-800">
-				<p className="text-sm text-white truncate" title={document.name}>
-					{document.name}
-				</p>
-			</div>
-		</div>
+			{isLightboxOpen && (
+				<DocumentLightbox
+					document={document}
+					onClose={() => setIsLightboxOpen(false)}
+				/>
+			)}
+		</>
 	);
+}
+
+interface DeleteButtonProps {
+	view: ViewType;
+	docID: string;
+}
+
+function DeleteButton({view, docID}: DeleteButtonProps) {
+	const dispatch = useAppDispatch();
+	const activeUser = useAppSelector(selectActiveUser);
+
+	const handleDelete = (e: React.MouseEvent<HTMLButtonElement, MouseEvent>) => {
+		e.stopPropagation(); // Prevent lightbox from opening
+
+		if (view) {
+			dispatch(removePersonalDocument({
+				userID: activeUser,
+				docID: docID
+			}));
+		} else {
+			dispatch(removeSharedDocument(docID));
+		}
+	};
+
+	return <>
+		<button
+			onClick={handleDelete}
+			className="absolute top-2 right-2 w-6 h-6 rounded-full bg-white opacity-0
+								 group-hover:opacity-100 transition-opacity duration-200 ease-in-out
+								 flex items-center justify-center shadow-md hover:bg-gray-100"
+		>
+			<svg
+				xmlns="http://www.w3.org/2000/svg"
+				width="14"
+				height="14"
+				viewBox="0 0 24 24"
+				fill="none"
+				stroke="red"
+				strokeWidth="2"
+				strokeLinecap="round"
+				strokeLinejoin="round"
+			>
+				<line x1="18" y1="6" x2="6" y2="18"></line>
+				<line x1="6" y1="6" x2="18" y2="18"></line>
+			</svg>
+		</button>
+		</>
+
 }
 
 export default Documents;

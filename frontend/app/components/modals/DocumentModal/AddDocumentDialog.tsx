@@ -81,7 +81,8 @@ function AddDocumentDialog({ open, onClose, onSave }: AddDocumentDialogProps) {
                             ) : (
                                 <div className="text-gray-400 text-center">
                                     <p>No file selected</p>
-                                    <p className="text-sm">Supported formats: PDF, PNG, JPG, JPEG</p>
+                                    <p className="text-sm">Supported formats: PNG, JPG, JPEG</p>
+                                    {/**TODO support pdf, word and other common types*/}
                                 </div>
                             )}
                         </div>
@@ -93,7 +94,7 @@ function AddDocumentDialog({ open, onClose, onSave }: AddDocumentDialogProps) {
                             type="file"
                             ref={fileInputRef}
                             onChange={handleFileSelect}
-                            accept=".pdf,.png,.jpg,.jpeg"
+                            accept=".png,.jpg,.jpeg"
                             className="hidden"
                         />
                         <Button

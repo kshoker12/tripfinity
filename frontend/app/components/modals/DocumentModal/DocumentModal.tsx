@@ -3,8 +3,8 @@ import Personal from '~/components/modals/DocumentModal/PersonalView';
 import Shared from '~/components/modals/DocumentModal/SharedView';
 
 export enum ViewType {
-	personal,
 	shared,
+	personal,
 }
 
 export default function DocumentModal() {
