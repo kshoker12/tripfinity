@@ -1,20 +1,23 @@
 import { useState } from 'react';
 import { Box, Button, InputAdornment, InputBase, inputBaseClasses, TextField } from '@mui/material';
 import users from '../../../data/user2.json';
-import { useAppSelector } from '~/store/hooks';
-import { selectActiveUser } from '~/store/selectors/appSelectors';
+import { useAppDispatch, useAppSelector } from '~/store/hooks';
+import { selectActiveUser, selectCalculatedPaymentsOwed } from '~/store/selectors/appSelectors';
 import type { User } from '~/types/appTypes';
 import ButtonGroup from '~/components/ButtonGroup';
 import AttachMoneyIcon from '@mui/icons-material/AttachMoney';
 import PrimaryTextButton from '~/components/PrimaryTextButton';
+import { addTransaction, setCalculatedPaymentsOwed } from '~/store/slices/budgetSlice';
 
-// const examplePeopleOweYou = [
-//     { name: 'Lionel Messi', firstName: 'Lionel', lastName: 'Messi' },
-//     { name: 'JT Miller', firstName: 'JT', lastName: 'Miller' },
-// ];
+interface PaymentLogEditorProps {
+	onClose: () => void;
+}
 
-function PaymentLogEditor() {
+function PaymentLogEditor({ onClose} : PaymentLogEditorProps) {
 	const activeUser = useAppSelector(selectActiveUser);
+
+	const dispatch = useAppDispatch();
+	const existingDebts = useAppSelector(selectCalculatedPaymentsOwed);
 
 	const othersInGroup: User[] = [];
 
@@ -37,15 +40,56 @@ function PaymentLogEditor() {
 		Other: 'other',
 	};
 
-	const [personPaid, setPersonPaid] = useState(othersInGroup[0].id);
-	const [paymentMethod, setPaymentMethod] = useState(methodsOfPayment['Venmo']);
+	const [personPaid, setPersonPaid] = useState(0);
+	const [paymentMethod, setPaymentMethod] = useState('');
 	const [amount, setAmount] = useState<string>('');
 
 	const handleSubmit = () => {
-		console.log(personPaid, paymentMethod, amount);
+
+		const parsedAmount = parseFloat(amount);
+
+		const newTransaction = {
+			senderId: activeUser,
+			receiverId: personPaid,
+			amount: parsedAmount,
+			method: paymentMethod,
+			date: new Date().toISOString(),
+		};
+
+		dispatch(addTransaction([newTransaction]));
+		const updatedDebts = [...existingDebts];
+		const remainingDebts = updatedDebts.filter(
+			(d) =>
+				!(
+					(d.senderId === activeUser && d.receiverId === personPaid) ||
+					(d.senderId === personPaid && d.receiverId === activeUser)
+				)
+		);
+
+		let net = 0;
+		for (const d of updatedDebts) {
+			if (d.senderId === activeUser && d.receiverId === personPaid) {
+				net -= d.amount;
+			} else if (d.senderId === personPaid && d.receiverId === activeUser) {
+				net += d.amount;
+			}
+		}
+
+		net += parsedAmount;
+
+		if (Math.abs(net) > 0.001) {
+			const newDebt =
+				net > 0
+					? { senderId: personPaid, receiverId: activeUser, amount: net }
+					: { senderId: activeUser, receiverId: personPaid, amount: -net };
+			remainingDebts.push(newDebt);
+		}
+
+		dispatch(setCalculatedPaymentsOwed(remainingDebts));
 		setPersonPaid(0);
 		setPaymentMethod('');
 		setAmount('');
+		onClose();
 	};
 
 	return (

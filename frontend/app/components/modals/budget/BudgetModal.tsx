@@ -37,9 +37,9 @@ export default function BudgetModal() {
 	const renderEditor = () => {
 		switch (selectedEditor) {
 			case BudgetEditor.LogPayment:
-				return <PaymentLogEditor />;
+				return <PaymentLogEditor onClose={()=>{}}/>;
 			case BudgetEditor.AddExpense:
-				return <ExpenseEditor />;
+				return <ExpenseEditor onClose={()=>{}}/>;
 		}
 	};
 

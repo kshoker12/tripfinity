@@ -3,29 +3,42 @@ import { useState } from 'react';
 import AttachMoneyIcon from '@mui/icons-material/AttachMoney';
 import ButtonGroup from '~/components/ButtonGroup';
 import PrimaryTextButton from '~/components/PrimaryTextButton';
-
-// const examplePeopleOweYou = [
-//     { name: 'Lionel Messi', firstName: 'Lionel', lastName: 'Messi' },
-//     { name: 'JT Miller', firstName: 'JT', lastName: 'Miller' },
-// ];
-
-// const examplePeopleYouOwe = [
-//     { name: 'John Lennon', firstName: 'John', lastName: 'Lennon' },
-//     { name: 'Elton John', firstName: 'Elton', lastName: 'John' },
-// ];
+import { addGroupPurchase } from '~/store/slices/budgetSlice';
+import { useAppDispatch, useAppSelector } from '~/store/hooks';
+import { selectActiveUser } from '~/store/selectors/appSelectors';
 
 enum SplitStrategy {
 	Even = 'even',
 	Custom = 'custom',
 }
 
-function ExpenseEditor() {
+interface ExpenseEditorProps {
+	onClose: () => void;
+}
+
+function ExpenseEditor({ onClose }: ExpenseEditorProps) {
 	const [amount, setAmount] = useState('');
-	const [splitType, setSplitType] = useState(SplitStrategy.Even);
+	const [splitType, setSplitType] = useState('');
 	const [description, setDescription] = useState('');
 
+	const activeUser = useAppSelector(selectActiveUser);
+
+	const dispatch = useAppDispatch();
+
 	const handleSubmit = () => {
-		console.log(splitType, amount);
+		const newGroupExpense = {
+			purchaserId: activeUser,
+			date: new Date().toISOString(),
+			description,
+			cost: parseFloat(amount),
+			splitType
+		}
+		dispatch(addGroupPurchase(newGroupExpense));
+		setAmount('');
+		setDescription('');
+		console.log('Dispatched: ', newGroupExpense);
+
+		onClose();
 	};
 
 	return (
@@ -54,7 +67,8 @@ function ExpenseEditor() {
 						}}
 					/>
 				</div>
-				<div className="flex flex-col gap-1.5">
+				{/* TODO: Implement even/custom splitting */}
+				{/* <div className="flex flex-col gap-1.5">
 					<p>How would you like to split the expense?</p>
 					<div className="flex flex-col gap-5 h-10">
 						<ButtonGroup
@@ -66,7 +80,7 @@ function ExpenseEditor() {
 							setSelectedItems={(items) => setSplitType(items[0])}
 						/>
 					</div>
-				</div>
+				</div> */}
 				<div className="flex flex-col gap-1.5">
 					<p>Add a description:</p>
 					<textarea cols={40} rows={5} placeholder="Enter a description" value={description} onChange={(event) => setDescription(event.target.value)} className="h-30 min-h-30 p-3 mb-10 placeholder:text-gray-400 rounded-3xl control-shadow"></textarea>
