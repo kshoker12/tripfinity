@@ -29,7 +29,7 @@ export function TagsWall({ taggable }: Props) {
 	return (
 		tags.length > 0 &&
 		taggable.tagIds.length > 0 && (
-			<div className="flex flex-row flex-wrap content-start gap-2 size-full">
+			<div className="flex flex-row flex-wrap content-start gap-2 size-full mb-1">
 				{taggable.tagIds.map((tagId) => (
 					<TagPill key={tagId} tag={tags.find((tag) => tag.id === tagId)!} />
 				))}

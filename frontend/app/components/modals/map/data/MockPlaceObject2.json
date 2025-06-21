@@ -1,0 +1,192 @@
+{
+    "id": "ChIJx0vWJMpyhlQRYD0_Out-qAo",
+    "formattedAddress": "2366 Main Mall, Vancouver, BC V6T 1Z4, Canada",
+    "location": {
+        "lat": 49.2612672,
+        "lng": -123.24893130000001
+    },
+    "viewport": {
+        "south": 49.2596064697085,
+        "west": -123.25060058029152,
+        "north": 49.2623044302915,
+        "east": -123.24790261970853
+    },
+    "displayName": "ICICS/CS Building (ICCS)",
+    "businessStatus": "OPERATIONAL",
+    "primaryTypeDisplayName": "University",
+    "accessibilityOptions": {
+        "hasWheelchairAccessibleEntrance": true,
+        "hasWheelchairAccessibleRestroom": null,
+        "hasWheelchairAccessibleSeating": null,
+        "hasWheelchairAccessibleParking": true
+    },
+    "googleMapsURI": "https://maps.google.com/?cid=768003285226306912&hl=en-US&source=apiv3",
+    "svgIconMaskURI": "https://maps.gstatic.com/mapfiles/place_api/icons/v2/school_pinlet.svg",
+    "photos": [
+        {
+            "uri": "https://places.googleapis.com/v1/places/ChIJx0vWJMpyhlQRYD0_Out-qAo/photos/AXQCQNTQW5QYRXQmVeXbCTUPHBbzPN3of8Q9knUIhh2YytqpszOtDXbXcgmc4u5Kr5cX02OCEr1S07f7n5sc6tiY0D7R5Dgf44n_jwBWqFKWBMYRZLBEz3s7dk9mGz51ifWoW_hXQj23s7BjXrLqSen6t1hNNSje-i3szKxdpLI1bmFYlQIMNf_DlvcTBXR3__h8qFlscWsW9y_DGV-MgyZsIY56iiTOI6453x4JDsEiJq1_md8Y6ejV6gc4FFIeCtqhuaa72iTKRfa5Agj6XGqzYV4jrmhbbuA0pRp4jEJfwtKn0dFsTJBs9FfSIySJUMxKRjj9l3w4HE_3Su0bvJN-yKlbheUgFhZUVZU1f1NQc7HrHGcSPvs58_BAIRJ3azxzP7IFfRX9samUhl6lAWIjYWhrTFUcZRxY1Gxh6hBkSYjprkk/media?maxWidthPx=4032&key=AIzaSyAltEuTTP6MOB69x3n234qknSAnakrnka0",
+            "authorAttributions": [
+                {
+                    "displayName": "Kevin T",
+                    "photoURI": "https://lh3.googleusercontent.com/a/ACg8ocLUtfpIewQLKruy-PJhxxMevjqM4B3ElHeaS9dFAGtbHY3_1Q=s100-p-k-no-mo",
+                    "uri": "https://maps.google.com/maps/contrib/114288042566495812069"
+                }
+            ],
+            "widthPx": 4032,
+            "heightPx": 2268
+        },
+        {
+            "uri": "https://places.googleapis.com/v1/places/ChIJx0vWJMpyhlQRYD0_Out-qAo/photos/AXQCQNRUfaYCbVVnA1xBbS1f25Np9C_8UAKkfbD59RzoOwIs_egy9OZ-igbzeJO2QVvNSh3ynTo4oTNLR5zMuFX0O5A8dZqrRlA849ulYk1nuiDbnxETmRj6P2SnTZ-MJm3zc88dK3ZZWaPaTSMxpeDXdqGUK811F_D6Ud6N-hCQQPwYdNdS3_mBDspQhp0jzY0uLZxu678Mzp1vqBggBLYbbe72SEDzddu1aKAE8LQt37oz6UVbfBZM17u-R71tA3zb4ieHflpb0qblgW6LEKnKn-DY0jqFJjwTXaCXiJUPg7bBkLRy8mxDDNF20gd8ZFCrkPdiNCMSZIIZffEJV8AY-Ml2N5x1Yi-UWo_k4IEX2ymZfVB-mSvrHFVhBqXFFbvobdTLShN0p3SbbG0yuS4PuO5E1WeqwUR51-M5VVHvH_JxECPg/media?maxWidthPx=3286&key=AIzaSyAltEuTTP6MOB69x3n234qknSAnakrnka0",
+            "authorAttributions": [
+                {
+                    "displayName": "Allen Duong",
+                    "photoURI": "https://lh3.googleusercontent.com/a/ACg8ocLwyUByYGv4TVrbQzFnaBF8YgmCJS5Z7D8dmrWePFEiMylfPg=s100-p-k-no-mo",
+                    "uri": "https://maps.google.com/maps/contrib/116093583392714943752"
+                }
+            ],
+            "widthPx": 3286,
+            "heightPx": 2432
+        },
+        {
+            "uri": "https://places.googleapis.com/v1/places/ChIJx0vWJMpyhlQRYD0_Out-qAo/photos/AXQCQNTvyMI5U-iAx1YwqhBtrDzmInEk6EytEw9ukEQ3VE_pTZ81uExzG5-JDpnoNTLZwta8sTjM8YchHQhH5PwIwJ7DwoFMBIC2nKyyma89oPK4bYdUCm9FzKG3huC2rIK2MeACy8N50Ijsah83Zd2LhQNYSpOKIQiWOBUigGxOyHWoA2xI1VEY1-F3QtJAZcL2HlKfFZNxEgs69uEGXVL84mh8DiYqYroLn3ZS7YyA763vNU3esw0Nj0dapwM_52QAgbAb7rXoVtOoM7u1sjXFQKb9qHcINVANNgFdAI6xE9-LR5AdP9DWX7stlydY1tnmxvMyIvPTvWs7m4cPskpMVcu3u64aJfwTY7e5pE9rMZeIhu2NQ6d_zRtnaEK0zlZIodVm1KPCwHiP75PFcrCjZJUIlZ3fvevxqPPcsmi5kLruRQ/media?maxWidthPx=4640&key=AIzaSyAltEuTTP6MOB69x3n234qknSAnakrnka0",
+            "authorAttributions": [
+                {
+                    "displayName": "Ofir Ovadia",
+                    "photoURI": "https://lh3.googleusercontent.com/a-/ALV-UjXAWHs3KH1xb90yW9TN1bnAdGbYOG85MhZ_Tp9QS2ce94N-J_CZ=s100-p-k-no-mo",
+                    "uri": "https://maps.google.com/maps/contrib/106390024721441667653"
+                }
+            ],
+            "widthPx": 4640,
+            "heightPx": 3480
+        },
+        {
+            "uri": "https://places.googleapis.com/v1/places/ChIJx0vWJMpyhlQRYD0_Out-qAo/photos/AXQCQNRmCHw9Ulk0bwk_AS3Kk6zYDdlC-QbSU-NncfGIj9DK_rdcrIRuXvDoh-ChNgJH5ch9bosu7pml7guQ6dpW65FuznX60oDXQXzSOzEvg-1-sgn2ew4bB9Utc4x1iJxuAQM6otvPHITIgMHrKM7_Qfa67PiEp9DjHKRMimrrg4t0e16lenv34KBgiHfzCvMt75UVm3tp4YRqc9W8MPUtM3QTGL7K6BCX6f-XIF5zLSgkUzIXZWLjLeRYZJ44mDWjV_C2uOUo_VVnXbRaIqd713noNtua9SeS120QJzCB1IMB5c_vz7g4TRYVyhksaMhYtvjoaZnSpHqDmjHKqvqRbww5efmNJkSOAwiTKgv1zRNqOLa43I0TnRn_Kq6WymYR4Uw7AmJsTFGdM9AUBwasKKR738vu7ICkF0UMse8Jo147jg/media?maxWidthPx=4032&key=AIzaSyAltEuTTP6MOB69x3n234qknSAnakrnka0",
+            "authorAttributions": [
+                {
+                    "displayName": "Fisher Xue",
+                    "photoURI": "https://lh3.googleusercontent.com/a-/ALV-UjXWptwR69sK46RO13BTWhOtOOVDy4Kdk4Q5CZj1ak6xUDWLA0YRtA=s100-p-k-no-mo",
+                    "uri": "https://maps.google.com/maps/contrib/109245245977477838886"
+                }
+            ],
+            "widthPx": 4032,
+            "heightPx": 3024
+        },
+        {
+            "uri": "https://places.googleapis.com/v1/places/ChIJx0vWJMpyhlQRYD0_Out-qAo/photos/AXQCQNQ76jlWvZxrWkYYq1a5mQKOnXJzW44SIBucgpknHkk9FuPZGEAFMltnMLCXq-hgowmxB27BZYDSG0xu_VqUYSIoF3vUQkEWkkAGT-9DCnwhs_F_CkM4X-j0XbdxLsdSoBrBEsccklN3jFSY25Vohl9thAs_VZqFG3pINoLG-M52lY1XYPeujmIhaQC67AuWEoQSeq7pjQDz-nCmdPxW_Xs_mSWGLLcl6TN4bL9x4s2sgqKPeH5jNjzD9AG0raWWhQ4cIzSRrFCWjzZE8g09A8P6CAd1S605Q3KGASkElJzH-oJi1gB-xPpvZmItzOv08gPu0swAqHB5TOiC9ABgjamb7bokKlZoF3ayDuRiIsINLMm2fAIG7mBDCvbhpTEjt84dlHEMf4SyPZDz_H1Of2YAqAT5OiFLP6-j7YOErbsuCQ/media?maxWidthPx=1920&key=AIzaSyAltEuTTP6MOB69x3n234qknSAnakrnka0",
+            "authorAttributions": [
+                {
+                    "displayName": "Maxwell Wang",
+                    "photoURI": "https://lh3.googleusercontent.com/a-/ALV-UjUjFcbpIBwlLMsRe434CcfIfcUWTWhBiqOgA2X19aT6csj-HsM=s100-p-k-no-mo",
+                    "uri": "https://maps.google.com/maps/contrib/101764835903895590317"
+                }
+            ],
+            "widthPx": 1920,
+            "heightPx": 1080
+        }
+    ],
+    "editorialSummary": null,
+    "rating": 4.5,
+    "websiteURI": "https://icics.ubc.ca/",
+    "internationalPhoneNumber": "+1 604-822-2872",
+    "nationalPhoneNumber": "(604) 822-2872",
+    "plusCode": "7Q62+GC Vancouver, British Columbia",
+    "regularOpeningHours": {
+        "periods": [
+            {
+                "open": {
+                    "day": 1,
+                    "hour": 7,
+                    "minute": 30
+                },
+                "close": {
+                    "day": 1,
+                    "hour": 18,
+                    "minute": 30
+                }
+            },
+            {
+                "open": {
+                    "day": 2,
+                    "hour": 7,
+                    "minute": 30
+                },
+                "close": {
+                    "day": 2,
+                    "hour": 18,
+                    "minute": 30
+                }
+            },
+            {
+                "open": {
+                    "day": 3,
+                    "hour": 7,
+                    "minute": 30
+                },
+                "close": {
+                    "day": 3,
+                    "hour": 18,
+                    "minute": 30
+                }
+            },
+            {
+                "open": {
+                    "day": 4,
+                    "hour": 7,
+                    "minute": 30
+                },
+                "close": {
+                    "day": 4,
+                    "hour": 18,
+                    "minute": 30
+                }
+            },
+            {
+                "open": {
+                    "day": 5,
+                    "hour": 7,
+                    "minute": 30
+                },
+                "close": {
+                    "day": 5,
+                    "hour": 18,
+                    "minute": 30
+                }
+            }
+        ],
+        "weekdayDescriptions": [
+            "Monday: 7:30 AM – 6:30 PM",
+            "Tuesday: 7:30 AM – 6:30 PM",
+            "Wednesday: 7:30 AM – 6:30 PM",
+            "Thursday: 7:30 AM – 6:30 PM",
+            "Friday: 7:30 AM – 6:30 PM",
+            "Saturday: Closed",
+            "Sunday: Closed"
+        ]
+    },
+    "priceLevel": null,
+    "paymentOptions": null,
+    "parkingOptions": null,
+    "allowsDogs": null,
+    "hasRestroom": null,
+    "hasDineIn": null,
+    "hasDelivery": null,
+    "hasTakeout": null,
+    "hasOutdoorSeating": null,
+    "hasCurbsidePickup": null,
+    "hasLiveMusic": null,
+    "hasMenuForChildren": null,
+    "isReservable": null,
+    "isGoodForChildren": null,
+    "isGoodForGroups": null,
+    "isGoodForWatchingSports": null,
+    "servesBeer": null,
+    "servesBreakfast": null,
+    "servesBrunch": null,
+    "servesLunch": null,
+    "servesDinner": null,
+    "servesCoffee": null,
+    "servesDessert": null,
+    "servesCocktails": null,
+    "servesWine": null,
+    "servesVegetarianFood": null
+}

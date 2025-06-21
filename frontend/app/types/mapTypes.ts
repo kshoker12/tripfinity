@@ -1,6 +1,8 @@
+import type {Optional} from "~/components/modals/map/shared";
+
 export interface MapState {
 	plannedRoutes: MapRoute[];
-	pinnedLocations: PinnedLocation[];
+	savedPlaces: MapPlace[];
 	routeTags: MapRouteTag[];
 }
 
@@ -9,46 +11,47 @@ export interface Taggable {
 }
 
 export enum TravelMode {
-	walking = 'WALKING',
-	cycling = 'BICYCLING',
-	driving = 'DRIVING',
-	transit = 'TRANSIT',
+	Walking = 'WALKING',
+	Cycling = 'BICYCLING',
+	Driving = 'DRIVING',
+	Transit = 'TRANSIT',
 }
 
 export interface MapRoute extends Taggable {
 	readonly id: string;
 	name: string;
 	description: string;
-	imageUrls: string[];
+	images: string[];
 	from: MapRouteStop;
 	stops: MapRouteStop[];
 	to: MapRouteStop;
 	travelMode: TravelMode;
-	itineraryItemId: string | null;
+	itineraryItemId: Optional<string>;
 }
 
 export interface MapRouteStop {
 	name: string;
-	placeId: string | null;
-	locationId: string | null;
+	googlePlaceId: Optional<string>;
+    address: Optional<string>;
+    location: Optional<google.maps.LatLngLiteral>;
 	level: 0 | 1;
-	iconId: string | null;
+	iconId: Optional<string>;
 }
 
-export interface PinnedLocation extends Taggable {
-	readonly id: string;
-	placeId: string;
-	label: string;
+export interface MapPlace extends Taggable {
+    id: string;
+	googlePlaceId: string;
+	name: string;
 	address: string;
-	latitude: number;
-	longitude: number;
-	description?: string;
-	imageUrls: string[];
+	description: Optional<string>;
+    location: google.maps.LatLngLiteral;
+    viewport: Optional<google.maps.LatLngBoundsLiteral>,
+	images: string[];
 	customInfo: Record<
 		string,
 		{
 			value: string;
-			iconId: string | null;
+			iconId: Optional<string>;
 		}
 	>;
 }
@@ -57,5 +60,5 @@ export interface MapRouteTag {
 	readonly id: string;
 	name: string;
 	color: string;
-	iconId: string | null;
+	iconId: Optional<string>;
 }

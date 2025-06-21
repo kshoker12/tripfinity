@@ -11,7 +11,7 @@ export enum ViewType {
 export default function DocumentModal() {
 	const [buttonSelected, setButtonSelected] = useState(ViewType.shared);
 
-	console.log('documentModal', buttonSelected);
+	// console.log('documentModal', buttonSelected);
 
 	const renderContent = () => {
 		switch (buttonSelected) {

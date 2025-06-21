@@ -9,7 +9,7 @@ import { selectActiveUser } from '~/store/selectors/appSelectors';
 import DocumentLightbox from '~/components/modals/DocumentModal/DocumentLightbox';
 
 interface DocumentsViewProps {
-	view: ViewType;
+	view?: ViewType;
 }
 
 function Documents({ view }: DocumentsViewProps) {

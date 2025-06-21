@@ -2,12 +2,13 @@ import { useState } from 'react';
 import DashboardModal from '../DashboardModal';
 import MapModal from '../modals/map/MapModal';
 import { APIProvider } from '@vis.gl/react-google-maps';
+import {GOOGLE_MAPS_API_KEY} from "~/components/modals/map/shared";
 
 export default function Map() {
 	const [open, setOpen] = useState(false);
 
 	return (
-		<APIProvider apiKey="AIzaSyAltEuTTP6MOB69x3n234qknSAnakrnka0">
+		<APIProvider apiKey={GOOGLE_MAPS_API_KEY}>
 			<DashboardModal open={open} setOpen={setOpen}>
 				<MapModal />
 			</DashboardModal>

@@ -1,4 +1,3 @@
-import React, { useState } from 'react';
 import { useAppSelector } from '~/store/hooks';
 import { selectTrip } from '~/store/selectors/appSelectors';
 import TripCalendar from './itineraries/TripCalendar';
@@ -10,7 +9,6 @@ import AddActivity from './itineraries/AddActivity';
 export default function ItinerariesModal() {
 	const trip = useAppSelector(selectTrip);
 	const mode = useAppSelector(selectItineraryMode);
-	console.log(trip);
 
 	return trip !== null ? (
 		<>
