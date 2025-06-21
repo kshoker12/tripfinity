@@ -75,6 +75,10 @@ For Milestone 2, we shifted our focus to building out the logic behind the UI. W
   - Removed the extra close button when an image is expanded
 
 - Interactive Map
+  - You can now search for places and view details. You can also save them to your list which updates the Redux store.
+  - You can now plan routes from one place to another, the map will render the routes. You can also save to your list which also updates the Redux store.
+  - Modified the data structure for Redux store.
+  - Added mock objects for debugging Google Places API without having to trigger unnecessary API requests.
 
 - Itinerary:
   - New widget added to enable users to plan their trips by inputting their desired destination, start date, end date, and an optional trip description
@@ -91,7 +95,7 @@ For Milestone 2, we shifted our focus to building out the logic behind the UI. W
   - Document Drawer
     - addSharedDocument, removeSharedDocument, addPersonalDocument, removePersonalDocument, addPersonalCode, removePersonalCode, addSharedCode, removeSharedCode
   - Interactive Map
-    - addRoute
+    - savePlace, unsavePlace, updatePlace, saveRoute
   - Gallery
     - setImage, addImage, removeImage
   - Itinerary
