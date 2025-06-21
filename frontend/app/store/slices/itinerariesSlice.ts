@@ -96,9 +96,8 @@ const itinerariesSlice = createSlice({
 		) => {
 			const { dayIndex, activityId } = action.payload;
 			const day = state.days[dayIndex];
-			if (!day) return;
 
-			day.activities = day.activities.filter((a) => a.id !== activityId);
+			if (day) day.activities = day.activities.filter((a) => a.id !== activityId);
 		},
 	},
 });

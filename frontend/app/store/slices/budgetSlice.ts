@@ -5,40 +5,40 @@ import type { BudgetState, calculatedPaymentOwed, groupPurchase, transaction } f
 /** @description Budget variables along with the reducer functions to modify them */
 
 const defaultTransactions: transaction[] = [
-  { senderId: 5, receiverId: 1, amount: 20, date: '2025-06-01', method: 'cash' },
-  { senderId: 2, receiverId: 5, amount: 15.5, date: '2025-06-03', method: 'etransfer' },
-  { senderId: 3, receiverId: 1, amount: 10, date: '2025-06-05', method: 'credit' },
-  { senderId: 4, receiverId: 2, amount: 30, date: '2025-06-07', method: 'cash' },
+	{ senderId: 5, receiverId: 1, amount: 20, date: '2025-06-01', method: 'cash' },
+	{ senderId: 2, receiverId: 5, amount: 15.5, date: '2025-06-03', method: 'etransfer' },
+	{ senderId: 3, receiverId: 1, amount: 10, date: '2025-06-05', method: 'credit' },
+	{ senderId: 4, receiverId: 2, amount: 30, date: '2025-06-07', method: 'cash' },
 ];
 
 const defaultGroupPurchases: groupPurchase[] = [
-  {
-    date: '2025-06-02',
-    purchaserId: 1,
-    cost: 100,
-    description: 'Groceries for group dinner',
-    splitType: 'equal',
-  },
-  {
-    date: '2025-06-04',
-    purchaserId: 5,
-    cost: 50,
-    description: 'Movie night snacks',
-    splitType: 'equal',
-  },
-  {
-    date: '2025-06-06',
-    purchaserId: 3,
-    cost: 75,
-    description: 'Gas for road trip',
-    splitType: 'equal',
-  },
+	{
+		date: '2025-06-02',
+		purchaserId: 1,
+		cost: 100,
+		description: 'Groceries for group dinner',
+		splitType: 'equal',
+	},
+	{
+		date: '2025-06-04',
+		purchaserId: 5,
+		cost: 50,
+		description: 'Movie night snacks',
+		splitType: 'equal',
+	},
+	{
+		date: '2025-06-06',
+		purchaserId: 3,
+		cost: 75,
+		description: 'Gas for road trip',
+		splitType: 'equal',
+	},
 ];
 
 const defaultCalculatedPaymentsOwed: calculatedPaymentOwed[] = [
-  { senderId: 1, receiverId: 5, amount: 12.5 },
-  { senderId: 2, receiverId: 1, amount: 25 },
-  { senderId: 4, receiverId: 3, amount: 18.75 },
+	{ senderId: 1, receiverId: 5, amount: 12.5 },
+	{ senderId: 2, receiverId: 1, amount: 25 },
+	{ senderId: 4, receiverId: 3, amount: 18.75 },
 ];
 
 // Initial State
