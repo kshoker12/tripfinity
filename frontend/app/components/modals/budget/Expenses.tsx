@@ -64,7 +64,7 @@ export default function Expenses() {
 				) : (
 					<>
 						{groupPurchases.length === 0 && <div className="flex justify-center items-center text-gray-600 py-4">No group expenses for trip.</div>}
-						{groupPurchases.map((purchase) => (
+						{[...groupPurchases].reverse().map((purchase) => (
 							<div className="flex flex-row rounded-4xl control-shadow">
 								<div className="flex flex-col w-1/3 items-center justify-center text-lg overflow-hidden">
 									<p>{format(new Date(purchase.date), 'MMMM d, yyyy')}</p>
