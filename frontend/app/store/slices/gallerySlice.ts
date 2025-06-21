@@ -6,21 +6,21 @@ import type { GalleryState, GalleryImage } from '~/types/galleryTypes';
 /** TODO: @Nariman */
 
 const defaultImages: GalleryImage[] = [
-  {
-    id: '1',
-    url: 'https://picsum.photos/id/17/367/267',
-    title: 'Trail View'
-  },
-  {
-    id: '2',
-    url: 'https://picsum.photos/id/1015/800/600',
-    title: 'Lake from mountain top'
-  },
-  {
-    id: '3',
-	  url: 'https://picsum.photos/id/28/367/267',
-    title: 'River and Mountains'
-  }
+	{
+		id: '1',
+		url: 'https://picsum.photos/id/17/367/267',
+		title: 'Trail View',
+	},
+	{
+		id: '2',
+		url: 'https://picsum.photos/id/1015/800/600',
+		title: 'Lake from mountain top',
+	},
+	{
+		id: '3',
+		url: 'https://picsum.photos/id/28/367/267',
+		title: 'River and Mountains',
+	},
 ];
 
 // Initial State

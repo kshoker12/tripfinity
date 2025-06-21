@@ -40,7 +40,8 @@ export default function ButtonGroup<Item>(props: ButtonGroupProps<Item>) {
 			{labels.map((label) => {
 				const item = titles[label];
 				return (
-					<div key={label}
+					<div
+						key={label}
 						className={`w-fit rounded-full border-sage border-[2px] control-shadow
                         ${isSelected(item) ? 'text-white bg-sage' : 'text-sage'} transition-all`}
 					>

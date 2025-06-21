@@ -1,4 +1,4 @@
-import type {Optional} from "~/components/modals/map/shared";
+import type { Optional } from '~/components/modals/map/shared';
 
 export interface MapState {
 	plannedRoutes: MapRoute[];
@@ -32,20 +32,20 @@ export interface MapRoute extends Taggable {
 export interface MapRouteStop {
 	name: string;
 	googlePlaceId: Optional<string>;
-    address: Optional<string>;
-    location: Optional<google.maps.LatLngLiteral>;
+	address: Optional<string>;
+	location: Optional<google.maps.LatLngLiteral>;
 	level: 0 | 1;
 	iconId: Optional<string>;
 }
 
 export interface MapPlace extends Taggable {
-    id: string;
+	id: string;
 	googlePlaceId: string;
 	name: string;
 	address: string;
 	description: Optional<string>;
-    location: google.maps.LatLngLiteral;
-    viewport: Optional<google.maps.LatLngBoundsLiteral>,
+	location: google.maps.LatLngLiteral;
+	viewport: Optional<google.maps.LatLngBoundsLiteral>;
 	images: string[];
 	customInfo: Record<
 		string,
