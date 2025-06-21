@@ -31,7 +31,7 @@ export default function Dashboard() {
 					<span className="font-bold text-xl">{`${trip !== null ? trip.name + ' Trip' : '2025 Summer Trip'}`}</span>
 					<div className="flex-row-center space-x-4">
 						{users.map((user) => (
-							<TextAvatar text={`${user.firstname.charAt(0)}${user.lastname.charAt(0)}`} key={user.id} color={activeUser === user.id ? 'bg-blue-200' : 'bg-none'} additionalStyle="hover:bg-blue-200 ease-in-out duration-200" />
+							<TextAvatar onClick={()=>dispatch(setActiveUser(user.id))} text={`${user.firstname.charAt(0)}${user.lastname.charAt(0)}`} key={user.id} color={activeUser === user.id ? 'bg-blue-200' : 'bg-none'} additionalStyle="hover:bg-blue-200 ease-in-out duration-200" />
 						))}
 					</div>
 				</div>
