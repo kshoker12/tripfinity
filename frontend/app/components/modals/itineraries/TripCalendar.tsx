@@ -32,7 +32,7 @@ export default function TripCalendar() {
 		} else {
 			return { startDate: formatDate(new Date(trip.startDate)), endDate: formatDate(new Date(trip.endDate)), overallDate: formatDate(new Date(days[currentDay].date)) };
 		}
-	}, [trip]);
+	}, [trip, currentDay]);
 
 	return (
 		<div className="flex flex-col h-full bg-white w-full">

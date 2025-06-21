@@ -43,6 +43,7 @@ export default function TripSetupModal({ setOpen }: { setOpen: (val: boolean) =>
 							<input
 								value={startDate}
 								onChange={(e) => setStartDate(e.target.value)}
+								max={endDate ?? null}
 								type="date"
 								id="startDate"
 								className="w-full px-4 py-2 rounded-lg border focus:outline-none border-gray-200 focus:border-sage focus:ring-2 focus:ring-light-sage transition-colors"
@@ -54,6 +55,7 @@ export default function TripSetupModal({ setOpen }: { setOpen: (val: boolean) =>
 							</label>
 							<input
 								value={endDate}
+								min={startDate ?? null}
 								onChange={(e) => setEndDate(e.target.value)}
 								type="date"
 								id="endDate"
