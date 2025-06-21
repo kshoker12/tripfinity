@@ -3,6 +3,7 @@ import { ActivityItem } from './ActivityItem';
 import { ClipboardIcon } from 'lucide-react';
 
 export const DayCard = ({ day }) => {
+	console.log(day);
 	if (day.activities.length === 0) {
 		return (
 			<div className="flex flex-col items-center justify-center h-64 text-gray-400 border-2 border-dashed border-gray-200 rounded-xl bg-gray-50">
@@ -12,11 +13,5 @@ export const DayCard = ({ day }) => {
 			</div>
 		);
 	}
-	return (
-		<div className="space-y-4">
-			{day.activities.map((activity) => (
-				<ActivityItem key={activity.id} activity={activity} />
-			))}
-		</div>
-	);
+	return <div className="space-y-4">{day && day.activities.map((activity) => <ActivityItem key={activity.id} activity={activity} />)}</div>;
 };

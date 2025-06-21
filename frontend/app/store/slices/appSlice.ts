@@ -15,7 +15,13 @@ const initialState: AppState = {
 		createUser(5, 'Billy', 'Li', 'billy.li@student.ubc.ca', 'TripFinity'),
 	],
 	activeUser: 1,
-	trip: null,
+	trip: {
+		id: '1',
+		name: 'Tokyo, Japan',
+		startDate: '2025-06-25',
+		endDate: '2025-06-29',
+		description: '',
+	},
 };
 
 // App slice

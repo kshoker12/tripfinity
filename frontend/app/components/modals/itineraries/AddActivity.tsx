@@ -28,6 +28,7 @@ export default function AddActivity() {
 			setNotes('');
 		}
 	}, [mode]);
+	console.log(time);
 
 	return (
 		<div className="bg-white w-full max-w-md border-l border-gray-200">
@@ -92,13 +93,13 @@ export default function AddActivity() {
 							const activity = {
 								id: String(days.length),
 								title,
-								time,
+								time: time.length > 0 ? time : '12:00',
 								type,
 								notes,
 							};
 							dispatch(addActivity({ dayIndex: currentDay, activity }));
 						}}
-						disabled={[title.length, time.length].includes(0)}
+						disabled={[title.length].includes(0)}
 						className="w-full bg-[#5a8f7b] hover:bg-[#4a7b69] disabled:bg-light-sage text-white py-3 px-4 rounded-full transition-colors duration-200"
 					>
 						Add Activity

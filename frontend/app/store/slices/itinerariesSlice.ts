@@ -5,7 +5,28 @@ import type { Trip } from '~/types/appTypes';
 
 /** @description Itineraries variables along with the reducer functions to modify them */
 const initialState: ItinerariesState = {
-	days: [],
+	days: [
+		{
+			date: '2025-06-25',
+			activities: [],
+		},
+		{
+			date: '2025-06-26',
+			activities: [],
+		},
+		{
+			date: '2025-06-27',
+			activities: [],
+		},
+		{
+			date: '2025-06-28',
+			activities: [],
+		},
+		{
+			date: '2025-06-29',
+			activities: [],
+		},
+	],
 	mode: ItineraryMode.IDLE,
 	currentDay: 0,
 };
