@@ -78,7 +78,10 @@ For Milestone 2, we shifted our focus to building out the logic behind the UI. W
 
 - Itinerary:
   - New widget added to enable users to plan their trips by inputting their desired destination, start date, end date, and an optional trip description
-  - Form input is connected to Redux for real-time updates
+  - Allows user to add activities for each day of the trip to do in multiple categories such as attractions, food & drinks, and shopping. User can also choose a time for the activity.
+  - This allows users to access a shared calendar to view upcoming events for the trip.
+  - Redux-powered component to allow optimized re-rendering and optimized performance.
+    
 
 ### Actions to Manipulate Redux Store:
   - Chat
@@ -92,7 +95,7 @@ For Milestone 2, we shifted our focus to building out the logic behind the UI. W
   - Gallery
     - setImage, addImage, removeImage
   - Itinerary
-    - setImages, addImage, removeImage
+    - initItineraryDays, setItineraryMode, addActivity, setCurrentDay
 
 ### Running the App:
 
