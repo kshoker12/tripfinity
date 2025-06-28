@@ -1,32 +1,34 @@
-import { createSlice } from '@reduxjs/toolkit';
-import type { PayloadAction } from '@reduxjs/toolkit';
-import { type AppState, type Trip } from '~/types/appTypes';
-import { createUser } from '~/utils/helpers';
+// src/store/slices/appSlice.ts
+import { createSlice, createAsyncThunk, type PayloadAction } from '@reduxjs/toolkit';
+import type { AppState, Trip, User } from '~/types/appTypes';
+import { fetchUsers as fetchUsersApi, createUser as createUserApi } from '~/api/users';
 
-/** @description Globally shared variables among all widgets will be defined here, along with the reducer functions to modify them */
+// existing fetchUsers…
+export const fetchUsers = createAsyncThunk<User[]>('app/fetchUsers', async (_, { rejectWithValue }) => {
+	try {
+		return await fetchUsersApi();
+	} catch (err: any) {
+		return rejectWithValue(err.message);
+	}
+});
 
-// Initial State
+// ⚡️ NEW: createUser thunk
+export const createUser = createAsyncThunk<void, { firstname: string; lastname: string; email: string; password: string; trips: string[] }>('app/createUser', async (newUser, { rejectWithValue }) => {
+	try {
+		await createUserApi(newUser);
+	} catch (err: any) {
+		return rejectWithValue(err.message);
+	}
+});
+
 const initialState: AppState = {
-	users: [
-		createUser(1, 'Karn', 'Shoker', 'kshoker1@student.ubc.ca', 'TripFinity'),
-		createUser(2, 'Roman', 'Sinkus', 'roman.sinkus@student.ubc.ca', 'TripFinity'),
-		createUser(3, 'Nariman', 'T', 'nariman.t@student.ubc.ca', 'TripFinity'),
-		createUser(4, 'Dylan', 'Med', 'dylan@student.ubc.ca', 'TripFinity'),
-		createUser(5, 'Billy', 'Li', 'billy.li@student.ubc.ca', 'TripFinity'),
-	],
+	users: [],
 	activeUser: 1,
-	trip: {
-		id: '1',
-		name: 'Tokyo, Japan',
-		startDate: '2025-06-25',
-		endDate: '2025-06-29',
-		description: '',
-	},
+	trip: { id: '1', name: 'Tokyo, Japan', startDate: '2025-06-25', endDate: '2025-06-29', description: '' },
 };
 
-// App slice
 const appSlice = createSlice({
-	name: 'App Reducer',
+	name: 'app',
 	initialState,
 	reducers: {
 		setActiveUser(state, action: PayloadAction<number>) {
@@ -35,10 +37,16 @@ const appSlice = createSlice({
 		setTrip(state, action: PayloadAction<Trip>) {
 			state.trip = action.payload;
 		},
+		userAdded(state, action: PayloadAction<User>) {
+			state.users.push(action.payload);
+		},
+	},
+	extraReducers: (builder) => {
+		builder.addCase(fetchUsers.fulfilled, (state, { payload }) => {
+			state.users = payload;
+		});
 	},
 });
 
-// 4) Export actions and reducer
-export const { setActiveUser, setTrip } = appSlice.actions;
-
+export const { setActiveUser, setTrip, userAdded } = appSlice.actions;
 export default appSlice.reducer;

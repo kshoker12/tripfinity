@@ -7,6 +7,7 @@ import map from './slices/mapSlice';
 import document from './slices/documentSlice';
 import gallery from './slices/gallerySlice';
 import itineraries from './slices/itinerariesSlice';
+import { listenerMiddleware } from './listenerMiddleware';
 /** @note Lets us use maps and sets inside store */
 enableMapSet();
 
@@ -23,6 +24,7 @@ export const store = configureStore({
 		gallery,
 		itineraries,
 	},
+	middleware: (getDefault) => getDefault().prepend(listenerMiddleware.middleware),
 });
 
 /** Root state of the application which can be used in selectors to access data in store */

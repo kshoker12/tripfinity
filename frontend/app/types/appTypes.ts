@@ -18,5 +18,5 @@ export interface User {
 	lastname: string;
 	email: string;
 	password: string;
-	trips: Trip[];
+	trips: string[];
 }

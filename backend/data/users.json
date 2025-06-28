@@ -1,0 +1,7 @@
+[
+    {"firstname":"Karn","lastname":"Shoker","email":"kshoker1@student.ubc.ca","password":"TripFinity","trips":[]},
+    {"firstname":"Roman","lastname":"Sinkus","email":"roman.sinkus@student.ubc.ca","password":"TripFinity","trips":[]},
+    {"firstname":"Nariman","lastname":"T","email":"nariman.t@student.ubc.ca","password":"TripFinity","trips":[]},
+    {"firstname":"Dylan","lastname":"Med","email":"dylan@student.ubc.ca","password":"TripFinity","trips":[]},
+    {"firstname":"Billy","lastname":"Li","email":"billy.li@student.ubc.ca","password":"TripFinity","trips":[]}
+]
