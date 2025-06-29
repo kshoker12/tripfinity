@@ -2,7 +2,7 @@ import { Socket, Server as SocketIOServer } from "socket.io";
 import { tripSocketControllers } from "./controllers/controllers";
 
 export default class TripUserRoomSession {
-    private readonly sessionInfo: Record<string, any>;
+    public readonly sessionInfo: Record<string, any>;
     private readonly server: SocketIOServer;
     private readonly sockets: Map<string, Socket>;
 

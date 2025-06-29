@@ -17,6 +17,7 @@ export default class Server {
     private apiRouter!: APIRouter;
 
     private tripSessions: Map<string, TripUserRoomSession>;
+    // A map from the socket ID to the ID of the trip session the socket belongs to.
     private socketTripSessionIds: Map<string, string>;
 
     public constructor(app: express.Application) {
@@ -79,17 +80,7 @@ export default class Server {
             this.configureJoinTripRoomEvent(socket);
             this.configureLeaveTripRoomEvent(socket);
 
-            socket.on("disconnect", (reason) => {
-                console.log(`🔌 Socket '${socket.id}' disconnected, reason:`, reason);
-
-                const sessionId = this.socketTripSessionIds.get(socket.id);
-                if (sessionId) {
-                    // double check if listeners are auto-released when sockets disconnect
-                    this.tripSessions.delete(sessionId);
-                }
-                this.socketTripSessionIds.delete(socket.id);
-            });
-
+            this.configureSocketDisconnectEvent(socket);
         });
     }
 
@@ -127,6 +118,8 @@ export default class Server {
             }
             this.socketTripSessionIds.set(socket.id, sessionId);
 
+            this.logTripRoomSessions();
+
             socket.to(roomName).emit("user:joined");
         });
     }
@@ -147,8 +140,39 @@ export default class Server {
                 this.socketTripSessionIds.delete(socket.id);
             }
 
+            this.logTripRoomSessions();
+
             socket.to(roomName).emit("user:left");
         });
+    }
+
+    private configureSocketDisconnectEvent(socket: Socket) {
+        socket.on("disconnect", (reason) => {
+            console.log(`🔌 Socket '${socket.id}' disconnected, reason:`, reason);
+
+            const sessionId = this.socketTripSessionIds.get(socket.id);
+            if (sessionId) {
+                const tripSession = this.tripSessions.get(sessionId)!;
+                tripSession.removeSockets(socket);
+                // TODO: double check if listeners are auto-released when sockets disconnect
+                if (!tripSession.hasActiveSockets) {
+                    this.tripSessions.delete(sessionId);
+                }
+                this.socketTripSessionIds.delete(socket.id);
+            }
+
+            this.logTripRoomSessions();
+        });
+    }
+
+    private logTripRoomSessions() {
+        console.log("—".repeat(20));
+        console.log(`🏡 Trip Room Sessions: ${this.tripSessions.size}`);
+        for (const [sessionId, session] of this.tripSessions.entries()) {
+            console.log(`• Trip Session ID '${sessionId}':`, session.sessionInfo);
+            console.log(`  Active sockets: ${session.socketsCount}`);
+        }
+        console.log("—".repeat(20));
     }
 
 }
