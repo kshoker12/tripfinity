@@ -1,0 +1,52 @@
+import type{ Request, Response } from "express";
+import Router from "./Router";
+import type APIRouter from "./APIRouter";
+import Trip from "../schemas/Trip";
+import { StatusCodes } from "http-status-codes";
+
+export default class TripRouter extends Router {
+    public constructor(parentRouter: APIRouter, path: string) {
+        super(parentRouter, path);
+    }
+
+    private async getAllTrips(request: Request, response: Response) {
+        try {
+            const trips = await Trip.find();
+            response.json(trips);
+        } catch (error) {
+            console.error("Error fetching trips:", error);
+            response.status(StatusCodes.INTERNAL_SERVER_ERROR)
+                .json({ error: (error as Error).message });
+        }
+    }
+
+    private async createTrip(request: Request, response: Response) {
+        try {
+            const {
+                name,
+                startDate,
+                endDate,
+                description,
+                members = [],
+                photo,
+            } = request.body;
+            const newTrip = new Trip({
+                name,
+                startDate,
+                endDate,
+                description,
+                members,
+                photo,
+            });
+            const saved = await newTrip.save();
+
+            console.log(`📣 trip:created`, saved);
+            response.status(StatusCodes.CREATED).json({ trip: saved });
+        } catch (error) {
+            console.error("Error creating trip:", error);
+            response.status(StatusCodes.INTERNAL_SERVER_ERROR)
+                .json({ error: (error as Error).message });
+        }
+    }
+
+}

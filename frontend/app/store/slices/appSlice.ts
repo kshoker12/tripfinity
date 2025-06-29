@@ -13,21 +13,18 @@ export const fetchUsers = createAsyncThunk<User[]>('app/fetchUsers', async (_, {
 	}
 });
 
-export const createUserViaSocket = createAsyncThunk<any, any>(
-	'user/createViaSocket',
-	async (userData, { rejectWithValue }) => {
-	  return new Promise((resolve, reject) => {
+export const createUserViaSocket = createAsyncThunk<any, any>('user/createViaSocket', async (userData, { rejectWithValue }) => {
+	return new Promise((resolve, reject) => {
 		const socket = getSocket();
 		if (!socket) return reject(rejectWithValue('Socket not connected'));
-  
+
 		socket.emit('user:create', userData);
-		console.log('sent emit')
-  
+		console.log('sent emit');
+
 		socket.once('user:create:success', (data) => resolve(data));
-		socket.once('user:create:error', (err) => reject(rejectWithValue(err)));
-	  });
-	}
-  );
+		socket.once('user:create:error', (error) => reject(rejectWithValue(error)));
+	});
+});
 
 // ⚡️ NEW: createUser thunk
 export const createUser = createAsyncThunk<void, any>('app/createUser', async (newUser, { rejectWithValue }) => {
@@ -67,4 +64,3 @@ const appSlice = createSlice({
 
 export const { setActiveUser, setTrip, userAdded } = appSlice.actions;
 export default appSlice.reducer;
-

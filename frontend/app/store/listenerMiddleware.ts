@@ -35,7 +35,7 @@ listenerMiddleware.startListening({
 
     socket.on('connect', () => {
       console.log(`🛰️ [Middleware] connected to socket as ${socket!.id}`);
-      socket!.emit('joinTrip', tripId);
+      socket!.emit('trip:joinRoom', { userId: "testUserId", tripId });
     });
 
     // Listen to real-time user updates
