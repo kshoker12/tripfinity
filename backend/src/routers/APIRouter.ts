@@ -11,7 +11,7 @@ import MapRouter from "./MapRouter";
 import UserRouter from "./UserRouter";
 
 export default class APIRouter extends Router {
-    constructor(app: Application, route: string) {
+    public constructor(app: Application, route: string) {
         super(app, route);
 
         this.addSubrouter("trip", new TripRouter(this, "/trips"));

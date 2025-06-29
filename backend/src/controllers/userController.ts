@@ -20,4 +20,4 @@ export default {
             }
         }
     }
-}  as SocketController;
+} as SocketController;

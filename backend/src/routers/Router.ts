@@ -27,48 +27,56 @@ export default abstract class Router {
         this.subrouters.delete(key);
     }
 
-    private convertSyncHandlers(handlers: SyncRequestHandler[]) {
+    protected convertSyncHandlers(...handlers: SyncRequestHandler[]) {
         return handlers.map((handler) => {
             return (request: Request, response: Response, next: NextFunction) => handler.call(this, request, response, next);
         });
     }
 
-    private convertAsyncHandlers(handlers: SyncRequestHandler[]) {
+    protected convertAsyncHandlers(...handlers: AsyncRequestHandler[]) {
         return handlers.map((handler) => {
             return async (request: Request, response: Response, next: NextFunction) => await handler.call(this, request, response, next);
         });
     }
 
     protected getSync(path: string, ...handlers: SyncRequestHandler[]) {
-        this.router.get(path, ...this.convertSyncHandlers(handlers));
+        this.router.get(path, ...this.convertSyncHandlers(...handlers));
     }
 
     protected getAsync(path: string, ...handlers: AsyncRequestHandler[]) {
-        this.router.get(path, ...this.convertAsyncHandlers(handlers));
+        this.router.get(path, ...this.convertAsyncHandlers(...handlers));
     }
 
     protected postSync(path: string, ...handlers: SyncRequestHandler[]) {
-        this.router.post(path, ...this.convertSyncHandlers(handlers));
+        this.router.post(path, ...this.convertSyncHandlers(...handlers));
     }
 
     protected postAsync(path: string, ...handlers: AsyncRequestHandler[]) {
-        this.router.post(path, ...this.convertAsyncHandlers(handlers));
+        this.router.post(path, ...this.convertAsyncHandlers(...handlers));
+    }
+
+    protected putSync(path: string, ...handlers: SyncRequestHandler[]) {
+        this.router.put(path, ...this.convertSyncHandlers(...handlers));
+    }
+
+    protected putAsync(path: string, ...handlers: AsyncRequestHandler[]) {
+        this.router.put(path, ...this.convertAsyncHandlers(...handlers));
     }
 
     protected patchSync(path: string, ...handlers: SyncRequestHandler[]) {
-        this.router.patch(path, ...this.convertSyncHandlers(handlers));
+        this.router.patch(path, ...this.convertSyncHandlers(...handlers));
     }
 
     protected patchAsync(path: string, ...handlers: AsyncRequestHandler[]) {
-        this.router.patch(path, ...this.convertAsyncHandlers(handlers));
+        this.router.patch(path, ...this.convertAsyncHandlers(...handlers));
     }
 
     protected deleteSync(path: string, ...handlers: SyncRequestHandler[]) {
-        this.router.delete(path, ...this.convertSyncHandlers(handlers));
+        this.router.delete(path, ...this.convertSyncHandlers(...handlers));
     }
 
     protected deleteAsync(path: string, ...handlers: AsyncRequestHandler[]) {
-        this.router.delete(path, ...this.convertAsyncHandlers(handlers));
+        this.router.delete(path, ...this.convertAsyncHandlers(...handlers));
     }
 
 }
