@@ -7,7 +7,7 @@ export enum SendableTypes {
 
 export interface Message {
 	time: string;
-	senderId: number;
+	senderId: string;
 	text: string;
 	type: SendableTypes;
 	active: boolean;
@@ -17,12 +17,12 @@ export interface Message {
 
 export interface PollOption {
 	name: string;
-	votes: Set<number>;
+	votes: Set<string>;
 }
 
 export interface Poll extends Message {
 	options: PollOption[];
-	votedUsers: Set<number>;
+	votedUsers: Set<string>;
 }
 
 export type Sendable = Message | Poll;
@@ -40,6 +40,6 @@ export enum Reactions {
 }
 
 export interface MessageReaction {
-	userId: number;
+	userId: string;
 	reaction: Reactions;
 }

@@ -5,9 +5,7 @@ module.exports = (io) => {
   // GET /api/users
   async function getAllUsers(req, res) {
     try {
-      const users = await User.find().select(
-        "id firstname lastname email trips createdAt updatedAt",
-      );
+      const users = await User.find().select("-password");
       res.json(users);
     } catch (err) {
       console.error("Error fetching users:", err);
@@ -18,12 +16,31 @@ module.exports = (io) => {
   // POST /api/users
   async function createUser(req, res) {
     try {
-      const { firstname, lastname, email, password, trips = [] } = req.body;
-      const newUser = new User({ firstname, lastname, email, password, trips });
+      const {
+        username,
+        firstName,
+        lastName,
+        email,
+        password,
+        photo,
+        trips = [],
+        friends = [],
+      } = req.body;
+
+      const newUser = new User({
+        username,
+        firstName,
+        lastName,
+        email,
+        password,
+        photo,
+        trips,
+        friends,
+      });
+
       const saved = await newUser.save();
       const userObj = saved.toJSON();
 
-      // Broadcast into the room for each trip this user belongs to:
       for (const tripId of trips) {
         console.log(`📣 emitting user:added to room ${tripId}`, userObj);
         io.to(tripId).emit("user:added", userObj);

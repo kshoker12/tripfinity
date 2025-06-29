@@ -13,12 +13,12 @@ export default function Message({ message, index }: { message: Sendable; index: 
 	const [openOptions, setOpenOptions] = useState(false);
 	const dispatch = useAppDispatch();
 
-	const messageUser = useMemo(() => users.find((user) => user.id === message.senderId), [users, message.senderId]);
+	const messageUser = useMemo(() => users.find((user) => user._id === message.senderId), [users, message.senderId]);
 
 	const activeUserReaction = useMemo(() => message.reactions.find((reaction) => reaction.userId === activeUser), [message.reactions, activeUser]);
 
 	const isMine = message.senderId === activeUser;
-	const avatarText = `${messageUser?.firstname.charAt(0)}${messageUser?.lastname.charAt(0)}`;
+	const avatarText = `${messageUser?.firstName.charAt(0)}${messageUser?.lastName.charAt(0)}`;
 	const alignSelf = isMine ? 'self-end' : 'self-start';
 
 	const reactionCounts = useMemo<Record<string, number>>(() => {

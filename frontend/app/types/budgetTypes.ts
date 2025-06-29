@@ -3,8 +3,8 @@ import type { User } from './appTypes';
 export interface BudgetState {}
 
 export interface transaction {
-	senderId: number;
-	receiverId: number;
+	senderId: string;
+	receiverId: string;
 	amount: number;
 	date: string;
 	method: string;
@@ -12,15 +12,15 @@ export interface transaction {
 
 export interface groupPurchase {
 	date: string;
-	purchaserId: number;
+	purchaserId: string;
 	cost: number;
 	description: string;
 	splitType: string;
 }
 
 export interface calculatedPaymentOwed {
-	senderId: number;
-	receiverId: number;
+	senderId: string;
+	receiverId: string;
 	amount: number;
 }
 

@@ -22,12 +22,12 @@ export default function Expenses() {
 
 	const users = useAppSelector(selectUsers);
 
-	function getUsersNameFromId(userId: number) {
-		const user = users.find((user) => user.id === userId);
-		if (user && user.id === activeUser) {
-			return `${user.firstname} ${user.lastname} (You)`;
+	function getUsersNameFromId(userId: string) {
+		const user = users.find((user) => user._id === userId);
+		if (user && user._id === activeUser) {
+			return `${user.firstName} ${user.lastName} (You)`;
 		}
-		return user ? `${user.firstname} ${user.lastname}` : 'Unknown User';
+		return user ? `${user.firstName} ${user.lastName}` : 'Unknown User';
 	}
 
 	const handleAddGroupExpense = () => {

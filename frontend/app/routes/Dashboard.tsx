@@ -10,7 +10,7 @@ import DashboardModal from '~/components/DashboardModal';
 import { io, Socket } from 'socket.io-client';
 import { useAppDispatch, useAppSelector } from '~/store/hooks';
 import { selectUsers, selectActiveUser, selectTrip } from '~/store/selectors/appSelectors';
-import { createUser, fetchUsers, setActiveUser, setTrip, userAdded } from '~/store/slices/appSlice';
+import { createUser, createUserViaSocket, fetchUsers, setActiveUser, setTrip, userAdded } from '~/store/slices/appSlice';
 import TextAvatar from '~/components/TextAvatar';
 import TripModal from '~/components/modals/TripModal';
 
@@ -37,19 +37,21 @@ export default function Dashboard() {
 	}, [dispatch, trip?.id]);
 
 	const addRandomUser = () => {
+		console.log('testing');
 		if (!trip?.id) return;
+		console.log('adding');
 		const n = Math.floor(Math.random() * 1e6);
-		dispatch(
-			createUser({
-				firstname: `Rand${n}`,
-				lastname: `User${n}`,
-				email: `rand${n}@example.com`,
-				password: 'TripFinity',
-				trips: [trip.id],
-			})
-		);
+		dispatch(createUserViaSocket({
+			username: 'randuser7',
+			firstName: 'Rand',
+			lastName: 'User',
+			email: 'rand7@example.com',
+			password: 'TripFinity',
+			trips: [],
+			friends: []
+		  }));
 	};
-	//   console.log(users);
+	console.log(users);
 
 	return (
 		<div className="flex-col-center gap-5 p-5 h-full">
@@ -59,11 +61,11 @@ export default function Dashboard() {
 					<div className="flex-row-center space-x-4">
 						{users.map((user) => (
 							<TextAvatar
-								key={user.id}
-								text={`${user.firstname.charAt(0)}${user.lastname.charAt(0)}`}
-								color={activeUser === user.id ? 'bg-blue-200' : 'bg-none'}
+								key={user._id}
+								text={`${user.firstName.charAt(0)}${user.lastName.charAt(0)}`}
+								color={activeUser === user._id ? 'bg-blue-200' : 'bg-none'}
 								additionalStyle="hover:bg-blue-200 ease-in-out duration-200"
-								onClick={() => dispatch(setActiveUser(user.id))}
+								onClick={() => dispatch(setActiveUser(user._id))}
 							/>
 						))}
 						<button onClick={addRandomUser}>Add User Test</button>
@@ -123,3 +125,4 @@ export default function Dashboard() {
 		</div>
 	);
 }
+

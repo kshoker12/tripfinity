@@ -17,7 +17,7 @@ function Codes({ view }: CodesViewProps) {
 	const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
 	const dispatch = useAppDispatch();
 
-	const activeUser: number = useAppSelector(selectActiveUser);
+	const activeUser = useAppSelector(selectActiveUser);
 
 	const addCode = () => {
 		setIsAddDialogOpen(true);

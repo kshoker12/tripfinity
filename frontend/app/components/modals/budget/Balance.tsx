@@ -51,9 +51,9 @@ export default function Balance() {
 		for (const purchase of groupPurchases) {
 			const costPerPerson = purchase.cost / numUsersInGroup;
 			for (const user of users) {
-				if (user.id !== purchase.purchaserId) {
+				if (user._id !== purchase.purchaserId) {
 					debtsFromPurchases.push({
-						senderId: user.id,
+						senderId: user._id,
 						receiverId: purchase.purchaserId,
 						amount: costPerPerson,
 					});
@@ -77,19 +77,19 @@ export default function Balance() {
 	const totalYouOwe = youOwe.reduce((sum, entry) => sum + entry.amount, 0);
 	const netBalance = totalOwedToYou - totalYouOwe;
 
-	function getUsersNameFromId(userId: number) {
-		const user = users.find((user) => user.id === userId);
-		if (user && user.id === activeUser) {
-			return `${user.firstname} ${user.lastname} (You)`;
+	function getUsersNameFromId(userId: string) {
+		const user = users.find((user) => user._id === userId);
+		if (user && user._id === activeUser) {
+			return `${user.firstName} ${user.lastName} (You)`;
 		}
-		return user ? `${user.firstname} ${user.lastname}` : 'Unknown User';
+		return user ? `${user.firstName} ${user.lastName}` : 'Unknown User';
 	}
 
-	function getInitialsFromId(userId: number): string {
-		const user = users.find((user) => user.id === userId);
+	function getInitialsFromId(userId: string): string {
+		const user = users.find((user) => user._id === userId);
 		if (!user) return '??';
-		const firstInitial = user.firstname?.[0] ?? '';
-		const lastInitial = user.lastname?.[0] ?? '';
+		const firstInitial = user.firstName?.[0] ?? '';
+		const lastInitial = user.lastName?.[0] ?? '';
 		return (firstInitial + lastInitial).toUpperCase();
 	}
 

@@ -21,9 +21,9 @@ export default function PollMessage({ message, index }: PollMessageProps) {
 	const poll = message as Poll;
 	if (poll.type !== 'poll') return null;
 
-	const messageUser = useMemo(() => users.find((u) => u.id === poll.senderId), [users, poll.senderId]);
+	const messageUser = useMemo(() => users.find((u) => u._id === poll.senderId), [users, poll.senderId]);
 	const isMine = poll.senderId === activeUser;
-	const avatarText = `${messageUser?.firstname.charAt(0) || ''}${messageUser?.lastname.charAt(0) || ''}`;
+	const avatarText = `${messageUser?.firstName.charAt(0) || ''}${messageUser?.lastName.charAt(0) || ''}`;
 	const timestampColor = isMine ? 'text-gray-200' : 'text-gray-400';
 	const alignSelf = isMine ? 'self-end' : 'self-start';
 

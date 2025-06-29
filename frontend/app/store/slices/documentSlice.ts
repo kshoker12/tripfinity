@@ -12,7 +12,7 @@ const initialState: DocumentState = {
 	personalDocuments: [],
 	personalCodes: [
 		{
-			userID: 1,
+			userID: '1',
 			codes: [{ id: '2', value: 'TEST1', name: 'hello' }],
 		},
 	],
@@ -48,7 +48,7 @@ const documentSlice = createSlice({
 		 * Replace the entire Personal Documents array (e.g., when fetching from a server).
 		 * action.payload should be an array of Documents.
 		 */
-		setPersonalDocuments(state, action: PayloadAction<{ userID: number; documents: VaultDocument[] }>) {
+		setPersonalDocuments(state, action: PayloadAction<{ userID: string; documents: VaultDocument[] }>) {
 			const existingIndex = state.personalDocuments.findIndex((record) => record.userID === action.payload.userID);
 
 			if (existingIndex !== -1) {
@@ -66,7 +66,7 @@ const documentSlice = createSlice({
 		 * Add a single document to personal documents list.
 		 * action.payload is a VaultDocument object.
 		 */
-		addPersonalDocument(state, action: PayloadAction<{ userID: number; document: VaultDocument }>) {
+		addPersonalDocument(state, action: PayloadAction<{ userID: string; document: VaultDocument }>) {
 			const existingIndex = state.personalDocuments.findIndex((record) => record.userID === action.payload.userID);
 
 			if (existingIndex !== -1) {
@@ -84,7 +84,7 @@ const documentSlice = createSlice({
 		 * Remove a personal VaultDocument by its unique ID.
 		 * action.payload is the ID (string) of the document to remove.
 		 */
-		removePersonalDocument(state, action: PayloadAction<{ userID: number; docID: string }>) {
+		removePersonalDocument(state, action: PayloadAction<{ userID: string; docID: string }>) {
 			const userIndex = state.personalDocuments.findIndex((record) => record.userID === action.payload.userID);
 
 			state.personalDocuments[userIndex].documents = state.personalDocuments[userIndex].documents.filter((doc) => doc.id !== action.payload.docID);
@@ -94,7 +94,7 @@ const documentSlice = createSlice({
 		 * @param state
 		 * @param action
 		 */
-		addPersonalCode(state, action: PayloadAction<{ userID: number; code: Code }>) {
+		addPersonalCode(state, action: PayloadAction<{ userID: string; code: Code }>) {
 			const existingIndex = state.personalCodes.findIndex((record) => record.userID === action.payload.userID);
 
 			if (existingIndex !== -1) {
@@ -108,7 +108,7 @@ const documentSlice = createSlice({
 				});
 			}
 		},
-		removePersonalCode(state, action: PayloadAction<{ userID: number; codeID: string }>) {
+		removePersonalCode(state, action: PayloadAction<{ userID: string; codeID: string }>) {
 			const userIndex = state.personalCodes.findIndex((record) => record.userID === action.payload.userID);
 
 			state.personalCodes[userIndex].codes = state.personalCodes[userIndex].codes.filter((code) => code.id !== action.payload.codeID);

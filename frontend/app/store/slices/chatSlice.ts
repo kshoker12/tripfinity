@@ -40,7 +40,7 @@ const chatSlice = createSlice({
 				message.pinned = !message.pinned;
 			}
 		},
-		votePoll(state, action: PayloadAction<{ pollIndex: number; userId: number; option: number }>) {
+		votePoll(state, action: PayloadAction<{ pollIndex: number; userId: string; option: number }>) {
 			const { pollIndex, userId, option } = action.payload;
 			const poll = state.messages[pollIndex] as WritableDraft<Poll>;
 

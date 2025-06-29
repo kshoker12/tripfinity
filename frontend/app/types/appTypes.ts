@@ -1,6 +1,6 @@
 export interface AppState {
 	users: User[];
-	activeUser: number;
+	activeUser: string;
 	trip: Trip | null;
 }
 
@@ -13,10 +13,13 @@ export interface Trip {
 }
 
 export interface User {
-	id: number;
-	firstname: string;
-	lastname: string;
+	_id: string; // MongoDB ObjectId as a string
+	username: string;
+	firstName: string;
+	lastName: string;
 	email: string;
 	password: string;
-	trips: string[];
+	photo?: string;
+	friends: string[]; // Array of user ObjectIds
+	trips: string[]; // Array of trip ObjectIds
 }

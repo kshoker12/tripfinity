@@ -15,6 +15,6 @@ export interface Code {
 export interface DocumentState {
 	sharedDocuments: VaultDocument[];
 	sharedCodes: Code[];
-	personalDocuments: { userID: number; documents: VaultDocument[] }[];
-	personalCodes: { userID: number; codes: Code[] }[];
+	personalDocuments: { userID: string; documents: VaultDocument[] }[];
+	personalCodes: { userID: string; codes: Code[] }[];
 }

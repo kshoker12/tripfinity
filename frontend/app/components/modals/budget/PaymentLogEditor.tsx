@@ -1,8 +1,7 @@
 import { useState } from 'react';
 import { Box, Button, InputAdornment, InputBase, inputBaseClasses, TextField } from '@mui/material';
-import users from '../../../data/user2.json';
 import { useAppDispatch, useAppSelector } from '~/store/hooks';
-import { selectActiveUser, selectCalculatedPaymentsOwed } from '~/store/selectors/appSelectors';
+import { selectActiveUser, selectCalculatedPaymentsOwed, selectUsers } from '~/store/selectors/appSelectors';
 import type { User } from '~/types/appTypes';
 import ButtonGroup from '~/components/ButtonGroup';
 import AttachMoneyIcon from '@mui/icons-material/AttachMoney';
@@ -15,21 +14,21 @@ interface PaymentLogEditorProps {
 
 function PaymentLogEditor({ onClose }: PaymentLogEditorProps) {
 	const activeUser = useAppSelector(selectActiveUser);
-
+	const users = useAppSelector(selectUsers);
 	const dispatch = useAppDispatch();
 	const existingDebts = useAppSelector(selectCalculatedPaymentsOwed);
 
 	const othersInGroup: User[] = [];
 
 	users.map((user) => {
-		if (user.id !== activeUser) {
+		if (user._id !== activeUser) {
 			othersInGroup.push(user);
 		}
 	});
 
-	const people: Record<string, number> = {};
+	const people: Record<string, string> = {};
 	for (const user of othersInGroup) {
-		people[user.firstname] = user.id;
+		people[user.firstName] = user._id;
 	}
 
 	const methodsOfPayment = {
