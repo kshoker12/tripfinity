@@ -44,9 +44,9 @@ export default function AddActivity() {
 						{[ActivityType.accommodation, ActivityType.attraction, ActivityType.excursion, ActivityType.food, ActivityType.shopping, ActivityType.transportation].map((activity, index) => (
 							<label
 								key={index + 'value'}
-								className={`relative flex flex-col items-center gap-2 p-3 rounded-lg border  cursor-pointer ${type === activity ? 'border-sage bg-light-sage/60' : 'border-gray-200 hover:border-[#5a8f7b] hover:bg-[#c3e2c2]/10 '} transition-colors`}
+								className={`relative flex-column items-center gap-2 p-3 rounded-lg border  cursor-pointer ${type === activity ? 'border-sage bg-light-sage/60' : 'border-gray-200 hover:border-[#5a8f7b] hover:bg-[#c3e2c2]/10 '} transition-colors`}
 							>
-								<input checked={type === activity} onClick={() => setType(activity)} type="radio" name="activityType" value={activity} className="absolute inset-0 opacity-0 cursor-pointer" />
+								<input checked={type === activity} onChange={() => setType(activity)} type="radio" name="activityType" value={activity} className="absolute inset-0 opacity-0 cursor-pointer" />
 								{Icon(activity, 24, 'text-sage')}
 								<span className="text-xs text-gray-600 text-center">{activity}</span>
 							</label>

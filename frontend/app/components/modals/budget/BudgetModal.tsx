@@ -4,9 +4,9 @@ import History from './History';
 import Expenses from './Expenses';
 import PaymentLogEditor from './PaymentLogEditor';
 import ExpenseEditor from './ExpenseEditor';
-import PrimaryTextButton from '~/components/PrimaryTextButton';
-import ButtonGroup from '~/components/ButtonGroup';
-import SegmentedControl from '~/components/SegmentedControl';
+import PrimaryTextButton from '~/components/shared/PrimaryTextButton';
+import ButtonGroup from '~/components/shared/ButtonGroup';
+import SegmentedControl from '~/components/shared/SegmentedControl';
 
 enum TabType {
 	Expenses = 'expenses',
@@ -44,10 +44,10 @@ export default function BudgetModal() {
 	};
 
 	return (
-		<div className="flex flex-col mt-4 h-full overflow-y-auto">
-			<div className="sticky z-500 top-0 flex flex-col px-20 bg-white">
-				<div className="flex flex-row h-[3em] min-h-[3em] justify-between">
-					<div className="flex flex-row items-center font-bold text-4xl">
+		<div className="flex-column mt-4 h-full overflow-y-auto">
+			<div className="sticky z-500 top-0 flex-column px-20 bg-white">
+				<div className="flex h-[3em] min-h-[3em] justify-between">
+					<div className="flex items-center font-bold text-4xl">
 						<h1>Smart Split</h1>
 					</div>
 					<div className="w-2/5 max-w-[500px] min-w-[300px]">
@@ -63,10 +63,10 @@ export default function BudgetModal() {
 					</div>
 				</div>
 			</div>
-			<div className="grow flex flex-row px-20 pb-20 h-full mt-7">
+			<div className="grow flex px-20 pb-20 h-full mt-7">
 				{renderContent()}
 				<div
-					className={`flex flex-col gap-5 py-10 rounded-3xl panel-shadow text-xl overflow-hidden
+					className={`flex-column gap-5 py-10 rounded-3xl panel-shadow text-xl overflow-hidden
                     ${selectedEditor ? 'ml-5 px-10' : 'ml-0 px-0'}
                     transition-all duration-700 ease-in-out`}
 					style={{ width: selectedEditor ? '50%' : '0px', opacity: selectedButton ? 1 : 0 }}

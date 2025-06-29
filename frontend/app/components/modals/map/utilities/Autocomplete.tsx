@@ -117,14 +117,14 @@ export function PlacesAutocompleteSuggestionList({ focused }: AutocompleteSugges
 	const { suggestions, confirmSuggestion } = useContext(PlacesAutocompleteContext)!;
 
 	return (
-		<motion.div className={`flex flex-col px-3 ${suggestions.length > 0 ? 'pt-6 pb-3' : ''}`} onMouseDown={(event) => event.preventDefault()} layout="size">
+		<motion.div className={`flex-column px-3 ${suggestions.length > 0 ? 'pt-6 pb-3' : ''}`} onMouseDown={(event) => event.preventDefault()} layout="size">
 			{suggestions.map((suggestion) => {
 				const placePreview = suggestion.placePrediction;
 				if (!placePreview) return <></>;
 				return (
 					<div
 						key={placePreview.placeId}
-						className="flex flex-col px-3 py-1 rounded-xl cursor-pointer
+						className="flex-column px-3 py-1 rounded-xl cursor-pointer
                              hover:bg-light-sage/75 transition-all"
 						onClick={() => confirmSuggestion(suggestion)}
 					>

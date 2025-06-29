@@ -35,7 +35,7 @@ export default function TripCalendar() {
 	}, [trip, currentDay]);
 
 	return (
-		<div className="flex flex-col h-full bg-white w-full">
+		<div className="flex-column h-full bg-white w-full">
 			<div className="bg-white border-b border-gray-100 p-6">
 				<h2 className="text-2xl font-bold text-gray-900">{trip?.name}</h2>
 				<p className="text-sm text-gray-500 mt-1">

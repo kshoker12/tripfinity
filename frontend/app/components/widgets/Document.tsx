@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useAppDispatch } from '~/store/hooks';
 import DashboardModal from '../DashboardModal';
-import DocumentModal from '../modals/DocumentModal/DocumentModal';
+import DocumentModal from '../modals/document/DocumentModal';
 
 export default function Document() {
 	const [open, setOpen] = useState(false);

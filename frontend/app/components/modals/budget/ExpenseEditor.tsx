@@ -1,8 +1,8 @@
 import { Button, InputAdornment, InputBase, inputBaseClasses, TextField } from '@mui/material';
 import { useState } from 'react';
 import AttachMoneyIcon from '@mui/icons-material/AttachMoney';
-import ButtonGroup from '~/components/ButtonGroup';
-import PrimaryTextButton from '~/components/PrimaryTextButton';
+import ButtonGroup from '~/components/shared/ButtonGroup';
+import PrimaryTextButton from '~/components/shared/PrimaryTextButton';
 import { addGroupPurchase } from '~/store/slices/budgetSlice';
 import { useAppDispatch, useAppSelector } from '~/store/hooks';
 import { selectActiveUser } from '~/store/selectors/appSelectors';
@@ -42,14 +42,14 @@ function ExpenseEditor({ onClose }: ExpenseEditorProps) {
 	};
 
 	return (
-		<div className="flex flex-col justify-between h-full">
-			<div className="flex flex-col gap-4 text-lg whitespace-nowrap">
-				<div className="flex flex-col gap-1">
+		<div className="flex-column justify-between h-full">
+			<div className="flex-column gap-4 text-lg whitespace-nowrap">
+				<div className="flex-column gap-1">
 					<h1 className="font-bold text-2xl">Add Group Expense</h1>
 					<p>Enter amount to be split amongst group members.</p>
 				</div>
 				<div
-					className={`flex flex-row gap-2.5 items-center
+					className={`flex gap-2.5 items-center
                             size-full px-3 py-2
                             bg-white rounded-4xl control-shadow`}
 				>
@@ -68,9 +68,9 @@ function ExpenseEditor({ onClose }: ExpenseEditorProps) {
 					/>
 				</div>
 				{/* TODO: Implement even/custom splitting */}
-				{/* <div className="flex flex-col gap-1.5">
+				{/* <div className="flex-column gap-1.5">
 					<p>How would you like to split the expense?</p>
-					<div className="flex flex-col gap-5 h-10">
+					<div className="flex-column gap-5 h-10">
 						<ButtonGroup
 							titles={{
 								Even: SplitStrategy.Even,
@@ -81,12 +81,12 @@ function ExpenseEditor({ onClose }: ExpenseEditorProps) {
 						/>
 					</div>
 				</div> */}
-				<div className="flex flex-col gap-1.5">
+				<div className="flex-column gap-1.5">
 					<p>Add a description:</p>
 					<textarea cols={40} rows={5} placeholder="Enter a description" value={description} onChange={(event) => setDescription(event.target.value)} className="h-30 min-h-30 p-3 mb-10 placeholder:text-gray-400 rounded-3xl control-shadow"></textarea>
 				</div>
 			</div>
-			<div className="flex flex-row h-12">
+			<div className="flex h-12">
 				<PrimaryTextButton onClick={handleSubmit} text="Submit Expense" />
 			</div>
 		</div>

@@ -7,13 +7,13 @@ export default function Navigation() {
 	const location = useLocation();
 
 	return (
-		<div className="flex flex-col h-screen relative">
+		<div className="relative flex-column h-screen">
 			<header className="z-50 bg-white sticky top-0 left-0 right-0 control-shadow px-4">
 				<nav>
-					<div className="flex flex-row justify-between items-center px-4">
+					<div className="flex justify-between items-center px-4">
 						<div className="">
 							<NavLink to={'/'}>
-								<div className="flex flex-row items-start justify-center">
+								<div className="flex items-start justify-center">
 									<button className="h-16 w-16 ">
 										{/* <span className="text-[28px] font-bold text-gray-800">TripFinity</span> */}
 										<img src={'/logo2.png'} alt="" className="size-full object-contain" />
@@ -49,7 +49,7 @@ export default function Navigation() {
 					</div>
 				</nav>
 			</header>
-			<main className="flex-1 overflow-y-auto">
+			<main className="relative flex-1">
 				<Outlet />
 			</main>
 		</div>

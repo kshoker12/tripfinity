@@ -12,10 +12,10 @@ export default function ItinerariesModal() {
 
 	return trip !== null ? (
 		<>
-			<div className="grow flex flex-row h-full w-full">
+			<div className="grow flex h-full w-full">
 				<TripCalendar />
 				<div
-					className={`flex flex-col gap-5 py-10  text-xl overflow-hidden
+					className={`flex-column gap-5 py-10  text-xl overflow-hidden
                     ${mode === ItineraryMode.ADD ? 'ml-5 px-10' : 'ml-0 px-0'}
                     transition-all duration-700 ease-in-out`}
 					style={{ width: mode === ItineraryMode.ADD ? '50%' : '0px', opacity: mode === ItineraryMode.ADD ? 1 : 0 }}

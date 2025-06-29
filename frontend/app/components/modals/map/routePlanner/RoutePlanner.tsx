@@ -19,7 +19,7 @@ import SignpostIcon from '@mui/icons-material/Signpost';
 import PlaceIcon from '@mui/icons-material/Place';
 import { AnimatePresence, LayoutGroup, motion } from 'motion/react';
 import { useMapAPIContext, useMapRouteSelectionContext } from '~/components/modals/map/Contexts';
-import { Accordion } from '~/components/Accordion';
+import { Accordion } from '~/components/shared/Accordion';
 import { SearchPlacesCombobox } from '~/components/modals/map/utilities/SearchPlaces';
 import type { MapGooglePlace } from '~/components/modals/map/utilities/Places';
 import { PlacesAutocompleteContext, PlacesAutocompleteSuggestionList, usePlacesAutocompleteSuggestions } from '~/components/modals/map/utilities/Autocomplete';
@@ -131,9 +131,9 @@ export function RoutePlanner() {
 			<motion.span className="pt-15 px-10 pb-6" layout>
 				<p className="font-bold text-3xl">Plan a Route</p>
 			</motion.span>
-			<motion.div className="flex flex-col px-10" layout="size">
+			<motion.div className="flex-column px-10" layout="size">
 				<NameInput />
-				<div className="flex flex-col my-6 w-full">
+				<div className="flex-column my-6 w-full">
 					<PlacesAutocompleteContext.Provider
 						value={{
 							searchString: startPlaceName,
@@ -143,7 +143,7 @@ export function RoutePlanner() {
 							...startPlaceAutocompleteState,
 						}}
 					>
-						<motion.div className="flex flex-row gap-4 h-[3em] text-sm" layout="position">
+						<motion.div className="flex gap-4 h-[3em] text-sm" layout="position">
 							<LayoutGroup>
 								<AnimatePresence mode="popLayout">{!isEditingStartPlace && <TravelModeMenu updateSelectedRoute={updateSelectedRoute} />}</AnimatePresence>
 								<SearchPlacesCombobox
@@ -164,7 +164,7 @@ export function RoutePlanner() {
 				</div>
 				<LayoutGroup>
 					<StopsAccordion />
-					<div className="flex flex-col my-6 w-full">
+					<div className="flex-column my-6 w-full">
 						<PlacesAutocompleteContext.Provider
 							value={{
 								searchString: destinationPlaceName,
@@ -174,7 +174,7 @@ export function RoutePlanner() {
 								...destinationPlaceAutocompleteState,
 							}}
 						>
-							<motion.div className="flex flex-row gap-4 h-[3em] text-sm" layout>
+							<motion.div className="flex gap-4 h-[3em] text-sm" layout>
 								<SearchPlacesCombobox
 									placeholder="Choose a destination"
 									inputRef={destinationPlaceInputRef}
@@ -202,7 +202,7 @@ const NameInput = () => {
 
 	return (
 		<motion.div
-			className={`flex flex-row gap-2.5 items-center
+			className={`flex gap-2.5 items-center
             size-full px-4 py-1.5
             bg-white rounded-4xl control-shadow`}
 			layout="position"
@@ -250,7 +250,7 @@ const TravelModeMenu = ({ updateSelectedRoute }: { updateSelectedRoute: (selecte
 
 	return (
 		<motion.div
-			className={`flex flex-row items-center w-fit pl-3.5 pr-2
+			className={`flex items-center w-fit pl-3.5 pr-2
             text-gray-500 text-3xl control-shadow cursor-pointer`}
 			style={{ borderRadius: '20px' }}
 			onClick={!expanded ? () => setExpanded(true) : undefined}
@@ -258,7 +258,7 @@ const TravelModeMenu = ({ updateSelectedRoute }: { updateSelectedRoute: (selecte
 			layout
 		>
 			<motion.div className="relative flex gap-2 mr-1 text-2xl" layout>
-				<motion.span className="flex flex-row items-center" layout>
+				<motion.span className="flex items-center" layout>
 					{getIcon(travelMode, () => setExpanded(!expanded))}
 				</motion.span>
 				<AnimatePresence mode="popLayout">
@@ -266,7 +266,7 @@ const TravelModeMenu = ({ updateSelectedRoute }: { updateSelectedRoute: (selecte
 						Object.values(TravelMode).flatMap((travelModeValue) => {
 							if (travelModeValue !== travelMode) {
 								return (
-									<motion.span key={travelModeValue} className="flex flex-row items-center" initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -10 }} layout="position">
+									<motion.span key={travelModeValue} className="flex items-center" initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -10 }} layout="position">
 										{getIcon(travelModeValue, () => {
 											updateSelectedRoute({ ...selectedRoute!, travelMode: travelModeValue });
 											setExpanded(false);
@@ -279,7 +279,7 @@ const TravelModeMenu = ({ updateSelectedRoute }: { updateSelectedRoute: (selecte
 				</AnimatePresence>
 			</motion.div>
 			<motion.div layout="position">
-				<span className={`flex flex-row items-center ${expanded ? 'rotate-180' : 'rotate-0'} transition-all`}>
+				<span className={`flex items-center ${expanded ? 'rotate-180' : 'rotate-0'} transition-all`}>
 					<ChevronRightIcon fontSize="inherit" onClick={() => setExpanded(!expanded)} />
 				</span>
 			</motion.div>
@@ -344,18 +344,18 @@ const StopsAccordion = () => {
 	return (
 		<Accordion
 			summary={
-				<div className="flex flex-row gap-2 text-gray-500">
+				<div className="flex gap-2 text-gray-500">
 					<AddLocationAltIcon />
 					<p className="font-medium">Stops</p>
 				</div>
 			}
 			isInitiallyExpanded={true}
 		>
-			<div className="flex flex-col text-gray-500">
-				<motion.div className="relative flex flex-col gap-2" layout>
+			<div className="flex-column text-gray-500">
+				<motion.div className="relative flex-column gap-2" layout>
 					<AnimatePresence>
 						{selectedRoute!.stops.map((stop, index) => (
-							<motion.div key={index} className="flex flex-row gap-2 items-center px-4" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} layout="position">
+							<motion.div key={index} className="flex gap-2 items-center px-4" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} layout="position">
 								{stop.level ? <div className="w-1.5"></div> : <></>}
 								<PlaceIcon />
 								<p className="w-full">{stop.name}</p>
@@ -376,7 +376,7 @@ const StopsAccordion = () => {
 						...stopPlaceAutocompleteState,
 					}}
 				>
-					<motion.div className="flex flex-row gap-2 pl-2 pr-2" layout="position">
+					<motion.div className="flex gap-2 pl-2 pr-2" layout="position">
 						<IconButton color="inherit" disableRipple>
 							<SignpostIcon />
 						</IconButton>
@@ -399,7 +399,7 @@ const StopsAccordion = () => {
 					{isEditingStopPlaceName && <PlacesAutocompleteSuggestionList focused={isEditingStopPlaceName} />}
 				</PlacesAutocompleteContext.Provider>
 				<motion.div className="flex px-3 h-fit" layout="position">
-					<label className="flex flex-row items-center">
+					<label className="flex items-center">
 						<Checkbox checked={isSecondary} onChange={() => setIsSecondary(!isSecondary)} disableRipple />
 						<span>Secondary</span>
 					</label>

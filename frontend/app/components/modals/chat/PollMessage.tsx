@@ -5,7 +5,7 @@ import { selectActiveUser, selectUsers } from '~/store/selectors/appSelectors';
 import { votePoll } from '~/store/slices/chatSlice';
 import { formatMessageTimestamp } from '~/utils/helpers';
 import type { Sendable, Poll, PollOption } from '~/types/chatTypes';
-import TextAvatar from '../../TextAvatar';
+import TextAvatar from '../../shared/TextAvatar';
 
 interface PollMessageProps {
 	message: Sendable;
@@ -45,7 +45,7 @@ export default function PollMessage({ message, index }: PollMessageProps) {
 	};
 
 	return (
-		<div className={`flex flex-row items-start ${isMine ? 'self-end flex-row-reverse space-x-reverse' : 'self-start'} space-x-3`}>
+		<div className={`flex items-start ${isMine ? 'self-end flex-row-reverse space-x-reverse' : 'self-start'} space-x-3`}>
 			<TextAvatar text={avatarText} color="bg-blue-100" additionalStyling="" />
 
 			<div className="flex flex-col">
@@ -62,12 +62,12 @@ export default function PollMessage({ message, index }: PollMessageProps) {
 						text-left
 						chat-message
 						min-w-40
-						max-w-64 flex flex-col justify-center items-start
+						max-w-64 flex-column justify-center items-start
 						`}
 				>
 					<div className="text-base font-medium">{poll.text}</div>
 
-					<div className="flex flex-col space-y-2 w-full">
+					<div className="flex-column space-y-2 w-full">
 						{poll.options.map((opt: PollOption, idx: number) => {
 							const votedHere = opt.votes.has(activeUser);
 							return (

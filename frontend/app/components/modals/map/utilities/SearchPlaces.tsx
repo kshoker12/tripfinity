@@ -54,12 +54,12 @@ export function SearchPlacesCombobox(props: SearchPlacesComboboxProps) {
 
 	return (
 		<motion.div
-			className={`flex flex-col size-full z-10
+			className={`flex-column size-full z-10
             bg-white rounded-full ${noContentShadow ? '' : 'control-shadow'}`}
 			style={{ borderRadius: '25px' }}
 			layout
 		>
-			<motion.div className={`flex flex-row items-center h-full justify-between ${fullSizeInput ? '' : 'ml-6 mr-3'} my-2 overflow-hidden`} layout>
+			<motion.div className={`flex items-center h-full justify-between ${fullSizeInput ? '' : 'ml-6 mr-3'} my-2 overflow-hidden`} layout>
 				<motion.div className="size-full" layout="size">
 					{featurePills && featurePills.length > 0 ? (
 						<FeaturePillGallery featurePills={featurePills} setFeaturePills={setFeaturePills!} />
@@ -77,7 +77,7 @@ export function SearchPlacesCombobox(props: SearchPlacesComboboxProps) {
 						/>
 					)}
 				</motion.div>
-				<motion.div className="flex flex-row justify-center gap-2 text-gray-400" layout="position">
+				<motion.div className="flex justify-center gap-2 text-gray-400" layout="position">
 					{searchString !== '' && (
 						<button className="flex items-center text-3xl" onMouseDown={(event) => event.preventDefault()} onClick={() => updateSearchString('')}>
 							<CloseIcon fontSize="inherit" />
@@ -101,9 +101,9 @@ function FeaturePillGallery({ featurePills, setFeaturePills }: Pick<Required<Sea
 	}
 
 	return (
-		<motion.div className="flex flex-row flex-wrap gap-1" layout>
+		<motion.div className="flex flex-wrap gap-1" layout>
 			{featurePills.map((featurePill, index) => (
-				<div className="flex flex-row w-fit">
+				<div className="flex w-fit">
 					<p>{featurePill.text}</p>
 					<button onClick={() => removeFeaturePill(featurePill)}>
 						<CloseIcon fontSize="small" />

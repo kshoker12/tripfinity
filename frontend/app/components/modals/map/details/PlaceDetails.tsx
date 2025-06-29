@@ -4,7 +4,7 @@ import { useMapAPIContext, useMapPlaceSelectionContext, useMapSidePanelContext }
 import { debugLog, type Optional, sidePanelContentLayoutId } from '../shared';
 import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
 import { SidePanelMode } from '~/components/modals/map/SidePanel';
-import ContentCarousel from '~/components/ContentCarousel';
+import ContentCarousel from '~/components/shared/ContentCarousel';
 import StarBorderIcon from '@mui/icons-material/StarBorder';
 import StarHalfIcon from '@mui/icons-material/StarHalf';
 import StarIcon from '@mui/icons-material/Star';
@@ -28,7 +28,7 @@ import mockGooglePlace from '../data/MockPlaceObject1.json';
 import { useAppDispatch, useAppSelector } from '~/store/hooks';
 import { selectedSavedPlaces } from '~/store/selectors/mapSelectors';
 import { savePlace, unsavePlace, updatePlace } from '~/store/slices/mapSlice';
-import { Accordion } from '~/components/Accordion';
+import { Accordion } from '~/components/shared/Accordion';
 
 type Props = {};
 
@@ -88,7 +88,7 @@ export default function PlaceDetails(props: Props) {
 	const images = selectedGooglePlace?.photos.map((photoInfo) => photoInfo.uri) ?? selectedPlace.images;
 
 	return (
-		<motion.div className="relative flex flex-col size-full" exit={{ opacity: 0 }} layoutId={sidePanelContentLayoutId}>
+		<motion.div className="relative flex-column size-full" exit={{ opacity: 0 }} layoutId={sidePanelContentLayoutId}>
 			<TopActionBar isSaved={isSaved} toggleSave={toggleSavePlace} />
 			<motion.div className="w-full h-1/3 min-h-1/3" layout="position">
 				<ContentCarousel>
@@ -97,10 +97,10 @@ export default function PlaceDetails(props: Props) {
 					))}
 				</ContentCarousel>
 			</motion.div>
-			<motion.div className="flex flex-col gap-5 px-6 pt-5 pb-10" layout="position">
-				<div className="flex flex-col gap-0.5">
+			<motion.div className="flex-column gap-5 px-6 pt-5 pb-10" layout="position">
+				<div className="flex-column gap-0.5">
 					<h3 className="font-bold text-xl">{selectedGooglePlace?.displayName ?? selectedPlace.name}</h3>
-					<div className="flex flex-row items-start gap-2">
+					<div className="flex items-start gap-2">
 						<span>
 							<LocationPinIcon fontSize="inherit" />
 						</span>
@@ -116,10 +116,10 @@ export default function PlaceDetails(props: Props) {
 					)}
 				</div>
 				<LayoutGroup>
-					<motion.div className="flex flex-col gap-7" layout>
+					<motion.div className="flex-column gap-7" layout>
 						{selectedGooglePlace?.regularOpeningHours && (
 							<Accordion summary={<p className="font-medium">Opening Hours</p>} isInitiallyExpanded={true}>
-								<div className="flex flex-col gap-1 px-4">
+								<div className="flex-column gap-1 px-4">
 									{selectedGooglePlace.regularOpeningHours.weekdayDescriptions.map((description) => (
 										<p key={description}>{description}</p>
 									))}
@@ -176,7 +176,7 @@ function TopActionBar({ isSaved, toggleSave }: { isSaved: boolean; toggleSave: (
 	const { setMode } = useMapSidePanelContext();
 
 	return (
-		<motion.div className="absolute w-full flex flex-row justify-between p-5 z-10" layout>
+		<motion.div className="absolute w-full flex justify-between p-5 z-10" layout>
 			<motion.button
 				className="flex items-center justify-center size-11
                     bg-white/50 rounded-full control-shadow text-4xl text-white
@@ -203,9 +203,9 @@ function RatingStars({ rating }: { rating: number }) {
 	const ratingStar = (threshold: number) => <Fragment key={`star-${threshold}`}>{rating > threshold + 1 ? <StarIcon fontSize="small" /> : rating > threshold + 0.5 ? <StarHalfIcon fontSize="small" /> : <StarBorderIcon fontSize="small" />}</Fragment>;
 
 	return (
-		<div className="flex flex-row gap-2 items-center">
+		<div className="flex gap-2 items-center">
 			<p>{rating}</p>
-			<div className="flex flex-row text-yellow-500">
+			<div className="flex text-yellow-500">
 				{Array(5)
 					.fill(0)
 					.map((_, index) => ratingStar(index))}
@@ -221,9 +221,9 @@ type DetailItemGroupProps = {
 
 function DetailItemGroup({ title, children }: DetailItemGroupProps) {
 	return (
-		<motion.div className="flex flex-col gap-3 px-5 pt-3 pb-5 bg-white rounded-2xl control-shadow" layout="position">
+		<motion.div className="flex-column gap-3 px-5 pt-3 pb-5 bg-white rounded-2xl control-shadow" layout="position">
 			<p className="font-medium">{title}</p>
-			<div className="flex flex-col gap-2">{children}</div>
+			<div className="flex-column gap-2">{children}</div>
 		</motion.div>
 	);
 }
@@ -237,7 +237,7 @@ type DetailItemProps<T, K extends keyof T> = {
 
 function DetailItem<T extends object, K extends keyof T>({ item, infoKey, icon, render }: DetailItemProps<T, K>) {
 	return item && item[infoKey] ? (
-		<div className="flex flex-row gap-3">
+		<div className="flex gap-3">
 			{typeof icon === 'function' ? icon(item[infoKey]) : icon}
 			<div>{render ? render(item[infoKey]) : (item[infoKey] as object).toString()}</div>
 		</div>

@@ -34,7 +34,7 @@ export default function ChatMessages() {
         space-y-6
       "
 		>
-			<div className="flex flex-col space-y-4 w-full">
+			<div className="flex-column space-y-4 w-full">
 				{toRender.map((message, idx) => {
 					if (!message.active) {
 						return <DeletedMessage key={idx} message={message} index={idx} />;

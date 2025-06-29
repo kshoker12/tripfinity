@@ -64,7 +64,7 @@ const PlannedRoutesCards = ({ routes }: { routes: MapRoute[] }) => {
 	const { setMode } = useMapSidePanelContext();
 
 	return (
-		<div className="flex flex-col gap-8 px-8 mb-4">
+		<div className="flex-column gap-8 px-8 mb-4">
 			{routes.map((route) => (
 				<RouteCard
 					key={route.id}
@@ -84,7 +84,7 @@ const SavedPlaceCards = ({ places }: { places: MapPlace[] }) => {
 	const { setMode } = useMapSidePanelContext();
 
 	return (
-		<div className="flex flex-col gap-8 px-8">
+		<div className="flex-column gap-8 px-8">
 			{places.map((place) => (
 				<PlaceCard
 					key={place.id}

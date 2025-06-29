@@ -87,7 +87,7 @@ export default function PollDialog({ open, setOpen }: { open: boolean; setOpen: 
 			<h3 className="text-lg font-semibold mb-3">Create a Poll</h3>
 
 			{/* Question Input */}
-			<div className="flex flex-col mb-4">
+			<div className="flex-column mb-4">
 				<label className="text-sm font-medium mb-1">Question</label>
 				<input
 					type="text"
@@ -102,7 +102,7 @@ export default function PollDialog({ open, setOpen }: { open: boolean; setOpen: 
 			</div>
 
 			{/* Options List */}
-			<div className="flex flex-col space-y-2 mb-4">
+			<div className="flex-column space-y-2 mb-4">
 				<label className="text-sm font-medium">Options</label>
 				{options.map((opt, idx) => (
 					<div key={idx} className="flex items-center space-x-2">

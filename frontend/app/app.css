@@ -12,21 +12,52 @@
 	--color-peach: #cd8d7a;
 }
 
+@font-face {
+	font-family: "Material Icons";
+	font-style: normal;
+	font-weight: normal;
+	src: url("assets/fonts/MaterialIconsRound-Regular.otf") format("opentype");
+}
+
+.material-icons {
+	font-family: "Material Icons";
+	font-style: normal;
+	font-weight: normal;
+	display: inline-block;
+	line-height: 1;
+	text-transform: none;
+	letter-spacing: normal;
+	word-wrap: normal;
+	white-space: nowrap;
+	direction: ltr;
+
+	/* Support for WebKit browsers */
+	-webkit-font-smoothing: antialiased;
+	/* Support for Safari and Chrome */
+	text-rendering: optimizeLegibility;
+	/* Support for Firefox */
+	-moz-osx-font-smoothing: grayscale;
+}
+
+.flex-column {
+	@apply flex flex-col;
+}
+
 .flex-row-center {
-	@apply flex flex-row justify-center items-center;
+	@apply flex justify-center items-center;
 }
 
 .flex-col-center {
 	@apply flex flex-col justify-center items-center;
 }
 
-.hide-scrollbar::-webkit-scrollbar {
-	display: none;
-}
-
 .hide-scrollbar {
 	-ms-overflow-style: none;
 	scrollbar-width: none;
+}
+
+.hide-scrollbar::-webkit-scrollbar {
+	display: none;
 }
 
 .chat-message {

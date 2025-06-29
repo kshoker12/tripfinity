@@ -5,7 +5,7 @@ import { Reactions, type Sendable, type MessageReaction } from '~/types/chatType
 import { formatMessageTimestamp } from '~/utils/helpers';
 import MessageDialog from './MessageDialog';
 import { deleteMessage, reactToMessage, togglePinMessage } from '~/store/slices/chatSlice';
-import TextAvatar from '../../TextAvatar';
+import TextAvatar from '../../shared/TextAvatar';
 
 export default function Message({ message, index }: { message: Sendable; index: number }) {
 	const activeUser = useAppSelector(selectActiveUser);
@@ -67,7 +67,7 @@ export default function Message({ message, index }: { message: Sendable; index: 
 						})}
 					</div>
 
-					<div className="flex flex-col gap-3">
+					<div className="flex-column gap-3">
 						<button
 							onClick={() => {
 								dispatch(togglePinMessage(index));
@@ -95,7 +95,7 @@ export default function Message({ message, index }: { message: Sendable; index: 
 				</div>
 			</MessageDialog>
 
-			<div className={`flex flex-row items-start ${isMine ? 'self-end flex-row-reverse space-x-reverse' : 'self-start'} space-x-3`}>
+			<div className={`flex items-start ${isMine ? 'self-end flex-row-reverse space-x-reverse' : 'self-start'} space-x-3`}>
 				<TextAvatar text={avatarText} color="bg-blue-100" additionalStyling="" />
 				<div className="flex flex-col">
 					<button
@@ -109,7 +109,7 @@ export default function Message({ message, index }: { message: Sendable; index: 
 						ease-in-out duration-300
 						text-left
 						chat-message
-						max-w-64 flex flex-col justify-center items-start
+						max-w-64 flex-column justify-center items-start
 						`}
 					>
 						{message.pinned && <i className="fas fa-map-pin absolute top-0 right-1"></i>}

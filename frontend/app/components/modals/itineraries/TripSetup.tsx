@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import TextField from '@mui/material/TextField';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
@@ -22,7 +22,7 @@ export default function TripSetupModal({ setOpen }: { setOpen: (val: boolean) =>
 			setName(trip.name);
 			setStartDate(new Date(trip.startDate));
 			setEndDate(new Date(trip.endDate));
-			setDescription(trip.description);
+			setDescription(trip.description ?? "");
 		}
 	}, []);
 
@@ -56,7 +56,7 @@ export default function TripSetupModal({ setOpen }: { setOpen: (val: boolean) =>
 	};
 
 	return (
-		<div className="flex flex-col h-full bg-white">
+		<div className="flex-column h-full bg-white">
 			<div className="bg-white border-b border-gray-100 p-6">
 				<h2 className="text-2xl font-semibold text-gray-900">Plan Your Trip</h2>
 				<p className="text-sm text-gray-500 mt-1">Set up your travel details</p>
@@ -88,8 +88,9 @@ export default function TripSetupModal({ setOpen }: { setOpen: (val: boolean) =>
 									className="w-full px-4 py-2 rounded-lg focus:outline-none border border-gray-200 focus:border-sage focus:ring-2 focus:ring-light-sage transition-colors"
 									value={startDate}
 									onChange={handleStartDateChange}
-									renderInput={(params) => (
-										<TextField
+									enableAccessibleFieldDOMStructure={false}
+									slots={{
+										textField: (params) => <TextField
 											{...params}
 											id="startDate"
 											placeholder="YYYY-MM-DD"
@@ -111,11 +112,8 @@ export default function TripSetupModal({ setOpen }: { setOpen: (val: boolean) =>
 													'&::placeholder': { color: 'rgba(107,114,128,1)' },
 												},
 											}}
-											InputProps={{
-												sx: { '& .MuiOutlinedInput-notchedOutline': { border: 0 } },
-											}}
-										/>
-									)}
+										/>,
+									}}
 									maxDate={endDate || undefined}
 								/>
 							</div>
@@ -127,8 +125,9 @@ export default function TripSetupModal({ setOpen }: { setOpen: (val: boolean) =>
 									className="w-full px-4 py-2 rounded-lg focus:outline-none border border-gray-200 focus:border-sage focus:ring-2 focus:ring-light-sage transition-colors"
 									value={endDate}
 									onChange={handleEndDateChange}
-									renderInput={(params) => (
-										<TextField
+									enableAccessibleFieldDOMStructure={false}
+									slots={{
+										textField: (params) => <TextField
 											{...params}
 											id="endDate"
 											placeholder="YYYY-MM-DD"
@@ -151,7 +150,7 @@ export default function TripSetupModal({ setOpen }: { setOpen: (val: boolean) =>
 												},
 											}}
 										/>
-									)}
+									}}
 									minDate={startDate || undefined}
 								/>
 							</div>

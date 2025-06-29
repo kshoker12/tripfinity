@@ -3,9 +3,9 @@ import { Box, Button, InputAdornment, InputBase, inputBaseClasses, TextField } f
 import { useAppDispatch, useAppSelector } from '~/store/hooks';
 import { selectActiveUser, selectCalculatedPaymentsOwed, selectUsers } from '~/store/selectors/appSelectors';
 import type { User } from '~/types/appTypes';
-import ButtonGroup from '~/components/ButtonGroup';
+import ButtonGroup from '~/components/shared/ButtonGroup';
 import AttachMoneyIcon from '@mui/icons-material/AttachMoney';
-import PrimaryTextButton from '~/components/PrimaryTextButton';
+import PrimaryTextButton from '~/components/shared/PrimaryTextButton';
 import { addTransaction, setCalculatedPaymentsOwed } from '~/store/slices/budgetSlice';
 
 interface PaymentLogEditorProps {
@@ -82,28 +82,28 @@ function PaymentLogEditor({ onClose }: PaymentLogEditorProps) {
 	};
 
 	return (
-		<div className="flex flex-col justify-between h-full">
-			<div className="flex flex-col gap-4 text-lg whitespace-nowrap">
-				<div className="flex flex-col gap-1">
+		<div className="flex-column justify-between h-full">
+			<div className="flex-column gap-4 text-lg whitespace-nowrap">
+				<div className="flex-column gap-1">
 					<h1 className="font-bold text-2xl">Log Payment</h1>
 					<p>Log a payment made to another group member.</p>
 				</div>
-				<div className="flex flex-col gap-1.5">
+				<div className="flex-column gap-1.5">
 					<p>Select who you paid:</p>
-					<div className="flex flex-col gap-5 h-10">
+					<div className="flex-column gap-5 h-10">
 						<ButtonGroup titles={people} selectedItems={personPaid} setSelectedItems={(items) => setPersonPaid(items[0])} />
 					</div>
 				</div>
-				<div className="flex flex-col gap-1.5">
+				<div className="flex-column gap-1.5">
 					<p>Select method of payment used:</p>
-					<div className="flex flex-col gap-5 h-10">
+					<div className="flex-column gap-5 h-10">
 						<ButtonGroup titles={methodsOfPayment} selectedItems={paymentMethod} setSelectedItems={(items) => setPaymentMethod(items[0])} />
 					</div>
 				</div>
-				<div className="flex flex-col gap-1.5">
+				<div className="flex-column gap-1.5">
 					<p>Enter an amount:</p>
 					<div
-						className={`flex flex-row gap-2.5 items-center
+						className={`flex gap-2.5 items-center
                             size-full px-3 py-2
                             bg-white rounded-4xl control-shadow`}
 					>
@@ -123,7 +123,7 @@ function PaymentLogEditor({ onClose }: PaymentLogEditorProps) {
 					</div>
 				</div>
 			</div>
-			<div className="flex flex-row h-12">
+			<div className="flex h-12">
 				<PrimaryTextButton onClick={handleSubmit} text="Submit Record of Payment" />
 			</div>
 		</div>

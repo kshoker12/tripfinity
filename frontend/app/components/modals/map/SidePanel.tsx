@@ -3,7 +3,7 @@ import OverviewView from '~/components/modals/map/overview/OverviewView';
 import { RoutePlanner } from '~/components/modals/map/routePlanner/RoutePlanner';
 import { type MapRoute, type MapPlace, TravelMode } from '~/types/mapTypes';
 import { v4 as uuid } from 'uuid';
-import PrimaryTextButton from '~/components/PrimaryTextButton';
+import PrimaryTextButton from '~/components/shared/PrimaryTextButton';
 import { useAppDispatch, useAppSelector } from '~/store/hooks';
 import { saveRoute, updatePlace } from '~/store/slices/mapSlice';
 import { AnimatePresence, LayoutGroup, motion } from 'motion/react';
@@ -109,14 +109,14 @@ export default function SidePanel(props: Props) {
 	return (
 		<motion.div
 			className={`absolute inset-y-6 left-6 w-2/5 min-w-[450px] z-0
-			    flex flex-col gap-6 justify-between`}
+			    flex-column gap-6 justify-between`}
 			layout
 		>
 			<LayoutGroup>
 				{/* Top action bar */}
 				<AnimatePresence mode="popLayout">
 					{mode !== SidePanelMode.RoutePlanner && (
-						<motion.div className="flex flex-row gap-5 justify-between z-20" initial={{ opacity: 0, y: -15 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -15 }}>
+						<motion.div className="flex gap-5 justify-between z-20" initial={{ opacity: 0, y: -15 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -15 }}>
 							<PlacesAutocompleteContext.Provider
 								value={{
 									searchString,
@@ -160,7 +160,7 @@ export default function SidePanel(props: Props) {
 }
 
 const PlanRouteActionBar = ({ onCancel, onSave }: { onCancel: () => void; onSave: () => void }) => (
-	<div className="flex flex-row justify-between z-20">
+	<div className="flex justify-between z-20">
 		<div className="w-fit min-w-fit bg-white hover:bg-gray-200 rounded-full control-shadow transition-all">
 			<button onClick={onCancel} className="size-full">
 				<p className="mx-5 my-3 font-medium text-[1.1rem] text-gray-500">Cancel</p>
