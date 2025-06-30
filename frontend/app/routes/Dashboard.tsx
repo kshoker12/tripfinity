@@ -5,14 +5,15 @@ import Document from '~/components/widgets/Document';
 import Gallery from '~/components/widgets/Gallery';
 import Itineraries from '~/components/widgets/Itineraries';
 import Map from '~/components/widgets/Map';
-import { io, Socket } from 'socket.io-client';
 import { useAppDispatch, useAppSelector } from '~/store/hooks';
 import { selectActiveUser, selectTrip, selectUsers } from '~/store/selectors/appSelectors';
-import { createUser, createUserViaSocket, fetchUsers, setActiveUser, setTrip, userAdded } from '~/store/slices/appSlice';
+import { createUser, createUserViaSocket, fetchTripMembersViaSocket, fetchTripViaSocket, fetchUsers, setActiveUser, setTrip, userAdded } from '~/store/slices/appSlice';
 import TextAvatar from '~/components/shared/TextAvatar';
 import TripModal from '~/components/modals/TripModal';
 import { AnimatePresence, LayoutGroup, motion, MotionConfig } from 'motion/react';
 import ButtonGroup from '~/components/shared/ButtonGroup';
+import { useParams } from 'react-router';
+import { getSocket } from '~/lib/socket';
 
 export enum DashboardWidgetSize {
 	small = "Small",
@@ -40,15 +41,6 @@ export default function Dashboard() {
 	);
 	const trip = useAppSelector(selectTrip);
 
-	useEffect(() => {
-		dispatch(setTrip({ id: '1', name: 'Tokyo, Japan', startDate: '2025-06-25', endDate: '2025-06-29', description: '' }));
-	}, []);
-
-	useEffect(() => {
-		if (!trip?.id) return;
-		dispatch(fetchUsers());
-	}, [dispatch, trip?.id]);
-
 	const addRandomUser = () => {
 		console.log('testing');
 		if (!trip?.id) return;
@@ -64,14 +56,40 @@ export default function Dashboard() {
 			friends: []
 		  }));
 	};
-	console.log(users);
+
+	const { tripId } = useParams();
+
+	useEffect(() => {
+		if (!tripId) return;
+		dispatch(setTrip({ id: tripId, name: '', startDate: '', endDate: '', description: '' }));
+		const timeout = setTimeout(() => {
+			dispatch(fetchTripViaSocket(tripId))
+				.unwrap()
+				.then((trip) => {
+					dispatch(setTrip(trip));
+					console.log("Trip members", trip.members);
+					dispatch(fetchTripMembersViaSocket(trip.members || []));
+				})
+				.catch((err) => console.error('Failed to fetch trip:', err));
+		}, 0);
+
+		return () => clearTimeout(timeout);
+	}, [dispatch, tripId]);
+
+	useEffect(() => {
+		return () => {
+			const socket = getSocket();
+			socket?.off('trip:members:data');
+			socket?.off('trip:members:error');
+		};
+	}, []);
 
 	return (
 		<div className="relative flex-col-center gap-5 p-5 h-full">
 			<div className="flex-column gap-2 w-full control-shadow rounded-3xl p-4">
 				<div className="flex justify-between items-start">
 					<span className="font-bold text-xl">
-						{`${trip !== null ? trip.name + " Trip" : "2025 Summer Trip"}`}
+						{`${trip !== null ? trip.name : "2025 Summer Trip"}`}
 					</span>
 					<div className="flex-row-center space-x-4">
 						{users.map((user) => (

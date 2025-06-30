@@ -10,6 +10,7 @@ export interface Trip {
 	startDate: string;
 	endDate: string;
 	description?: string;
+	members?: string[];
 }
 
 export interface User {

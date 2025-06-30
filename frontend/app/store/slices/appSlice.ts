@@ -26,6 +26,55 @@ export const createUserViaSocket = createAsyncThunk<any, any>('user/createViaSoc
 	});
 });
 
+export const fetchTripMembersViaSocket = createAsyncThunk<User[], string[]>(
+  'app/fetchTripMembersViaSocket',
+  async (memberIds, { rejectWithValue }) => {
+    return new Promise((resolve, reject) => {
+      const socket = getSocket();
+      if (!socket) return reject(rejectWithValue('Socket not connected'));
+
+      socket.off('trip:members:data');
+      socket.off('trip:members:error');
+
+      socket.emit('trip:members:get', { userIds: memberIds });
+      console.log('📡 Emitted trip:members:get', memberIds);
+
+      socket.on('trip:members:data', (users: User[]) => {
+        console.log('✅ Received trip:members:data', users);
+        resolve(users);
+      });
+
+      socket.on('trip:members:error', (error: { message: string }) => {
+        console.error('❌ Received trip:members:error', error);
+        reject(rejectWithValue(error.message));
+      });
+    });
+  }
+);
+
+export const fetchTripViaSocket = createAsyncThunk<Trip, string>(
+  'trip/fetchViaSocket',
+  async (tripId, { rejectWithValue }) => {
+    return new Promise((resolve, reject) => {
+      const socket = getSocket();
+      if (!socket) return reject(rejectWithValue('Socket not connected'));
+
+      socket.emit('trip:get', { tripId });
+      console.log('📡 Emitted trip:get', tripId);
+
+      socket.once('trip:data', (tripData: Trip) => {
+        console.log('✅ Received trip:data', tripData);
+        resolve(tripData);
+      });
+
+      socket.once('trip:error', (error: { message: string }) => {
+        console.error('❌ Received trip:error', error);
+        reject(rejectWithValue(error.message));
+      });
+    });
+  }
+);
+
 // ⚡️ NEW: createUser thunk
 export const createUser = createAsyncThunk<void, any>('app/createUser', async (newUser, { rejectWithValue }) => {
 	try {
@@ -38,7 +87,7 @@ export const createUser = createAsyncThunk<void, any>('app/createUser', async (n
 const initialState: AppState = {
 	users: [],
 	activeUser: '',
-	trip: { id: '1', name: 'Tokyo, Japan', startDate: '2025-06-25', endDate: '2025-06-29', description: '' },
+	trip: { id: '', name: '', startDate: '', endDate: '', description: '' },
 };
 
 const appSlice = createSlice({
@@ -54,13 +103,21 @@ const appSlice = createSlice({
 		userAdded(state, action: PayloadAction<User>) {
 			state.users.push(action.payload);
 		},
+		setUsers(state, action: PayloadAction<User[]>) {	
+			state.users = action.payload;
+		}
 	},
 	extraReducers: (builder) => {
-		builder.addCase(fetchUsers.fulfilled, (state, { payload }) => {
-			state.users = payload;
-		});
+		builder
+			.addCase(fetchUsers.fulfilled, (state, { payload }) => {
+				state.users = payload;
+			})
+			.addCase(fetchTripMembersViaSocket.fulfilled, (state, { payload }) => {
+				console.log("🔁 Reducer received trip members:", payload);
+				state.users = payload;
+			});
 	},
 });
 
-export const { setActiveUser, setTrip, userAdded } = appSlice.actions;
+export const { setActiveUser, setTrip, userAdded, setUsers } = appSlice.actions;
 export default appSlice.reducer;
