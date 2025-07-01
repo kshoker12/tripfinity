@@ -8,12 +8,13 @@ export default class TripUserRoomSession {
 
     public constructor(
         userId: string,
+        tripId: string,
         roomName: string,
         server: SocketIOServer,
         socket: Socket
     ) {
         this.server = server;
-        this.sessionInfo = { userId, roomName };
+        this.sessionInfo = { userId, tripId, roomName };
         this.sockets = new Map();
         this.sockets.set(socket.id, socket);
         this.registerListeners(socket);

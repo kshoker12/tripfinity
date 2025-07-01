@@ -26,9 +26,10 @@ export type SocketController = {
     trip?: Record<string, TripSessionEventListener>;
 };
 
-export const generalSocketControllers = [userController, tripController];
+export const generalSocketControllers = [userController];
 
 export const tripSocketControllers = [
+    tripController,
     budgetController,
     chatController,
     documentController,

@@ -5,6 +5,7 @@ import cors from "cors";
 import APIRouter from "./routers/APIRouter";
 import TripUserRoomSession from "./session";
 import { allSocketControllers } from "./controllers/controllers";
+import Trip from "./models/Trip";
 
 const port = process.env.PORT ?? 3000;
 const frontendOrigin = process.env.CORS_ORIGIN ?? "*";
@@ -104,7 +105,7 @@ export default class Server {
     }
 
     private configureJoinTripRoomEvent(socket: Socket) {
-        socket.on("trip:joinRoom", (info) => {
+        socket.on("trip:joinRoom", async (info) => {
             // eventually, authenticate the user using the info, here we simply join for now
             const { userId, tripId } = info;
 
@@ -124,6 +125,7 @@ export default class Server {
             } else {
                 userRoomSession = new TripUserRoomSession(
                     userId,
+                    tripId,
                     roomName,
                     this.io!,
                     socket
@@ -135,6 +137,15 @@ export default class Server {
             this.logTripRoomSessions();
 
             socket.to(roomName).emit("user:joined");
+
+            // TODO: return the entire trip to the client that just joined the room
+            try {
+                const trip = await Trip.findById(tripId);
+                if (!trip) throw new Error(`No trip with ID ${tripId}.`);
+                socket.emit("trip:joinRoom:success", trip);
+            } catch (error) {
+                socket.emit("trip:joinRoom:error", error);
+            };
         });
     }
 

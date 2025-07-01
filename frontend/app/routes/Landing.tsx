@@ -3,6 +3,10 @@ import { useNavigate } from 'react-router';
 import { createTrip, deleteTrip, fetchTrips } from '~/api/trips';
 import type { Trip } from '~/types/appTypes';
 import { AddTripModal } from '../components/AddTrip';
+import { clearTrip, joinRoomAndReturnTripViaSocket, setLoadStatus } from '~/store/slices/appSlice';
+import { useAppDispatch, useAppSelector } from '~/store/hooks';
+import { socketManager } from "~/lib/socket";
+import { selectActiveUser } from '~/store/selectors/appSelectors';
 
 export default function Landing() {
 	const navigate = useNavigate();
@@ -10,6 +14,8 @@ export default function Landing() {
 	const [deleteMode, setDeleteMode] = useState(false);
 	const [selectedTripIds, setSelectedTripIds] = useState<Set<string>>(new Set());
 	const [showModal, setShowModal] = useState(false);
+	const dispatch = useAppDispatch();
+	const userId = useAppSelector(selectActiveUser);
 
 	const [newTrip, setNewTrip] = useState({
 		name: '',
@@ -19,6 +25,7 @@ export default function Landing() {
 	});
 
 	useEffect(() => {
+		dispatch(clearTrip());
 		fetchTrips()
 			.then((data) => setTrips(data))
 			.catch((err) => console.error('Failed to load trips:', err));
@@ -32,6 +39,8 @@ export default function Landing() {
 				return newSet;
 			});
 		} else {
+			dispatch(clearTrip());
+			dispatch(joinRoomAndReturnTripViaSocket({tripId, userId}));
 			navigate(`/dashboard/${tripId}`);
 		}
 	};

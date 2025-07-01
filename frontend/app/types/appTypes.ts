@@ -2,6 +2,8 @@ export interface AppState {
 	users: User[];
 	activeUser: string;
 	trip: Trip | null;
+	loadStatus: "loaded" | "idle" | "loading" | "error";
+	loadStatusMessage: string | null;
 }
 
 export interface Trip {

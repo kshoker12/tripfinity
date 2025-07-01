@@ -1,7 +1,7 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
 import type { PayloadAction } from '@reduxjs/toolkit';
 import type { WritableDraft } from 'immer';
-import { getSocket } from '~/lib/socket';
+import { socketManager } from '~/lib/socket';
 import { SendableTypes, type ChatState, type Sendable, type Poll, type MessageReaction, type Message, type PollOption } from '~/types/chatTypes';
 
 /** @description Chat variables along with the reducer functions to modify them */
@@ -29,7 +29,7 @@ interface CreateSendablePayload {
 
 export const createSendable = createAsyncThunk<Sendable, CreateSendablePayload>('chat/createSendable', async (payload, { rejectWithValue }) => {
 	return new Promise((resolve, reject) => {
-		const socket = getSocket();
+		const socket = socketManager?.socket;
 		if (!socket) return reject(rejectWithValue('Socket not connected'));
 		socket.emit('chat:sendable:create', payload);
 		console.log('📡 Emitted chat:sendable:create', payload);
@@ -54,7 +54,7 @@ interface VotePayload {
 
 export const votePoll = createAsyncThunk<Poll, VotePayload>('chat/votePoll', async ({ pollId, userId, optionIndex }, { rejectWithValue }) => {
 	return new Promise((resolve, reject) => {
-		const socket = getSocket();
+		const socket = socketManager?.socket;
 		if (!socket) return reject(rejectWithValue('Socket not connected'));
 
 		// Emit vote request
@@ -76,7 +76,7 @@ export const votePoll = createAsyncThunk<Poll, VotePayload>('chat/votePoll', asy
 
 export const fetchMessages = createAsyncThunk<Sendable[], string>('chat/fetchMessages', async (tripId, { rejectWithValue }) => {
 	return new Promise((resolve, reject) => {
-		const socket = getSocket();
+		const socket = socketManager?.socket;
 		if (!socket) return reject(rejectWithValue('Socket not connected'));
 		socket.emit('chat:messages:get', { tripId });
 		console.log('📡 Emitted trip:get', tripId);

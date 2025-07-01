@@ -2,8 +2,9 @@
 import { createSlice, createAsyncThunk, type PayloadAction } from '@reduxjs/toolkit';
 import type { AppState, Trip, User } from '~/types/appTypes';
 import { fetchUsers as fetchUsersApi, createUser as createUserApi } from '~/api/users';
-import { getSocket } from '~/lib/socket';
 import { fetchMessages } from './chatSlice';
+import { setLoading } from './gallerySlice';
+import { socketManager } from '~/lib/socket';
 
 // existing fetchUsers…
 export const fetchUsers = createAsyncThunk<User[]>('app/fetchUsers', async (_, { rejectWithValue }) => {
@@ -16,7 +17,7 @@ export const fetchUsers = createAsyncThunk<User[]>('app/fetchUsers', async (_, {
 
 export const createUserViaSocket = createAsyncThunk<any, any>('user/createViaSocket', async (userData, { rejectWithValue }) => {
 	return new Promise((resolve, reject) => {
-		const socket = getSocket();
+		const socket = socketManager?.socket;
 		if (!socket) return reject(rejectWithValue('Socket not connected'));
 
 		socket.emit('user:create', userData);
@@ -28,12 +29,9 @@ export const createUserViaSocket = createAsyncThunk<any, any>('user/createViaSoc
 });
 
 export const fetchTripMembersViaSocket = createAsyncThunk<User[], string[]>('app/fetchTripMembersViaSocket', async (memberIds, { rejectWithValue }) => {
-	return new Promise((resolve, reject) => {
-		const socket = getSocket();
+	return await new Promise((resolve, reject) => {
+		const socket = socketManager?.socket;
 		if (!socket) return reject(rejectWithValue('Socket not connected'));
-
-		socket.off('trip:members:data');
-		socket.off('trip:members:error');
 
 		socket.emit('trip:members:get', { userIds: memberIds });
 		console.log('📡 Emitted trip:members:get', memberIds);
@@ -50,21 +48,24 @@ export const fetchTripMembersViaSocket = createAsyncThunk<User[], string[]>('app
 	});
 });
 
-export const fetchTripViaSocket = createAsyncThunk<Trip, string>('trip/fetchViaSocket', async (tripId, { rejectWithValue, dispatch }) => {
-	return new Promise((resolve, reject) => {
-		const socket = getSocket();
+// TODO: Change this so that we instead are joining the room
+export const joinRoomAndReturnTripViaSocket = createAsyncThunk<{ userId: string, tripData: Trip }, { userId: string, tripId: string }>('trip/fetchViaSocket', async (joinInfo, { rejectWithValue, dispatch }) => {
+	return await new Promise((resolve, reject) => {
+		const socket = socketManager?.socket;
 		if (!socket) return reject(rejectWithValue('Socket not connected'));
-		socket.emit('trip:get', { tripId });
-		console.log('📡 Emitted trip:get', tripId);
+		
+		const { userId } = joinInfo;
 
-		socket.once('trip:data', async (tripData: Trip) => {
-			console.log('✅ Received trip:data', tripData);
+		socket.emit('trip:joinRoom', joinInfo);
+
+		socket.once('trip:joinRoom:success', async (tripData: Trip) => {
+			console.log('✅ Received trip:joinRoom', tripData);
 			await dispatch(fetchTripMembersViaSocket(tripData.members || []));
 			await dispatch(fetchMessages(tripData._id));
-			resolve(tripData);
+			resolve({ userId, tripData });
 		});
 
-		socket.once('trip:error', (error: { message: string }) => {
+		socket.once('trip:joinRoom:error', (error: { message: string }) => {
 			console.error('❌ Received trip:error', error);
 			reject(rejectWithValue(error.message));
 		});
@@ -82,8 +83,10 @@ export const createUser = createAsyncThunk<void, any>('app/createUser', async (n
 
 const initialState: AppState = {
 	users: [],
-	activeUser: '',
-	trip: { _id: '', name: '', startDate: '', endDate: '', description: '', members: [] },
+	activeUser: '686089783531d8f5c637e57a',
+	trip: null,
+	loadStatus: "idle",
+	loadStatusMessage: null,
 };
 
 const appSlice = createSlice({
@@ -102,6 +105,15 @@ const appSlice = createSlice({
 		setUsers(state, action: PayloadAction<User[]>) {
 			state.users = action.payload;
 		},
+		clearTrip(state) {
+			state.trip = null;
+			state.users = [];
+			state.loadStatus = 'idle';
+			state.loadStatusMessage = null;
+		},
+		setLoadStatus(state, action: PayloadAction<"idle" | "loading" | "error">) {
+			state.loadStatus = action.payload;
+		}
 	},
 	extraReducers: (builder) => {
 		builder
@@ -112,12 +124,16 @@ const appSlice = createSlice({
 				console.log('🔁 Reducer received trip members:', payload);
 				state.users = payload;
 				if (state.users.length > 0) state.activeUser = state.users[0]._id;
+			})
+			.addCase(joinRoomAndReturnTripViaSocket.fulfilled, (state, { payload }) => {
+				state.trip = payload.tripData;
+				state.loadStatus = 'loaded';
+			})
+			.addCase(joinRoomAndReturnTripViaSocket.pending, (state) => {
+				state.loadStatus = 'loading';
 			});
-		builder.addCase(fetchTripViaSocket.fulfilled, (state, action: PayloadAction<Trip>) => {
-			state.trip = action.payload;
-		});
 	},
 });
 
-export const { setActiveUser, setTrip, userAdded, setUsers } = appSlice.actions;
+export const { setActiveUser, setTrip, userAdded, setUsers, clearTrip, setLoadStatus } = appSlice.actions;
 export default appSlice.reducer;

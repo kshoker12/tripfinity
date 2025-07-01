@@ -5,8 +5,9 @@ import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import { useAppDispatch, useAppSelector } from '~/store/hooks';
 import { selectTrip } from '~/store/selectors/appSelectors';
-import { setTrip } from '~/store/slices/appSlice';
 import { initItineraryDays } from '~/store/slices/itinerariesSlice';
+import { socketManager } from '~/lib/socket';
+import type { Trip } from '~/types/appTypes';
 
 export default function TripSetupModal({ setOpen }: { setOpen: (val: boolean) => void }) {
 	const dispatch = useAppDispatch();
@@ -43,15 +44,16 @@ export default function TripSetupModal({ setOpen }: { setOpen: (val: boolean) =>
 
 	const handleSubmit = () => {
 		if (!startDate || !endDate) return;
-		const newTrip = {
-			id: trip?.id || '1',
+		const newTrip: Trip = {
+			_id: trip!._id ?? '1',
 			name: name.trim(),
 			startDate: startDate.toISOString().slice(0, 10),
 			endDate: endDate.toISOString().slice(0, 10),
 			description,
+			members: trip!.members
 		};
+		socketManager.emit("trip:updateDetails", newTrip);
 		dispatch(initItineraryDays(newTrip));
-		dispatch(setTrip(newTrip));
 		setOpen(false);
 	};
 

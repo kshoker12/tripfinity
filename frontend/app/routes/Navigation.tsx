@@ -1,7 +1,8 @@
 import { Icon } from '@mui/material';
-import React from 'react';
+import React, { useEffect } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router';
 import AccountCircleIcon from '@mui/icons-material/AccountCircle';
+import { socketManager } from '~/lib/socket';
 
 export default function Navigation() {
 	const location = useLocation();

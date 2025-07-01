@@ -5,6 +5,8 @@ import './app.css';
 import { Provider } from 'react-redux';
 import { store } from './store/store';
 import '@fortawesome/fontawesome-free/css/all.min.css';
+import { useEffect } from 'react';
+import { socketManager } from './lib/socket';
 
 export const links: Route.LinksFunction = () => [
 	{ rel: 'preconnect', href: 'https://fonts.googleapis.com' },
@@ -38,6 +40,14 @@ export function Layout({ children }: { children: React.ReactNode }) {
 }
 
 export default function App() {
+
+	useEffect(() => {
+		socketManager.connect();
+		return () => {
+			socketManager.disconnect();
+		}
+	}, [])
+
 	return (
 		<Provider store={store}>
 			<Outlet />

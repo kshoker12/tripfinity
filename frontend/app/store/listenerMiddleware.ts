@@ -1,65 +1,55 @@
 import { createListenerMiddleware } from '@reduxjs/toolkit';
-import { io, Socket } from 'socket.io-client';
-import { setTrip, userAdded } from './slices/appSlice';
-import { setSocket } from '~/lib/socket';
+import { joinRoomAndReturnTripViaSocket, setTrip, userAdded } from './slices/appSlice';
+import { socketManager } from '~/lib/socket';
 import { sendMessage, updateMessage } from './slices/chatSlice';
+import type { Trip } from '~/types/appTypes';
 
-let socket: Socket | null = null;
 let currentTripId: string | null = null;
 
 export const listenerMiddleware = createListenerMiddleware();
 
 listenerMiddleware.startListening({
-	actionCreator: setTrip,
-	effect: async (action, listenerApi) => {
-		console.log('🔔 [Middleware] setTrip fired for', action.payload._id);
-		const tripId = action.payload._id;
+	actionCreator: joinRoomAndReturnTripViaSocket.fulfilled,
+	effect: async (action, { dispatch }) => {
+		const tripId = action.payload.tripData._id;
+		const userId = action.payload.userId;
 
 		if (currentTripId === tripId) return;
 
 		const socketUrl = import.meta.env.VITE_SOCKET_URL!;
 		console.log('🛰️ [Middleware] socketUrl =', socketUrl);
 
-		// Disconnect existing socket
-		if (socket) {
-			if (currentTripId) {
-				socket.emit('leaveTrip', currentTripId);
-			}
-			socket.disconnect();
+		if (currentTripId) {
+			socketManager.emit('trip:leaveRoom', { userId, tripId });
 		}
 
 		currentTripId = tripId;
 
-		// Create and store new socket
-		socket = io(socketUrl, { transports: ['websocket'] });
-		setSocket(socket); // Make available globally for thunks
-
-		socket.on('connect', () => {
-			console.log(`🛰️ [Middleware] connected to socket as ${socket!.id}`);
-			socket!.emit('trip:joinRoom', { userId: 'testUserId', tripId });
+		socketManager.on('trip:updateDetails:updated', (updatedTrip: Trip) => {
+			dispatch(setTrip(updatedTrip));
 		});
 
 		// Listen to real-time user updates
-		socket.on('user:added', (newUser) => {
-			listenerApi.dispatch(userAdded(newUser));
+		socketManager.on('user:added', (newUser) => {
+			dispatch(userAdded(newUser));
 		});
 
-		socket.on('chat:sendable:created', (message) => {
+		socketManager.on('chat:sendable:created', (message) => {
 			console.log('received message');
-			listenerApi.dispatch(sendMessage(message));
+			dispatch(sendMessage(message));
 		});
 
 		// Optional listeners — your thunk can listen too
-		socket.on('user:create:success', (user) => {
+		socketManager.on('user:create:success', (user) => {
 			console.log('🟢 [Socket] User created:', user);
 		});
 
-		socket.on('chat:poll:voted', (poll) => {
+		socketManager.on('chat:poll:voted', (poll) => {
 			console.log('received message update');
-			listenerApi.dispatch(updateMessage(poll));
+			dispatch(updateMessage(poll));
 		});
 
-		socket.on('user:create:error', (err) => {
+		socketManager.on('user:create:error', (err) => {
 			console.error('🔴 [Socket] User creation error:', err);
 		});
 	},

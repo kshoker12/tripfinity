@@ -7,13 +7,13 @@ import Itineraries from '~/components/widgets/Itineraries';
 import Map from '~/components/widgets/Map';
 import { useAppDispatch, useAppSelector } from '~/store/hooks';
 import { selectActiveUser, selectTrip, selectUsers } from '~/store/selectors/appSelectors';
-import { createUser, createUserViaSocket, fetchTripMembersViaSocket, fetchTripViaSocket, fetchUsers, setActiveUser, setTrip, userAdded } from '~/store/slices/appSlice';
+import { createUser, createUserViaSocket, fetchTripMembersViaSocket, fetchUsers, setActiveUser, setLoadStatus, setTrip, userAdded } from '~/store/slices/appSlice';
 import TextAvatar from '~/components/shared/TextAvatar';
 import TripModal from '~/components/modals/TripModal';
 import { AnimatePresence, LayoutGroup, motion, MotionConfig } from 'motion/react';
 import ButtonGroup from '~/components/shared/ButtonGroup';
 import { useParams } from 'react-router';
-import { getSocket } from '~/lib/socket';
+import { socketManager } from '~/lib/socket';
 
 export enum DashboardWidgetSize {
 	small = 'Small',
@@ -35,6 +35,7 @@ export default function Dashboard() {
 	const dispatch = useAppDispatch();
 	const users = useAppSelector(selectUsers);
 	const activeUser = useAppSelector(selectActiveUser);
+	const loadStatus = useAppSelector((state) => state.app.loadStatus);
 
 	const [visibleWidgets, setVisibleWidgets] = useState<DashboardWidgetType[]>(Object.values(DashboardWidgetType));
 	const trip = useAppSelector(selectTrip);
@@ -61,73 +62,89 @@ export default function Dashboard() {
 
 	useEffect(() => {
 		if (!tripId) return;
-		if (trip?._id === '') dispatch(setTrip({ _id: tripId, name: '', startDate: '', endDate: '', description: '', members: [] }));
-		dispatch(fetchTripViaSocket(tripId));
+		// if (trip?._id === '') dispatch(setTrip({ _id: tripId, name: '', startDate: '', endDate: '', description: '', members: [] }));
+		// dispatch(fetchTripViaSocket(tripId));
+		// TODO: dipatch - set the loading status to "loaded"
+		// dispatch(setLoadStatus('idle'));
 	}, [dispatch, tripId]);
 
+	//TODO: conditionally render if not loading
+	console.log(users);
 	return (
-		<div className="relative flex-col-center gap-5 p-5 h-full">
-			<div className="flex-column gap-2 w-full control-shadow rounded-3xl p-4">
-				<div className="flex justify-between items-start">
-					<span className="font-bold text-xl">{`${trip !== null ? trip.name : '2025 Summer Trip'}`}</span>
-					<div className="flex-row-center space-x-4">
-						{users.map((user) => (
-							<TextAvatar
-								key={user._id}
-								onClick={() => dispatch(setActiveUser(user._id))}
-								text={`${user.firstName.charAt(0)}${user.lastName.charAt(0)}`}
-								color={activeUser === user._id ? 'bg-blue-200' : 'bg-none'}
-								additionalStyle="hover:bg-blue-200 ease-in-out duration-200"
-							/>
-						))}
-						<button onClick={addRandomUser}>Add User Test</button>
+		<div>
+			{loadStatus == "loaded" && <div className="relative flex-col-center gap-5 p-5 h-full">
+				<div className="flex-column gap-2 w-full control-shadow rounded-3xl p-4">
+					<div className="flex justify-between items-start">
+						<span className="font-bold text-xl">{`${trip !== null ? trip.name : '2025 Summer Trip'}`}</span>
+						<div className="flex-row-center space-x-4">
+							{users.map((user) => (
+								<TextAvatar
+									key={user._id}
+									onClick={() => dispatch(setActiveUser(user._id))}
+									text={`${user.firstName.charAt(0)}${user.lastName.charAt(0)}`}
+									color={activeUser === user._id ? 'bg-blue-200' : 'bg-none'}
+									additionalStyle="hover:bg-blue-200 ease-in-out duration-200"
+								/>
+							))}
+							<button onClick={addRandomUser}>Add User Test</button>
+						</div>
+					</div>
+					<div className="flex justify-between min-h-10">
+						<ButtonGroup
+							titles={{
+								Chat: DashboardWidgetType.chat,
+								Itineraries: DashboardWidgetType.itineraries,
+								Map: DashboardWidgetType.map,
+								Budget: DashboardWidgetType.budget,
+								Document: DashboardWidgetType.document,
+								Gallery: DashboardWidgetType.gallery,
+							}}
+							selectedItems={visibleWidgets}
+							setSelectedItems={setVisibleWidgets}
+						/>
+						<TripModal />
 					</div>
 				</div>
-				<div className="flex justify-between min-h-10">
-					<ButtonGroup
-						titles={{
-							Chat: DashboardWidgetType.chat,
-							Itineraries: DashboardWidgetType.itineraries,
-							Map: DashboardWidgetType.map,
-							Budget: DashboardWidgetType.budget,
-							Document: DashboardWidgetType.document,
-							Gallery: DashboardWidgetType.gallery,
-						}}
-						selectedItems={visibleWidgets}
-						setSelectedItems={setVisibleWidgets}
-					/>
-					<TripModal />
+				<div className="relative grid grid-cols-12 grid-rows-6 gap-5 size-full pb-4">
+					<MotionConfig transition={{ type: 'spring', duration: 0.7 }}>
+						<LayoutGroup>
+							<WidgetPreview name="chat" show={visibleWidgets.includes(DashboardWidgetType.chat)} defaultSize={DashboardWidgetSize.huge} hideSizeOptions>
+								<Chat />
+							</WidgetPreview>
+
+							<WidgetPreview name="itineraries" show={visibleWidgets.includes(DashboardWidgetType.itineraries)} defaultSize={DashboardWidgetSize.large}>
+								<Itineraries />
+							</WidgetPreview>
+
+							<WidgetPreview name="map" show={visibleWidgets.includes(DashboardWidgetType.map)} defaultSize={DashboardWidgetSize.small}>
+								<Map />
+							</WidgetPreview>
+
+							<WidgetPreview name="budget" show={visibleWidgets.includes(DashboardWidgetType.budget)} defaultSize={DashboardWidgetSize.medium}>
+								<Budget />
+							</WidgetPreview>
+
+							<WidgetPreview name="document" show={visibleWidgets.includes(DashboardWidgetType.document)} defaultSize={DashboardWidgetSize.medium}>
+								<Document />
+							</WidgetPreview>
+
+							<WidgetPreview name="gallery" show={visibleWidgets.includes(DashboardWidgetType.gallery)} defaultSize={DashboardWidgetSize.medium}>
+								<Gallery />
+							</WidgetPreview>
+						</LayoutGroup>
+					</MotionConfig>
 				</div>
-			</div>
-			<div className="relative grid grid-cols-12 grid-rows-6 gap-5 size-full pb-4">
-				<MotionConfig transition={{ type: 'spring', duration: 0.7 }}>
-					<LayoutGroup>
-						<WidgetPreview name="chat" show={visibleWidgets.includes(DashboardWidgetType.chat)} defaultSize={DashboardWidgetSize.huge} hideSizeOptions>
-							<Chat />
-						</WidgetPreview>
-
-						<WidgetPreview name="itineraries" show={visibleWidgets.includes(DashboardWidgetType.itineraries)} defaultSize={DashboardWidgetSize.large}>
-							<Itineraries />
-						</WidgetPreview>
-
-						<WidgetPreview name="map" show={visibleWidgets.includes(DashboardWidgetType.map)} defaultSize={DashboardWidgetSize.small}>
-							<Map />
-						</WidgetPreview>
-
-						<WidgetPreview name="budget" show={visibleWidgets.includes(DashboardWidgetType.budget)} defaultSize={DashboardWidgetSize.medium}>
-							<Budget />
-						</WidgetPreview>
-
-						<WidgetPreview name="document" show={visibleWidgets.includes(DashboardWidgetType.document)} defaultSize={DashboardWidgetSize.medium}>
-							<Document />
-						</WidgetPreview>
-
-						<WidgetPreview name="gallery" show={visibleWidgets.includes(DashboardWidgetType.gallery)} defaultSize={DashboardWidgetSize.medium}>
-							<Gallery />
-						</WidgetPreview>
-					</LayoutGroup>
-				</MotionConfig>
-			</div>
+			</div>}
+			{loadStatus === 'loading' &&
+				<div className="flex flex-col items-center justify-center h-full">
+					<span className="text-gray-500">Loading...</span>
+				</div>
+			}
+			{loadStatus === 'error' &&
+				<div className="flex flex-col items-center justify-center h-full">
+					<span className="text-red-500">Error loading dashboard. Please try again later.</span>
+				</div>
+			}
 		</div>
 	);
 }
