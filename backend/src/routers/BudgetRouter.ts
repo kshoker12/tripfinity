@@ -1,7 +1,7 @@
-import type{ Request, Response } from "express";
+import type { Request, Response } from "express";
 import Router from "./Router";
 import type APIRouter from "./APIRouter";
-import Transaction from "../schemas/Budget/Transaction";
+import Transaction from "../models/Budget/Transaction";
 import { StatusCodes } from "http-status-codes";
 
 export default class BudgetRouter extends Router {
@@ -13,11 +13,14 @@ export default class BudgetRouter extends Router {
 
     private async getAllTransactions(request: Request, response: Response) {
         try {
-            const transactions = await Transaction.find().populate("sender_id receiver_id trip_id");
+            const transactions = await Transaction.find().populate(
+                "sender_id receiver_id trip_id"
+            );
             response.json({ transactions });
         } catch (error) {
             console.error("Error fetching transactions:", error);
-            response.status(StatusCodes.INTERNAL_SERVER_ERROR)
+            response
+                .status(StatusCodes.INTERNAL_SERVER_ERROR)
                 .json({ error: (error as Error).message });
         }
     }

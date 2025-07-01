@@ -22,14 +22,11 @@ export type TripSessionEventListener = (
 ) => void;
 
 export type SocketController = {
-    general?: Record<string, GeneralEventListener>,
-    trip?: Record<string, TripSessionEventListener>,
+    general?: Record<string, GeneralEventListener>;
+    trip?: Record<string, TripSessionEventListener>;
 };
 
-export const generalSocketControllers = [
-    userController,
-    tripController
-];
+export const generalSocketControllers = [userController, tripController];
 
 export const tripSocketControllers = [
     budgetController,

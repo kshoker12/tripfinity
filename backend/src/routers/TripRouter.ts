@@ -1,11 +1,10 @@
 import type { Request, Response } from "express";
 import Router from "./Router";
 import type APIRouter from "./APIRouter";
-import Trip from "../schemas/Trip";
+import Trip from "../models/Trip";
 import { StatusCodes } from "http-status-codes";
 
 export default class TripRouter extends Router {
-
     public constructor(parentRouter: APIRouter, path: string) {
         super(parentRouter, path);
 
@@ -20,7 +19,8 @@ export default class TripRouter extends Router {
             response.json(trips);
         } catch (error) {
             console.error("Error fetching trips:", error);
-            response.status(StatusCodes.INTERNAL_SERVER_ERROR)
+            response
+                .status(StatusCodes.INTERNAL_SERVER_ERROR)
                 .json({ error: (error as Error).message });
         }
     }
@@ -50,7 +50,8 @@ export default class TripRouter extends Router {
             response.status(StatusCodes.CREATED).json({ trip: saved });
         } catch (error) {
             console.error("Error creating trip:", error);
-            response.status(StatusCodes.INTERNAL_SERVER_ERROR)
+            response
+                .status(StatusCodes.INTERNAL_SERVER_ERROR)
                 .json({ error: (error as Error).message });
         }
     }
@@ -61,13 +62,18 @@ export default class TripRouter extends Router {
             const deleted = await Trip.findByIdAndDelete(id);
 
             if (!deleted) {
-                response.status(StatusCodes.NOT_FOUND).json({ error: "Trip not found" });
+                response
+                    .status(StatusCodes.NOT_FOUND)
+                    .json({ error: "Trip not found" });
                 return;
             }
-            response.status(StatusCodes.OK).json({ message: "Trip deleted", trip: deleted });
+            response
+                .status(StatusCodes.OK)
+                .json({ message: "Trip deleted", trip: deleted });
         } catch (error) {
             console.error("Error deleting trip:", error);
-            response.status(StatusCodes.INTERNAL_SERVER_ERROR)
+            response
+                .status(StatusCodes.INTERNAL_SERVER_ERROR)
                 .json({ error: (error as Error).message });
         }
     }

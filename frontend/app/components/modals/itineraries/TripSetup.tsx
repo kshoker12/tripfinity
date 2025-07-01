@@ -22,7 +22,7 @@ export default function TripSetupModal({ setOpen }: { setOpen: (val: boolean) =>
 			setName(trip.name);
 			setStartDate(new Date(trip.startDate));
 			setEndDate(new Date(trip.endDate));
-			setDescription(trip.description ?? "");
+			setDescription(trip.description ?? '');
 		}
 	}, []);
 
@@ -90,29 +90,31 @@ export default function TripSetupModal({ setOpen }: { setOpen: (val: boolean) =>
 									onChange={handleStartDateChange}
 									enableAccessibleFieldDOMStructure={false}
 									slots={{
-										textField: (params) => <TextField
-											{...params}
-											id="startDate"
-											placeholder="YYYY-MM-DD"
-											fullWidth
-											variant="outlined"
-											size="small"
-											sx={{
-												'& .MuiOutlinedInput-root': {
-													borderRadius: '0.5rem',
-													backgroundColor: '#fff',
-													'& fieldset': { borderColor: 'rgba(229,231,235,1)' },
-													'&:hover fieldset': { borderColor: 'rgba(229,231,235,1)' },
-													'&.Mui-focused fieldset': { borderColor: '#5a8f7b' },
-												},
-												'& .MuiInputBase-input': {
-													padding: '0.75rem 1rem',
-													fontSize: '0.875rem',
-													color: '#111827',
-													'&::placeholder': { color: 'rgba(107,114,128,1)' },
-												},
-											}}
-										/>,
+										textField: (params) => (
+											<TextField
+												{...params}
+												id="startDate"
+												placeholder="YYYY-MM-DD"
+												fullWidth
+												variant="outlined"
+												size="small"
+												sx={{
+													'& .MuiOutlinedInput-root': {
+														borderRadius: '0.5rem',
+														backgroundColor: '#fff',
+														'& fieldset': { borderColor: 'rgba(229,231,235,1)' },
+														'&:hover fieldset': { borderColor: 'rgba(229,231,235,1)' },
+														'&.Mui-focused fieldset': { borderColor: '#5a8f7b' },
+													},
+													'& .MuiInputBase-input': {
+														padding: '0.75rem 1rem',
+														fontSize: '0.875rem',
+														color: '#111827',
+														'&::placeholder': { color: 'rgba(107,114,128,1)' },
+													},
+												}}
+											/>
+										),
 									}}
 									maxDate={endDate || undefined}
 								/>
@@ -127,29 +129,31 @@ export default function TripSetupModal({ setOpen }: { setOpen: (val: boolean) =>
 									onChange={handleEndDateChange}
 									enableAccessibleFieldDOMStructure={false}
 									slots={{
-										textField: (params) => <TextField
-											{...params}
-											id="endDate"
-											placeholder="YYYY-MM-DD"
-											fullWidth
-											variant="outlined"
-											size="small"
-											sx={{
-												'& .MuiOutlinedInput-root': {
-													borderRadius: '0.5rem',
-													backgroundColor: '#fff',
-													'& fieldset': { borderColor: 'rgba(229,231,235,1)' },
-													'&:hover fieldset': { borderColor: 'rgba(229,231,235,1)' },
-													'&.Mui-focused fieldset': { borderColor: '#5a8f7b' },
-												},
-												'& .MuiInputBase-input': {
-													padding: '0.75rem 1rem',
-													fontSize: '0.875rem',
-													color: '#111827',
-													'&::placeholder': { color: 'rgba(107,114,128,1)' },
-												},
-											}}
-										/>
+										textField: (params) => (
+											<TextField
+												{...params}
+												id="endDate"
+												placeholder="YYYY-MM-DD"
+												fullWidth
+												variant="outlined"
+												size="small"
+												sx={{
+													'& .MuiOutlinedInput-root': {
+														borderRadius: '0.5rem',
+														backgroundColor: '#fff',
+														'& fieldset': { borderColor: 'rgba(229,231,235,1)' },
+														'&:hover fieldset': { borderColor: 'rgba(229,231,235,1)' },
+														'&.Mui-focused fieldset': { borderColor: '#5a8f7b' },
+													},
+													'& .MuiInputBase-input': {
+														padding: '0.75rem 1rem',
+														fontSize: '0.875rem',
+														color: '#111827',
+														'&::placeholder': { color: 'rgba(107,114,128,1)' },
+													},
+												}}
+											/>
+										),
 									}}
 									minDate={startDate || undefined}
 								/>

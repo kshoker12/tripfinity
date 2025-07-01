@@ -34,9 +34,15 @@ export default class Server {
         return new Promise((resolve, reject) => {
             this.server = this.app.listen(port, (error?: Error) => {
                 if (error) {
-                    reject(new Error(`Server could not be started: ${error.message}`));
+                    reject(
+                        new Error(
+                            `Server could not be started: ${error.message}`
+                        )
+                    );
                 }
-                console.log(`🚀 Server started, listening on http://localhost:${port}`);
+                console.log(
+                    `🚀 Server started, listening on http://localhost:${port}`
+                );
                 resolve();
             });
 
@@ -44,7 +50,7 @@ export default class Server {
                 cors: {
                     origin: frontendOrigin,
                     credentials: true,
-                }
+                },
             });
             this.registerSocketConnectionEvent();
         });
@@ -87,10 +93,11 @@ export default class Server {
     private configureGeneralSocketEvents(socket: Socket) {
         for (const socketController of allSocketControllers) {
             if (!socketController.general) continue;
-            for (const [eventName, listener] of Object.entries(socketController.general)) {
-                socket.on(
-                    eventName,
-                    (...args) => listener(this.io!, socket, ...args)
+            for (const [eventName, listener] of Object.entries(
+                socketController.general
+            )) {
+                socket.on(eventName, (...args) =>
+                    listener(this.io!, socket, ...args)
                 );
             }
         }
@@ -100,12 +107,14 @@ export default class Server {
         socket.on("trip:joinRoom", (info) => {
             // eventually, authenticate the user using the info, here we simply join for now
             const { userId, tripId } = info;
-            
+
             // add prefix to distinguish trip rooms from other rooms
             const roomName = `trip-${tripId}`;
 
             socket.join(roomName);
-            console.log(`🛖 Socket '${socket.id}' joined trip room ${roomName}`);
+            console.log(
+                `🛖 Socket '${socket.id}' joined trip room ${roomName}`
+            );
 
             // get unique user-room session id
             const sessionId = `${userId}:${roomName}`;
@@ -113,7 +122,12 @@ export default class Server {
             if (userRoomSession) {
                 userRoomSession.addSockets(socket);
             } else {
-                userRoomSession = new TripUserRoomSession(userId, roomName, this.io!, socket);
+                userRoomSession = new TripUserRoomSession(
+                    userId,
+                    roomName,
+                    this.io!,
+                    socket
+                );
                 this.tripSessions.set(sessionId, userRoomSession);
             }
             this.socketTripSessionIds.set(socket.id, sessionId);
@@ -148,7 +162,10 @@ export default class Server {
 
     private configureSocketDisconnectEvent(socket: Socket) {
         socket.on("disconnect", (reason) => {
-            console.log(`🔌 Socket '${socket.id}' disconnected, reason:`, reason);
+            console.log(
+                `🔌 Socket '${socket.id}' disconnected, reason:`,
+                reason
+            );
 
             const sessionId = this.socketTripSessionIds.get(socket.id);
             if (sessionId) {
@@ -169,10 +186,12 @@ export default class Server {
         console.log("—".repeat(20));
         console.log(`🏡 Trip Room Sessions: ${this.tripSessions.size}`);
         for (const [sessionId, session] of this.tripSessions.entries()) {
-            console.log(`• Trip Session ID '${sessionId}':`, session.sessionInfo);
+            console.log(
+                `• Trip Session ID '${sessionId}':`,
+                session.sessionInfo
+            );
             console.log(`  Active sockets: ${session.socketsCount}`);
         }
         console.log("—".repeat(20));
     }
-
 }

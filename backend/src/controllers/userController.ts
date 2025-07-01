@@ -1,4 +1,4 @@
-import User from "../schemas/User";
+import User from "../models/User";
 import type { SocketController } from "./controllers";
 
 export default {
@@ -18,6 +18,6 @@ export default {
                 console.error("Error creating user:", error);
                 socket.emit("user:create:error", error);
             }
-        }
-    }
+        },
+    },
 } as SocketController;

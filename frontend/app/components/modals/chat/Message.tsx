@@ -13,11 +13,9 @@ export default function Message({ message, index }: { message: Sendable; index: 
 	const [openOptions, setOpenOptions] = useState(false);
 	const dispatch = useAppDispatch();
 
-	const messageUser = useMemo(() => users.find((user) => user._id === message.senderId), [users, message.senderId]);
+	const messageUser = useMemo(() => users.find((user) => user._id === message.user_id), [users, message.user_id]);
 
-	const activeUserReaction = useMemo(() => message.reactions.find((reaction) => reaction.userId === activeUser), [message.reactions, activeUser]);
-
-	const isMine = message.senderId === activeUser;
+	const isMine = message.user_id === activeUser;
 	const avatarText = `${messageUser?.firstName.charAt(0)}${messageUser?.lastName.charAt(0)}`;
 	const alignSelf = isMine ? 'self-end' : 'self-start';
 
@@ -46,12 +44,12 @@ export default function Message({ message, index }: { message: Sendable; index: 
 
 					<div className="flex justify-center gap-4">
 						{[Reactions.LIKE, Reactions.LOVE, Reactions.DISLIKE].map((r) => {
-							const isActive = message.reactions.find((rx) => rx.userId === activeUser)?.reaction === r;
+							const isActive = message.reactions.find((rx) => rx.user_id === activeUser)?.reaction === r;
 							return (
 								<button
 									key={r}
 									onClick={() => {
-										const reactionObj: MessageReaction = { userId: activeUser, reaction: r };
+										const reactionObj: MessageReaction = { user_id: activeUser, reaction: r, _id: '' };
 										dispatch(reactToMessage({ messageId: index, reaction: reactionObj }));
 										setOpenOptions(false);
 									}}
@@ -96,7 +94,7 @@ export default function Message({ message, index }: { message: Sendable; index: 
 			</MessageDialog>
 
 			<div className={`flex items-start ${isMine ? 'self-end flex-row-reverse space-x-reverse' : 'self-start'} space-x-3`}>
-				<TextAvatar text={avatarText} color="bg-blue-100" additionalStyling="" />
+				<TextAvatar text={avatarText} color="bg-blue-100" />
 				<div className="flex flex-col">
 					<button
 						onClick={() => setOpenOptions(true)}

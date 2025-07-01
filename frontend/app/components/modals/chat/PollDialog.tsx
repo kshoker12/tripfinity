@@ -1,27 +1,28 @@
 // PollDialog.tsx
 import React, { useState } from 'react';
 import { useAppDispatch, useAppSelector } from '~/store/hooks';
-import { selectActiveUser } from '~/store/selectors/appSelectors';
+import { selectActiveUser, selectTrip } from '~/store/selectors/appSelectors';
 import { selectPinnedChat } from '~/store/selectors/chatSelectors';
-import { sendMessage } from '~/store/slices/chatSlice';
+import { createSendable, sendMessage } from '~/store/slices/chatSlice';
 import { SendableTypes, type Poll, type PollOption } from '~/types/chatTypes';
 
 export default function PollDialog({ open, setOpen }: { open: boolean; setOpen: (v: boolean) => void }) {
 	const dispatch = useAppDispatch();
 	const activeUser = useAppSelector(selectActiveUser);
+	const trip = useAppSelector(selectTrip);
 	const pinnedChat = useAppSelector(selectPinnedChat);
 
 	// Local state for question and options
 	const [question, setQuestion] = useState('');
 	const [options, setOptions] = useState<PollOption[]>([
-		{ name: '', votes: new Set<number>() },
-		{ name: '', votes: new Set<number>() },
+		{ name: '', votes: [] },
+		{ name: '', votes: [] },
 	]);
 
 	// Add a new blank option (up to, say, 5)
 	const addOption = () => {
 		if (options.length < 5) {
-			setOptions((prev) => [...prev, { name: '', votes: new Set<number>() }]);
+			setOptions((prev) => [...prev, { name: '', votes: [] }]);
 		}
 	};
 
@@ -40,30 +41,30 @@ export default function PollDialog({ open, setOpen }: { open: boolean; setOpen: 
 	// Create and dispatch a Poll
 	const createPoll = () => {
 		// Filter out any empty option names
-		const filteredOptions = options.map((opt) => ({ ...opt, votes: new Set<number>() })).filter((opt) => opt.name.trim() !== '');
+		const filteredOptions: PollOption[] = options.map((opt) => ({ ...opt, votes: [] })).filter((opt) => opt.name.trim() !== '');
 
 		if (question.trim() === '' || filteredOptions.length < 2) {
 			return;
 		}
-
-		const newPoll: Poll = {
-			time: new Date().toISOString(),
-			senderId: activeUser,
-			text: question.trim(),
-			type: SendableTypes.POLL,
-			active: true,
-			pinned: pinnedChat,
-			reactions: [],
-			options: filteredOptions,
-			votedUsers: new Set<number>(),
-		};
-
-		dispatch(sendMessage(newPoll));
+		/** @TODO fix options */
+		dispatch(
+			createSendable({
+				time: new Date().toISOString(),
+				user_id: activeUser,
+				trip_id: trip?._id,
+				text: question.trim(),
+				type: SendableTypes.POLL,
+				active: true,
+				pinned: pinnedChat,
+				options: filteredOptions,
+				votedUsers: [],
+			})
+		);
 		// Reset local state
 		setQuestion('');
 		setOptions([
-			{ name: '', votes: new Set<number>() },
-			{ name: '', votes: new Set<number>() },
+			{ name: '', votes: [] },
+			{ name: '', votes: [] },
 		]);
 		setOpen(false);
 	};

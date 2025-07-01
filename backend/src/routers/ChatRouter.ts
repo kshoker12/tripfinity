@@ -1,7 +1,7 @@
-import type{ Request, Response } from "express";
+import type { Request, Response } from "express";
 import Router from "./Router";
 import type APIRouter from "./APIRouter";
-import Message from "../schemas/Chat/Message";
+import Message from "../models/Chat/Message";
 import { StatusCodes } from "http-status-codes";
 
 export default class ChatRouter extends Router {
@@ -17,7 +17,8 @@ export default class ChatRouter extends Router {
             response.json({ messages });
         } catch (error) {
             console.error("Error fetching messages:", error);
-            response.status(StatusCodes.INTERNAL_SERVER_ERROR)
+            response
+                .status(StatusCodes.INTERNAL_SERVER_ERROR)
                 .json({ error: (error as Error).message });
         }
     }

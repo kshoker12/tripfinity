@@ -1,5 +1,3 @@
 import type { SocketController } from "./controllers";
 
-export default {
-    
-} as SocketController;
+export default {} as SocketController;

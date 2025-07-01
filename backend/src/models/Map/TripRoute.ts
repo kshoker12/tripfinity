@@ -69,4 +69,3 @@ const tripRouteSchema = new Schema({
 });
 
 export default model("TripRoute", tripRouteSchema);
-

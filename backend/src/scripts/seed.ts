@@ -14,8 +14,8 @@ async function seed() {
         await mongoose.connect(uri);
         console.log("✅ Connected to MongoDB");
 
-        await insertUsers();
-        await insertTrips();
+        // await insertUsers();
+        // await insertTrips();
 
         await mongoose.disconnect();
         console.log("🚀 Seed complete. Disconnected.");

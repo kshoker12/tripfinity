@@ -1,7 +1,7 @@
-import type{ Request, Response } from "express";
+import type { Request, Response } from "express";
 import Router from "./Router";
 import type APIRouter from "./APIRouter";
-import TripDocument from "../schemas/DocumentDrawer/TripDocument";
+import TripDocument from "../models/DocumentDrawer/TripDocument";
 import { StatusCodes } from "http-status-codes";
 
 export default class DocumentRouter extends Router {
@@ -17,7 +17,8 @@ export default class DocumentRouter extends Router {
             response.json({ documents });
         } catch (error) {
             console.error("Error fetching documents:", error);
-            response.status(StatusCodes.INTERNAL_SERVER_ERROR)
+            response
+                .status(StatusCodes.INTERNAL_SERVER_ERROR)
                 .json({ error: (error as Error).message });
         }
     }

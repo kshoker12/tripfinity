@@ -32,7 +32,7 @@ export default function ButtonGroup<Item>(props: ButtonGroupProps<Item>) {
 	}
 
 	function isSelected(item: Item) {
-		return (selectedItems.length > 0) && selectedItems.includes(item);
+		return selectedItems.length > 0 && selectedItems.includes(item);
 	}
 
 	return (
@@ -40,11 +40,12 @@ export default function ButtonGroup<Item>(props: ButtonGroupProps<Item>) {
 			{labels.map((label) => {
 				const item = titles[label];
 				return (
-					<div key={label} className={`w-fit rounded-full border-sage border-[2px] control-shadow
+					<div
+						key={label}
+						className={`w-fit rounded-full border-sage border-[2px] control-shadow
                         ${isSelected(item) ? 'text-white bg-sage' : 'text-sage'} transition-all`}
 					>
-						<button onClick={() => handleClick(item)}
-                                className="size-full px-3.5 font-medium cursor-pointer">
+						<button onClick={() => handleClick(item)} className="size-full px-3.5 font-medium cursor-pointer">
 							<span className="whitespace-nowrap">{label}</span>
 						</button>
 					</div>

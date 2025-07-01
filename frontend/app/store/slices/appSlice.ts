@@ -3,6 +3,7 @@ import { createSlice, createAsyncThunk, type PayloadAction } from '@reduxjs/tool
 import type { AppState, Trip, User } from '~/types/appTypes';
 import { fetchUsers as fetchUsersApi, createUser as createUserApi } from '~/api/users';
 import { getSocket } from '~/lib/socket';
+import { fetchMessages } from './chatSlice';
 
 // existing fetchUsers…
 export const fetchUsers = createAsyncThunk<User[]>('app/fetchUsers', async (_, { rejectWithValue }) => {
@@ -26,54 +27,49 @@ export const createUserViaSocket = createAsyncThunk<any, any>('user/createViaSoc
 	});
 });
 
-export const fetchTripMembersViaSocket = createAsyncThunk<User[], string[]>(
-  'app/fetchTripMembersViaSocket',
-  async (memberIds, { rejectWithValue }) => {
-    return new Promise((resolve, reject) => {
-      const socket = getSocket();
-      if (!socket) return reject(rejectWithValue('Socket not connected'));
+export const fetchTripMembersViaSocket = createAsyncThunk<User[], string[]>('app/fetchTripMembersViaSocket', async (memberIds, { rejectWithValue }) => {
+	return new Promise((resolve, reject) => {
+		const socket = getSocket();
+		if (!socket) return reject(rejectWithValue('Socket not connected'));
 
-      socket.off('trip:members:data');
-      socket.off('trip:members:error');
+		socket.off('trip:members:data');
+		socket.off('trip:members:error');
 
-      socket.emit('trip:members:get', { userIds: memberIds });
-      console.log('📡 Emitted trip:members:get', memberIds);
+		socket.emit('trip:members:get', { userIds: memberIds });
+		console.log('📡 Emitted trip:members:get', memberIds);
 
-      socket.on('trip:members:data', (users: User[]) => {
-        console.log('✅ Received trip:members:data', users);
-        resolve(users);
-      });
+		socket.on('trip:members:data', (users: User[]) => {
+			console.log('✅ Received trip:members:data', users);
+			resolve(users);
+		});
 
-      socket.on('trip:members:error', (error: { message: string }) => {
-        console.error('❌ Received trip:members:error', error);
-        reject(rejectWithValue(error.message));
-      });
-    });
-  }
-);
+		socket.on('trip:members:error', (error: { message: string }) => {
+			console.error('❌ Received trip:members:error', error);
+			reject(rejectWithValue(error.message));
+		});
+	});
+});
 
-export const fetchTripViaSocket = createAsyncThunk<Trip, string>(
-  'trip/fetchViaSocket',
-  async (tripId, { rejectWithValue }) => {
-    return new Promise((resolve, reject) => {
-      const socket = getSocket();
-      if (!socket) return reject(rejectWithValue('Socket not connected'));
+export const fetchTripViaSocket = createAsyncThunk<Trip, string>('trip/fetchViaSocket', async (tripId, { rejectWithValue, dispatch }) => {
+	return new Promise((resolve, reject) => {
+		const socket = getSocket();
+		if (!socket) return reject(rejectWithValue('Socket not connected'));
+		socket.emit('trip:get', { tripId });
+		console.log('📡 Emitted trip:get', tripId);
 
-      socket.emit('trip:get', { tripId });
-      console.log('📡 Emitted trip:get', tripId);
+		socket.once('trip:data', async (tripData: Trip) => {
+			console.log('✅ Received trip:data', tripData);
+			await dispatch(fetchTripMembersViaSocket(tripData.members || []));
+			await dispatch(fetchMessages(tripData._id));
+			resolve(tripData);
+		});
 
-      socket.once('trip:data', (tripData: Trip) => {
-        console.log('✅ Received trip:data', tripData);
-        resolve(tripData);
-      });
-
-      socket.once('trip:error', (error: { message: string }) => {
-        console.error('❌ Received trip:error', error);
-        reject(rejectWithValue(error.message));
-      });
-    });
-  }
-);
+		socket.once('trip:error', (error: { message: string }) => {
+			console.error('❌ Received trip:error', error);
+			reject(rejectWithValue(error.message));
+		});
+	});
+});
 
 // ⚡️ NEW: createUser thunk
 export const createUser = createAsyncThunk<void, any>('app/createUser', async (newUser, { rejectWithValue }) => {
@@ -87,7 +83,7 @@ export const createUser = createAsyncThunk<void, any>('app/createUser', async (n
 const initialState: AppState = {
 	users: [],
 	activeUser: '',
-	trip: { id: '', name: '', startDate: '', endDate: '', description: '' },
+	trip: { _id: '', name: '', startDate: '', endDate: '', description: '', members: [] },
 };
 
 const appSlice = createSlice({
@@ -103,9 +99,9 @@ const appSlice = createSlice({
 		userAdded(state, action: PayloadAction<User>) {
 			state.users.push(action.payload);
 		},
-		setUsers(state, action: PayloadAction<User[]>) {	
+		setUsers(state, action: PayloadAction<User[]>) {
 			state.users = action.payload;
-		}
+		},
 	},
 	extraReducers: (builder) => {
 		builder
@@ -113,9 +109,13 @@ const appSlice = createSlice({
 				state.users = payload;
 			})
 			.addCase(fetchTripMembersViaSocket.fulfilled, (state, { payload }) => {
-				console.log("🔁 Reducer received trip members:", payload);
+				console.log('🔁 Reducer received trip members:', payload);
 				state.users = payload;
+				if (state.users.length > 0) state.activeUser = state.users[0]._id;
 			});
+		builder.addCase(fetchTripViaSocket.fulfilled, (state, action: PayloadAction<Trip>) => {
+			state.trip = action.payload;
+		});
 	},
 });
 

@@ -1,8 +1,16 @@
 import express from "express";
 import type { Request, Response, NextFunction } from "express";
 
-export type SyncRequestHandler = (request: Request, response: Response, next: NextFunction) => void;
-export type AsyncRequestHandler = (request: Request, response: Response, next: NextFunction) => Promise<void>;
+export type SyncRequestHandler = (
+    request: Request,
+    response: Response,
+    next: NextFunction
+) => void;
+export type AsyncRequestHandler = (
+    request: Request,
+    response: Response,
+    next: NextFunction
+) => Promise<void>;
 
 export default abstract class Router {
     protected readonly router: express.Router;
@@ -29,13 +37,18 @@ export default abstract class Router {
 
     protected convertSyncHandlers(...handlers: SyncRequestHandler[]) {
         return handlers.map((handler) => {
-            return (request: Request, response: Response, next: NextFunction) => handler.call(this, request, response, next);
+            return (request: Request, response: Response, next: NextFunction) =>
+                handler.call(this, request, response, next);
         });
     }
 
     protected convertAsyncHandlers(...handlers: AsyncRequestHandler[]) {
         return handlers.map((handler) => {
-            return async (request: Request, response: Response, next: NextFunction) => await handler.call(this, request, response, next);
+            return async (
+                request: Request,
+                response: Response,
+                next: NextFunction
+            ) => await handler.call(this, request, response, next);
         });
     }
 
@@ -78,5 +91,4 @@ export default abstract class Router {
     protected deleteAsync(path: string, ...handlers: AsyncRequestHandler[]) {
         this.router.delete(path, ...this.convertAsyncHandlers(...handlers));
     }
-
 }

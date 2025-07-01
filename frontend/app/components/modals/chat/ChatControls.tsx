@@ -1,10 +1,10 @@
 // ChatControls.tsx
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import ReactTextareaAutosize from 'react-textarea-autosize';
 import { useAppDispatch, useAppSelector } from '~/store/hooks';
-import { selectActiveUser } from '~/store/selectors/appSelectors';
+import { selectActiveUser, selectTrip, selectUsers } from '~/store/selectors/appSelectors';
 import { selectPinnedChat } from '~/store/selectors/chatSelectors';
-import { sendMessage } from '~/store/slices/chatSlice';
+import { createSendable, sendMessage } from '~/store/slices/chatSlice';
 import { SendableTypes } from '~/types/chatTypes';
 import PollDialog from './PollDialog';
 
@@ -14,18 +14,20 @@ export default function ChatControls() {
 	const pinnedChat = useAppSelector(selectPinnedChat);
 	const dispatch = useAppDispatch();
 	const [openPoll, setOpenPoll] = useState(false);
+	const users = useAppSelector(selectUsers);
+	const trip = useAppSelector(selectTrip);
 
 	const handleSend = () => {
 		if (!message.trim()) return;
 		dispatch(
-			sendMessage({
+			createSendable({
 				text: message,
-				senderId: activeUser,
+				user_id: activeUser,
+				trip_id: trip?._id,
 				type: SendableTypes.MESSAGE,
 				active: true,
 				pinned: pinnedChat,
 				time: new Date().toISOString(),
-				reactions: [],
 			})
 		);
 		setMessage('');

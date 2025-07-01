@@ -7,8 +7,10 @@ export default class TripUserRoomSession {
     private readonly sockets: Map<string, Socket>;
 
     public constructor(
-        userId: string, roomName: string,
-        server: SocketIOServer, socket: Socket,
+        userId: string,
+        roomName: string,
+        server: SocketIOServer,
+        socket: Socket
     ) {
         this.server = server;
         this.sessionInfo = { userId, roomName };
@@ -20,10 +22,11 @@ export default class TripUserRoomSession {
     private registerListeners(socket: Socket) {
         for (const socketController of tripSocketControllers) {
             if (!socketController.trip) continue;
-            for (const [eventName, listener] of Object.entries(socketController.trip)) {
-                socket.on(
-                    eventName,
-                    (...args) => listener(this.sessionInfo, this.server, socket, ...args)
+            for (const [eventName, listener] of Object.entries(
+                socketController.trip
+            )) {
+                socket.on(eventName, (...args) =>
+                    listener(this.sessionInfo, this.server, socket, ...args)
                 );
             }
         }
@@ -58,5 +61,4 @@ export default class TripUserRoomSession {
     public get hasActiveSockets() {
         return this.socketsCount > 0;
     }
-
 }

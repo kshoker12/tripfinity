@@ -33,14 +33,15 @@ export function useOnClickOutside(ref: RefObject<Element | null>, handler: () =>
  * @param email
  * @param password
  */
-export const createUser = (id: number, firstname: string, lastname: string, email: string, password: string): User => {
-	return { id, firstname, lastname, email, password, trips: [] };
+export const createUser = (_id: string, firstName: string, lastName: string, email: string, password: string): User => {
+	return { _id, username: firstName + lastName, friends: [], firstName, lastName, email, password, trips: [] };
 };
 
 /**
  * @description Format the message datetime string into proper format
  */
 export function formatMessageTimestamp(messageDate: Date | string): string {
+	console.log(messageDate);
 	const msgDate = typeof messageDate === 'string' ? new Date(messageDate) : messageDate;
 	const now = new Date();
 

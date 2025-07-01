@@ -11,8 +11,7 @@ export default function TripModal() {
 
 	return (
 		<div className="flex h-full">
-			<PrimaryTextButton text={trip !== null ? "Edit Destination" : "Choose Destination"}
-				onClick={() => setOpen(true)}  />
+			<PrimaryTextButton text={trip !== null ? 'Edit Destination' : 'Choose Destination'} onClick={() => setOpen(true)} />
 			<DashboardModal open={open} setOpen={setOpen}>
 				<TripSetupModal setOpen={setOpen} />
 			</DashboardModal>

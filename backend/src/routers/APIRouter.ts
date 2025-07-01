@@ -28,8 +28,9 @@ export default class APIRouter extends Router {
     }
 
     private async getDatabaseHealth(request: Request, response: Response) {
-        const ready = mongoose.connection.readyState === mongoose.ConnectionStates.connected;
+        const ready =
+            mongoose.connection.readyState ===
+            mongoose.ConnectionStates.connected;
         response.json({ status: ready ? "OK" : "Error" });
     }
-
 }

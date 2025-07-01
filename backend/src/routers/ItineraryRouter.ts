@@ -1,7 +1,7 @@
-import type{ Request, Response } from "express";
+import type { Request, Response } from "express";
 import Router from "./Router";
 import type APIRouter from "./APIRouter";
-import ItineraryDay from "../schemas/Itinerary/ItineraryDay";
+import ItineraryDay from "../models/Itinerary/ItineraryDay";
 import { StatusCodes } from "http-status-codes";
 
 export default class ItineraryRouter extends Router {
@@ -17,9 +17,9 @@ export default class ItineraryRouter extends Router {
             response.json({ days });
         } catch (error) {
             console.error("Error fetching itinerary days:", error);
-            response.status(StatusCodes.INTERNAL_SERVER_ERROR)
+            response
+                .status(StatusCodes.INTERNAL_SERVER_ERROR)
                 .json({ error: (error as Error).message });
         }
     }
-
 }

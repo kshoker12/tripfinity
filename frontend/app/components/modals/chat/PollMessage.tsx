@@ -21,8 +21,8 @@ export default function PollMessage({ message, index }: PollMessageProps) {
 	const poll = message as Poll;
 	if (poll.type !== 'poll') return null;
 
-	const messageUser = useMemo(() => users.find((u) => u._id === poll.senderId), [users, poll.senderId]);
-	const isMine = poll.senderId === activeUser;
+	const messageUser = useMemo(() => users.find((u) => u._id === poll.user_id), [users, poll.user_id]);
+	const isMine = poll.user_id === activeUser;
 	const avatarText = `${messageUser?.firstName.charAt(0) || ''}${messageUser?.lastName.charAt(0) || ''}`;
 	const timestampColor = isMine ? 'text-gray-200' : 'text-gray-400';
 	const alignSelf = isMine ? 'self-end' : 'self-start';
@@ -37,16 +37,16 @@ export default function PollMessage({ message, index }: PollMessageProps) {
 	}, [fixedWidth]);
 
 	const optionVoteCounts = useMemo<number[]>(() => {
-		return poll.options.map((opt) => opt.votes.size);
+		return poll.options.map((opt) => opt.votes.length);
 	}, [poll.options]);
 
 	const handleVote = (optionIdx: number) => {
-		dispatch(votePoll({ pollIndex: index, userId: activeUser, option: optionIdx }));
+		dispatch(votePoll({ pollId: poll._id, userId: activeUser, optionIndex: optionIdx }));
 	};
 
 	return (
 		<div className={`flex items-start ${isMine ? 'self-end flex-row-reverse space-x-reverse' : 'self-start'} space-x-3`}>
-			<TextAvatar text={avatarText} color="bg-blue-100" additionalStyling="" />
+			<TextAvatar text={avatarText} color="bg-blue-100" />
 
 			<div className="flex flex-col">
 				<div
@@ -69,7 +69,7 @@ export default function PollMessage({ message, index }: PollMessageProps) {
 
 					<div className="flex-column space-y-2 w-full">
 						{poll.options.map((opt: PollOption, idx: number) => {
-							const votedHere = opt.votes.has(activeUser);
+							const votedHere = opt.votes.includes(activeUser);
 							return (
 								<button
 									key={idx}

@@ -1,5 +1,5 @@
-import User from "../schemas/User";
-import Trip from "../schemas/Trip";
+import User from "../models/User";
+import Trip from "../models/Trip";
 
 import * as users from "../../data/users.json";
 import * as trips from "../../data/trips.json";
@@ -20,7 +20,4 @@ async function insertTrips() {
     console.log(`✅ Inserted ${inserted.length} trips`);
 }
 
-export {
-    insertUsers,
-    insertTrips,
-};
+export { insertUsers, insertTrips };

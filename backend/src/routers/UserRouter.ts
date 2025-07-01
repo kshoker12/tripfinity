@@ -1,7 +1,7 @@
-import type{ Request, Response } from "express";
+import type { Request, Response } from "express";
 import Router from "./Router";
 import type APIRouter from "./APIRouter";
-import User from "../schemas/User";
+import User from "../models/User";
 import { StatusCodes } from "http-status-codes";
 
 export default class UserRouter extends Router {
@@ -18,8 +18,9 @@ export default class UserRouter extends Router {
             response.json({ users });
         } catch (error) {
             console.error("Error fetching transactions:", error);
-                response.status(StatusCodes.INTERNAL_SERVER_ERROR)
-                    .json({ error: (error as Error).message });
+            response
+                .status(StatusCodes.INTERNAL_SERVER_ERROR)
+                .json({ error: (error as Error).message });
         }
     }
 
@@ -50,13 +51,14 @@ export default class UserRouter extends Router {
             const saved = await newUser.save();
             const userObj = saved.toJSON();
 
-            response.status(StatusCodes.CREATED)
-                .json({ user: userObj });
+            response.status(StatusCodes.CREATED).json({ user: userObj });
         } catch (error) {
             console.error("Error creating user:", error);
-            response.status(StatusCodes.INTERNAL_SERVER_ERROR)
-                .json({ error: `Failed to create user: ${(error as Error).message}` });
+            response
+                .status(StatusCodes.INTERNAL_SERVER_ERROR)
+                .json({
+                    error: `Failed to create user: ${(error as Error).message}`,
+                });
         }
     }
-
 }

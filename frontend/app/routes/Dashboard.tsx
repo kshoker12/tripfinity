@@ -16,19 +16,19 @@ import { useParams } from 'react-router';
 import { getSocket } from '~/lib/socket';
 
 export enum DashboardWidgetSize {
-	small = "Small",
-	medium = "Medium",
-	large = "Large",
-	huge = "Huge",
+	small = 'Small',
+	medium = 'Medium',
+	large = 'Large',
+	huge = 'Huge',
 }
 
 enum DashboardWidgetType {
-	chat = "Chat",
-	itineraries = "Itineraries",
-	map = "Map",
-	budget = "Budget",
-	document = "Document",
-	gallery = "Gallery",
+	chat = 'Chat',
+	itineraries = 'Itineraries',
+	map = 'Map',
+	budget = 'Budget',
+	document = 'Document',
+	gallery = 'Gallery',
 }
 
 export default function Dashboard() {
@@ -36,64 +36,44 @@ export default function Dashboard() {
 	const users = useAppSelector(selectUsers);
 	const activeUser = useAppSelector(selectActiveUser);
 
-	const [visibleWidgets, setVisibleWidgets] = useState<DashboardWidgetType[]>(
-		Object.values(DashboardWidgetType)
-	);
+	const [visibleWidgets, setVisibleWidgets] = useState<DashboardWidgetType[]>(Object.values(DashboardWidgetType));
 	const trip = useAppSelector(selectTrip);
 
 	const addRandomUser = () => {
 		console.log('testing');
-		if (!trip?.id) return;
+		if (!trip?._id) return;
 		console.log('adding');
 		const n = Math.floor(Math.random() * 1e6);
-		dispatch(createUserViaSocket({
-			username: 'randuser7',
-			firstName: 'Rand',
-			lastName: 'User',
-			email: 'rand7@example.com',
-			password: 'TripFinity',
-			trips: [],
-			friends: []
-		  }));
+		dispatch(
+			createUserViaSocket({
+				username: 'randuser7',
+				firstName: 'Rand',
+				lastName: 'User',
+				email: 'rand7@example.com',
+				password: 'TripFinity',
+				trips: [],
+				friends: [],
+			})
+		);
 	};
 
 	const { tripId } = useParams();
 
 	useEffect(() => {
 		if (!tripId) return;
-		dispatch(setTrip({ id: tripId, name: '', startDate: '', endDate: '', description: '' }));
-		const timeout = setTimeout(() => {
-			dispatch(fetchTripViaSocket(tripId))
-				.unwrap()
-				.then((trip) => {
-					dispatch(setTrip(trip));
-					console.log("Trip members", trip.members);
-					dispatch(fetchTripMembersViaSocket(trip.members || []));
-				})
-				.catch((err) => console.error('Failed to fetch trip:', err));
-		}, 0);
-
-		return () => clearTimeout(timeout);
+		if (trip?._id === '') dispatch(setTrip({ _id: tripId, name: '', startDate: '', endDate: '', description: '', members: [] }));
+		dispatch(fetchTripViaSocket(tripId));
 	}, [dispatch, tripId]);
-
-	useEffect(() => {
-		return () => {
-			const socket = getSocket();
-			socket?.off('trip:members:data');
-			socket?.off('trip:members:error');
-		};
-	}, []);
 
 	return (
 		<div className="relative flex-col-center gap-5 p-5 h-full">
 			<div className="flex-column gap-2 w-full control-shadow rounded-3xl p-4">
 				<div className="flex justify-between items-start">
-					<span className="font-bold text-xl">
-						{`${trip !== null ? trip.name : "2025 Summer Trip"}`}
-					</span>
+					<span className="font-bold text-xl">{`${trip !== null ? trip.name : '2025 Summer Trip'}`}</span>
 					<div className="flex-row-center space-x-4">
 						{users.map((user) => (
-							<TextAvatar key={user._id}
+							<TextAvatar
+								key={user._id}
 								onClick={() => dispatch(setActiveUser(user._id))}
 								text={`${user.firstName.charAt(0)}${user.lastName.charAt(0)}`}
 								color={activeUser === user._id ? 'bg-blue-200' : 'bg-none'}
@@ -104,53 +84,45 @@ export default function Dashboard() {
 					</div>
 				</div>
 				<div className="flex justify-between min-h-10">
-					<ButtonGroup titles={{
-						"Chat": DashboardWidgetType.chat,
-						"Itineraries": DashboardWidgetType.itineraries,
-						"Map": DashboardWidgetType.map,
-						"Budget": DashboardWidgetType.budget,
-						"Document": DashboardWidgetType.document,
-						"Gallery": DashboardWidgetType.gallery,
-					}} selectedItems={visibleWidgets} setSelectedItems={setVisibleWidgets}  />
+					<ButtonGroup
+						titles={{
+							Chat: DashboardWidgetType.chat,
+							Itineraries: DashboardWidgetType.itineraries,
+							Map: DashboardWidgetType.map,
+							Budget: DashboardWidgetType.budget,
+							Document: DashboardWidgetType.document,
+							Gallery: DashboardWidgetType.gallery,
+						}}
+						selectedItems={visibleWidgets}
+						setSelectedItems={setVisibleWidgets}
+					/>
 					<TripModal />
 				</div>
 			</div>
 			<div className="relative grid grid-cols-12 grid-rows-6 gap-5 size-full pb-4">
-				<MotionConfig transition={{ type: "spring", duration: 0.7 }}>
+				<MotionConfig transition={{ type: 'spring', duration: 0.7 }}>
 					<LayoutGroup>
-						<WidgetPreview name="chat"
-							show={visibleWidgets.includes(DashboardWidgetType.chat)}
-							defaultSize={DashboardWidgetSize.huge} hideSizeOptions>
+						<WidgetPreview name="chat" show={visibleWidgets.includes(DashboardWidgetType.chat)} defaultSize={DashboardWidgetSize.huge} hideSizeOptions>
 							<Chat />
 						</WidgetPreview>
 
-						<WidgetPreview name="itineraries"
-							show={visibleWidgets.includes(DashboardWidgetType.itineraries)}
-							defaultSize={DashboardWidgetSize.large}>
+						<WidgetPreview name="itineraries" show={visibleWidgets.includes(DashboardWidgetType.itineraries)} defaultSize={DashboardWidgetSize.large}>
 							<Itineraries />
 						</WidgetPreview>
 
-						<WidgetPreview name="map"
-							show={visibleWidgets.includes(DashboardWidgetType.map)}
-							defaultSize={DashboardWidgetSize.small}>
+						<WidgetPreview name="map" show={visibleWidgets.includes(DashboardWidgetType.map)} defaultSize={DashboardWidgetSize.small}>
 							<Map />
 						</WidgetPreview>
 
-						<WidgetPreview name="budget"
-							show={visibleWidgets.includes(DashboardWidgetType.budget)}
-							defaultSize={DashboardWidgetSize.medium}>
+						<WidgetPreview name="budget" show={visibleWidgets.includes(DashboardWidgetType.budget)} defaultSize={DashboardWidgetSize.medium}>
 							<Budget />
 						</WidgetPreview>
 
-						<WidgetPreview name="document"
-							show={visibleWidgets.includes(DashboardWidgetType.document)}
-							defaultSize={DashboardWidgetSize.medium}>
+						<WidgetPreview name="document" show={visibleWidgets.includes(DashboardWidgetType.document)} defaultSize={DashboardWidgetSize.medium}>
 							<Document />
 						</WidgetPreview>
 
-						<WidgetPreview name="gallery"
-							show={visibleWidgets.includes(DashboardWidgetType.gallery)}
-							defaultSize={DashboardWidgetSize.medium}>
+						<WidgetPreview name="gallery" show={visibleWidgets.includes(DashboardWidgetType.gallery)} defaultSize={DashboardWidgetSize.medium}>
 							<Gallery />
 						</WidgetPreview>
 					</LayoutGroup>
@@ -169,18 +141,14 @@ type WidgetPreviewProps = {
 };
 
 function WidgetPreview({ name, defaultSize, show, hideSizeOptions, children }: WidgetPreviewProps) {
-	const sizeClasses = [
-		"col-span-2 col-span-4 col-span-6",
-		"row-span-2 row-span-4 row-span-6"
-	];
+	const sizeClasses = ['col-span-2 col-span-4 col-span-6', 'row-span-2 row-span-4 row-span-6'];
 
 	const [selectedSize, setSelectedSize] = useState(defaultSize);
 	const [sizeOptionsExpanded, setSizeOptionsExpanded] = useState(false);
 
 	const { width, height } = {
-		width: (selectedSize === DashboardWidgetSize.small) ? 2 : 4,
-		height: (selectedSize === DashboardWidgetSize.large) ? 4 :
-			((selectedSize === DashboardWidgetSize.huge) ? 6 : 2),
+		width: selectedSize === DashboardWidgetSize.small ? 2 : 4,
+		height: selectedSize === DashboardWidgetSize.large ? 4 : selectedSize === DashboardWidgetSize.huge ? 6 : 2,
 	};
 
 	function selectSize(newSize: DashboardWidgetSize) {
@@ -191,16 +159,12 @@ function WidgetPreview({ name, defaultSize, show, hideSizeOptions, children }: W
 	function SizeSelector() {
 		return (
 			<motion.div className="flex-column gap-1">
-				<motion.div className="flex items-center pl-3 pr-1 gap-1 text-white cursor-pointer" layout
-					onClick={() => setSizeOptionsExpanded(!sizeOptionsExpanded)}>
+				<motion.div className="flex items-center pl-3 pr-1 gap-1 text-white cursor-pointer" layout onClick={() => setSizeOptionsExpanded(!sizeOptionsExpanded)}>
 					<span className="font-medium">{selectedSize}</span>
 					<span className="material-icons">keyboard_arrow_down</span>
 				</motion.div>
 				{sizeOptionsExpanded && (
-					<motion.div className="flex-column pl-3 pr-1 py-1 justify-evenly text-gray-500 bg-white cursor-pointer"
-						style={{ borderRadius: "12px" }}
-						initial={{ opacity: 0 }} animate={{ opacity: 1 }}
-					>
+					<motion.div className="flex-column pl-3 pr-1 py-1 justify-evenly text-gray-500 bg-white cursor-pointer" style={{ borderRadius: '12px' }} initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
 						{Object.values(DashboardWidgetSize).flatMap((size) => {
 							if (selectedSize !== size) {
 								return (
@@ -220,11 +184,7 @@ function WidgetPreview({ name, defaultSize, show, hideSizeOptions, children }: W
 	return (
 		<AnimatePresence mode="popLayout">
 			{show && (
-				<motion.div key={name}
-					className={`relative col-span-${width} row-span-${height}`}
-					initial={{ opacity: 0, scale: 0 }} animate={{ opacity: 1, scale: 1 }}
-					exit={{ opacity: 0, scale: 0 }} layout
-				>
+				<motion.div key={name} className={`relative col-span-${width} row-span-${height}`} initial={{ opacity: 0, scale: 0 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0 }} layout>
 					{!hideSizeOptions && (
 						<motion.div className="absolute top-2 right-2 z-100" layout>
 							<SizeSelector />

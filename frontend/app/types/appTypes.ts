@@ -5,12 +5,13 @@ export interface AppState {
 }
 
 export interface Trip {
-	id: string;
+	_id: string; // or Types.ObjectId if used server-side
 	name: string;
 	startDate: string;
 	endDate: string;
-	description?: string;
-	members?: string[];
+	description: string;
+	members: string[]; // array of user IDs
+	photo?: string;
 }
 
 export interface User {

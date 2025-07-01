@@ -13,14 +13,14 @@
 }
 
 @font-face {
-	font-family: "Material Icons";
+	font-family: 'Material Icons';
 	font-style: normal;
 	font-weight: normal;
-	src: url("assets/fonts/MaterialIconsRound-Regular.otf") format("opentype");
+	src: url('assets/fonts/MaterialIconsRound-Regular.otf') format('opentype');
 }
 
 .material-icons {
-	font-family: "Material Icons";
+	font-family: 'Material Icons';
 	font-style: normal;
 	font-weight: normal;
 	display: inline-block;

@@ -1,7 +1,7 @@
-import type{ Request, Response } from "express";
+import type { Request, Response } from "express";
 import Router from "./Router";
 import type APIRouter from "./APIRouter";
-import GalleryImage from "../schemas/Gallery/GalleryImage";
+import GalleryImage from "../models/Gallery/GalleryImage";
 import { StatusCodes } from "http-status-codes";
 
 export default class GalleryRouter extends Router {
@@ -17,7 +17,8 @@ export default class GalleryRouter extends Router {
             response.json({ images });
         } catch (error) {
             console.error("Error fetching images:", error);
-            response.status(StatusCodes.INTERNAL_SERVER_ERROR)
+            response
+                .status(StatusCodes.INTERNAL_SERVER_ERROR)
                 .json({ error: (error as Error).message });
         }
     }
