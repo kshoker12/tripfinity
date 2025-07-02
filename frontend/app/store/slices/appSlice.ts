@@ -7,6 +7,8 @@ import { setLoading } from './gallerySlice';
 import { socketManager } from '~/lib/socket';
 import { fetchItineraryDays, initItineraryDays } from './itinerariesSlice';
 import { fetchBudgetData } from './budgetSlice';
+import { fetchDocumentDrawerData } from './documentSlice';
+import type { AppDispatch } from '../store';
 
 // existing fetchUsers…
 export const fetchUsers = createAsyncThunk<User[]>('app/fetchUsers', async (_, { rejectWithValue }) => {
@@ -51,7 +53,7 @@ export const fetchTripMembersViaSocket = createAsyncThunk<User[], string[]>('app
 });
 
 // TODO: Change this so that we instead are joining the room
-export const joinRoomAndReturnTripViaSocket = createAsyncThunk<{ userId: string; tripData: Trip }, { userId: string; tripId: string }>('trip/fetchViaSocket', async (joinInfo, { rejectWithValue, dispatch }) => {
+export const joinRoomAndReturnTripViaSocket = createAsyncThunk<{ userId: string; tripData: Trip }, { userId: string; tripId: string }, { dispatch: AppDispatch }>('trip/fetchViaSocket', async (joinInfo, { rejectWithValue, dispatch }) => {
 	return await new Promise((resolve, reject) => {
 		const socket = socketManager?.socket;
 		if (!socket) return reject(rejectWithValue('Socket not connected'));
@@ -63,7 +65,7 @@ export const joinRoomAndReturnTripViaSocket = createAsyncThunk<{ userId: string;
 		socket.once('trip:joinRoom:success', async (tripData: Trip) => {
 			console.log('✅ Received trip:joinRoom', tripData);
 			await dispatch(fetchTripMembersViaSocket(tripData.members || []));
-			await Promise.all([await dispatch(fetchMessages(tripData._id)), await dispatch(fetchItineraryDays(tripData._id)), await dispatch(fetchBudgetData())]);
+			await Promise.all([dispatch(fetchMessages(tripData._id)), dispatch(fetchItineraryDays(tripData._id)), dispatch(fetchBudgetData()), dispatch(fetchDocumentDrawerData())]);
 			resolve({ userId, tripData });
 		});
 

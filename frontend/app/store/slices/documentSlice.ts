@@ -1,133 +1,218 @@
-import { createSlice } from '@reduxjs/toolkit';
+import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
 import type { PayloadAction } from '@reduxjs/toolkit';
+import { socketManager } from '~/lib/socket';
 import type { Code, DocumentState, VaultDocument } from '~/types/documentTypes';
+import type { RootState } from '../store';
 
 /** @description Document variables along with the reducer functions to modify them */
 /** TODO: @Dylan */
 
 // Initial State
 const initialState: DocumentState = {
-	sharedDocuments: [],
-	sharedCodes: [{ id: '1', value: 'TEST1', name: 'airBnB' }],
-	personalDocuments: [],
-	personalCodes: [
-		{
-			userID: '1',
-			codes: [{ id: '2', value: 'TEST1', name: 'hello' }],
-		},
-	],
+	documents: [],
+	codes: [],
 };
+
+export const fetchDocumentDrawerData = createAsyncThunk<{ documents: VaultDocument[]; codes: Code[] }, void, { state: RootState }>('document/fetchDocumentDrawerData', async (_, { rejectWithValue, getState }) => {
+	return new Promise((resolve, reject) => {
+		const socket = socketManager?.socket;
+		if (!socket) return reject(rejectWithValue('Socket not connected'));
+
+		const { activeUser } = getState().app;
+		socket.emit('documents:data:get', activeUser);
+
+		socket.once('documents:data:success', ({ documents, codes }) => {
+			resolve({ documents, codes });
+		});
+
+		socket.once('documents:data:error', (error: { message: string }) => {
+			console.error('❌ Received chat:messages:error', error);
+			reject(rejectWithValue(error.message));
+		});
+	});
+});
+
+export const initPersonalDocument = createAsyncThunk<VaultDocument, Partial<VaultDocument>>('document/initPersonalDocument', async (documentData, { rejectWithValue }) => {
+	return new Promise((resolve, reject) => {
+		const socket = socketManager?.socket;
+		if (!socket) return reject(rejectWithValue('Socket not connected'));
+		socket.emit('document:add', documentData);
+
+		socket.once('document:add:success', (document) => {
+			resolve(document);
+		});
+
+		socket.once('document:add:error', (error: { message: string }) => {
+			reject(rejectWithValue(error.message));
+		});
+	});
+});
+
+export const initSharedDocument = createAsyncThunk<string, Partial<VaultDocument>>('document/initSharedDocument', async (documentData, { rejectWithValue }) => {
+	return new Promise((resolve, reject) => {
+		const socket = socketManager?.socket;
+		if (!socket) return reject(rejectWithValue('Socket not connected'));
+		socket.emit('document:add', documentData);
+
+		socket.once('document:add:success', (status) => {
+			resolve(status);
+		});
+
+		socket.once('document:add:error', (error: { message: string }) => {
+			reject(rejectWithValue(error.message));
+		});
+	});
+});
+
+export const initPersonalCode = createAsyncThunk<Code, Partial<Code>>('document/initPersonalCode', async (codeData, { rejectWithValue }) => {
+	return new Promise((resolve, reject) => {
+		const socket = socketManager?.socket;
+		if (!socket) return reject(rejectWithValue('Socket not connected'));
+		socket.emit('document:code:add', codeData);
+
+		socket.once('document:code:add:success', (code) => {
+			resolve(code);
+		});
+
+		socket.once('document:code:add:error', (error: { message: string }) => {
+			reject(rejectWithValue(error.message));
+		});
+	});
+});
+
+export const deletePersonalCode = createAsyncThunk<string, string>('document/deletePersonalCode', async (codeId, { rejectWithValue }) => {
+	return new Promise((resolve, reject) => {
+		const socket = socketManager?.socket;
+		if (!socket) return reject(rejectWithValue('Socket not connected'));
+		socket.emit('document:code:delete', { codeId, type: 'personal' });
+
+		socket.once('document:code:delete:success', (code_id) => {
+			resolve(code_id);
+		});
+
+		socket.once('document:code:delete:error', (error: { message: string }) => {
+			reject(rejectWithValue(error.message));
+		});
+	});
+});
+
+export const deleteSharedCode = createAsyncThunk<string, string>('document/deleteSharedCode', async (codeId, { rejectWithValue }) => {
+	return new Promise((resolve, reject) => {
+		const socket = socketManager?.socket;
+		if (!socket) return reject(rejectWithValue('Socket not connected'));
+		socket.emit('document:code:delete', { codeId, type: 'shared' });
+
+		socket.once('document:code:delete:success', (status) => {
+			resolve(status);
+		});
+
+		socket.once('document:code:delete:error', (error: { message: string }) => {
+			reject(rejectWithValue(error.message));
+		});
+	});
+});
+
+export const deletePersonalDocument = createAsyncThunk<string, string>('document/deletePersonalDocument', async (documentId, { rejectWithValue }) => {
+	return new Promise((resolve, reject) => {
+		const socket = socketManager?.socket;
+		if (!socket) return reject(rejectWithValue('Socket not connected'));
+		socket.emit('document:delete', { documentId, type: 'personal' });
+
+		socket.once('document:delete:success', (document_id) => {
+			resolve(document_id);
+		});
+
+		socket.once('document:delete:error', (error: { message: string }) => {
+			reject(rejectWithValue(error.message));
+		});
+	});
+});
+
+export const deleteSharedDocument = createAsyncThunk<string, string>('document/deleteSharedCode', async (documentId, { rejectWithValue }) => {
+	return new Promise((resolve, reject) => {
+		const socket = socketManager?.socket;
+		if (!socket) return reject(rejectWithValue('Socket not connected'));
+		socket.emit('document:delete', { documentId, type: 'shared' });
+
+		socket.once('document:delete:success', (status) => {
+			resolve(status);
+		});
+
+		socket.once('document:delete:error', (error: { message: string }) => {
+			reject(rejectWithValue(error.message));
+		});
+	});
+});
+
+export const initSharedCode = createAsyncThunk<Code, Partial<Code>>('document/initSharedCode', async (codeData, { rejectWithValue }) => {
+	return new Promise((resolve, reject) => {
+		const socket = socketManager?.socket;
+		if (!socket) return reject(rejectWithValue('Socket not connected'));
+		socket.emit('document:code:add', codeData);
+
+		socket.once('documents:code:add:success', (status) => {
+			resolve(status);
+		});
+
+		socket.once('documents:code:add:error', (error: { message: string }) => {
+			reject(rejectWithValue(error.message));
+		});
+	});
+});
 
 // Document slice
 const documentSlice = createSlice({
 	name: 'Document Reducer',
 	initialState,
 	reducers: {
-		/**
-		 * Replace the entire Shared Documents array (e.g., when fetching from a server).
-		 * action.payload should be an array of Documents.
-		 */
-		setSharedDocuments(state, action: PayloadAction<VaultDocument[]>) {
-			state.sharedDocuments = action.payload;
+		addDocument(state, action: PayloadAction<VaultDocument>) {
+			state.documents.push(action.payload);
 		},
-		/**
-		 * Add a single document to shared documents list.
-		 * action.payload is a VaultDocument object.
-		 */
-		addSharedDocument(state, action: PayloadAction<VaultDocument>) {
-			state.sharedDocuments.push(action.payload);
+		addCode(state, action: PayloadAction<Code>) {
+			state.codes.push(action.payload);
 		},
-		/**
-		 * Remove a shared VaultDocument by its unique ID.
-		 * action.payload is the ID (string) of the document to remove.
-		 */
-		removeSharedDocument(state, action: PayloadAction<string>) {
-			state.sharedDocuments = state.sharedDocuments.filter((doc) => doc.id !== action.payload);
-		},
-		/**
-		 * Replace the entire Personal Documents array (e.g., when fetching from a server).
-		 * action.payload should be an array of Documents.
-		 */
-		setPersonalDocuments(state, action: PayloadAction<{ userID: string; documents: VaultDocument[] }>) {
-			const existingIndex = state.personalDocuments.findIndex((record) => record.userID === action.payload.userID);
-
-			if (existingIndex !== -1) {
-				// If record exists, replace existing array
-				state.personalDocuments[existingIndex].documents = action.payload.documents;
-			} else {
-				// If record doesn't exist, create a new one
-				state.personalDocuments.push({
-					userID: action.payload.userID,
-					documents: action.payload.documents,
-				});
+		removeCode(state, action: PayloadAction<string>) {
+			const codeIndex = state.codes.findIndex((code) => code._id === action.payload);
+			if (codeIndex !== -1) {
+				state.codes.splice(codeIndex, 1);
 			}
 		},
-		/**
-		 * Add a single document to personal documents list.
-		 * action.payload is a VaultDocument object.
-		 */
-		addPersonalDocument(state, action: PayloadAction<{ userID: string; document: VaultDocument }>) {
-			const existingIndex = state.personalDocuments.findIndex((record) => record.userID === action.payload.userID);
-
-			if (existingIndex !== -1) {
-				// If record exists, append the new document to the existing array
-				state.personalDocuments[existingIndex].documents.push(action.payload.document);
-			} else {
-				// If record doesn't exist, create a new one
-				state.personalDocuments.push({
-					userID: action.payload.userID,
-					documents: [action.payload.document],
-				});
+		removeDocument(state, action: PayloadAction<string>) {
+			const docIndex = state.documents.findIndex((doc) => doc._id === action.payload);
+			if (docIndex !== -1) {
+				state.documents.splice(docIndex, 1);
 			}
 		},
-		/**
-		 * Remove a personal VaultDocument by its unique ID.
-		 * action.payload is the ID (string) of the document to remove.
-		 */
-		removePersonalDocument(state, action: PayloadAction<{ userID: string; docID: string }>) {
-			const userIndex = state.personalDocuments.findIndex((record) => record.userID === action.payload.userID);
-
-			state.personalDocuments[userIndex].documents = state.personalDocuments[userIndex].documents.filter((doc) => doc.id !== action.payload.docID);
-		},
-		/**
-		 * Add a personal Code
-		 * @param state
-		 * @param action
-		 */
-		addPersonalCode(state, action: PayloadAction<{ userID: string; code: Code }>) {
-			const existingIndex = state.personalCodes.findIndex((record) => record.userID === action.payload.userID);
-
-			if (existingIndex !== -1) {
-				// If record exists, append the new code to the existing array
-				state.personalCodes[existingIndex].codes.push(action.payload.code);
-			} else {
-				// If record doesn't exist, create a new one
-				state.personalCodes.push({
-					userID: action.payload.userID,
-					codes: [action.payload.code],
-				});
-			}
-		},
-		removePersonalCode(state, action: PayloadAction<{ userID: string; codeID: string }>) {
-			const userIndex = state.personalCodes.findIndex((record) => record.userID === action.payload.userID);
-
-			state.personalCodes[userIndex].codes = state.personalCodes[userIndex].codes.filter((code) => code.id !== action.payload.codeID);
-		},
-		/**
-		 * Add a shared Code
-		 * @param state
-		 * @param action
-		 */
-		addSharedCode(state, action: PayloadAction<Code>) {
-			state.sharedCodes.push(action.payload);
-		},
-		removeSharedCode(state, action: PayloadAction<string>) {
-			state.sharedCodes = state.sharedCodes.filter((code) => code.id !== action.payload);
-		},
+	},
+	extraReducers(builder) {
+		builder
+			.addCase(fetchDocumentDrawerData.fulfilled, (state, action: PayloadAction<{ documents: VaultDocument[]; codes: Code[] }>) => {
+				const { documents, codes } = action.payload;
+				state.documents = documents;
+				state.codes = codes;
+			})
+			.addCase(initPersonalDocument.fulfilled, (state, action: PayloadAction<VaultDocument>) => {
+				state.documents.push(action.payload);
+			})
+			.addCase(initPersonalCode.fulfilled, (state, action: PayloadAction<Code>) => {
+				state.codes.push(action.payload);
+			})
+			.addCase(deletePersonalCode.fulfilled, (state, action: PayloadAction<string>) => {
+				const codeIndex = state.codes.findIndex((code) => code._id === action.payload);
+				if (codeIndex !== -1) {
+					state.codes.splice(codeIndex, 1);
+				}
+			})
+			.addCase(deletePersonalDocument.fulfilled, (state, action: PayloadAction<string>) => {
+				const docIndex = state.documents.findIndex((doc) => doc._id === action.payload);
+				if (docIndex !== -1) {
+					state.documents.splice(docIndex, 1);
+				}
+			});
 	},
 });
 
 // 4) Export actions and reducer
-export const { addPersonalCode, addSharedCode, addPersonalDocument, addSharedDocument, removePersonalDocument, removeSharedDocument, removeSharedCode, removePersonalCode } = documentSlice.actions;
+export const { removeCode, removeDocument, addCode, addDocument } = documentSlice.actions;
 
 export default documentSlice.reducer;

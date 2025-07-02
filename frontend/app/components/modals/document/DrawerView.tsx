@@ -1,16 +1,16 @@
 import React from 'react';
 import Documents from '~/components/modals/document/Documents';
 import Codes from '~/components/modals/document/Codes';
-import { ViewType } from '~/components/modals/document/DocumentModal';
+import type { ViewType } from '~/types/documentTypes';
 
-/** Shared vault **/
-function Shared() {
+/** Drawer View **/
+function DrawerView({ type }: { type: ViewType }) {
 	//TODO
 	return (
 		<>
 			{/** Codes **/}
 			<div className="w-full sm:w-1/2 md:w-1/3 lg:w-1/6 h-9/10">
-				<Codes view={ViewType.shared} />
+				<Codes view={type} />
 			</div>
 
 			{/** Separator **/}
@@ -18,9 +18,10 @@ function Shared() {
 
 			{/** Documents **/}
 			<div className="w-full sm:w-1/2 md:w-2/3 lg:w-5/6 h-9/10">
-				<Documents view={ViewType.shared} />
+				<Documents view={type} />
 			</div>
 		</>
 	);
 }
-export default Shared;
+
+export default DrawerView;

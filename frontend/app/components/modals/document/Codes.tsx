@@ -1,13 +1,12 @@
-import type { ViewType } from '~/components/modals/document/DocumentModal';
 import { useAppDispatch, useAppSelector } from '~/store/hooks';
-import { selectPersonalCodes, selectSharedCodes } from '~/store/selectors/documentSelectors';
+import { selectCodes } from '~/store/selectors/documentSelectors';
 import { useState } from 'react';
 import AddCodeDialog from '~/components/modals/document/AddCodeDialog';
 import { v4 as uuidv4 } from 'uuid';
-import { addPersonalCode, addSharedCode, removePersonalCode, removeSharedCode } from '~/store/slices/documentSlice';
 import React from 'react';
-import { selectActiveUser } from '~/store/selectors/appSelectors';
-import type { Code } from '~/types/documentTypes';
+import { selectActiveUser, selectTrip } from '~/store/selectors/appSelectors';
+import { ViewType, type Code } from '~/types/documentTypes';
+import { deletePersonalCode, deleteSharedCode, initPersonalCode, initSharedCode, removeCode } from '~/store/slices/documentSlice';
 
 interface CodesViewProps {
 	view: ViewType;
@@ -18,6 +17,7 @@ function Codes({ view }: CodesViewProps) {
 	const dispatch = useAppDispatch();
 
 	const activeUser = useAppSelector(selectActiveUser);
+	const trip = useAppSelector(selectTrip);
 
 	const addCode = () => {
 		setIsAddDialogOpen(true);
@@ -26,37 +26,37 @@ function Codes({ view }: CodesViewProps) {
 	const handleSaveCode = (code: string, name: string) => {
 		console.log('Saving code:', code, 'with name:', name);
 		const newCode = {
-			id: uuidv4(),
 			value: code,
 			name: name,
+			user_id: activeUser,
+			type: view,
+			trip_id: trip?._id,
 		};
 
-		if (view) {
-			dispatch(
-				addPersonalCode({
-					userID: activeUser,
-					code: newCode,
-				})
-			);
+		if (view === ViewType.Personal) {
+			dispatch(initPersonalCode(newCode));
 		} else {
-			dispatch(addSharedCode(newCode));
+			dispatch(initSharedCode(newCode));
 		}
 	};
 
 	// Get correct codes for current view
-	const codes = view ? useAppSelector(selectPersonalCodes) : useAppSelector(selectSharedCodes);
+	const codes = useAppSelector(selectCodes);
 
 	return (
 		<>
 			<h1 className="font-sans font-bold">Codes</h1>
 			<div className="flex-column panel-shadow w-full h-full rounded-xl p-4 relative">
 				<div className="overflow-y-auto flex-1 pr-2 mb-16 space-y-2">
-					{codes.map((code, index) => (
-						<React.Fragment key={code.id}>
-							<Code code={code} view={view} />
-							{index < codes.length - 1 && <hr className="border-gray-600 border-0.5" />}
-						</React.Fragment>
-					))}
+					{codes.map(
+						(code, index) =>
+							((view === code.type && code.type === ViewType.Personal && activeUser === code.user_id) || (code.type === ViewType.Shared && view === code.type)) && (
+								<React.Fragment key={code._id}>
+									<Code code={code} view={view} />
+									{index < codes.length - 1 && <hr className="border-gray-600 border-0.5" />}
+								</React.Fragment>
+							)
+					)}
 				</div>
 
 				<div className="absolute bottom-4 left-4 right-4">
@@ -80,7 +80,7 @@ interface CodeProps {
 function Code({ code, view }: CodeProps) {
 	return (
 		<div className="relative group flex-column w-full h-[50px] justify-between">
-			<DeleteButton view={view} codeID={code.id} />
+			<DeleteButton view={view} codeID={code._id} />
 			<span className=" text-sm">{code.name}</span>
 			<h2 className="font-bold text-2xl ">{code.value}</h2>
 			{/*<button className="bg-[#121212] text-white rounded-xl p-2 text-sm">Add/Remove People</button>*/}
@@ -100,15 +100,10 @@ function DeleteButton({ view, codeID }: DeleteButtonProps) {
 	const handleDelete = (e: React.MouseEvent<HTMLButtonElement, MouseEvent>) => {
 		e.stopPropagation();
 
-		if (view) {
-			dispatch(
-				removePersonalCode({
-					userID: activeUser,
-					codeID: codeID,
-				})
-			);
+		if (view === ViewType.Personal) {
+			dispatch(deletePersonalCode(codeID));
 		} else {
-			dispatch(removeSharedCode(codeID));
+			dispatch(deleteSharedCode(codeID));
 		}
 	};
 

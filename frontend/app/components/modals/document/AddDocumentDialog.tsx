@@ -1,21 +1,26 @@
 // AddDocumentDialog.tsx
 import React, { useState, useRef } from 'react';
 import { Dialog, DialogTitle, DialogContent, DialogActions, Button, TextField } from '@mui/material';
-import type { VaultDocument } from '~/types/documentTypes';
+import type { VaultDocument, ViewType } from '~/types/documentTypes';
 import { v4 as uuidv4 } from 'uuid';
+import { useAppSelector } from '~/store/hooks';
+import { selectActiveUser, selectTrip } from '~/store/selectors/appSelectors';
 
 interface AddDocumentDialogProps {
 	open: boolean;
 	onClose: () => void;
-	onSave: (document: VaultDocument) => void;
+	onSave: (document: Partial<VaultDocument>) => void;
+	view: ViewType;
 }
 
-function AddDocumentDialog({ open, onClose, onSave }: AddDocumentDialogProps) {
+function AddDocumentDialog({ open, onClose, onSave, view }: AddDocumentDialogProps) {
 	const [name, setName] = useState('');
 	const [file, setFile] = useState<File | null>(null);
 	const [preview, setPreview] = useState<string | null>(null);
 	const [aspectRatio, setAspectRatio] = useState<number | undefined>(undefined);
 	const fileInputRef = useRef<HTMLInputElement>(null);
+	const trip = useAppSelector(selectTrip);
+	const userId = useAppSelector(selectActiveUser);
 
 	const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
 		const selectedFile = event.target.files?.[0];
@@ -44,10 +49,12 @@ function AddDocumentDialog({ open, onClose, onSave }: AddDocumentDialogProps) {
 
 	const handleSave = () => {
 		if (file && name.trim() && preview) {
-			const newDocument: VaultDocument = {
-				id: uuidv4(),
+			const newDocument = {
 				name: name.trim(),
+				trip_id: trip?._id,
+				user_id: userId,
 				type: file.type,
+				kind: view,
 				url: preview, // Using the preview URL (data URL for images, icon path for PDFs)
 				aspectRatio: aspectRatio,
 			};

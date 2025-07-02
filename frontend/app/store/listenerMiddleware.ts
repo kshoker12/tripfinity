@@ -6,6 +6,7 @@ import type { Trip } from '~/types/appTypes';
 import type { ItineraryDay } from '~/types/itinerariesTypes';
 import { addActivity, removeActivity, setItineraryDays, updateActivity } from './slices/itinerariesSlice';
 import { addGroupPurchase, addTransaction } from './slices/budgetSlice';
+import { addCode, addDocument, removeCode, removeDocument } from './slices/documentSlice';
 
 let currentTripId: string | null = null;
 
@@ -75,6 +76,22 @@ listenerMiddleware.startListening({
 
 		socketManager.on('budget:transactions:added', (transaction) => {
 			dispatch(addTransaction(transaction));
+		});
+
+		socketManager.on('document:added', (document) => {
+			dispatch(addDocument(document));
+		});
+
+		socketManager.on('document:code:added', (code) => {
+			dispatch(addCode(code));
+		});
+
+		socketManager.on('document:deleted', (documentId) => {
+			dispatch(removeDocument(documentId));
+		});
+
+		socketManager.on('document:code:deleted', (codeId) => {
+			dispatch(removeCode(codeId));
 		});
 
 		socketManager.on('user:create:error', (err) => {

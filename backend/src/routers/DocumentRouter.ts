@@ -1,8 +1,8 @@
 import type { Request, Response } from "express";
 import Router from "./Router";
 import type APIRouter from "./APIRouter";
-import TripDocument from "../models/DocumentDrawer/TripDocument";
 import { StatusCodes } from "http-status-codes";
+import Document from "../models/DocumentDrawer/Document";
 
 export default class DocumentRouter extends Router {
     public constructor(parentRouter: APIRouter, path: string) {
@@ -13,7 +13,7 @@ export default class DocumentRouter extends Router {
 
     private async getTripDocuments(request: Request, response: Response) {
         try {
-            const documents = await TripDocument.find();
+            const documents = await Document.find();
             response.json({ documents });
         } catch (error) {
             console.error("Error fetching documents:", error);

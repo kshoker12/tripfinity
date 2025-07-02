@@ -1,26 +1,10 @@
 import React, { useState } from 'react';
-import Personal from '~/components/modals/document/PersonalView';
-import Shared from '~/components/modals/document/SharedView';
 import SegmentedControl from '~/components/shared/SegmentedControl';
-
-export enum ViewType {
-	shared,
-	personal,
-}
+import DrawerView from './DrawerView';
+import { ViewType } from '~/types/documentTypes';
 
 export default function DocumentModal() {
-	const [buttonSelected, setButtonSelected] = useState(ViewType.shared);
-
-	// console.log('documentModal', buttonSelected);
-
-	const renderContent = () => {
-		switch (buttonSelected) {
-			case ViewType.personal:
-				return <Personal />;
-			case ViewType.shared:
-				return <Shared />;
-		}
-	};
+	const [buttonSelected, setButtonSelected] = useState(ViewType.Shared);
 
 	return (
 		<div className="flex bg-white w-full h-full rounded-xl p-4">
@@ -34,8 +18,8 @@ export default function DocumentModal() {
 					<div className="flex justify-center w-6/25 h-[3em] items-center ">
 						<SegmentedControl
 							titles={{
-								Shared: ViewType.shared,
-								Personal: ViewType.personal,
+								Shared: ViewType.Shared,
+								Personal: ViewType.Personal,
 							}}
 							selectedItem={buttonSelected}
 							setSelectedItem={setButtonSelected}
@@ -44,7 +28,9 @@ export default function DocumentModal() {
 				</div>
 
 				{/** Bottom frame with Documents & Codes pieces **/}
-				<div className="flex justify-center w-full h-5/6 items-start">{renderContent()}</div>
+				<div className="flex justify-center w-full h-5/6 items-start">
+					<DrawerView type={buttonSelected} />
+				</div>
 			</div>
 		</div>
 	);

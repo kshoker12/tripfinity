@@ -5,27 +5,9 @@ import type { GalleryState, GalleryImage } from '~/types/galleryTypes';
 /** @description Gallery variables along with the reducer functions to modify them */
 /** TODO: @Nariman */
 
-const defaultImages: GalleryImage[] = [
-	{
-		id: '1',
-		url: 'https://picsum.photos/id/17/367/267',
-		title: 'Trail View',
-	},
-	{
-		id: '2',
-		url: 'https://picsum.photos/id/1015/800/600',
-		title: 'Lake from mountain top',
-	},
-	{
-		id: '3',
-		url: 'https://picsum.photos/id/28/367/267',
-		title: 'River and Mountains',
-	},
-];
-
 // Initial State
 const initialState: GalleryState = {
-	images: defaultImages,
+	images: [],
 	loading: false,
 	error: null,
 };

@@ -1,12 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
-import type { ViewType } from '~/components/modals/document/DocumentModal';
 import { useAppDispatch, useAppSelector } from '~/store/hooks';
-import { selectPersonalDocuments, selectSharedDocuments } from '~/store/selectors/documentSelectors';
-import type { VaultDocument } from '~/types/documentTypes';
+import { ViewType, type VaultDocument } from '~/types/documentTypes';
 import AddDocumentDialog from '~/components/modals/document/AddDocumentDialog';
-import { addPersonalDocument, addSharedDocument, removePersonalDocument, removeSharedDocument } from '~/store/slices/documentSlice';
 import { selectActiveUser } from '~/store/selectors/appSelectors';
 import DocumentLightbox from '~/components/modals/document/DocumentLightbox';
+import { selectDocuments } from '~/store/selectors/documentSelectors';
+import { deletePersonalDocument, deleteSharedDocument, initPersonalDocument, initSharedDocument } from '~/store/slices/documentSlice';
 
 interface DocumentsViewProps {
 	view: ViewType;
@@ -18,30 +17,26 @@ function Documents({ view }: DocumentsViewProps) {
 
 	const activeUser = useAppSelector(selectActiveUser);
 
-	const handleSaveDocument = (document: VaultDocument) => {
+	const handleSaveDocument = (document: Partial<VaultDocument>) => {
 		// Document already has all required properties from the dialog
-		if (view) {
-			dispatch(
-				addPersonalDocument({
-					userID: activeUser,
-					document: document,
-				})
-			);
+		if (view === ViewType.Personal) {
+			dispatch(initPersonalDocument(document));
 		} else {
-			dispatch(addSharedDocument(document));
+			dispatch(initSharedDocument(document));
 		}
 	};
 
-	const documents = view ? useAppSelector(selectPersonalDocuments) : useAppSelector(selectSharedDocuments);
+	const documents = useAppSelector(selectDocuments);
+	console.log(documents);
 
 	return (
 		<>
 			<h1 className="font-sans font-bold">Documents</h1>
 			<div className="flex flex-wrap w-full h-full gap-9 justify-start panel-shadow rounded-xl p-4 overflow-y-scroll">
 				{/** TODO: Change document size dynamically */}
-				{documents.map((document) => (
-					<Document view={view} document={document} />
-				))}
+				{documents.map(
+					(document) => ((view === document.kind && document.kind === ViewType.Personal && activeUser === document.user_id) || (document.kind === ViewType.Shared && view === document.kind)) && <Document view={view} document={document} />
+				)}
 
 				{/*Add new document button*/}
 				<button onClick={() => setIsAddDialogOpen(true)} className="flex-column w-[150px] h-[200px] min-h-[100px] bg-sage/80 rounded-xl hover:bg-sage cursor-pointer items-center justify-center">
@@ -52,7 +47,7 @@ function Documents({ view }: DocumentsViewProps) {
 				</button>
 			</div>
 
-			<AddDocumentDialog open={isAddDialogOpen} onClose={() => setIsAddDialogOpen(false)} onSave={handleSaveDocument} />
+			<AddDocumentDialog open={isAddDialogOpen} onClose={() => setIsAddDialogOpen(false)} onSave={handleSaveDocument} view={view} />
 		</>
 	);
 }
@@ -117,7 +112,7 @@ function Document({ view, document }: DocumentProps) {
 				}}
 				onClick={() => setIsLightboxOpen(true)}
 			>
-				<DeleteButton docID={document.id} view={view} />
+				<DeleteButton docID={document._id} view={view} />
 				<div
 					className="flex-1 overflow-hidden"
 					style={{
@@ -151,15 +146,10 @@ function DeleteButton({ view, docID }: DeleteButtonProps) {
 	const handleDelete = (e: React.MouseEvent<HTMLButtonElement, MouseEvent>) => {
 		e.stopPropagation(); // Prevent lightbox from opening
 
-		if (view) {
-			dispatch(
-				removePersonalDocument({
-					userID: activeUser,
-					docID: docID,
-				})
-			);
+		if (view === ViewType.Personal) {
+			dispatch(deletePersonalDocument(docID));
 		} else {
-			dispatch(removeSharedDocument(docID));
+			dispatch(deleteSharedDocument(docID));
 		}
 	};
 
