@@ -74,6 +74,63 @@ export const votePoll = createAsyncThunk<Poll, VotePayload>('chat/votePoll', asy
 	});
 });
 
+export const reactToMessage = createAsyncThunk<Sendable, { userId: string; reaction: string; sendableId: string }>('chat/reactToMessage', async ({ userId, reaction, sendableId }, { rejectWithValue }) => {
+	return new Promise((resolve, reject) => {
+		const socket = socketManager?.socket;
+		if (!socket) return reject(rejectWithValue('Socket not connected'));
+
+		socket.emit('chat:sendables:react', { sendableId, reaction, userId });
+
+		socket.once('chat:sendables:react:success', (sendable: Sendable) => {
+			console.log('Sendable React Success', sendable);
+			resolve(sendable);
+		});
+
+		socket.once('chat:sendables:react:error', (err: { message: string }) => {
+			console.log('❌ Sendable React failed', err);
+			reject(rejectWithValue(err.message));
+		});
+	});
+});
+
+export const deleteMessage = createAsyncThunk<Sendable, string>('chat/deleteMessage', async (sendableId, { rejectWithValue }) => {
+	return new Promise((resolve, reject) => {
+		const socket = socketManager?.socket;
+		if (!socket) return reject(rejectWithValue('Socket not connected'));
+
+		socket.emit('chat:sendables:hide', sendableId);
+
+		socket.once('chat:sendables:hide:success', (sendable: Sendable) => {
+			console.log('Sendable hide Success', sendable);
+			resolve(sendable);
+		});
+
+		socket.once('chat:sendables:hide:error', (err: { message: string }) => {
+			console.log('❌ Sendable hide failed', err);
+			reject(rejectWithValue(err.message));
+		});
+	});
+});
+
+export const togglePinnedMessage = createAsyncThunk<Sendable, string>('chat/pinMessage', async (sendableId, { rejectWithValue }) => {
+	return new Promise((resolve, reject) => {
+		const socket = socketManager?.socket;
+		if (!socket) return reject(rejectWithValue('Socket not connected'));
+
+		socket.emit('chat:sendables:pin', sendableId);
+
+		socket.once('chat:sendables:pin:success', (sendable: Sendable) => {
+			console.log('Sendable pin Success', sendable);
+			resolve(sendable);
+		});
+
+		socket.once('chat:sendables:pin:error', (err: { message: string }) => {
+			console.log('❌ Sendable pin failed', err);
+			reject(rejectWithValue(err.message));
+		});
+	});
+});
+
 export const fetchMessages = createAsyncThunk<Sendable[], string>('chat/fetchMessages', async (tripId, { rejectWithValue }) => {
 	return new Promise((resolve, reject) => {
 		const socket = socketManager?.socket;
@@ -104,39 +161,12 @@ const chatSlice = createSlice({
 		sendMessage(state, action: PayloadAction<Sendable>) {
 			state.messages.push(action.payload);
 		},
-		deleteMessage(state, action: PayloadAction<number>) {
-			const message = state.messages[action.payload];
-			if (message) {
-				message.active = false;
-			}
-		},
 		togglePinnedChat(state) {
 			state.pinnedChat = !state.pinnedChat;
-		},
-		togglePinMessage(state, action: PayloadAction<number>) {
-			const message = state.messages[action.payload];
-			if (message) {
-				message.pinned = !message.pinned;
-			}
 		},
 		updateMessage(state, action: PayloadAction<Sendable>) {
 			const index = state.messages.findIndex((mess) => mess._id === action.payload._id);
 			if (index !== -1) state.messages[index] = action.payload;
-		},
-		reactToMessage(state, action: PayloadAction<{ messageId: number; reaction: MessageReaction }>) {
-			const { messageId, reaction } = action.payload;
-			const message = state.messages[messageId];
-			const currIndex = message.reactions.findIndex((messReaction: MessageReaction) => messReaction.user_id === reaction.user_id);
-			if (currIndex !== -1) {
-				const currReaction = message.reactions[currIndex];
-				if (currReaction.reaction === reaction.reaction) {
-					message.reactions.splice(currIndex, 1);
-				} else {
-					currReaction.reaction = reaction.reaction;
-				}
-			} else {
-				message.reactions.push(reaction);
-			}
 		},
 	},
 	extraReducers: (builder) => {
@@ -147,6 +177,6 @@ const chatSlice = createSlice({
 });
 
 // 4) Export actions and reducer
-export const { setChatName, sendMessage, deleteMessage, togglePinMessage, updateMessage, reactToMessage, togglePinnedChat } = chatSlice.actions;
+export const { setChatName, sendMessage, updateMessage, togglePinnedChat } = chatSlice.actions;
 
 export default chatSlice.reducer;

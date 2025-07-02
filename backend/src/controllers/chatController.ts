@@ -1,14 +1,16 @@
-import { Document } from "mongoose";
+import mongoose, { Document } from "mongoose";
 import Message from "../models/Chat/Message";
 import Poll from "../models/Chat/Poll";
 import Sendable from "../models/Chat/Sendable";
 import type { SocketController } from "./controllers";
-import type { Server as SocketIOServer, Socket } from "socket.io";
+import { Server as SocketIOServer, Socket } from "socket.io";
 import { Poll as PollType, PollOption } from "../types/chatTypes";
 
-export default {
-    general: {
+const chatController: SocketController = {
+    general: {},
+    trip: {
         "chat:messages:get": async (
+            sessionInfo,
             io: SocketIOServer,
             socket: Socket,
             { tripId }
@@ -27,6 +29,7 @@ export default {
             }
         },
         "chat:sendable:create": async (
+            sessionInfo,
             io: SocketIOServer,
             socket: Socket,
             data
@@ -57,6 +60,7 @@ export default {
             }
         },
         "chat:poll:vote": async (
+            sessionInfo,
             io: SocketIOServer,
             socket: Socket,
             { pollId, userId, optionIndex }
@@ -101,7 +105,10 @@ export default {
 
                 await poll.save();
 
-                io.to(`trip-${poll.trip_id}`).emit("chat:poll:voted", poll);
+                io.to(`trip-${poll.trip_id}`).emit(
+                    "chat:sendable:updated",
+                    poll
+                );
                 socket.emit("chat:poll:vote:success", poll);
             } catch (err) {
                 console.error("❌ Error voting on poll:", err);
@@ -110,5 +117,95 @@ export default {
                 });
             }
         },
+        "chat:sendables:pin": async (
+            sessionInfo,
+            io: SocketIOServer,
+            socket: Socket,
+            sendableId
+        ) => {
+            try {
+                const sendable = await Sendable.findById(sendableId);
+                if (!sendable) throw new Error("Sendable not found");
+                sendable.pinned = !sendable.pinned;
+                await sendable.save();
+                io.to(`trip-${sendable.trip_id}`).emit(
+                    "chat:sendable:updated",
+                    sendable
+                );
+                socket.emit("chat:sendables:pin:success", sendable);
+            } catch (err: unknown) {
+                console.error("❌ Error pinning message:", err);
+                socket.emit("chat:sendables:pin:error", {
+                    message: "Failed to update reaction",
+                });
+            }
+        },
+        "chat:sendables:hide": async (
+            sessionInfo,
+            io: SocketIOServer,
+            socket: Socket,
+            sendableId
+        ) => {
+            try {
+                const sendable = await Sendable.findById(sendableId);
+                if (!sendable) throw new Error("Sendable not found");
+                sendable.active = !sendable.active;
+                await sendable.save();
+                io.to(`trip-${sendable.trip_id}`).emit(
+                    "chat:sendable:updated",
+                    sendable
+                );
+                socket.emit("chat:sendables:hide:success", sendable);
+            } catch (err: unknown) {
+                console.error("❌ Error pinning message:", err);
+                socket.emit("chat:sendables:hide:error", {
+                    message: "Failed to update reaction",
+                });
+            }
+        },
+        "chat:sendables:react": async (
+            sessionInfo,
+            io: SocketIOServer,
+            socket: Socket,
+            { sendableId, userId, reaction }
+        ) => {
+            try {
+                const sendable = await Sendable.findById(sendableId);
+                if (!sendable) {
+                    throw new Error("Sendable not found");
+                }
+                const userIndex = sendable.reactions.findIndex(
+                    (r) => r.user_id === userId
+                );
+
+                if (userIndex !== -1) {
+                    const existingReaction = sendable.reactions[userIndex];
+                    if (existingReaction.reaction === reaction) {
+                        sendable.reactions.splice(userIndex, 1);
+                    } else {
+                        sendable.reactions[userIndex].reaction = reaction;
+                    }
+                } else {
+                    sendable.reactions.push({
+                        user_id: new mongoose.Types.ObjectId(userId),
+                        reaction,
+                    });
+                }
+
+                await sendable.save();
+                io.to(`trip-${sendable.trip_id}`).emit(
+                    "chat:sendable:updated",
+                    sendable
+                );
+                socket.emit("chat:sendables:react:success", sendable);
+            } catch (err: unknown) {
+                console.error("❌ Error toggling reaction:", err);
+                socket.emit("chat:sendables:react:error", {
+                    message: "Failed to update reaction",
+                });
+            }
+        },
     },
-} as SocketController;
+};
+
+export default chatController;

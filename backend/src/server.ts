@@ -145,7 +145,7 @@ export default class Server {
                 socket.emit("trip:joinRoom:success", trip);
             } catch (error) {
                 socket.emit("trip:joinRoom:error", error);
-            };
+            }
         });
     }
 

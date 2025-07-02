@@ -1,74 +1,97 @@
-import { createSlice } from '@reduxjs/toolkit';
+import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
 import type { PayloadAction } from '@reduxjs/toolkit';
-import type { BudgetState, calculatedPaymentOwed, groupPurchase, transaction } from '~/types/budgetTypes';
+import type { BudgetState, CalculatedPaymentOwed, GroupPurchase, Transaction } from '~/types/budgetTypes';
+import type { RootState } from '../store';
+import { socketManager } from '~/lib/socket';
 
 /** @description Budget variables along with the reducer functions to modify them */
-
-const defaultTransactions: transaction[] = [
-	{ senderId: 5, receiverId: 1, amount: 20, date: '2025-06-01', method: 'cash' },
-	{ senderId: 2, receiverId: 5, amount: 15.5, date: '2025-06-03', method: 'etransfer' },
-	{ senderId: 3, receiverId: 1, amount: 10, date: '2025-06-05', method: 'credit' },
-	{ senderId: 4, receiverId: 2, amount: 30, date: '2025-06-07', method: 'cash' },
-];
-
-const defaultGroupPurchases: groupPurchase[] = [
-	{
-		date: '2025-06-02',
-		purchaserId: 1,
-		cost: 100,
-		description: 'Groceries for group dinner',
-		splitType: 'equal',
-	},
-	{
-		date: '2025-06-04',
-		purchaserId: 5,
-		cost: 50,
-		description: 'Movie night snacks',
-		splitType: 'equal',
-	},
-	{
-		date: '2025-06-06',
-		purchaserId: 3,
-		cost: 75,
-		description: 'Gas for road trip',
-		splitType: 'equal',
-	},
-];
-
-const defaultCalculatedPaymentsOwed: calculatedPaymentOwed[] = [
-	{ senderId: 1, receiverId: 5, amount: 12.5 },
-	{ senderId: 2, receiverId: 1, amount: 25 },
-	{ senderId: 4, receiverId: 3, amount: 18.75 },
-];
 
 // Initial State
 const initialState: BudgetState = {
 	// Define initial state here
-	calculatedPaymentsOwed: defaultCalculatedPaymentsOwed,
-	groupPurchases: defaultGroupPurchases,
-	transactions: defaultTransactions,
+	calculatedPaymentsOwed: [],
+	groupPurchases: [],
+	transactions: [],
 };
+
+export const fetchBudgetData = createAsyncThunk<{ groupPurchases: GroupPurchase[]; transactions: Transaction[] }, void>('budget/fetchData', async (_, { rejectWithValue }) => {
+	return new Promise((resolve, reject) => {
+		const socket = socketManager?.socket;
+		if (!socket) return reject(rejectWithValue('Socket not connected'));
+
+		socket.emit('budget:data:get');
+
+		socket.once('budget:data:success', ({ groupPurchases, transactions }) => {
+			resolve({ groupPurchases, transactions });
+		});
+
+		socket.once('budget:data:error', (err) => {
+			reject(rejectWithValue(err.message));
+		});
+	});
+});
+
+export const initGroupExpense = createAsyncThunk<GroupPurchase, Partial<GroupPurchase>>('budget/initGroupExpense', async (groupExpense, { rejectWithValue, getState }) => {
+	return new Promise((resolve, reject) => {
+		const socket = socketManager?.socket;
+		if (!socket) return reject(rejectWithValue('Socket not connected'));
+
+		socket.emit('budget:group:add', groupExpense);
+
+		socket.once('budget:group:add:success', (message) => {
+			resolve(message);
+		});
+
+		socket.once('budget:group:add:error', (err) => {
+			reject(rejectWithValue(err.message));
+		});
+	});
+});
+
+export const initTransaction = createAsyncThunk<string, Partial<Transaction>>('budget/initTransaction', async (transaction, { rejectWithValue, getState }) => {
+	return new Promise((resolve, reject) => {
+		const socket = socketManager?.socket;
+		if (!socket) return reject(rejectWithValue('Socket not connected'));
+
+		socket.emit('budget:transactions:add', transaction);
+
+		socket.once('budget:transactions:add:success', (message) => {
+			resolve(message);
+		});
+
+		socket.once('budget:transactions:add:error', (err) => {
+			reject(rejectWithValue(err.message));
+		});
+	});
+});
 
 // Budget slice
 const budgetSlice = createSlice({
 	name: 'Budget Reducer',
 	initialState,
 	reducers: {
-		setCalculatedPaymentsOwed(state, action: PayloadAction<calculatedPaymentOwed[]>) {
+		setCalculatedPaymentsOwed(state, action: PayloadAction<CalculatedPaymentOwed[]>) {
 			state.calculatedPaymentsOwed = action.payload;
 		},
-		setGroupPurchases(state, action: PayloadAction<groupPurchase[]>) {
+		setGroupPurchases(state, action: PayloadAction<GroupPurchase[]>) {
 			state.groupPurchases = action.payload;
 		},
-		setTransactions(state, action: PayloadAction<transaction[]>) {
+		setTransactions(state, action: PayloadAction<Transaction[]>) {
 			state.transactions = action.payload;
 		},
-		addTransaction(state, action: PayloadAction<transaction[]>) {
-			state.transactions.push(...action.payload);
+		addTransaction(state, action: PayloadAction<Transaction>) {
+			state.transactions.push(action.payload);
 		},
-		addGroupPurchase(state, action: PayloadAction<groupPurchase>) {
+		addGroupPurchase(state, action: PayloadAction<GroupPurchase>) {
 			state.groupPurchases.push(action.payload);
 		},
+	},
+	extraReducers: (builder) => {
+		builder.addCase(fetchBudgetData.fulfilled, (state, action: PayloadAction<{ groupPurchases: GroupPurchase[]; transactions: Transaction[] }>) => {
+			const { transactions, groupPurchases } = action.payload;
+			state.groupPurchases = groupPurchases;
+			state.transactions = transactions;
+		});
 	},
 });
 

@@ -5,8 +5,10 @@ import type { Trip } from '~/types/appTypes';
 import { AddTripModal } from '../components/AddTrip';
 import { clearTrip, joinRoomAndReturnTripViaSocket, setLoadStatus } from '~/store/slices/appSlice';
 import { useAppDispatch, useAppSelector } from '~/store/hooks';
-import { socketManager } from "~/lib/socket";
+import { socketManager } from '~/lib/socket';
 import { selectActiveUser } from '~/store/selectors/appSelectors';
+import { initItineraryDays } from '~/store/slices/itinerariesSlice';
+import { createItineraryDays } from '~/api/itinerary';
 
 export default function Landing() {
 	const navigate = useNavigate();
@@ -40,7 +42,7 @@ export default function Landing() {
 			});
 		} else {
 			dispatch(clearTrip());
-			dispatch(joinRoomAndReturnTripViaSocket({tripId, userId}));
+			dispatch(joinRoomAndReturnTripViaSocket({ tripId, userId }));
 			navigate(`/dashboard/${tripId}`);
 		}
 	};
@@ -65,6 +67,7 @@ export default function Landing() {
 	const handleAddTripSubmit = async () => {
 		try {
 			const createdTrip = await createTrip(newTrip);
+			await createItineraryDays(createdTrip);
 			setTrips((prev) => [...prev, createdTrip]);
 			setNewTrip({ name: '', startDate: '', endDate: '', description: '' });
 			setShowModal(false);

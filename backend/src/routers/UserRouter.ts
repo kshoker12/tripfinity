@@ -54,11 +54,9 @@ export default class UserRouter extends Router {
             response.status(StatusCodes.CREATED).json({ user: userObj });
         } catch (error) {
             console.error("Error creating user:", error);
-            response
-                .status(StatusCodes.INTERNAL_SERVER_ERROR)
-                .json({
-                    error: `Failed to create user: ${(error as Error).message}`,
-                });
+            response.status(StatusCodes.INTERNAL_SERVER_ERROR).json({
+                error: `Failed to create user: ${(error as Error).message}`,
+            });
         }
     }
 }

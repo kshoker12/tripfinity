@@ -3,9 +3,10 @@ import { useState } from 'react';
 import AttachMoneyIcon from '@mui/icons-material/AttachMoney';
 import ButtonGroup from '~/components/shared/ButtonGroup';
 import PrimaryTextButton from '~/components/shared/PrimaryTextButton';
-import { addGroupPurchase } from '~/store/slices/budgetSlice';
+import { addGroupPurchase, initGroupExpense } from '~/store/slices/budgetSlice';
 import { useAppDispatch, useAppSelector } from '~/store/hooks';
 import { selectActiveUser } from '~/store/selectors/appSelectors';
+import type { GroupPurchase } from '~/types/budgetTypes';
 
 enum SplitStrategy {
 	Even = 'even',
@@ -18,7 +19,7 @@ interface ExpenseEditorProps {
 
 function ExpenseEditor({ onClose }: ExpenseEditorProps) {
 	const [amount, setAmount] = useState('');
-	const [splitType, setSplitType] = useState('');
+	const [splitType, setSplitType] = useState(SplitStrategy.Even);
 	const [description, setDescription] = useState('');
 
 	const activeUser = useAppSelector(selectActiveUser);
@@ -27,16 +28,15 @@ function ExpenseEditor({ onClose }: ExpenseEditorProps) {
 
 	const handleSubmit = () => {
 		const newGroupExpense = {
-			purchaserId: activeUser,
+			purchase_id: activeUser,
 			date: new Date().toISOString(),
 			description,
 			cost: parseFloat(amount),
-			splitType,
+			split_type: splitType,
 		};
-		dispatch(addGroupPurchase(newGroupExpense));
+		dispatch(initGroupExpense(newGroupExpense));
 		setAmount('');
 		setDescription('');
-		console.log('Dispatched: ', newGroupExpense);
 
 		onClose();
 	};

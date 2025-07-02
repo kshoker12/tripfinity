@@ -41,7 +41,6 @@ export const createUser = (_id: string, firstName: string, lastName: string, ema
  * @description Format the message datetime string into proper format
  */
 export function formatMessageTimestamp(messageDate: Date | string): string {
-	console.log(messageDate);
 	const msgDate = typeof messageDate === 'string' ? new Date(messageDate) : messageDate;
 	const now = new Date();
 

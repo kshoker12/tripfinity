@@ -50,10 +50,10 @@ export default function TripSetupModal({ setOpen }: { setOpen: (val: boolean) =>
 			startDate: startDate.toISOString().slice(0, 10),
 			endDate: endDate.toISOString().slice(0, 10),
 			description,
-			members: trip!.members
+			members: trip!.members,
 		};
-		socketManager.emit("trip:updateDetails", newTrip);
 		dispatch(initItineraryDays(newTrip));
+		socketManager.emit('trip:updateDetails', newTrip);
 		setOpen(false);
 	};
 

@@ -4,8 +4,9 @@ import { selectActiveUser, selectUsers } from '~/store/selectors/appSelectors';
 import { Reactions, type Sendable, type MessageReaction } from '~/types/chatTypes';
 import { formatMessageTimestamp } from '~/utils/helpers';
 import MessageDialog from './MessageDialog';
-import { deleteMessage, reactToMessage, togglePinMessage } from '~/store/slices/chatSlice';
+import { deleteMessage, reactToMessage, togglePinnedMessage } from '~/store/slices/chatSlice';
 import TextAvatar from '../../shared/TextAvatar';
+import { socketManager } from '~/lib/socket';
 
 export default function Message({ message, index }: { message: Sendable; index: number }) {
 	const activeUser = useAppSelector(selectActiveUser);
@@ -49,8 +50,7 @@ export default function Message({ message, index }: { message: Sendable; index: 
 								<button
 									key={r}
 									onClick={() => {
-										const reactionObj: MessageReaction = { user_id: activeUser, reaction: r, _id: '' };
-										dispatch(reactToMessage({ messageId: index, reaction: reactionObj }));
+										dispatch(reactToMessage({ sendableId: message._id, userId: activeUser, reaction: r }));
 										setOpenOptions(false);
 									}}
 									className={`
@@ -68,7 +68,7 @@ export default function Message({ message, index }: { message: Sendable; index: 
 					<div className="flex-column gap-3">
 						<button
 							onClick={() => {
-								dispatch(togglePinMessage(index));
+								dispatch(togglePinnedMessage(message._id));
 								setOpenOptions(false);
 							}}
 							className={`
@@ -81,7 +81,7 @@ export default function Message({ message, index }: { message: Sendable; index: 
 						{isMine && (
 							<button
 								onClick={() => {
-									dispatch(deleteMessage(index));
+									dispatch(deleteMessage(message._id));
 									setOpenOptions(false);
 								}}
 								className="w-full py-2 rounded-full bg-red-600 text-white shadow-lg hover:bg-red-700 transition"

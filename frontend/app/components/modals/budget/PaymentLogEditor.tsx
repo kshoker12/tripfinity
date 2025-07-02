@@ -6,7 +6,8 @@ import type { User } from '~/types/appTypes';
 import ButtonGroup from '~/components/shared/ButtonGroup';
 import AttachMoneyIcon from '@mui/icons-material/AttachMoney';
 import PrimaryTextButton from '~/components/shared/PrimaryTextButton';
-import { addTransaction, setCalculatedPaymentsOwed } from '~/store/slices/budgetSlice';
+import { addTransaction, initTransaction, setCalculatedPaymentsOwed } from '~/store/slices/budgetSlice';
+import type { Transaction } from '~/types/budgetTypes';
 
 interface PaymentLogEditorProps {
 	onClose: () => void;
@@ -39,30 +40,30 @@ function PaymentLogEditor({ onClose }: PaymentLogEditorProps) {
 		Other: 'other',
 	};
 
-	const [personPaid, setPersonPaid] = useState(0);
-	const [paymentMethod, setPaymentMethod] = useState('');
+	const [personPaid, setPersonPaid] = useState(othersInGroup.length ? people[othersInGroup[0].firstName] : '');
+	const [paymentMethod, setPaymentMethod] = useState(methodsOfPayment['Venmo']);
 	const [amount, setAmount] = useState<string>('');
-
+	console.log(activeUser);
+	console.log(personPaid);
 	const handleSubmit = () => {
 		const parsedAmount = parseFloat(amount);
 
 		const newTransaction = {
-			senderId: activeUser,
-			receiverId: personPaid,
+			sender_id: activeUser,
+			receiver_id: personPaid,
 			amount: parsedAmount,
 			method: paymentMethod,
 			date: new Date().toISOString(),
 		};
-
-		dispatch(addTransaction([newTransaction]));
+		dispatch(initTransaction(newTransaction));
 		const updatedDebts = [...existingDebts];
-		const remainingDebts = updatedDebts.filter((d) => !((d.senderId === activeUser && d.receiverId === personPaid) || (d.senderId === personPaid && d.receiverId === activeUser)));
+		const remainingDebts = updatedDebts.filter((d) => !((d.sender_id === activeUser && d.receiver_id === personPaid) || (d.sender_id === personPaid && d.receiver_id === activeUser)));
 
 		let net = 0;
 		for (const d of updatedDebts) {
-			if (d.senderId === activeUser && d.receiverId === personPaid) {
+			if (d.sender_id === activeUser && d.receiver_id === personPaid) {
 				net -= d.amount;
-			} else if (d.senderId === personPaid && d.receiverId === activeUser) {
+			} else if (d.sender_id === personPaid && d.receiver_id === activeUser) {
 				net += d.amount;
 			}
 		}
@@ -70,13 +71,13 @@ function PaymentLogEditor({ onClose }: PaymentLogEditorProps) {
 		net += parsedAmount;
 
 		if (Math.abs(net) > 0.001) {
-			const newDebt = net > 0 ? { senderId: personPaid, receiverId: activeUser, amount: net } : { senderId: activeUser, receiverId: personPaid, amount: -net };
+			const newDebt = net > 0 ? { sender_id: personPaid, receiver_id: activeUser, amount: net } : { sender_id: activeUser, receiver_id: personPaid, amount: -net };
 			remainingDebts.push(newDebt);
 		}
 
 		dispatch(setCalculatedPaymentsOwed(remainingDebts));
-		setPersonPaid(0);
-		setPaymentMethod('');
+		setPersonPaid(othersInGroup.length ? people[othersInGroup[0].firstName] : '');
+		setPaymentMethod(methodsOfPayment['Venmo']);
 		setAmount('');
 		onClose();
 	};
@@ -91,13 +92,13 @@ function PaymentLogEditor({ onClose }: PaymentLogEditorProps) {
 				<div className="flex-column gap-1.5">
 					<p>Select who you paid:</p>
 					<div className="flex-column gap-5 h-10">
-						<ButtonGroup titles={people} selectedItems={personPaid} setSelectedItems={(items) => setPersonPaid(items[0])} />
+						<ButtonGroup singleSelection allowEmptySelection={false} titles={people} selectedItems={[personPaid]} setSelectedItems={(items) => setPersonPaid(items[0])} />
 					</div>
 				</div>
 				<div className="flex-column gap-1.5">
 					<p>Select method of payment used:</p>
 					<div className="flex-column gap-5 h-10">
-						<ButtonGroup titles={methodsOfPayment} selectedItems={paymentMethod} setSelectedItems={(items) => setPaymentMethod(items[0])} />
+						<ButtonGroup singleSelection allowEmptySelection={false} titles={methodsOfPayment} selectedItems={[paymentMethod]} setSelectedItems={(items) => setPaymentMethod(items[0])} />
 					</div>
 				</div>
 				<div className="flex-column gap-1.5">

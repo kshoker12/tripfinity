@@ -1,55 +1,82 @@
-import { createSlice } from '@reduxjs/toolkit';
+import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
 import type { PayloadAction } from '@reduxjs/toolkit';
 import { ItineraryMode, type Activity, type ItinerariesState, type ItineraryDay } from '~/types/itinerariesTypes';
 import type { Trip } from '~/types/appTypes';
+import { socketManager } from '~/lib/socket';
+import type { RootState } from '../store';
 
 /** @description Itineraries variables along with the reducer functions to modify them */
 const initialState: ItinerariesState = {
-	days: [
-		{
-			date: '2025-06-25',
-			activities: [],
-		},
-		{
-			date: '2025-06-26',
-			activities: [],
-		},
-		{
-			date: '2025-06-27',
-			activities: [],
-		},
-		{
-			date: '2025-06-28',
-			activities: [],
-		},
-		{
-			date: '2025-06-29',
-			activities: [],
-		},
-	],
+	days: [],
 	mode: ItineraryMode.IDLE,
 	currentDay: 0,
 };
+
+export const fetchItineraryDays = createAsyncThunk<ItineraryDay[], string>('itinerary/fetchDays', async (tripId, { rejectWithValue }) => {
+	return new Promise((resolve, reject) => {
+		const socket = socketManager?.socket;
+		if (!socket) return reject(rejectWithValue('Socket not connected'));
+
+		socket.emit('itinerary:days:get', tripId);
+
+		socket.once('itinerary:days:data', (days: ItineraryDay[]) => {
+			resolve(days);
+		});
+
+		socket.once('itinerary:days:error', (err) => {
+			reject(rejectWithValue(err.message));
+		});
+	});
+});
+
+export const initItineraryDays = createAsyncThunk<ItineraryDay[], Trip>('itinerary/initDays', async (tripData, { rejectWithValue }) => {
+	return new Promise((resolve, reject) => {
+		const socket = socketManager?.socket;
+		if (!socket) return reject(rejectWithValue('Socket not connected'));
+		socket.emit('itinerary:initDays', { startDate: tripData.startDate, endDate: tripData.endDate });
+
+		socket.once('itinerary:initDays:success', (days: ItineraryDay[]) => {
+			resolve(days);
+		});
+
+		socket.once('itinerary:initDays:error', (err) => {
+			reject(rejectWithValue(err.message));
+		});
+	});
+});
+
+export const initActivity = createAsyncThunk<Activity, Partial<Activity>, { state: RootState }>('itinerary/initActivity', async (activity, { rejectWithValue, getState }) => {
+	return new Promise((resolve, reject) => {
+		const socket = socketManager?.socket;
+		if (!socket) return reject(rejectWithValue('Socket not connected'));
+		const { currentDay, days } = getState().itineraries;
+		socket.emit('itinerary:activity:add', { activity, dayId: days[currentDay]._id });
+
+		socket.once('itinerary:activity:add:error', (err) => {
+			reject(rejectWithValue(err.message));
+		});
+	});
+});
+
+export const deleteActivity = createAsyncThunk<{ DayId: string; activityId: string }, string, { state: RootState }>('itinerary/deleteActivity', async (activityId, { rejectWithValue, getState }) => {
+	return new Promise((resolve, reject) => {
+		const socket = socketManager?.socket;
+		if (!socket) return reject(rejectWithValue('Socket not connected'));
+		const { currentDay, days } = getState().itineraries;
+		socket.emit('itinerary:activity:delete', { dayId: days[currentDay]._id, activityId });
+
+		socket.once('itinerary:activity:delete:error', (err) => {
+			reject(rejectWithValue(err.message));
+		});
+	});
+});
 
 const itinerariesSlice = createSlice({
 	name: 'itineraries',
 	initialState,
 	reducers: {
-		initItineraryDays: (state, action: PayloadAction<Trip>) => {
-			const { startDate, endDate } = action.payload;
-			const days: ItineraryDay[] = [];
-
-			let cursor = new Date(startDate);
-			const end = new Date(endDate);
-			while (cursor <= end) {
-				days.push({
-					date: cursor.toISOString().slice(0, 10),
-					activities: [],
-				});
-				cursor.setDate(cursor.getDate() + 1);
-			}
-
-			state.days = days;
+		setItineraryDays: (state, action: PayloadAction<ItineraryDay[]>) => {
+			state.days = action.payload;
 		},
 		setItineraryMode(state, action: PayloadAction<ItineraryMode>) {
 			state.mode = action.payload;
@@ -57,31 +84,27 @@ const itinerariesSlice = createSlice({
 		addActivity: (
 			state,
 			action: PayloadAction<{
-				dayIndex: number;
+				dayId: string;
 				activity: Activity;
 			}>
 		) => {
-			const { dayIndex, activity } = action.payload;
-			if (state.days[dayIndex]) {
-				state.days[dayIndex].activities.push(activity);
-				state.mode = ItineraryMode.IDLE;
-			}
+			const { dayId, activity } = action.payload;
+			const day = state.days.find((day) => day._id === dayId);
+			if (day !== undefined) day.activities.push(activity);
+			state.mode = ItineraryMode.IDLE;
 		},
 		updateActivity: (
 			state,
 			action: PayloadAction<{
-				dayIndex: number;
-				activityId: string;
-				changes: Partial<Activity>;
+				dayId: string;
+				activity: Activity;
 			}>
 		) => {
-			const { dayIndex, activityId, changes } = action.payload;
-			const day = state.days[dayIndex];
-			if (!day) return;
-
-			const idx = day.activities.findIndex((a) => a.id === activityId);
-			if (idx >= 0) {
-				day.activities[idx] = { ...day.activities[idx], ...changes };
+			const { dayId, activity } = action.payload;
+			const day = state.days.find((day) => day._id === dayId);
+			if (day) {
+				const activityIndex = day.activities.findIndex((act) => act._id === activity._id);
+				if (activityIndex !== -1) day.activities[activityIndex] = activity;
 			}
 		},
 		setCurrentDay(state, action: PayloadAction<number>) {
@@ -90,18 +113,24 @@ const itinerariesSlice = createSlice({
 		removeActivity: (
 			state,
 			action: PayloadAction<{
-				dayIndex: number;
+				dayId: string;
 				activityId: string;
 			}>
 		) => {
-			const { dayIndex, activityId } = action.payload;
-			const day = state.days[dayIndex];
-
-			if (day) day.activities = day.activities.filter((a) => a.id !== activityId);
+			const { dayId, activityId } = action.payload;
+			const day = state.days.find((day) => day._id === dayId);
+			if (day !== undefined) {
+				day.activities = day.activities.filter((act) => act._id !== activityId);
+			}
 		},
+	},
+	extraReducers: (builder) => {
+		builder.addCase(fetchItineraryDays.fulfilled, (state, action: PayloadAction<ItineraryDay[]>) => {
+			state.days = action.payload;
+		});
 	},
 });
 
-export const { initItineraryDays, addActivity, updateActivity, removeActivity, setItineraryMode, setCurrentDay } = itinerariesSlice.actions;
+export const { setItineraryDays, addActivity, updateActivity, removeActivity, setItineraryMode, setCurrentDay } = itinerariesSlice.actions;
 
 export default itinerariesSlice.reducer;

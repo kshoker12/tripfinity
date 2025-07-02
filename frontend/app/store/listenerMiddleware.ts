@@ -3,6 +3,9 @@ import { joinRoomAndReturnTripViaSocket, setTrip, userAdded } from './slices/app
 import { socketManager } from '~/lib/socket';
 import { sendMessage, updateMessage } from './slices/chatSlice';
 import type { Trip } from '~/types/appTypes';
+import type { ItineraryDay } from '~/types/itinerariesTypes';
+import { addActivity, removeActivity, setItineraryDays, updateActivity } from './slices/itinerariesSlice';
+import { addGroupPurchase, addTransaction } from './slices/budgetSlice';
 
 let currentTripId: string | null = null;
 
@@ -39,14 +42,39 @@ listenerMiddleware.startListening({
 			dispatch(sendMessage(message));
 		});
 
+		socketManager.on('itinerary:days:created', (days: ItineraryDay[]) => {
+			console.log('Initialized trip');
+			dispatch(setItineraryDays(days));
+		});
+
 		// Optional listeners — your thunk can listen too
 		socketManager.on('user:create:success', (user) => {
 			console.log('🟢 [Socket] User created:', user);
 		});
 
-		socketManager.on('chat:poll:voted', (poll) => {
-			console.log('received message update');
-			dispatch(updateMessage(poll));
+		socketManager.on('chat:sendable:updated', (sendable) => {
+			console.log('recieved sendable update');
+			dispatch(updateMessage(sendable));
+		});
+
+		socketManager.on('itinerary:activity:added', ({ dayId, activity }) => {
+			dispatch(addActivity({ dayId, activity }));
+		});
+
+		socketManager.on('itinerary:activity:deleted', ({ dayId, activityId }) => {
+			dispatch(removeActivity({ dayId, activityId }));
+		});
+
+		socketManager.on('itinerary:activity:updated', ({ dayId, activity }) => {
+			dispatch(updateActivity({ dayId, activity }));
+		});
+
+		socketManager.on('budget:group:added', (groupExpense) => {
+			dispatch(addGroupPurchase(groupExpense));
+		});
+
+		socketManager.on('budget:transactions:added', (transaction) => {
+			dispatch(addTransaction(transaction));
 		});
 
 		socketManager.on('user:create:error', (err) => {

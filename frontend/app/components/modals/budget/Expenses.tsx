@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import transactions from '../../../data/transaction2.json';
 import { useAppSelector } from '~/store/hooks';
-import { selectActiveUser, selectGroupPurchases, selectUsers } from '~/store/selectors/appSelectors';
+import { selectActiveUser, selectGroupPurchases, selectTransactions, selectUsers } from '~/store/selectors/appSelectors';
 import ExpenseEditor from './ExpenseEditor';
 import { format } from 'date-fns';
+import type { Transaction } from '~/types/budgetTypes';
 
 export default function Expenses() {
 	const [historyView, setHistoryView] = useState('personalPaymentHistory');
@@ -12,10 +12,11 @@ export default function Expenses() {
 
 	const [showEditor, setShowEditor] = useState(false);
 
-	const personalPaymentHistory: { senderId: number; receiverId: number; amount: number; date: string; method: string }[] = [];
+	const personalPaymentHistory: Transaction[] = [];
+	const transactions = useAppSelector(selectTransactions);
 
 	transactions.map((transaction) => {
-		if (transaction.receiverId === activeUser || transaction.senderId === activeUser) {
+		if (transaction.receiver_id === activeUser || transaction.sender_id === activeUser) {
 			personalPaymentHistory.push(transaction);
 		}
 	});
@@ -71,7 +72,7 @@ export default function Expenses() {
 								</div>
 								<div className="flex-column gap-1 w-full px-6 pt-4 pb-5 bg-light-sage/60 rounded-r-4xl">
 									<p>
-										{getUsersNameFromId(purchase.purchaserId)} paid ${purchase.cost} for {purchase.description}
+										{getUsersNameFromId(purchase.purchase_id)} paid ${purchase.cost} for {purchase.description}
 									</p>
 								</div>
 							</div>

@@ -71,80 +71,82 @@ export default function Dashboard() {
 	//TODO: conditionally render if not loading
 	console.log(users);
 	return (
-		<div>
-			{loadStatus == "loaded" && <div className="relative flex-col-center gap-5 p-5 h-full">
-				<div className="flex-column gap-2 w-full control-shadow rounded-3xl p-4">
-					<div className="flex justify-between items-start">
-						<span className="font-bold text-xl">{`${trip !== null ? trip.name : '2025 Summer Trip'}`}</span>
-						<div className="flex-row-center space-x-4">
-							{users.map((user) => (
-								<TextAvatar
-									key={user._id}
-									onClick={() => dispatch(setActiveUser(user._id))}
-									text={`${user.firstName.charAt(0)}${user.lastName.charAt(0)}`}
-									color={activeUser === user._id ? 'bg-blue-200' : 'bg-none'}
-									additionalStyle="hover:bg-blue-200 ease-in-out duration-200"
-								/>
-							))}
-							<button onClick={addRandomUser}>Add User Test</button>
+		<div className="">
+			{loadStatus == 'loaded' && (
+				<div className="relative flex-col-center gap-5 p-5 h-full">
+					<div className="flex-column gap-2 w-full control-shadow rounded-3xl p-4">
+						<div className="flex justify-between items-start">
+							<span className="font-bold text-xl">{`${trip !== null ? trip.name : '2025 Summer Trip'}`}</span>
+							<div className="flex-row-center space-x-4">
+								{users.map((user) => (
+									<TextAvatar
+										key={user._id}
+										onClick={() => dispatch(setActiveUser(user._id))}
+										text={`${user.firstName.charAt(0)}${user.lastName.charAt(0)}`}
+										color={activeUser === user._id ? 'bg-blue-200' : 'bg-none'}
+										additionalStyle="hover:bg-blue-200 ease-in-out duration-200"
+									/>
+								))}
+								<button onClick={addRandomUser}>Add User Test</button>
+							</div>
+						</div>
+						<div className="flex justify-between min-h-10">
+							<ButtonGroup
+								titles={{
+									Chat: DashboardWidgetType.chat,
+									Itineraries: DashboardWidgetType.itineraries,
+									Map: DashboardWidgetType.map,
+									Budget: DashboardWidgetType.budget,
+									Document: DashboardWidgetType.document,
+									Gallery: DashboardWidgetType.gallery,
+								}}
+								selectedItems={visibleWidgets}
+								setSelectedItems={setVisibleWidgets}
+							/>
+							<TripModal />
 						</div>
 					</div>
-					<div className="flex justify-between min-h-10">
-						<ButtonGroup
-							titles={{
-								Chat: DashboardWidgetType.chat,
-								Itineraries: DashboardWidgetType.itineraries,
-								Map: DashboardWidgetType.map,
-								Budget: DashboardWidgetType.budget,
-								Document: DashboardWidgetType.document,
-								Gallery: DashboardWidgetType.gallery,
-							}}
-							selectedItems={visibleWidgets}
-							setSelectedItems={setVisibleWidgets}
-						/>
-						<TripModal />
+					<div className="relative grid grid-cols-12 grid-rows-6 gap-5 size-full pb-4 ">
+						<MotionConfig transition={{ type: 'spring', duration: 0.7 }}>
+							<LayoutGroup>
+								<WidgetPreview name="chat" show={visibleWidgets.includes(DashboardWidgetType.chat)} defaultSize={DashboardWidgetSize.huge} hideSizeOptions>
+									<Chat />
+								</WidgetPreview>
+
+								<WidgetPreview name="itineraries" show={visibleWidgets.includes(DashboardWidgetType.itineraries)} defaultSize={DashboardWidgetSize.large}>
+									<Itineraries />
+								</WidgetPreview>
+
+								<WidgetPreview name="map" show={visibleWidgets.includes(DashboardWidgetType.map)} defaultSize={DashboardWidgetSize.small}>
+									<Map />
+								</WidgetPreview>
+
+								<WidgetPreview name="budget" show={visibleWidgets.includes(DashboardWidgetType.budget)} defaultSize={DashboardWidgetSize.medium}>
+									<Budget />
+								</WidgetPreview>
+
+								<WidgetPreview name="document" show={visibleWidgets.includes(DashboardWidgetType.document)} defaultSize={DashboardWidgetSize.medium}>
+									<Document />
+								</WidgetPreview>
+
+								<WidgetPreview name="gallery" show={visibleWidgets.includes(DashboardWidgetType.gallery)} defaultSize={DashboardWidgetSize.medium}>
+									<Gallery />
+								</WidgetPreview>
+							</LayoutGroup>
+						</MotionConfig>
 					</div>
 				</div>
-				<div className="relative grid grid-cols-12 grid-rows-6 gap-5 size-full pb-4">
-					<MotionConfig transition={{ type: 'spring', duration: 0.7 }}>
-						<LayoutGroup>
-							<WidgetPreview name="chat" show={visibleWidgets.includes(DashboardWidgetType.chat)} defaultSize={DashboardWidgetSize.huge} hideSizeOptions>
-								<Chat />
-							</WidgetPreview>
-
-							<WidgetPreview name="itineraries" show={visibleWidgets.includes(DashboardWidgetType.itineraries)} defaultSize={DashboardWidgetSize.large}>
-								<Itineraries />
-							</WidgetPreview>
-
-							<WidgetPreview name="map" show={visibleWidgets.includes(DashboardWidgetType.map)} defaultSize={DashboardWidgetSize.small}>
-								<Map />
-							</WidgetPreview>
-
-							<WidgetPreview name="budget" show={visibleWidgets.includes(DashboardWidgetType.budget)} defaultSize={DashboardWidgetSize.medium}>
-								<Budget />
-							</WidgetPreview>
-
-							<WidgetPreview name="document" show={visibleWidgets.includes(DashboardWidgetType.document)} defaultSize={DashboardWidgetSize.medium}>
-								<Document />
-							</WidgetPreview>
-
-							<WidgetPreview name="gallery" show={visibleWidgets.includes(DashboardWidgetType.gallery)} defaultSize={DashboardWidgetSize.medium}>
-								<Gallery />
-							</WidgetPreview>
-						</LayoutGroup>
-					</MotionConfig>
-				</div>
-			</div>}
-			{loadStatus === 'loading' &&
+			)}
+			{loadStatus === 'loading' && (
 				<div className="flex flex-col items-center justify-center h-full">
 					<span className="text-gray-500">Loading...</span>
 				</div>
-			}
-			{loadStatus === 'error' &&
+			)}
+			{loadStatus === 'error' && (
 				<div className="flex flex-col items-center justify-center h-full">
 					<span className="text-red-500">Error loading dashboard. Please try again later.</span>
 				</div>
-			}
+			)}
 		</div>
 	);
 }
@@ -181,7 +183,7 @@ function WidgetPreview({ name, defaultSize, show, hideSizeOptions, children }: W
 					<span className="material-icons">keyboard_arrow_down</span>
 				</motion.div>
 				{sizeOptionsExpanded && (
-					<motion.div className="flex-column pl-3 pr-1 py-1 justify-evenly text-gray-500 bg-white cursor-pointer" style={{ borderRadius: '12px' }} initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+					<motion.div className="flex-column pl-3 pr-1 py-1 justify-evenly text-gray-500 bg-white cursor-pointer" style={{ borderRadius: '12px', zIndex: 0 }} initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
 						{Object.values(DashboardWidgetSize).flatMap((size) => {
 							if (selectedSize !== size) {
 								return (

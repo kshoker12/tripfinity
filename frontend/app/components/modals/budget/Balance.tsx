@@ -6,16 +6,16 @@ import TextAvatar from '~/components/shared/TextAvatar';
 import PaymentLogEditor from './PaymentLogEditor';
 import { setCalculatedPaymentsOwed } from '~/store/slices/budgetSlice';
 
-function calculateNetDebts(rawDebts: any, activeUser: number) {
-	const balances = new Map<number, number>();
+function calculateNetDebts(rawDebts: any, activeUser: string) {
+	const balances = new Map<string, number>();
 
 	for (const debt of rawDebts) {
-		const { senderId, receiverId, amount } = debt;
+		const { sender_id, receiver_id, amount } = debt;
 
-		if (senderId === activeUser) {
-			balances.set(receiverId, (balances.get(receiverId) ?? 0) - amount);
-		} else if (receiverId === activeUser) {
-			balances.set(senderId, (balances.get(senderId) ?? 0) + amount);
+		if (sender_id === activeUser) {
+			balances.set(receiver_id, (balances.get(receiver_id) ?? 0) - amount);
+		} else if (receiver_id === activeUser) {
+			balances.set(sender_id, (balances.get(sender_id) ?? 0) + amount);
 		}
 	}
 
@@ -24,9 +24,9 @@ function calculateNetDebts(rawDebts: any, activeUser: number) {
 
 	for (const [otherUserId, balance] of balances.entries()) {
 		if (balance > 0) {
-			owesYou.push({ userId: otherUserId, amount: balance });
+			owesYou.push({ user_id: otherUserId, amount: balance });
 		} else if (balance < 0) {
-			youOwe.push({ userId: otherUserId, amount: -balance });
+			youOwe.push({ user_id: otherUserId, amount: -balance });
 		}
 	}
 
@@ -51,18 +51,18 @@ export default function Balance() {
 		for (const purchase of groupPurchases) {
 			const costPerPerson = purchase.cost / numUsersInGroup;
 			for (const user of users) {
-				if (user._id !== purchase.purchaserId) {
+				if (user._id !== purchase.purchase_id) {
 					debtsFromPurchases.push({
-						senderId: user._id,
-						receiverId: purchase.purchaserId,
+						sender_id: user._id,
+						receiver_id: purchase.purchase_id,
 						amount: costPerPerson,
 					});
 				}
 			}
 		}
 		const payments = transactions.map((t) => ({
-			senderId: t.senderId,
-			receiverId: t.receiverId,
+			sender_id: t.sender_id,
+			receiver_id: t.receiver_id,
 			amount: -t.amount,
 		}));
 		const combinedDebts = [...debtsFromPurchases, ...payments];
@@ -71,7 +71,7 @@ export default function Balance() {
 	}, [groupPurchases, users, dispatch]);
 	// -------------------------------------------------------
 
-	const { youOwe, owesYou: owesYouList } = calculateNetDebts(calculatedPaymentOwed ?? [], activeUser ?? -1);
+	const { youOwe, owesYou: owesYouList } = calculateNetDebts(calculatedPaymentOwed ?? [], activeUser ?? '');
 
 	const totalOwedToYou = owesYouList.reduce((sum, entry) => sum + entry.amount, 0);
 	const totalYouOwe = youOwe.reduce((sum, entry) => sum + entry.amount, 0);
@@ -140,18 +140,18 @@ export default function Balance() {
 					<div className="grow flex-column gap-5">
 						{showOwesYou
 							? owesYouList.map((o) => (
-									<div key={`owesYou-${o.userId}`} className="flex gap-5 items-center">
-										<TextAvatar text={getInitialsFromId(o.userId)} color="lightcyan" />
+									<div key={`owesYou-${o.user_id}`} className="flex gap-5 items-center">
+										<TextAvatar text={getInitialsFromId(o.user_id)} color="lightcyan" />
 										<div className="px-4 py-2 rounded-2xl control-shadow">
-											{getUsersNameFromId(o.userId)} Owes you ${o.amount.toFixed(2)}
+											{getUsersNameFromId(o.user_id)} Owes you ${o.amount.toFixed(2)}
 										</div>
 									</div>
 							  ))
 							: youOwe.map((o) => (
-									<div key={`youOwe-${o.userId}`} className="flex gap-5 items-center">
-										<TextAvatar text={getInitialsFromId(o.userId)} color="lightcyan" />
+									<div key={`youOwe-${o.user_id}`} className="flex gap-5 items-center">
+										<TextAvatar text={getInitialsFromId(o.user_id)} color="lightcyan" />
 										<div className="px-4 py-2 rounded-2xl control-shadow">
-											You owe {getUsersNameFromId(o.userId)} ${o.amount.toFixed(2)}
+											You owe {getUsersNameFromId(o.user_id)} ${o.amount.toFixed(2)}
 										</div>
 									</div>
 							  ))}

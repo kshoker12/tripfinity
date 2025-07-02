@@ -3,7 +3,7 @@ import { BedIcon, UtensilsIcon, LandmarkIcon, ShoppingBagIcon, CarIcon, MapIcon,
 import { formatMessageTimestamp, toAmPm } from '~/utils/helpers';
 import type { Activity } from '~/types/itinerariesTypes';
 import { useAppDispatch, useAppSelector } from '~/store/hooks';
-import { removeActivity } from '~/store/slices/itinerariesSlice';
+import { deleteActivity, removeActivity } from '~/store/slices/itinerariesSlice';
 import { selectCurrentDay } from '~/store/selectors/itinerariesSelectors';
 
 export interface ActivityItemProps {
@@ -59,22 +59,21 @@ export const ActivityItem = ({ activity }: ActivityItemProps) => {
 						</div>
 					</div>
 
-					{/* Custom Edit/Delete Menu
 					<div className="relative" ref={menuRef}>
 						<button onClick={() => setMenuOpen((o) => !o)} className="p-1.5 rounded-full text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors">
 							<MoreVerticalIcon size={16} />
 						</button>
 						{menuOpen && (
 							<div className="absolute right-0 mt-2 w-32 bg-white border border-gray-200 rounded-md shadow-lg z-10">
-								<button
-                  onClick={handleEdit}
-                  className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
-                >
-                  Edit
-                </button>
+								{/* <button
+									onClick={handleEdit}
+									className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+								>
+									Edit
+								</button> */}
 								<button
 									onClick={() => {
-										dispatch(removeActivity({ dayIndex: currentDay, activityId: activity.id }));
+										dispatch(deleteActivity(activity._id));
 										setMenuOpen(false);
 									}}
 									className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
@@ -83,7 +82,7 @@ export const ActivityItem = ({ activity }: ActivityItemProps) => {
 								</button>
 							</div>
 						)}
-					</div> */}
+					</div>
 				</div>
 			</div>
 		</div>

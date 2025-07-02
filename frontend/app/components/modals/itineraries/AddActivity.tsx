@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { XIcon } from 'lucide-react';
 import { useAppDispatch, useAppSelector } from '~/store/hooks';
-import { addActivity, setItineraryMode } from '~/store/slices/itinerariesSlice';
+import { addActivity, initActivity, setItineraryMode } from '~/store/slices/itinerariesSlice';
 import { ActivityIcons, ActivityType, ItineraryMode } from '~/types/itinerariesTypes';
 import { selectCurrentDay, selectDays, selectItineraryMode } from '~/store/selectors/itinerariesSelectors';
+import { selectTrip } from '~/store/selectors/appSelectors';
 
 const Icon = (type: ActivityType, size: number, color: string) => {
 	const Val = ActivityIcons[type];
@@ -14,6 +15,7 @@ export default function AddActivity() {
 	const dispatch = useAppDispatch();
 	const days = useAppSelector(selectDays);
 	const mode = useAppSelector(selectItineraryMode);
+	const trip = useAppSelector(selectTrip);
 	const currentDay = useAppSelector(selectCurrentDay);
 	const [type, setType] = useState(ActivityType.accommodation);
 	const [title, setTitle] = useState('');
@@ -28,7 +30,6 @@ export default function AddActivity() {
 			setNotes('');
 		}
 	}, [mode]);
-	console.log(time);
 
 	return (
 		<div className="bg-white w-full max-w-md border-l border-gray-200">
@@ -91,13 +92,13 @@ export default function AddActivity() {
 					<button
 						onClick={() => {
 							const activity = {
-								id: String(days.length),
+								trip_id: trip?._id,
 								title,
 								time: time.length > 0 ? time : '12:00',
 								type,
 								notes,
 							};
-							dispatch(addActivity({ dayIndex: currentDay, activity }));
+							dispatch(initActivity(activity));
 						}}
 						disabled={[title.length].includes(0)}
 						className="w-full bg-[#5a8f7b] hover:bg-[#4a7b69] disabled:bg-light-sage text-white py-3 px-4 rounded-full transition-colors duration-200"

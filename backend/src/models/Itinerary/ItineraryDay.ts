@@ -1,5 +1,28 @@
 import { Schema, model } from "mongoose";
 
+export const activitySubSchema = new Schema({
+    trip_id: {
+        type: Schema.Types.ObjectId,
+        ref: "Trip",
+        required: true,
+    },
+    title: {
+        type: String,
+        required: true,
+    },
+    time: {
+        type: String,
+        required: true,
+    },
+    type: {
+        type: String,
+        required: true,
+    },
+    notes: {
+        type: String,
+    },
+});
+
 const itineraryDaySchema = new Schema({
     trip_id: {
         type: Schema.Types.ObjectId,
@@ -9,13 +32,11 @@ const itineraryDaySchema = new Schema({
     date: {
         type: String,
         required: true,
-    }, // ISO date string
-    activities: [
-        {
-            type: Schema.Types.ObjectId,
-            ref: "Activity",
-        },
-    ],
+    },
+    activities: {
+        type: [activitySubSchema],
+        default: [],
+    },
 });
 
 export default model("ItineraryDay", itineraryDaySchema);

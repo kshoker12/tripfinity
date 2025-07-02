@@ -26,6 +26,7 @@ export default function ChatMessages() {
 			ref={containerRef}
 			className="
         w-full
+		max-h-[36rem]
         overflow-y-auto
         hide-scrollbar
 		flex-1

@@ -40,13 +40,12 @@ export function Layout({ children }: { children: React.ReactNode }) {
 }
 
 export default function App() {
-
 	useEffect(() => {
 		socketManager.connect();
 		return () => {
 			socketManager.disconnect();
-		}
-	}, [])
+		};
+	}, []);
 
 	return (
 		<Provider store={store}>

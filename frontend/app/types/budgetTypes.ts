@@ -1,31 +1,33 @@
 import type { User } from './appTypes';
 
-export interface BudgetState {}
-
-export interface transaction {
-	senderId: string;
-	receiverId: string;
+export interface Transaction {
+	_id: string;
+	trip_id: string;
+	sender_id: string;
+	receiver_id: string;
 	amount: number;
 	date: string;
 	method: string;
 }
 
-export interface groupPurchase {
+export interface GroupPurchase {
+	_id: string;
+	trip_id: string;
 	date: string;
-	purchaserId: string;
+	purchase_id: string;
 	cost: number;
+	split_type: string;
 	description: string;
-	splitType: string;
 }
 
-export interface calculatedPaymentOwed {
-	senderId: string;
-	receiverId: string;
+export interface CalculatedPaymentOwed {
+	sender_id: string;
+	receiver_id: string;
 	amount: number;
 }
 
 export interface BudgetState {
-	calculatedPaymentsOwed: calculatedPaymentOwed[];
-	groupPurchases: groupPurchase[];
-	transactions: transaction[];
+	calculatedPaymentsOwed: CalculatedPaymentOwed[];
+	groupPurchases: GroupPurchase[];
+	transactions: Transaction[];
 }

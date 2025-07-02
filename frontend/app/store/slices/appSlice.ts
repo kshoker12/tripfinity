@@ -5,6 +5,8 @@ import { fetchUsers as fetchUsersApi, createUser as createUserApi } from '~/api/
 import { fetchMessages } from './chatSlice';
 import { setLoading } from './gallerySlice';
 import { socketManager } from '~/lib/socket';
+import { fetchItineraryDays, initItineraryDays } from './itinerariesSlice';
+import { fetchBudgetData } from './budgetSlice';
 
 // existing fetchUsers…
 export const fetchUsers = createAsyncThunk<User[]>('app/fetchUsers', async (_, { rejectWithValue }) => {
@@ -49,11 +51,11 @@ export const fetchTripMembersViaSocket = createAsyncThunk<User[], string[]>('app
 });
 
 // TODO: Change this so that we instead are joining the room
-export const joinRoomAndReturnTripViaSocket = createAsyncThunk<{ userId: string, tripData: Trip }, { userId: string, tripId: string }>('trip/fetchViaSocket', async (joinInfo, { rejectWithValue, dispatch }) => {
+export const joinRoomAndReturnTripViaSocket = createAsyncThunk<{ userId: string; tripData: Trip }, { userId: string; tripId: string }>('trip/fetchViaSocket', async (joinInfo, { rejectWithValue, dispatch }) => {
 	return await new Promise((resolve, reject) => {
 		const socket = socketManager?.socket;
 		if (!socket) return reject(rejectWithValue('Socket not connected'));
-		
+
 		const { userId } = joinInfo;
 
 		socket.emit('trip:joinRoom', joinInfo);
@@ -61,7 +63,7 @@ export const joinRoomAndReturnTripViaSocket = createAsyncThunk<{ userId: string,
 		socket.once('trip:joinRoom:success', async (tripData: Trip) => {
 			console.log('✅ Received trip:joinRoom', tripData);
 			await dispatch(fetchTripMembersViaSocket(tripData.members || []));
-			await dispatch(fetchMessages(tripData._id));
+			await Promise.all([await dispatch(fetchMessages(tripData._id)), await dispatch(fetchItineraryDays(tripData._id)), await dispatch(fetchBudgetData())]);
 			resolve({ userId, tripData });
 		});
 
@@ -85,7 +87,7 @@ const initialState: AppState = {
 	users: [],
 	activeUser: '686089783531d8f5c637e57a',
 	trip: null,
-	loadStatus: "idle",
+	loadStatus: 'idle',
 	loadStatusMessage: null,
 };
 
@@ -111,9 +113,9 @@ const appSlice = createSlice({
 			state.loadStatus = 'idle';
 			state.loadStatusMessage = null;
 		},
-		setLoadStatus(state, action: PayloadAction<"idle" | "loading" | "error">) {
+		setLoadStatus(state, action: PayloadAction<'idle' | 'loading' | 'error'>) {
 			state.loadStatus = action.payload;
-		}
+		},
 	},
 	extraReducers: (builder) => {
 		builder

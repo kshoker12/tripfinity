@@ -1,12 +1,12 @@
 import { ChevronLeftIcon, ChevronRightIcon, PlusIcon } from 'lucide-react';
 import { DayCard } from './DayCard';
 import { formatDate } from '~/utils/helpers';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useAppDispatch, useAppSelector } from '~/store/hooks';
 import { selectTrip } from '~/store/selectors/appSelectors';
 import { selectCurrentDay, selectDays, selectItineraryMode } from '~/store/selectors/itinerariesSelectors';
 import { ItineraryMode } from '~/types/itinerariesTypes';
-import { setCurrentDay, setItineraryMode } from '~/store/slices/itinerariesSlice';
+import { initItineraryDays, setCurrentDay, setItineraryMode } from '~/store/slices/itinerariesSlice';
 
 export default function TripCalendar() {
 	const dispatch = useAppDispatch();
@@ -51,9 +51,7 @@ export default function TripCalendar() {
 					<ChevronRightIcon size={20} className="text-gray-600" />
 				</button>
 			</div>
-			<div className="flex-1 overflow-y-auto px-6 py-4">
-				<DayCard day={days[currentDay]} />
-			</div>
+			<div className="flex-1 overflow-y-auto px-6 py-4">{days.length > 0 && <DayCard day={days[currentDay]} />}</div>
 			<div className="border-t border-gray-100 px-6 py-4 overflow-x-auto">
 				<div className="flex space-x-2">
 					{days.map((day, index) => {

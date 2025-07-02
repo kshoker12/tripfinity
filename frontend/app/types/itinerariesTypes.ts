@@ -19,14 +19,18 @@ export const ActivityIcons = {
 };
 
 export interface Activity {
-	id: string;
+	_id: string;
+	trip_id: string;
+	itinerary_id: string;
 	title: string;
 	time: string;
-	type: ActivityType;
+	type: string;
 	notes?: string;
 }
 
 export interface ItineraryDay {
+	_id: string;
+	trip_id: string;
 	date: string;
 	activities: Activity[];
 }

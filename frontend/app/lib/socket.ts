@@ -13,10 +13,10 @@ class SocketManager {
 
 	public connect(onConnect?: (socket: Socket) => void) {
 		if (!socketUrl) {
-			throw new Error("Missing socket URL.");
+			throw new Error('Missing socket URL.');
 		}
 		this._socket = io(socketUrl);
-		this._socket.once("connect", () => {
+		this._socket.once('connect', () => {
 			console.log(`📡 Connected to socket as ${this._socket!.id}`);
 			onConnect?.call(undefined, this._socket!);
 		});
@@ -24,7 +24,7 @@ class SocketManager {
 
 	public disconnect(onDisconnect?: () => void) {
 		if (!this._socket) return;
-		this._socket.on("disconnect", () => {
+		this._socket.on('disconnect', () => {
 			console.log(`⛓️‍💥 Disconnected socket.`);
 			onDisconnect?.apply(undefined);
 		});
@@ -34,8 +34,8 @@ class SocketManager {
 
 	public emit(event: string, ...args: any[]): SocketManager {
 		if (!this._socket) {
-			console.error("Socket is not connected");
-			throw new Error("Socket is not connected");
+			console.error('Socket is not connected');
+			throw new Error('Socket is not connected');
 		}
 		this._socket.emit(event, ...args);
 		return this;
@@ -43,8 +43,8 @@ class SocketManager {
 
 	public on(event: string, listener: (...args: any[]) => void) {
 		if (!this._socket) {
-			console.error("Socket is not connected");
-			throw new Error("Socket is not connected");
+			console.error('Socket is not connected');
+			throw new Error('Socket is not connected');
 		}
 		this._socket.on(event, listener);
 		return this;
@@ -52,8 +52,8 @@ class SocketManager {
 
 	public once(event: string, listener: (...args: any[]) => void) {
 		if (!this._socket) {
-			console.error("Socket is not connected");
-			throw new Error("Socket is not connected");
+			console.error('Socket is not connected');
+			throw new Error('Socket is not connected');
 		}
 		this._socket.once(event, listener);
 		return this;
@@ -63,7 +63,6 @@ class SocketManager {
 		// simply expose this field for now rather than writing a whole wrapper
 		return this._socket;
 	}
-
 }
 
 export const socketManager = new SocketManager();

@@ -13,7 +13,6 @@ const tripController: SocketController = {
         //             socket.emit("trip:error", { message: "Trip not found." });
         //             return;
         //         }
-
         //         socket.emit("trip:data", trip);
         //     } catch (error) {
         //         console.error("Error fetching trip:", error);
@@ -51,9 +50,8 @@ const tripController: SocketController = {
             io: SocketIOServer,
             socket: Socket,
             trip
-        ) => {  
+        ) => {
             try {
-
                 if (!trip) {
                     socket.emit("trip:update:error", {
                         message: "Trip not found.",
@@ -62,15 +60,18 @@ const tripController: SocketController = {
                 }
 
                 // Emit the updated trip to all sockets in the room
-                io.to(sessionInfo.roomName).emit("trip:updateDetails:updated", trip);
+                io.to(sessionInfo.roomName).emit(
+                    "trip:updateDetails:updated",
+                    trip
+                );
             } catch (error) {
                 console.error("Error updating trip details:", error);
                 socket.emit("trip:update:error", {
                     message: "Failed to update trip details.",
                 });
             }
-        }
-    }
+        },
+    },
 };
 
 export default tripController;
