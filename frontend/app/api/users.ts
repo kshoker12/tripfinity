@@ -14,3 +14,9 @@ export async function createUser(user: any) {
 	});
 	return res.json();
 }
+
+export async function searchUsers(query: string): Promise<User[]> {
+	const res = await fetch(`${BASE_URI}/users/search?q=${encodeURIComponent(query)}`);
+	if (!res.ok) throw new Error("Failed to search users");
+	return res.json();
+}

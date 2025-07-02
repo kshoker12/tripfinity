@@ -1,5 +1,7 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { searchUsers } from '~/api/users';
+import type { User } from '~/types/appTypes';
 
 export function AddTripModal({
 	onClose,
@@ -14,7 +16,7 @@ export function AddTripModal({
 		startDate: string;
 		endDate: string;
 		description: string;
-		members?: string[]; // assuming user IDs or emails
+		members?: User[]; // store full User objects now
 	};
 	setNewTrip: React.Dispatch<
 		React.SetStateAction<{
@@ -22,27 +24,41 @@ export function AddTripModal({
 			startDate: string;
 			endDate: string;
 			description: string;
-			members?: string[];
+			members?: User[];
 		}>
 	>;
 }) {
 	const [memberInput, setMemberInput] = useState('');
+	const [suggestions, setSuggestions] = useState<User[]>([]);
 
-	const addMember = () => {
-		const trimmed = memberInput.trim();
-		if (trimmed && !newTrip.members?.includes(trimmed)) {
+	useEffect(() => {
+		const delayDebounce = setTimeout(() => {
+			if (memberInput.trim()) {
+				searchUsers(memberInput.trim())
+					.then(setSuggestions)
+					.catch((err) => console.error('Search failed', err));
+			} else {
+				setSuggestions([]);
+			}
+		}, 300);
+		return () => clearTimeout(delayDebounce);
+	}, [memberInput]);
+
+	const addMember = (user: User) => {
+		if (!newTrip.members?.some((m) => m._id === user._id)) {
 			setNewTrip({
 				...newTrip,
-				members: [...(newTrip.members ?? []), trimmed],
+				members: [...(newTrip.members ?? []), user],
 			});
 		}
 		setMemberInput('');
+		setSuggestions([]);
 	};
 
-	const removeMember = (user: string) => {
+	const removeMember = (userId: string) => {
 		setNewTrip({
 			...newTrip,
-			members: (newTrip.members ?? []).filter((m) => m !== user),
+			members: (newTrip.members ?? []).filter((m) => m._id !== userId),
 		});
 	};
 
@@ -58,18 +74,34 @@ export function AddTripModal({
 						<textarea placeholder="Description" value={newTrip.description} onChange={(e) => setNewTrip({ ...newTrip, description: e.target.value })} className="border rounded-md p-2" />
 
 						<div className="border rounded-md p-2">
-							<label className="block font-semibold mb-1">Add Members (username or email)</label>
-							<div className="flex gap-2">
-								<input type="text" value={memberInput} onChange={(e) => setMemberInput(e.target.value)} className="flex-1 border rounded-md p-2" />
-								<button onClick={addMember} className="px-3 py-1 bg-blue-100 text-blue-800 rounded-md hover:bg-blue-200 transition">
-									Add
-								</button>
-							</div>
+							<label className="block font-semibold mb-1">Add Members (name search)</label>
+							<input
+								type="text"
+								value={memberInput}
+								onChange={(e) => setMemberInput(e.target.value)}
+								className="w-full border rounded-md p-2 mb-2"
+								placeholder="Search by first or last name"
+							/>
+
+							{suggestions.length > 0 && (
+								<ul className="bg-white border rounded-md shadow max-h-40 overflow-y-auto">
+									{suggestions.map((user) => (
+										<li
+											key={user._id}
+											onClick={() => addMember(user)}
+											className="px-3 py-2 hover:bg-gray-100 cursor-pointer"
+										>
+											{user.username}
+										</li>
+									))}
+								</ul>
+							)}
+
 							<div className="mt-2 flex flex-wrap gap-2">
 								{newTrip.members?.map((user) => (
-									<span key={user} className="bg-gray-200 px-3 py-1 rounded-full flex items-center gap-2">
-										{user}
-										<button onClick={() => removeMember(user)} className="text-red-500 hover:text-red-700">
+									<span key={user._id} className="bg-gray-200 px-3 py-1 rounded-full flex items-center gap-2">
+										{user.username}
+										<button onClick={() => removeMember(user._id)} className="text-red-500 hover:text-red-700">
 											×
 										</button>
 									</span>

@@ -52,6 +52,26 @@ export const fetchTripMembersViaSocket = createAsyncThunk<User[], string[]>('app
 	});
 });
 
+export const editTripDetailsViaSocket = createAsyncThunk<string, Trip>('app/updateTripDetailsViaSocket', async (tripData, { rejectWithValue }) => {
+	return await new Promise((resolve, reject) => {
+		const socket = socketManager?.socket;
+		if (!socket) return reject(rejectWithValue('Socket not connected'));
+
+		socket.emit('trip:details:edit', tripData);
+		console.log('📡 Emitted trip:deatils:edit', tripData);
+
+		socket.on('trip:details:success', (status: string) => {
+			console.log('✅ Received trip:details:edit', status);
+			resolve(status);
+		});
+
+		socket.on('trip:details:error', (error: { message: string }) => {
+			console.error('❌ Received trip:details:error', error);
+			reject(rejectWithValue(error.message));
+		});
+	});
+});
+
 // TODO: Change this so that we instead are joining the room
 export const joinRoomAndReturnTripViaSocket = createAsyncThunk<{ userId: string; tripData: Trip }, { userId: string; tripId: string }, { dispatch: AppDispatch }>('trip/fetchViaSocket', async (joinInfo, { rejectWithValue, dispatch }) => {
 	return await new Promise((resolve, reject) => {

@@ -10,6 +10,7 @@ export default class UserRouter extends Router {
 
         this.getAsync("/", this.getAllUsers);
         this.postAsync("/", this.createUser);
+        this.getAsync("/search", this.searchUsers);
     }
 
     private async getAllUsers(request: Request, response: Response) {
@@ -57,6 +58,26 @@ export default class UserRouter extends Router {
             response.status(StatusCodes.INTERNAL_SERVER_ERROR).json({
                 error: `Failed to create user: ${(error as Error).message}`,
             });
+        }
+    }
+
+    private async searchUsers(request: Request, response: Response): Promise<void> {
+        try {
+            const query = request.query.q?.toString().trim();
+            if (!query) {
+                response.status(StatusCodes.BAD_REQUEST).json({ error: "Missing search query" });
+                return;
+            }
+            const users = await User.find({
+                $or: [
+                    { username: new RegExp(query, 'i') },
+                ]
+            }).limit(10);
+
+            response.json(users);
+        } catch (error) {
+            console.error("Error searching users:", error);
+            response.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: (error as Error).message });
         }
     }
 }

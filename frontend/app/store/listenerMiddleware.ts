@@ -33,6 +33,11 @@ listenerMiddleware.startListening({
 			dispatch(setTrip(updatedTrip));
 		});
 
+		socketManager.on('trip:details:edited', (tripData) => {
+			console.log('Trip details edited:', tripData);
+			dispatch(setTrip(tripData));
+		});	
+
 		// Listen to real-time user updates
 		socketManager.on('user:added', (newUser) => {
 			dispatch(userAdded(newUser));

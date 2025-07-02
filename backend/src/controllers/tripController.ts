@@ -71,6 +71,47 @@ const tripController: SocketController = {
                 });
             }
         },
+        "trip:details:edit": async (
+            sessionInfo,
+            io: SocketIOServer,
+            socket: Socket,
+            tripData
+        ) => {
+            try {
+                const { tripId } = sessionInfo;
+                const updatedTrip = await Trip.findByIdAndUpdate(
+                    tripId,
+                    {
+                        $set: {
+                            name: tripData.name,
+                            description: tripData.description,
+                            destination: tripData.destination,
+                            startDate: tripData.startDate,
+                            endDate: tripData.endDate,
+                        },
+                    },
+                    { new: true }
+                );
+
+                if (!updatedTrip) {
+                    socket.emit("trip:details:error", {
+                        message: "Trip not found.",
+                    });
+                    return;
+                }
+
+                // Emit the updated trip to all sockets in the room
+                io.to(sessionInfo.roomName).emit(
+                    "trip:details:edited",
+                    updatedTrip
+                );
+            } catch (error) {
+                console.error("Error updating trip details:", error);
+                socket.emit("trip:details:error", {
+                    message: "Failed to update trip details.",
+                });
+            }
+        }
     },
 };
 
