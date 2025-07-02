@@ -12,7 +12,7 @@ export default function ChatBanner() {
 
 	return (
 		<div className="flex justify-between items-center w-full control-shadow bg-sage p-3 ">
-			<span className="text-lg text-white font-semibold">{trip !== null ? trip.name + ' Trip' : chatName}</span>
+			<span className="text-lg text-white font-semibold">{trip !== null ? trip.name : chatName}</span>
 			<div className="flex-row-center space-x-2">
 				<button
 					className=""

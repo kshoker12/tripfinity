@@ -1,5 +1,5 @@
 import { createListenerMiddleware } from '@reduxjs/toolkit';
-import { joinRoomAndReturnTripViaSocket, setTrip, userAdded } from './slices/appSlice';
+import { fetchTripMembersViaSocket, joinRoomAndReturnTripViaSocket, setTrip, userAdded } from './slices/appSlice';
 import { socketManager } from '~/lib/socket';
 import { sendMessage, updateMessage } from './slices/chatSlice';
 import type { Trip } from '~/types/appTypes';
@@ -36,6 +36,7 @@ listenerMiddleware.startListening({
 		socketManager.on('trip:details:edited', (tripData) => {
 			console.log('Trip details edited:', tripData);
 			dispatch(setTrip(tripData));
+			dispatch(fetchTripMembersViaSocket(tripData.members || []));
 		});	
 
 		// Listen to real-time user updates

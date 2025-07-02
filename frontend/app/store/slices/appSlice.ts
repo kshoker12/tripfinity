@@ -84,8 +84,8 @@ export const joinRoomAndReturnTripViaSocket = createAsyncThunk<{ userId: string;
 
 		socket.once('trip:joinRoom:success', async (tripData: Trip) => {
 			console.log('✅ Received trip:joinRoom', tripData);
-			await dispatch(fetchTripMembersViaSocket(tripData.members || []));
-			await Promise.all([dispatch(fetchMessages(tripData._id)), dispatch(fetchItineraryDays(tripData._id)), dispatch(fetchBudgetData()), dispatch(fetchDocumentDrawerData())]);
+			// await ;
+			await Promise.all([dispatch(fetchMessages(tripData._id)), dispatch(fetchItineraryDays(tripData._id)), dispatch(fetchBudgetData()), dispatch(fetchDocumentDrawerData()), dispatch(fetchTripMembersViaSocket(tripData.members || []))]);
 			resolve({ userId, tripData });
 		});
 

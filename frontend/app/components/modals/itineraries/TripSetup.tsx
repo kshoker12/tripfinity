@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import TextField from '@mui/material/TextField';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
@@ -7,6 +7,7 @@ import { useAppDispatch, useAppSelector } from '~/store/hooks';
 import { selectTrip, selectUsers } from '~/store/selectors/appSelectors';
 import { initItineraryDays } from '~/store/slices/itinerariesSlice';
 import { socketManager } from '~/lib/socket';
+import { searchUsers } from '~/api/users';                // <-- import API fn
 import type { Trip, User } from '~/types/appTypes';
 import { editTripDetailsViaSocket } from '~/store/slices/appSlice';
 
@@ -24,15 +25,16 @@ export default function TripSetupModal({
   const [endDate, setEndDate] = useState<Date | null>(null);
   const [description, setDescription] = useState('');
   const [members, setMembers] = useState<string[]>([]);
+  const [membersObj, setMembersObj] = useState<User[]>([...allUsers]);
 
-  // Add/Delete UI state
+  // UI state
   const [deleteMode, setDeleteMode] = useState(false);
   const [selectedForDelete, setSelectedForDelete] = useState<string[]>([]);
   const [showAddModal, setShowAddModal] = useState(false);
+  const [addFilter, setAddFilter] = useState('');        // what user types
+  const [suggestions, setSuggestions] = useState<User[]>([]);
 
-  // New filter state for the Add Member modal
-  const [addFilter, setAddFilter] = useState('');
-
+  // initialize from trip
   useEffect(() => {
     if (trip) {
       setName(trip.name);
@@ -42,6 +44,20 @@ export default function TripSetupModal({
       setMembers(trip.members ?? []);
     }
   }, [trip]);
+
+  // debounce the searchUsers call
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      if (addFilter.trim()) {
+        searchUsers(addFilter.trim())
+          .then(setSuggestions)
+          .catch((err) => console.error('Search failed', err));
+      } else {
+        setSuggestions([]);
+      }
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [addFilter]);
 
   const handleStartDateChange = (date: Date | null) => {
     setStartDate(date);
@@ -53,15 +69,15 @@ export default function TripSetupModal({
   };
 
   const handleCheckboxChange = (userId: string) => {
-    setSelectedForDelete(prev =>
+    setSelectedForDelete((prev) =>
       prev.includes(userId)
-        ? prev.filter(id => id !== userId)
+        ? prev.filter((id) => id !== userId)
         : [...prev, userId]
     );
   };
 
   const handleDeleteConfirm = () => {
-    setMembers(prev => prev.filter(id => !selectedForDelete.includes(id)));
+    setMembers((prev) => prev.filter((id) => !selectedForDelete.includes(id)));
     setSelectedForDelete([]);
     setDeleteMode(false);
   };
@@ -69,8 +85,8 @@ export default function TripSetupModal({
   const isDisabled = !name.trim() || !startDate || !endDate;
 
   const handleSubmit = () => {
-    if (!startDate || !endDate || !trip) return;
-    const newTrip: Trip = {
+    if (!trip || !startDate || !endDate) return;
+    const updated: Trip = {
       _id: trip._id,
       name: name.trim(),
       startDate: startDate.toISOString().slice(0, 10),
@@ -78,51 +94,60 @@ export default function TripSetupModal({
       description,
       members,
     };
-	console.log(newTrip);
-    dispatch(initItineraryDays(newTrip));
-	dispatch(editTripDetailsViaSocket(newTrip));
-	// TODO: call the dispatch - thunk
+    dispatch(initItineraryDays(updated));
+    dispatch(editTripDetailsViaSocket(updated));
     setOpen(false);
   };
 
-  // Map member IDs to User objects
-  const memberUsers = members
-    .map(id => allUsers.find(u => u._id === id))
-    .filter((u): u is User => !!u);
-
   return (
     <>
-      {/* Main container gets blurred when modal is open */}
-      <div className={`${showAddModal ? 'filter blur-sm' : ''} flex-column h-full bg-white`}>
+      {/* blur background when modal open */}
+      <div
+        className={`${
+          showAddModal ? 'filter blur-sm' : ''
+        } flex-column h-full bg-white`}
+      >
         {/* Header */}
         <div className="bg-white border-b border-gray-100 p-6">
-          <h2 className="text-2xl font-semibold text-gray-900">Plan Your Trip</h2>
-          <p className="text-sm text-gray-500 mt-1">Set up your travel details</p>
+          <h2 className="text-2xl font-semibold text-gray-900">
+            Plan Your Trip
+          </h2>
+          <p className="text-sm text-gray-500 mt-1">
+            Set up your travel details
+          </p>
         </div>
 
         {/* Form */}
-        <form onSubmit={e => e.preventDefault()} className="flex-1 overflow-y-auto">
+        <form
+          onSubmit={(e) => e.preventDefault()}
+          className="flex-1 overflow-y-auto"
+        >
           <div className="p-6 space-y-6">
-            {/* Location */}
+            {/* location */}
             <div className="space-y-2">
-              <label htmlFor="location" className="block text-sm font-medium text-gray-700">
+              <label
+                htmlFor="location"
+                className="block text-sm font-medium text-gray-700"
+              >
                 Where are you going?
               </label>
               <input
-                type="text"
                 id="location"
                 placeholder="e.g., Tokyo, Japan"
                 value={name}
-                onChange={e => setName(e.target.value)}
+                onChange={(e) => setName(e.target.value)}
                 className="w-full px-4 py-2 rounded-lg border border-gray-200 text-gray-900 placeholder-gray-400 focus:outline-none focus:border-[#5a8f7b] focus:ring-2 focus:ring-[#c3e2c2] transition-colors"
               />
             </div>
 
-            {/* Dates */}
+            {/* dates */}
             <LocalizationProvider dateAdapter={AdapterDateFns}>
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <label htmlFor="startDate" className="block text-sm font-medium text-gray-700">
+                  <label
+                    htmlFor="startDate"
+                    className="block text-sm font-medium text-gray-700"
+                  >
                     Start Date
                   </label>
                   <DatePicker
@@ -131,7 +156,7 @@ export default function TripSetupModal({
                     maxDate={endDate || undefined}
                     enableAccessibleFieldDOMStructure={false}
                     slots={{
-                      textField: params => (
+                      textField: (params) => (
                         <TextField
                           {...params}
                           placeholder="YYYY-MM-DD"
@@ -142,8 +167,12 @@ export default function TripSetupModal({
                               borderRadius: '0.5rem',
                               backgroundColor: '#fff',
                               '& fieldset': { borderColor: 'rgba(229,231,235,1)' },
-                              '&:hover fieldset': { borderColor: 'rgba(229,231,235,1)' },
-                              '&.Mui-focused fieldset': { borderColor: '#5a8f7b' },
+                              '&:hover fieldset': {
+                                borderColor: 'rgba(229,231,235,1)',
+                              },
+                              '&.Mui-focused fieldset': {
+                                borderColor: '#5a8f7b',
+                              },
                             },
                             '& .MuiInputBase-input': {
                               padding: '0.75rem 1rem',
@@ -156,7 +185,10 @@ export default function TripSetupModal({
                   />
                 </div>
                 <div className="space-y-2">
-                  <label htmlFor="endDate" className="block text-sm font-medium text-gray-700">
+                  <label
+                    htmlFor="endDate"
+                    className="block text-sm font-medium text-gray-700"
+                  >
                     End Date
                   </label>
                   <DatePicker
@@ -165,7 +197,7 @@ export default function TripSetupModal({
                     minDate={startDate || undefined}
                     enableAccessibleFieldDOMStructure={false}
                     slots={{
-                      textField: params => (
+                      textField: (params) => (
                         <TextField
                           {...params}
                           placeholder="YYYY-MM-DD"
@@ -175,9 +207,15 @@ export default function TripSetupModal({
                             '& .MuiOutlinedInput-root': {
                               borderRadius: '0.5rem',
                               backgroundColor: '#fff',
-                              '& fieldset': { borderColor: 'rgba(229,231,235,1)' },
-                              '&:hover fieldset': { borderColor: 'rgba(229,231,235,1)' },
-                              '&.Mui-focused fieldset': { borderColor: '#5a8f7b' },
+                              '& fieldset': {
+                                borderColor: 'rgba(229,231,235,1)',
+                              },
+                              '&:hover fieldset': {
+                                borderColor: 'rgba(229,231,235,1)',
+                              },
+                              '&.Mui-focused fieldset': {
+                                borderColor: '#5a8f7b',
+                              },
                             },
                             '& .MuiInputBase-input': {
                               padding: '0.75rem 1rem',
@@ -192,26 +230,31 @@ export default function TripSetupModal({
               </div>
             </LocalizationProvider>
 
-            {/* Description */}
+            {/* description */}
             <div className="space-y-2">
-              <label htmlFor="description" className="block text-sm font-medium text-gray-700">
+              <label
+                htmlFor="description"
+                className="block text-sm font-medium text-gray-700"
+              >
                 Trip Description (Optional)
               </label>
               <textarea
                 id="description"
-                value={description}
-                onChange={e => setDescription(e.target.value)}
                 rows={3}
                 placeholder="Add some notes about your trip..."
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
                 className="w-full px-4 py-2 rounded-lg border border-gray-200 placeholder-gray-400 focus:outline-none focus:border-sage focus:ring-2 focus:ring-light-sage transition-colors"
               />
             </div>
 
-            {/* Members */}
-            {memberUsers.length > 0 && (
+            {/* members list */}
+            {membersObj.length > 0 && (
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <label className="block text-sm font-medium text-gray-700">Trip Members</label>
+                  <label className="block text-sm font-medium text-gray-700">
+                    Trip Members
+                  </label>
                   <div className="flex gap-2">
                     {!deleteMode ? (
                       <>
@@ -254,20 +297,22 @@ export default function TripSetupModal({
                   </div>
                 </div>
                 <ul className="space-y-1">
-                  {memberUsers.map(member => (
+                  {membersObj.map((m) => (
                     <li
-                      key={member._id}
+                      key={m._id}
                       className="flex justify-between items-center px-3 py-1 border rounded bg-gray-50 text-gray-800"
                     >
-                      <span>  
-                        {member.firstName} {member.lastName}{' '}
-                        <span className="text-sm text-gray-500">(@{member.username})</span>
+                      <span>
+                        {m.firstName} {m.lastName}{' '}
+                        <span className="text-sm text-gray-500">
+                          (@{m.username})
+                        </span>
                       </span>
                       {deleteMode && (
                         <input
                           type="checkbox"
-                          checked={selectedForDelete.includes(member._id)}
-                          onChange={() => handleCheckboxChange(member._id)}
+                          checked={selectedForDelete.includes(m._id)}
+                          onChange={() => handleCheckboxChange(m._id)}
                         />
                       )}
                     </li>
@@ -278,7 +323,7 @@ export default function TripSetupModal({
           </div>
         </form>
 
-        {/* Submit */}
+        {/* submit */}
         <div className="border-t border-gray-100 p-6">
           <button
             type="button"
@@ -291,42 +336,40 @@ export default function TripSetupModal({
         </div>
       </div>
 
-      {/* Add Member Modal (on top) */}
+      {/* Add Member Modal */}
       {showAddModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center">
-          {/* backdrop with blur + semi-transparency */}
           <div className="absolute inset-0 bg-white bg-opacity-40 backdrop-blur-sm" />
-
           <div className="relative bg-white p-6 rounded-xl shadow-lg w-full max-w-md z-60">
             <h3 className="text-lg font-semibold mb-4">Add Member</h3>
 
-            {/* Username filter input */}
+            {/* filter input */}
             <input
               type="text"
-              placeholder="Type a username to search…"
+              placeholder="Type a username…"
               value={addFilter}
-              onChange={e => setAddFilter(e.target.value)}
+              onChange={(e) => setAddFilter(e.target.value)}
               className="w-full border rounded-md p-2 mb-4"
             />
 
             <ul className="space-y-2 max-h-60 overflow-y-auto">
-              {allUsers
-                .filter(u => !members.includes(u._id))
-                .filter(u =>
-                  u.username.toLowerCase().includes(addFilter.toLowerCase())
-                )
-                .map(user => (
+              {suggestions
+                .filter((u) => !members.includes(u._id))
+                .map((user) => (
                   <li
                     key={user._id}
                     className="flex justify-between items-center px-4 py-2 border rounded hover:bg-gray-100 cursor-pointer"
                   >
                     <span>
-                      {user.username}{' '}
-                      <span className="text-sm text-gray-500">(@{user.username})</span>
+                      {user.firstName} {user.lastName}{' '}
+                      <span className="text-sm text-gray-500">
+                        (@{user.username})
+                      </span>
                     </span>
                     <button
                       onClick={() => {
-                        setMembers(prev => [...prev, user._id]);
+                        setMembers((prev) => [...prev, user._id]);
+                        setMembersObj((prev) => [...prev, user]);
                         setShowAddModal(false);
                         setAddFilter('');
                       }}

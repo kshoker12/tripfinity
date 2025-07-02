@@ -88,6 +88,7 @@ const tripController: SocketController = {
                             destination: tripData.destination,
                             startDate: tripData.startDate,
                             endDate: tripData.endDate,
+                            members: tripData.members,
                         },
                     },
                     { new: true }
