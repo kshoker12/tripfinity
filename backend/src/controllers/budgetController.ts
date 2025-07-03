@@ -9,7 +9,8 @@ const budgetController: SocketController = {
         "budget:data:get": async (
             sessionInfo,
             io: SocketIOServer,
-            socket: Socket
+            socket: Socket,
+            _
         ) => {
             try {
                 const groupPurchases = await GroupPurchase.find({
@@ -34,6 +35,7 @@ const budgetController: SocketController = {
             sessionInfo,
             io: SocketIOServer,
             socket: Socket,
+            _,
             transactionData: {
                 sender_id: string;
                 receiver_id: string;
@@ -68,6 +70,7 @@ const budgetController: SocketController = {
             sessionInfo,
             io: SocketIOServer,
             socket: Socket,
+            _,
             groupExpense: {
                 cost: number;
                 description: string;

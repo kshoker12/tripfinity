@@ -1,29 +1,39 @@
+import type { Optional } from "~/utils/types";
+
+export enum TripLoadStatus {
+	none = "none",
+	loading = "loading",
+	initialized = "initialized",
+	error = "error"
+}
+
 export interface AppState {
-	users: User[];
-	activeUser: string;
-	trip: Trip | null;
-	loadStatus: 'loaded' | 'idle' | 'loading' | 'error';
-	loadStatusMessage: string | null;
+	trip: Optional<Trip>;
+	activeUserId: string; // demo purposes only, to be removed
+	tripLoadStatus: {
+		name: TripLoadStatus;
+		errorMessage: Optional<string>;
+	};
 }
 
 export interface Trip {
-	_id: string; // or Types.ObjectId if used server-side
+	_id: string;
 	name: string;
 	startDate: string;
 	endDate: string;
 	description: string;
-	members: string[]; // array of user IDs
-	photo?: string;
+	members: User[];
+	photo: Optional<string>;
 }
 
 export interface User {
-	_id: string; // MongoDB ObjectId as a string
+	_id: string;				// MongoDB ObjectId as a string
 	username: string;
 	firstName: string;
 	lastName: string;
 	email: string;
 	password: string;
-	photo?: string;
-	friends: string[]; // Array of user ObjectIds
-	trips: string[]; // Array of trip ObjectIds
+	photo: Optional<string>;	// cover photo URI
+	friends: string[];			// list of user ObjectId's
+	trips: string[];			// list of trip ObjectId's
 }

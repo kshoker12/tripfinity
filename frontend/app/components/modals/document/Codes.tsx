@@ -4,7 +4,7 @@ import { useState } from 'react';
 import AddCodeDialog from '~/components/modals/document/AddCodeDialog';
 import { v4 as uuidv4 } from 'uuid';
 import React from 'react';
-import { selectActiveUser, selectTrip } from '~/store/selectors/appSelectors';
+import { selectActiveUserId, selectTrip } from '~/store/selectors/appSelectors';
 import { ViewType, type Code } from '~/types/documentTypes';
 import { deletePersonalCode, deleteSharedCode, initPersonalCode, initSharedCode, removeCode } from '~/store/slices/documentSlice';
 
@@ -16,8 +16,8 @@ function Codes({ view }: CodesViewProps) {
 	const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
 	const dispatch = useAppDispatch();
 
-	const activeUser = useAppSelector(selectActiveUser);
-	const trip = useAppSelector(selectTrip);
+	const activeUserId = useAppSelector(selectActiveUserId);
+	const trip = useAppSelector(selectTrip)!;
 
 	const addCode = () => {
 		setIsAddDialogOpen(true);
@@ -28,7 +28,7 @@ function Codes({ view }: CodesViewProps) {
 		const newCode = {
 			value: code,
 			name: name,
-			user_id: activeUser,
+			user_id: activeUserId,
 			type: view,
 			trip_id: trip?._id,
 		};
@@ -50,7 +50,7 @@ function Codes({ view }: CodesViewProps) {
 				<div className="overflow-y-auto flex-1 pr-2 mb-16 space-y-2">
 					{codes.map(
 						(code, index) =>
-							((view === code.type && code.type === ViewType.Personal && activeUser === code.user_id) || (code.type === ViewType.Shared && view === code.type)) && (
+							((view === code.type && code.type === ViewType.Personal && activeUserId === code.user_id) || (code.type === ViewType.Shared && view === code.type)) && (
 								<React.Fragment key={code._id}>
 									<Code code={code} view={view} />
 									{index < codes.length - 1 && <hr className="border-gray-600 border-0.5" />}
@@ -95,7 +95,6 @@ interface DeleteButtonProps {
 
 function DeleteButton({ view, codeID }: DeleteButtonProps) {
 	const dispatch = useAppDispatch();
-	const activeUser = useAppSelector(selectActiveUser);
 
 	const handleDelete = (e: React.MouseEvent<HTMLButtonElement, MouseEvent>) => {
 		e.stopPropagation();

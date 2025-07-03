@@ -1,4 +1,3 @@
-import mongoose from "mongoose";
 import Code from "../models/DocumentDrawer/Code";
 import Document from "../models/DocumentDrawer/Document";
 import type { SocketController } from "./controllers";
@@ -11,6 +10,7 @@ const documentController: SocketController = {
             sessionInfo,
             io: SocketIOServer,
             socket: Socket,
+            _,
             userId
         ) => {
             try {
@@ -44,6 +44,7 @@ const documentController: SocketController = {
             sessionInfo,
             io: SocketIOServer,
             socket: Socket,
+            _,
             codeData
         ) => {
             try {
@@ -68,6 +69,7 @@ const documentController: SocketController = {
             sessionInfo,
             io: SocketIOServer,
             socket: Socket,
+            _,
             { codeId, type }
         ) => {
             try {
@@ -92,6 +94,7 @@ const documentController: SocketController = {
             sessionInfo,
             io: SocketIOServer,
             socket: Socket,
+            _,
             documentData
         ) => {
             try {
@@ -116,6 +119,7 @@ const documentController: SocketController = {
             sessionInfo,
             io: SocketIOServer,
             socket: Socket,
+            _,
             { documentId, type }
         ) => {
             try {

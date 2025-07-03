@@ -1,4 +1,6 @@
 import { Schema, model } from "mongoose";
+import User from "../User";
+import Trip from "../Trip";
 
 const galleryImageMetaSchema = new Schema({
     driveFileID: {
@@ -7,12 +9,12 @@ const galleryImageMetaSchema = new Schema({
     }, // ID from Google Drive
     tripID: {
         type: Schema.Types.ObjectId,
-        ref: "Trip",
+        ref: Trip,
         required: true,
     },
     uploaderID: {
         type: Schema.Types.ObjectId,
-        ref: "User",
+        ref: User,
         required: true,
     },
     fileName: {

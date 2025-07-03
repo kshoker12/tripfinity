@@ -1,32 +1,35 @@
-import { Fragment, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Checkbox, IconButton, InputBase, inputBaseClasses } from '@mui/material';
-import { type MapPlace, type MapRoute, type MapRouteStop, TravelMode } from '~/types/mapTypes';
-import { deepCopyPlainObject, type Optional, sidePanelContentLayoutId } from '~/components/modals/map/shared';
-import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
+import { type MapRoute, type MapRouteStop, TravelMode } from '~/types/mapTypes';
+import { sidePanelContentLayoutId } from '~/components/modals/map/shared';
+import { AnimatePresence, LayoutGroup, motion } from 'motion/react';
+import { useMapAPIContext } from '~/components/modals/map/Contexts';
+import { Accordion } from '~/components/shared/Accordion';
+import { SearchPlacesCombobox } from '~/components/modals/map/utilities/SearchPlaces';
+import type { MapGooglePlace } from '~/components/modals/map/utilities/Places';
+import { PlacesAutocompleteContext, PlacesAutocompleteSuggestionList, usePlacesAutocompleteSuggestions } from '~/components/modals/map/utilities/Autocomplete';
+import type { Optional } from '~/utils/types';
+import { deepCopyPlainObject } from '~/utils/helpers';
+
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import TextFieldsIcon from '@mui/icons-material/TextFields';
 import DirectionsWalkIcon from '@mui/icons-material/DirectionsWalk';
 import DirectionsCarIcon from '@mui/icons-material/DirectionsCar';
 import DirectionsBikeIcon from '@mui/icons-material/DirectionsBike';
 import DirectionsTransitIcon from '@mui/icons-material/DirectionsTransit';
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-import ExpandLessIcon from '@mui/icons-material/ExpandLess';
 import GpsFixedIcon from '@mui/icons-material/GpsFixed';
 import AddLocationAltIcon from '@mui/icons-material/AddLocationAlt';
 import AddIcon from '@mui/icons-material/Add';
 import ClearIcon from '@mui/icons-material/Clear';
 import SignpostIcon from '@mui/icons-material/Signpost';
 import PlaceIcon from '@mui/icons-material/Place';
-import { AnimatePresence, LayoutGroup, motion } from 'motion/react';
-import { useMapAPIContext, useMapRouteSelectionContext } from '~/components/modals/map/Contexts';
-import { Accordion } from '~/components/shared/Accordion';
-import { SearchPlacesCombobox } from '~/components/modals/map/utilities/SearchPlaces';
-import type { MapGooglePlace } from '~/components/modals/map/utilities/Places';
-import { PlacesAutocompleteContext, PlacesAutocompleteSuggestionList, usePlacesAutocompleteSuggestions } from '~/components/modals/map/utilities/Autocomplete';
 
-export function RoutePlanner() {
-	const { selectedRoute, setSelectedRoute } = useMapRouteSelectionContext();
+export type RoutePlannerProps = {
+	selectedRoute: MapRoute;
+	setSelectedRoute: (route: MapRoute) => void;
+};
 
+export function RoutePlanner({ selectedRoute, setSelectedRoute }: RoutePlannerProps) {
 	const { directionsService, directionsRenderer } = useMapAPIContext();
 	const [currentRoute, setCurrentRoute] = useState<Record<string, google.maps.DirectionsResult>>({});
 	const [cachedRoutes, setCachedRoutes] = useState<Record<string, google.maps.DirectionsResult>>({});
@@ -131,8 +134,8 @@ export function RoutePlanner() {
 			<motion.span className="pt-15 px-10 pb-6" layout>
 				<p className="font-bold text-3xl">Plan a Route</p>
 			</motion.span>
-			<motion.div className="flex-column px-10" layout="size">
-				<NameInput />
+			<div className="flex-column px-10">
+				<NameInput selectedRoute={selectedRoute} setSelectedRoute={setSelectedRoute} />
 				<div className="flex-column my-6 w-full">
 					<PlacesAutocompleteContext.Provider
 						value={{
@@ -143,9 +146,19 @@ export function RoutePlanner() {
 							...startPlaceAutocompleteState,
 						}}
 					>
-						<motion.div className="flex gap-4 h-[3em] text-sm" layout="position">
+						<motion.div className="flex gap-4 h-[3em] text-sm" layout>
 							<LayoutGroup>
-								<AnimatePresence mode="popLayout">{!isEditingStartPlace && <TravelModeMenu updateSelectedRoute={updateSelectedRoute} />}</AnimatePresence>
+								<AnimatePresence mode="popLayout">
+									{!isEditingStartPlace && (
+										<motion.div initial={{ opacity: 0 }}
+											animate={{ opacity: 1 }}
+											exit={{ opacity: 0 }}>
+											<TravelModeMenu selectedRoute={selectedRoute}
+												updateSelectedRoute={updateSelectedRoute}
+											/>
+										</motion.div>
+									)}
+								</AnimatePresence>
 								<SearchPlacesCombobox
 									placeholder="Choose a starting point"
 									inputRef={startPlaceInputRef}
@@ -156,14 +169,14 @@ export function RoutePlanner() {
 									disableSearchText
 									hideDefaultSuggestionList
 								/>
+								{/*<DropPinButton />*/}
 							</LayoutGroup>
-							{/*<DropPinButton />*/}
 						</motion.div>
 						{isEditingStartPlace && <PlacesAutocompleteSuggestionList focused={isEditingStartPlace} />}
 					</PlacesAutocompleteContext.Provider>
 				</div>
 				<LayoutGroup>
-					<StopsAccordion />
+					<StopsAccordion selectedRoute={selectedRoute} setSelectedRoute={setSelectedRoute} />
 					<div className="flex-column my-6 w-full">
 						<PlacesAutocompleteContext.Provider
 							value={{
@@ -190,16 +203,14 @@ export function RoutePlanner() {
 							{isEditingDestinationPlace && <PlacesAutocompleteSuggestionList focused={isEditingDestinationPlace} />}
 						</PlacesAutocompleteContext.Provider>
 					</div>
-					<DescriptionTextarea />
+					<DescriptionTextarea selectedRoute={selectedRoute} setSelectedRoute={setSelectedRoute} />
 				</LayoutGroup>
-			</motion.div>
+			</div>
 		</motion.div>
 	);
 }
 
-const NameInput = () => {
-	const { selectedRoute, setSelectedRoute } = useMapRouteSelectionContext();
-
+const NameInput = ({ selectedRoute, setSelectedRoute }: RoutePlannerProps) => {
 	return (
 		<motion.div
 			className={`flex gap-2.5 items-center
@@ -229,8 +240,11 @@ const NameInput = () => {
 	);
 };
 
-const TravelModeMenu = ({ updateSelectedRoute }: { updateSelectedRoute: (selectedRoute: MapRoute) => void }) => {
-	const { selectedRoute } = useMapRouteSelectionContext();
+const TravelModeMenu = (props: {
+	selectedRoute: Optional<MapRoute>;
+	updateSelectedRoute: (selectedRoute: MapRoute) => void;
+}) => {
+	const { selectedRoute, updateSelectedRoute } = props;
 	const [expanded, setExpanded] = useState(false);
 
 	const travelMode = selectedRoute!.travelMode;
@@ -250,11 +264,10 @@ const TravelModeMenu = ({ updateSelectedRoute }: { updateSelectedRoute: (selecte
 
 	return (
 		<motion.div
-			className={`flex items-center w-fit pl-3.5 pr-2
+			className={`flex items-center w-fit h-full pl-3.5 pr-2
             text-gray-500 text-3xl control-shadow cursor-pointer`}
 			style={{ borderRadius: '20px' }}
 			onClick={!expanded ? () => setExpanded(true) : undefined}
-			exit={{ opacity: 0 }}
 			layout
 		>
 			<motion.div className="relative flex gap-2 mr-1 text-2xl" layout>
@@ -293,9 +306,7 @@ const DropPinButton = () => (
 	</button>
 );
 
-const StopsAccordion = () => {
-	const { selectedRoute, setSelectedRoute } = useMapRouteSelectionContext();
-
+const StopsAccordion = ({ selectedRoute, setSelectedRoute }: RoutePlannerProps) => {
 	const [templateStop, setTemplateStop] = useState<Optional<MapRouteStop>>(null);
 
 	const [stopName, setStopName] = useState('');
@@ -366,7 +377,9 @@ const StopsAccordion = () => {
 						))}
 					</AnimatePresence>
 				</motion.div>
-				{selectedRoute!.stops.length > 0 && <motion.hr className="mt-4 mb-2" layout="size" />}
+				{selectedRoute!.stops.length > 0 && (
+					<motion.hr className="relative mt-4 mb-2" layout />
+				)}
 				<PlacesAutocompleteContext.Provider
 					value={{
 						searchString: stopName,
@@ -409,9 +422,7 @@ const StopsAccordion = () => {
 	);
 };
 
-const DescriptionTextarea = () => {
-	const { selectedRoute, setSelectedRoute } = useMapRouteSelectionContext();
-
+const DescriptionTextarea = ({ selectedRoute, setSelectedRoute }: RoutePlannerProps) => {
 	return (
 		<motion.textarea
 			cols={40}
@@ -419,10 +430,17 @@ const DescriptionTextarea = () => {
 			placeholder="Enter a description"
 			value={selectedRoute!.description}
 			onChange={(event) => {
-				setSelectedRoute({ ...selectedRoute!, description: event.target.value });
+				setSelectedRoute({
+					...selectedRoute!,
+					description: event.target.value
+				});
 			}}
-			className="h-[80px] min-h-[60px] p-3 mb-10 placeholder:text-gray-400 rounded-3xl control-shadow"
+			className="h-fit min-h-[60px] p-3 mb-10 placeholder:text-gray-400 rounded-3xl control-shadow"
 			layout
-		></motion.textarea>
+		>
+			<span className="py-3">
+				{selectedRoute!.description}
+			</span>
+		</motion.textarea>
 	);
 };

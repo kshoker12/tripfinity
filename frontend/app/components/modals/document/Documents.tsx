@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useAppDispatch, useAppSelector } from '~/store/hooks';
 import { ViewType, type VaultDocument } from '~/types/documentTypes';
 import AddDocumentDialog from '~/components/modals/document/AddDocumentDialog';
-import { selectActiveUser } from '~/store/selectors/appSelectors';
+import { selectActiveUserId } from '~/store/selectors/appSelectors';
 import DocumentLightbox from '~/components/modals/document/DocumentLightbox';
 import { selectDocuments } from '~/store/selectors/documentSelectors';
 import { deletePersonalDocument, deleteSharedDocument, initPersonalDocument, initSharedDocument } from '~/store/slices/documentSlice';
@@ -12,10 +12,10 @@ interface DocumentsViewProps {
 }
 
 function Documents({ view }: DocumentsViewProps) {
-	const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
 	const dispatch = useAppDispatch();
-
-	const activeUser = useAppSelector(selectActiveUser);
+	const activeUserId = useAppSelector(selectActiveUserId);
+	
+	const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
 
 	const handleSaveDocument = (document: Partial<VaultDocument>) => {
 		// Document already has all required properties from the dialog
@@ -35,7 +35,7 @@ function Documents({ view }: DocumentsViewProps) {
 			<div className="flex flex-wrap w-full h-full gap-9 justify-start panel-shadow rounded-xl p-4 overflow-y-scroll">
 				{/** TODO: Change document size dynamically */}
 				{documents.map(
-					(document) => ((view === document.kind && document.kind === ViewType.Personal && activeUser === document.user_id) || (document.kind === ViewType.Shared && view === document.kind)) && <Document view={view} document={document} />
+					(document) => ((view === document.kind && document.kind === ViewType.Personal && activeUserId === document.user_id) || (document.kind === ViewType.Shared && view === document.kind)) && <Document view={view} document={document} />
 				)}
 
 				{/*Add new document button*/}
@@ -141,7 +141,6 @@ interface DeleteButtonProps {
 
 function DeleteButton({ view, docID }: DeleteButtonProps) {
 	const dispatch = useAppDispatch();
-	const activeUser = useAppSelector(selectActiveUser);
 
 	const handleDelete = (e: React.MouseEvent<HTMLButtonElement, MouseEvent>) => {
 		e.stopPropagation(); // Prevent lightbox from opening

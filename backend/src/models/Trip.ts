@@ -1,4 +1,5 @@
-import { Schema, model, Types } from "mongoose";
+import { Schema, model } from "mongoose";
+import User from "./User";
 
 const tripSchema = new Schema({
     name: {
@@ -17,12 +18,16 @@ const tripSchema = new Schema({
         type: String,
         required: true,
     },
-    members: [
-        {
-            type: Types.ObjectId,
-            ref: "User",
-        },
-    ],
+    members: {
+        type: [
+            {
+                type: Schema.Types.ObjectId,
+                ref: User,
+            },
+        ],
+        required: true,
+        default: () => []
+    },
     photo: {
         type: String,
     },

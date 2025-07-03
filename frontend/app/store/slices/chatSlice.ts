@@ -1,6 +1,5 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
 import type { PayloadAction } from '@reduxjs/toolkit';
-import type { WritableDraft } from 'immer';
 import { socketManager } from '~/lib/socket';
 import { SendableTypes, type ChatState, type Sendable, type Poll, type MessageReaction, type Message, type PollOption } from '~/types/chatTypes';
 

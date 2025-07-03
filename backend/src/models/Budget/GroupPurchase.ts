@@ -1,9 +1,10 @@
-import { Schema, model, Types } from "mongoose";
+import { Schema, model } from "mongoose";
+import Trip from "../Trip";
 
 const groupPurchaseSchema = new Schema({
     trip_id: {
-        type: Types.ObjectId,
-        ref: "Trip",
+        type: Schema.Types.ObjectId,
+        ref: Trip,
         required: true,
     },
     date: {
@@ -11,7 +12,7 @@ const groupPurchaseSchema = new Schema({
         required: true,
     },
     purchase_id: {
-        type: Types.ObjectId,
+        type: Schema.Types.ObjectId,
         required: true,
     }, // ID of related transaction/item
     cost: {

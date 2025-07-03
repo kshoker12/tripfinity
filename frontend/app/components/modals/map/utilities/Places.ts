@@ -1,6 +1,6 @@
 import type { MapPlace } from '~/types/mapTypes';
-import { v4 as uuid } from 'uuid';
-import { deepCopyPlainObject, type Optional } from '~/components/modals/map/shared';
+import type { Optional } from '~/utils/types';
+import { deepCopyPlainObject } from '~/utils/helpers';
 
 /* See https://developers.google.com/maps/documentation/places/web-service/place-details */
 /* Place REST API Reference: https://developers.google.com/maps/documentation/places/web-service/reference/rest/v1/places */
@@ -152,7 +152,7 @@ export type MapGooglePlace = {
 };
 
 export type PlacePreviewInfo = {
-	id: string;
+	googlePlaceId: string;
 	name: string;
 	address: string;
 	types: string[];
@@ -163,7 +163,7 @@ export function createMapGooglePlace(place: google.maps.places.Place, previewInf
 	return <MapGooglePlace>{
 		...place.toJSON(),
 
-		id: place.id ?? previewInfo.id,
+		id: place.id ?? previewInfo.googlePlaceId,
 		displayName: place.displayName ?? previewInfo.name,
 		formattedAddress: place.formattedAddress ?? previewInfo.address,
 
@@ -182,7 +182,7 @@ export function createMapGooglePlace(place: google.maps.places.Place, previewInf
 
 export function createNewPlace(googlePlace: MapGooglePlace, oldPlace: Optional<MapPlace> = null): MapPlace {
 	return {
-		id: oldPlace?.id ?? uuid(),
+		_id: oldPlace?._id ?? null,
 		googlePlaceId: googlePlace.id,
 		name: googlePlace.displayName,
 		address: googlePlace.formattedAddress,
@@ -191,6 +191,6 @@ export function createNewPlace(googlePlace: MapGooglePlace, oldPlace: Optional<M
 		viewport: googlePlace.viewport ? { ...googlePlace.viewport } : null,
 		images: googlePlace.photos.map((photo) => photo.uri),
 		customInfo: deepCopyPlainObject(oldPlace?.customInfo) ?? {},
-		tagIds: deepCopyPlainObject(oldPlace?.tagIds) ?? [],
+		tags: deepCopyPlainObject(oldPlace?.tags) ?? [],
 	};
 }

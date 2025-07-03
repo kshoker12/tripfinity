@@ -1,9 +1,10 @@
 import { Schema, model } from "mongoose";
+import User from "../User";
 
 const googleAccountSchema = new Schema({
     userID: {
         type: Schema.Types.ObjectId,
-        ref: "User",
+        ref: User,
         required: true,
     },
     access_token: {

@@ -5,7 +5,7 @@ import TripOriginIcon from '@mui/icons-material/TripOrigin';
 import { Fragment } from 'react';
 import { TagsWall } from '~/components/modals/map/TagComponents';
 import { motion } from 'motion/react';
-import type { Optional } from '~/components/modals/map/shared';
+import type { Optional } from '~/utils/types';
 
 type Props = {
 	route: MapRoute;
@@ -14,7 +14,10 @@ type Props = {
 
 export function RouteCard({ route, onClick }: Props) {
 	return (
-		<motion.div className="flex bg-light-sage/60 p-5 rounded-xl control-shadow cursor-pointer" whileHover={{ scale: 1.02, boxShadow: '0px 0px 8px 0px rgba(0, 0, 0, 0.5)' }} onClick={() => onClick(route)}>
+		<motion.div className="flex bg-light-sage/60 p-3 rounded-xl control-shadow cursor-pointer"
+			whileHover={{ scale: 1.02, boxShadow: '0px 0px 8px 0px rgba(0, 0, 0, 0.5)' }}
+			onClick={() => onClick(route)}
+		>
 			<div className="flex-column gap-3.5 w-1/3 p-3">
 				<div className="h-full rounded-xl control-shadow">
 					<img src={route.images[0]} alt={`Image: ${route.name}`} className="size-full object-cover rounded-xl" />
@@ -22,7 +25,7 @@ export function RouteCard({ route, onClick }: Props) {
 				<TagsWall taggable={route} />
 			</div>
 			<div className="flex-column gap-2.5 w-2/3 px-5 py-3">
-				<p className="font-bold text-[1.4rem]/7">{route.name}</p>
+				<p className="font-bold text-[1.4rem]/[1.7rem]">{route.name}</p>
 				<p className="text-xs/[1.15rem] paragraph-clamp">{route.description}</p>
 				<StopsView route={route} />
 			</div>

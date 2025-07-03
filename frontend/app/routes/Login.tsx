@@ -41,7 +41,7 @@ export default function LoginPage() {
                 <div className="w-1/2 p-8">
                     <h2 className="text-3xl font-bold mb-4">Sign In</h2>
                     <p className="text-sm mb-6">
-                        Don’t have an account?{' '}
+                        Don't have an account?{' '}
                         <Link to="/signup" className="text-blue-600 hover:underline">
                             Create new
                         </Link>

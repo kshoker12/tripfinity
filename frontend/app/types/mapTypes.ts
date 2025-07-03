@@ -1,13 +1,18 @@
-import type { Optional } from '~/components/modals/map/shared';
+import type { SidePanelMode } from '~/components/modals/map/SidePanel';
+import type { Optional } from '~/utils/types';
 
 export interface MapState {
-	plannedRoutes: MapRoute[];
+	routes: MapRoute[];
 	savedPlaces: MapPlace[];
 	routeTags: MapRouteTag[];
+	sidePanelMode: SidePanelMode;
+	selectedRoute: Optional<MapRoute>;
+	selectedPlace: Optional<MapPlace>;
+	error: Optional<string>;
 }
 
 export interface Taggable {
-	tagIds: string[];
+	tags: MapRouteTag[];
 }
 
 export enum TravelMode {
@@ -18,7 +23,7 @@ export enum TravelMode {
 }
 
 export interface MapRoute extends Taggable {
-	readonly id: string;
+	_id: Optional<string>;
 	name: string;
 	description: string;
 	images: string[];
@@ -26,7 +31,7 @@ export interface MapRoute extends Taggable {
 	stops: MapRouteStop[];
 	to: MapRouteStop;
 	travelMode: TravelMode;
-	itineraryItemId: Optional<string>;
+	itineraryItem: Optional<any>;
 }
 
 export interface MapRouteStop {
@@ -39,11 +44,11 @@ export interface MapRouteStop {
 }
 
 export interface MapPlace extends Taggable {
-	id: string;
-	googlePlaceId: string;
+	_id: Optional<string>;
 	name: string;
 	address: string;
 	description: Optional<string>;
+	googlePlaceId: string;
 	location: google.maps.LatLngLiteral;
 	viewport: Optional<google.maps.LatLngBoundsLiteral>;
 	images: string[];
@@ -57,7 +62,7 @@ export interface MapPlace extends Taggable {
 }
 
 export interface MapRouteTag {
-	readonly id: string;
+	_id: string;
 	name: string;
 	color: string;
 	iconId: Optional<string>;

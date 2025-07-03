@@ -1,8 +1,7 @@
 import { useState } from 'react';
 import { Box, Button, InputAdornment, InputBase, inputBaseClasses, TextField } from '@mui/material';
 import { useAppDispatch, useAppSelector } from '~/store/hooks';
-import { selectActiveUser, selectCalculatedPaymentsOwed, selectUsers } from '~/store/selectors/appSelectors';
-import type { User } from '~/types/appTypes';
+import { selectActiveUserId, selectCalculatedPaymentsOwed, selectTrip } from '~/store/selectors/appSelectors';
 import ButtonGroup from '~/components/shared/ButtonGroup';
 import AttachMoneyIcon from '@mui/icons-material/AttachMoney';
 import PrimaryTextButton from '~/components/shared/PrimaryTextButton';
@@ -13,43 +12,36 @@ interface PaymentLogEditorProps {
 	onClose: () => void;
 }
 
+enum PaymentMethod {
+	Venmo = "Venmo",
+	ETransfer = "E-transfer",
+	Cash = "Cash",
+	Zelle = "Zelle",
+	Other = "Other",
+}
+
 function PaymentLogEditor({ onClose }: PaymentLogEditorProps) {
-	const activeUser = useAppSelector(selectActiveUser);
-	const users = useAppSelector(selectUsers);
 	const dispatch = useAppDispatch();
+	const trip = useAppSelector(selectTrip)!;
+	const activeUserId = useAppSelector(selectActiveUserId);
 	const existingDebts = useAppSelector(selectCalculatedPaymentsOwed);
 
-	const othersInGroup: User[] = [];
-
-	users.map((user) => {
-		if (user._id !== activeUser) {
-			othersInGroup.push(user);
-		}
-	});
+	const othersInGroup = trip.members.filter((member) => member._id !== activeUserId);
 
 	const people: Record<string, string> = {};
 	for (const user of othersInGroup) {
 		people[user.firstName] = user._id;
 	}
 
-	const methodsOfPayment = {
-		Venmo: 'venmo',
-		'E-transfer': 'e-transfer',
-		Cash: 'cash',
-		Zelle: 'zelle',
-		Other: 'other',
-	};
-
 	const [personPaid, setPersonPaid] = useState(othersInGroup.length ? people[othersInGroup[0].firstName] : '');
-	const [paymentMethod, setPaymentMethod] = useState(methodsOfPayment['Venmo']);
+	const [paymentMethod, setPaymentMethod] = useState(PaymentMethod.Venmo);
 	const [amount, setAmount] = useState<string>('');
-	console.log(activeUser);
-	console.log(personPaid);
+
 	const handleSubmit = () => {
 		const parsedAmount = parseFloat(amount);
 
 		const newTransaction = {
-			sender_id: activeUser,
+			sender_id: activeUserId,
 			receiver_id: personPaid,
 			amount: parsedAmount,
 			method: paymentMethod,
@@ -57,27 +49,29 @@ function PaymentLogEditor({ onClose }: PaymentLogEditorProps) {
 		};
 		dispatch(initTransaction(newTransaction));
 		const updatedDebts = [...existingDebts];
-		const remainingDebts = updatedDebts.filter((d) => !((d.sender_id === activeUser && d.receiver_id === personPaid) || (d.sender_id === personPaid && d.receiver_id === activeUser)));
+		const remainingDebts = updatedDebts.filter((d) => !((d.sender_id === activeUserId && d.receiver_id === personPaid) || (d.sender_id === personPaid && d.receiver_id === activeUserId)));
 
 		let net = 0;
 		for (const d of updatedDebts) {
-			if (d.sender_id === activeUser && d.receiver_id === personPaid) {
+			if (d.sender_id === activeUserId && d.receiver_id === personPaid) {
 				net -= d.amount;
-			} else if (d.sender_id === personPaid && d.receiver_id === activeUser) {
+			} else if (d.sender_id === personPaid && d.receiver_id === activeUserId) {
 				net += d.amount;
 			}
 		}
 
 		net += parsedAmount;
 
+		// TODO: payment amount should ideally be calculated with decimal.js, not with primitive number type
+
 		if (Math.abs(net) > 0.001) {
-			const newDebt = net > 0 ? { sender_id: personPaid, receiver_id: activeUser, amount: net } : { sender_id: activeUser, receiver_id: personPaid, amount: -net };
+			const newDebt = net > 0 ? { sender_id: personPaid, receiver_id: activeUserId, amount: net } : { sender_id: activeUserId, receiver_id: personPaid, amount: -net };
 			remainingDebts.push(newDebt);
 		}
 
 		dispatch(setCalculatedPaymentsOwed(remainingDebts));
 		setPersonPaid(othersInGroup.length ? people[othersInGroup[0].firstName] : '');
-		setPaymentMethod(methodsOfPayment['Venmo']);
+		setPaymentMethod(PaymentMethod.Venmo);
 		setAmount('');
 		onClose();
 	};
@@ -92,13 +86,21 @@ function PaymentLogEditor({ onClose }: PaymentLogEditorProps) {
 				<div className="flex-column gap-1.5">
 					<p>Select who you paid:</p>
 					<div className="flex-column gap-5 h-10">
-						<ButtonGroup singleSelection allowEmptySelection={false} titles={people} selectedItems={[personPaid]} setSelectedItems={(items) => setPersonPaid(items[0])} />
+						<ButtonGroup titles={people}
+							singleSelection
+							selectedItems={[personPaid]}
+							setSelectedItems={(items) => setPersonPaid(items[0])}
+						/>
 					</div>
 				</div>
 				<div className="flex-column gap-1.5">
 					<p>Select method of payment used:</p>
 					<div className="flex-column gap-5 h-10">
-						<ButtonGroup singleSelection allowEmptySelection={false} titles={methodsOfPayment} selectedItems={[paymentMethod]} setSelectedItems={(items) => setPaymentMethod(items[0])} />
+						<ButtonGroup titles={PaymentMethod}
+							singleSelection
+							selectedItems={[paymentMethod]}
+							setSelectedItems={(items) => setPaymentMethod(items[0])}
+						/>
 					</div>
 				</div>
 				<div className="flex-column gap-1.5">

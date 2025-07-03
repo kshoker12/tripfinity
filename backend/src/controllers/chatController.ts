@@ -13,6 +13,7 @@ const chatController: SocketController = {
             sessionInfo,
             io: SocketIOServer,
             socket: Socket,
+            _,
             { tripId }
         ) => {
             try {
@@ -32,6 +33,7 @@ const chatController: SocketController = {
             sessionInfo,
             io: SocketIOServer,
             socket: Socket,
+            _,
             data
         ) => {
             console.log(data);
@@ -63,6 +65,7 @@ const chatController: SocketController = {
             sessionInfo,
             io: SocketIOServer,
             socket: Socket,
+            _,
             { pollId, userId, optionIndex }
         ) => {
             try {
@@ -121,6 +124,7 @@ const chatController: SocketController = {
             sessionInfo,
             io: SocketIOServer,
             socket: Socket,
+            _,
             sendableId
         ) => {
             try {
@@ -144,6 +148,7 @@ const chatController: SocketController = {
             sessionInfo,
             io: SocketIOServer,
             socket: Socket,
+            _,
             sendableId
         ) => {
             try {
@@ -167,6 +172,7 @@ const chatController: SocketController = {
             sessionInfo,
             io: SocketIOServer,
             socket: Socket,
+            _,
             { sendableId, userId, reaction }
         ) => {
             try {

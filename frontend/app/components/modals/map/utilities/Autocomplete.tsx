@@ -1,8 +1,9 @@
 import { createContext, type JSX, useContext, useEffect, useRef, useState } from 'react';
 import { motion } from 'motion/react';
-import { createMapGooglePlace, createNewPlace, type MapGooglePlace, placeCompleteFieldMask, placeEssentialsFieldMask, type PlacePreviewInfo } from '~/components/modals/map/utilities/Places';
+import { createMapGooglePlace, type MapGooglePlace, placeCompleteFieldMask, placeEssentialsFieldMask, type PlacePreviewInfo } from '~/components/modals/map/utilities/Places';
 import { useMapAPIContext } from '~/components/modals/map/Contexts';
-import { debugLog, type Optional } from '~/components/modals/map/shared';
+import type { Optional } from '~/utils/types';
+import { debugLog } from '~/utils/helpers';
 
 export type PlacesAutocompleteSuggestionsState = {
 	fetchSuggestions: (searchString: string) => void;
@@ -102,7 +103,7 @@ export function getSuggestionPreviewInfo(suggestion: google.maps.places.Autocomp
 	const prediction = suggestion.placePrediction;
 	if (!prediction) return null;
 	return {
-		id: prediction.placeId,
+		googlePlaceId: prediction.placeId,
 		name: prediction.mainText!.text,
 		address: prediction.secondaryText!.text,
 		types: prediction.types,

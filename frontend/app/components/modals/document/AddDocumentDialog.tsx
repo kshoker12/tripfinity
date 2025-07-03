@@ -2,9 +2,8 @@
 import React, { useState, useRef } from 'react';
 import { Dialog, DialogTitle, DialogContent, DialogActions, Button, TextField } from '@mui/material';
 import type { VaultDocument, ViewType } from '~/types/documentTypes';
-import { v4 as uuidv4 } from 'uuid';
 import { useAppSelector } from '~/store/hooks';
-import { selectActiveUser, selectTrip } from '~/store/selectors/appSelectors';
+import { selectActiveUserId, selectTrip } from '~/store/selectors/appSelectors';
 
 interface AddDocumentDialogProps {
 	open: boolean;
@@ -19,8 +18,8 @@ function AddDocumentDialog({ open, onClose, onSave, view }: AddDocumentDialogPro
 	const [preview, setPreview] = useState<string | null>(null);
 	const [aspectRatio, setAspectRatio] = useState<number | undefined>(undefined);
 	const fileInputRef = useRef<HTMLInputElement>(null);
-	const trip = useAppSelector(selectTrip);
-	const userId = useAppSelector(selectActiveUser);
+	const trip = useAppSelector(selectTrip)!;
+	const userId = useAppSelector(selectActiveUserId);
 
 	const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
 		const selectedFile = event.target.files?.[0];

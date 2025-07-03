@@ -1,12 +1,12 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { createTrip, deleteTrip, fetchTrips } from '~/api/trips';
 import type { Trip } from '~/types/appTypes';
 import { AddTripModal } from '../components/AddTrip';
-import { clearTrip, joinRoomAndReturnTripViaSocket, setLoadStatus } from '~/store/slices/appSlice';
+import { clearTrip, joinTripRoom } from '~/store/slices/appSlice';
+import { selectActiveUserId } from '~/store/selectors/appSelectors';
 import { useAppDispatch, useAppSelector } from '~/store/hooks';
 import { socketManager } from '~/lib/socket';
-import { selectActiveUser } from '~/store/selectors/appSelectors';
 import { initItineraryDays } from '~/store/slices/itinerariesSlice';
 import { createItineraryDays } from '~/api/itinerary';
 
@@ -17,7 +17,7 @@ export default function Landing() {
 	const [selectedTripIds, setSelectedTripIds] = useState<Set<string>>(new Set());
 	const [showModal, setShowModal] = useState(false);
 	const dispatch = useAppDispatch();
-	const userId = useAppSelector(selectActiveUser);
+	const userId = useAppSelector(selectActiveUserId);
 
 	const [newTrip, setNewTrip] = useState({
 		name: '',
@@ -42,7 +42,7 @@ export default function Landing() {
 			});
 		} else {
 			dispatch(clearTrip());
-			dispatch(joinRoomAndReturnTripViaSocket({ tripId, userId }));
+			dispatch(joinTripRoom({ tripId, userId }));
 			navigate(`/dashboard/${tripId}`);
 		}
 	};

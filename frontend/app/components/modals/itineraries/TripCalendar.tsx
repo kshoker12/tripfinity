@@ -6,13 +6,13 @@ import { useAppDispatch, useAppSelector } from '~/store/hooks';
 import { selectTrip } from '~/store/selectors/appSelectors';
 import { selectCurrentDay, selectDays, selectItineraryMode } from '~/store/selectors/itinerariesSelectors';
 import { ItineraryMode } from '~/types/itinerariesTypes';
-import { initItineraryDays, setCurrentDay, setItineraryMode } from '~/store/slices/itinerariesSlice';
+import { setCurrentDay, setItineraryMode } from '~/store/slices/itinerariesSlice';
 
 export default function TripCalendar() {
 	const dispatch = useAppDispatch();
+	const trip = useAppSelector(selectTrip)!;
 	const mode = useAppSelector(selectItineraryMode);
 	const currentDay = useAppSelector(selectCurrentDay);
-	const trip = useAppSelector(selectTrip);
 	const days = useAppSelector(selectDays);
 
 	const goToNextDay = () => {

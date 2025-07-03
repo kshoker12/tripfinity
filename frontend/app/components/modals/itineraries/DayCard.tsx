@@ -1,4 +1,3 @@
-import React from 'react';
 import { ActivityItem } from './ActivityItem';
 import { ClipboardIcon } from 'lucide-react';
 import type { ItineraryDay } from '~/types/itinerariesTypes';

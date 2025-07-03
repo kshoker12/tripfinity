@@ -3,6 +3,7 @@ import LocalOfferIcon from '@mui/icons-material/LocalOffer';
 import { Typography } from '@mui/material';
 import { useAppSelector } from '~/store/hooks';
 import { selectRouteTags } from '~/store/selectors/mapSelectors';
+import MaterialIcon from '~/components/shared/MaterialIcon';
 
 type Props = {
 	taggable: Taggable;
@@ -17,22 +18,17 @@ export function TagPill({ tag }: { tag: MapRouteTag }) {
             text-[0.8rem] overflow-clip whitespace-nowrap text-ellipsis`}
 			style={{ backgroundColor: tag.color }}
 		>
-			<LocalOfferIcon fontSize="inherit" />
+			<MaterialIcon id={tag.iconId ?? "sell"} fill />
 			<Typography fontSize="inherit">{tag.name}</Typography>
 		</span>
 	);
 }
 
 export function TagsWall({ taggable }: Props) {
-	const tags = useAppSelector(selectRouteTags);
-
 	return (
-		tags.length > 0 &&
-		taggable.tagIds.length > 0 && (
+		taggable.tags.length > 0 && (
 			<div className="flex flex-wrap content-start gap-2 size-full mb-1">
-				{taggable.tagIds.map((tagId) => (
-					<TagPill key={tagId} tag={tags.find((tag) => tag.id === tagId)!} />
-				))}
+				{taggable.tags.map((tag) => <TagPill key={tag._id} tag={tag} />)}
 			</div>
 		)
 	);

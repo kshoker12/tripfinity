@@ -1,31 +1,24 @@
 import { useState } from 'react';
 import { useAppSelector } from '~/store/hooks';
-import { selectActiveUser, selectGroupPurchases, selectTransactions, selectUsers } from '~/store/selectors/appSelectors';
+import { selectActiveUserId, selectGroupPurchases, selectTransactions, selectTrip } from '~/store/selectors/appSelectors';
 import ExpenseEditor from './ExpenseEditor';
 import { format } from 'date-fns';
 import type { Transaction } from '~/types/budgetTypes';
 
 export default function Expenses() {
-	const [historyView, setHistoryView] = useState('personalPaymentHistory');
-
-	const activeUser = useAppSelector(selectActiveUser);
+	const { members: users } = useAppSelector(selectTrip)!;
+	const activeUserId = useAppSelector(selectActiveUserId);
 
 	const [showEditor, setShowEditor] = useState(false);
-
-	const personalPaymentHistory: Transaction[] = [];
 	const transactions = useAppSelector(selectTransactions);
 
-	transactions.map((transaction) => {
-		if (transaction.receiver_id === activeUser || transaction.sender_id === activeUser) {
-			personalPaymentHistory.push(transaction);
-		}
+	const personalPaymentHistory: Transaction[] = transactions.filter((transaction) => {
+		return (transaction.receiver_id === activeUserId || transaction.sender_id === activeUserId);
 	});
-
-	const users = useAppSelector(selectUsers);
 
 	function getUsersNameFromId(userId: string) {
 		const user = users.find((user) => user._id === userId);
-		if (user && user._id === activeUser) {
+		if (user && user._id === activeUserId) {
 			return `${user.firstName} ${user.lastName} (You)`;
 		}
 		return user ? `${user.firstName} ${user.lastName}` : 'Unknown User';

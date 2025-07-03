@@ -1,9 +1,10 @@
 import { Schema, model } from "mongoose";
+import Trip from "../Trip";
 
 export const activitySubSchema = new Schema({
     trip_id: {
         type: Schema.Types.ObjectId,
-        ref: "Trip",
+        ref: Trip,
         required: true,
     },
     title: {

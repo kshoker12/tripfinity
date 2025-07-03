@@ -7,17 +7,25 @@ import itineraryController from "./itineraryController";
 import mapController from "./mapController";
 import tripController from "./tripController";
 import userController from "./userController";
+import { UserTripRoomSessionInfo } from "../session";
+
+export type SocketAcknowledgementResponse<T> = {
+	data?: T;           // this is non-nullable when error is undefined
+	error?: string;
+};
 
 export type GeneralEventListener = (
     server: SocketIOServer,
     socket: Socket,
+    callback: (<T>(response: SocketAcknowledgementResponse<T>) => void) | null,
     ...args: any[]
 ) => void;
 
 export type TripSessionEventListener = (
-    sessionInfo: Record<string, any>,
+    sessionInfo: UserTripRoomSessionInfo,
     server: SocketIOServer,
     socket: Socket,
+    callback: (<T>(response: SocketAcknowledgementResponse<T>) => void) | null,
     ...args: any[]
 ) => void;
 
@@ -26,9 +34,8 @@ export type SocketController = {
     trip?: Record<string, TripSessionEventListener>;
 };
 
-export const generalSocketControllers = [userController];
-
-export const tripSocketControllers = [
+export const allSocketControllers = [
+    userController,
     tripController,
     budgetController,
     chatController,
@@ -36,9 +43,4 @@ export const tripSocketControllers = [
     galleryController,
     itineraryController,
     mapController,
-];
-
-export const allSocketControllers = [
-    ...tripSocketControllers,
-    ...generalSocketControllers,
 ];

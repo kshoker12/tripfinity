@@ -1,26 +1,27 @@
 import React, { useEffect, useState } from 'react';
 import { useAppDispatch, useAppSelector } from '~/store/hooks';
-import { selectActiveUser, selectCalculatedPaymentsOwed, selectGroupPurchases, selectTransactions, selectUsers } from '~/store/selectors/appSelectors';
+import { selectTrip, selectActiveUserId, selectCalculatedPaymentsOwed, selectGroupPurchases, selectTransactions } from '~/store/selectors/appSelectors';
 import ButtonGroup from '~/components/shared/ButtonGroup';
 import TextAvatar from '~/components/shared/TextAvatar';
 import PaymentLogEditor from './PaymentLogEditor';
 import { setCalculatedPaymentsOwed } from '~/store/slices/budgetSlice';
+import type { CalculatedPaymentOwed } from '~/types/budgetTypes';
 
-function calculateNetDebts(rawDebts: any, activeUser: string) {
+function calculateNetDebts(rawDebts: CalculatedPaymentOwed[], activeUserId: string) {
 	const balances = new Map<string, number>();
 
 	for (const debt of rawDebts) {
 		const { sender_id, receiver_id, amount } = debt;
 
-		if (sender_id === activeUser) {
+		if (sender_id === activeUserId) {
 			balances.set(receiver_id, (balances.get(receiver_id) ?? 0) - amount);
-		} else if (receiver_id === activeUser) {
+		} else if (receiver_id === activeUserId) {
 			balances.set(sender_id, (balances.get(sender_id) ?? 0) + amount);
 		}
 	}
 
-	const youOwe = [];
-	const owesYou = [];
+	const youOwe: { user_id: string, amount: number }[] = [];
+	const owesYou: { user_id: string, amount: number }[] = [];
 
 	for (const [otherUserId, balance] of balances.entries()) {
 		if (balance > 0) {
@@ -34,8 +35,8 @@ function calculateNetDebts(rawDebts: any, activeUser: string) {
 }
 
 export default function Balance() {
-	const activeUser = useAppSelector(selectActiveUser);
-	const users = useAppSelector(selectUsers);
+	const { members: users } = useAppSelector(selectTrip)!;
+	const activeUserId = useAppSelector(selectActiveUserId);
 	const groupPurchases = useAppSelector(selectGroupPurchases);
 	const dispatch = useAppDispatch();
 	const calculatedPaymentOwed = useAppSelector(selectCalculatedPaymentsOwed);
@@ -46,7 +47,7 @@ export default function Balance() {
 		if (groupPurchases.length === 0 || users.length === 0) return;
 
 		const numUsersInGroup = users.length;
-		const debtsFromPurchases = [];
+		const debtsFromPurchases: CalculatedPaymentOwed[] = [];
 
 		for (const purchase of groupPurchases) {
 			const costPerPerson = purchase.cost / numUsersInGroup;
@@ -71,7 +72,7 @@ export default function Balance() {
 	}, [groupPurchases, users, dispatch]);
 	// -------------------------------------------------------
 
-	const { youOwe, owesYou: owesYouList } = calculateNetDebts(calculatedPaymentOwed ?? [], activeUser ?? '');
+	const { youOwe, owesYou: owesYouList } = calculateNetDebts(calculatedPaymentOwed ?? [], activeUserId ?? '');
 
 	const totalOwedToYou = owesYouList.reduce((sum, entry) => sum + entry.amount, 0);
 	const totalYouOwe = youOwe.reduce((sum, entry) => sum + entry.amount, 0);
@@ -79,7 +80,7 @@ export default function Balance() {
 
 	function getUsersNameFromId(userId: string) {
 		const user = users.find((user) => user._id === userId);
-		if (user && user._id === activeUser) {
+		if (user && user._id === activeUserId) {
 			return `${user.firstName} ${user.lastName} (You)`;
 		}
 		return user ? `${user.firstName} ${user.lastName}` : 'Unknown User';

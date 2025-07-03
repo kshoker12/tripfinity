@@ -1,6 +1,4 @@
-import mongoose from "mongoose";
 import Trip from "../models/Trip";
-import User from "../models/User";
 import type { SocketController } from "./controllers";
 import type { Server as SocketIOServer, Socket } from "socket.io";
 
@@ -24,57 +22,33 @@ const tripController: SocketController = {
         // }
     },
     trip: {
-        "trip:members:get": async (
-            sessionInfo,
-            io: SocketIOServer,
-            socket: Socket,
-            { userIds }
-        ) => {
-            try {
-                const { tripId, userId } = sessionInfo;
-                const trip = await Trip.findById(tripId).populate("members");
-                if (!trip) throw new Error();
+        // "trip:members:get": async (
+        //     sessionInfo,
+        //     io: SocketIOServer,
+        //     socket: Socket,
+        //     _,
+        //     { userIds }
+        // ) => {
+        //     try {
+        //         const { tripId, userId } = sessionInfo;
+        //         const trip = await Trip.findById(tripId).populate("members");
+        //         if (!trip) throw new Error();
 
-                console.log(trip);
-                console.log(sessionInfo.tripId);
-                socket.emit("trip:members:data", trip.members);
-            } catch (error) {
-                console.error("Error fetching trip members:", error);
-                socket.emit("trip:members:error", {
-                    message: "Failed to fetch trip members.",
-                });
-            }
-        },
-        "trip:updateDetails": async (
-            sessionInfo,
-            io: SocketIOServer,
-            socket: Socket,
-            trip
-        ) => {
-            try {
-                if (!trip) {
-                    socket.emit("trip:update:error", {
-                        message: "Trip not found.",
-                    });
-                    return;
-                }
-
-                // Emit the updated trip to all sockets in the room
-                io.to(sessionInfo.roomName).emit(
-                    "trip:updateDetails:updated",
-                    trip
-                );
-            } catch (error) {
-                console.error("Error updating trip details:", error);
-                socket.emit("trip:update:error", {
-                    message: "Failed to update trip details.",
-                });
-            }
-        },
+        //         console.log(trip);
+        //         console.log(sessionInfo.tripId);
+        //         socket.emit("trip:members:data", trip.members);
+        //     } catch (error) {
+        //         console.error("Error fetching trip members:", error);
+        //         socket.emit("trip:members:error", {
+        //             message: "Failed to fetch trip members.",
+        //         });
+        //     }
+        // },
         "trip:details:edit": async (
             sessionInfo,
             io: SocketIOServer,
             socket: Socket,
+            callback,
             tripData
         ) => {
             try {
@@ -92,7 +66,10 @@ const tripController: SocketController = {
                         },
                     },
                     { new: true }
-                );
+                ).populate({
+                    path: "members",
+                    select: "-password"
+                }).exec();
 
                 if (!updatedTrip) {
                     socket.emit("trip:details:error", {
@@ -106,11 +83,11 @@ const tripController: SocketController = {
                     "trip:details:edited",
                     updatedTrip
                 );
+                
+                callback!({ data: null });
             } catch (error) {
                 console.error("Error updating trip details:", error);
-                socket.emit("trip:details:error", {
-                    message: "Failed to update trip details.",
-                });
+                callback!({ error: `Failed to update trip details: ${(error as Error).message}` });
             }
         }
     },

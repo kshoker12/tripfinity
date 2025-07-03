@@ -1,22 +1,21 @@
-import React, { useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useAppDispatch, useAppSelector } from '~/store/hooks';
-import { selectActiveUser, selectUsers } from '~/store/selectors/appSelectors';
-import { Reactions, type Sendable, type MessageReaction } from '~/types/chatTypes';
+import { selectTrip, selectActiveUserId } from '~/store/selectors/appSelectors';
+import { Reactions, type Sendable } from '~/types/chatTypes';
 import { formatMessageTimestamp } from '~/utils/helpers';
 import MessageDialog from './MessageDialog';
 import { deleteMessage, reactToMessage, togglePinnedMessage } from '~/store/slices/chatSlice';
 import TextAvatar from '../../shared/TextAvatar';
-import { socketManager } from '~/lib/socket';
 
 export default function Message({ message, index }: { message: Sendable; index: number }) {
-	const activeUser = useAppSelector(selectActiveUser);
-	const users = useAppSelector(selectUsers);
+	const { members: users } = useAppSelector(selectTrip)!;
+	const activeUserId = useAppSelector(selectActiveUserId);
 	const [openOptions, setOpenOptions] = useState(false);
 	const dispatch = useAppDispatch();
 
 	const messageUser = useMemo(() => users.find((user) => user._id === message.user_id), [users, message.user_id]);
 
-	const isMine = message.user_id === activeUser;
+	const isMine = message.user_id === activeUserId;
 	const avatarText = `${messageUser?.firstName.charAt(0)}${messageUser?.lastName.charAt(0)}`;
 	const alignSelf = isMine ? 'self-end' : 'self-start';
 
@@ -45,12 +44,12 @@ export default function Message({ message, index }: { message: Sendable; index: 
 
 					<div className="flex justify-center gap-4">
 						{[Reactions.LIKE, Reactions.LOVE, Reactions.DISLIKE].map((r) => {
-							const isActive = message.reactions.find((rx) => rx.user_id === activeUser)?.reaction === r;
+							const isActive = message.reactions.find((rx) => rx.user_id === activeUserId)?.reaction === r;
 							return (
 								<button
 									key={r}
 									onClick={() => {
-										dispatch(reactToMessage({ sendableId: message._id, userId: activeUser, reaction: r }));
+										dispatch(reactToMessage({ sendableId: message._id, userId: activeUserId, reaction: r }));
 										setOpenOptions(false);
 									}}
 									className={`

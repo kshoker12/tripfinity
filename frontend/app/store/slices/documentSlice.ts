@@ -18,8 +18,8 @@ export const fetchDocumentDrawerData = createAsyncThunk<{ documents: VaultDocume
 		const socket = socketManager?.socket;
 		if (!socket) return reject(rejectWithValue('Socket not connected'));
 
-		const { activeUser } = getState().app;
-		socket.emit('documents:data:get', activeUser);
+		const { activeUserId } = getState().app;
+		socket.emit('documents:data:get', activeUserId);
 
 		socket.once('documents:data:success', ({ documents, codes }) => {
 			resolve({ documents, codes });

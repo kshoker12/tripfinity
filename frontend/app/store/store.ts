@@ -8,12 +8,10 @@ import document from './slices/documentSlice';
 import gallery from './slices/gallerySlice';
 import itineraries from './slices/itinerariesSlice';
 import { listenerMiddleware } from './listenerMiddleware';
-/** @note Lets us use maps and sets inside store */
+
+// allow using maps and sets inside store
 enableMapSet();
 
-/**
- * @description Centralized store for all slices used in the web app
- */
 export const store = configureStore({
 	reducer: {
 		app,

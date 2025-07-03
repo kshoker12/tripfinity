@@ -1,19 +1,22 @@
-import { useAppSelector } from '~/store/hooks';
-import { selectedSavedPlaces, selectPlannedRoutes } from '~/store/selectors/mapSelectors';
+import { useAppDispatch, useAppSelector } from '~/store/hooks';
+import { selectSavedPlaces, selectRoutes } from '~/store/selectors/mapSelectors';
 import type { MapPlace, MapRoute } from '~/types/mapTypes';
 import { RouteCard } from '~/components/modals/map/overview/RouteCard';
 import { PlaceCard } from '~/components/modals/map/overview/PlaceCard';
-import { motion } from 'motion/react';
-import { useMapAPIContext, useMapPlaceSelectionContext, useMapRouteSelectionContext, useMapSidePanelContext } from '~/components/modals/map/Contexts';
+import { AnimatePresence, motion } from 'motion/react';
+import { useMapAPIContext } from '~/components/modals/map/Contexts';
 import { SidePanelMode } from '~/components/modals/map/SidePanel';
 import { useEffect } from 'react';
 import { useApiIsLoaded } from '@vis.gl/react-google-maps';
+import { setSelectedPlace, setSelectedRoute, setSidePanelMode } from '~/store/slices/mapSlice';
 
-type Props = {};
+export type OverviewViewProps = {
+	setEditorRoute: (route: MapRoute) => void;
+};
 
-export default function OverviewView(props: Props) {
-	const plannedRoutes = useAppSelector(selectPlannedRoutes);
-	const savedPlaces = useAppSelector(selectedSavedPlaces);
+export default function OverviewView({ setEditorRoute }: OverviewViewProps) {
+	const routes = useAppSelector(selectRoutes);
+	const savedPlaces = useAppSelector(selectSavedPlaces);
 
 	const { map } = useMapAPIContext();
 	const mapAPIIsLoaded = useApiIsLoaded();
@@ -35,66 +38,81 @@ export default function OverviewView(props: Props) {
 
 	return (
 		<motion.div className="flex flex-col" layout>
-			<motion.div className="flex flex-col" layout>
-				<div
-					className={`pt-10 pb-5 sticky inset-x-0 top-0 px-10 z-30
-                    bg-[linear-gradient(180deg,rgba(255,255,255,1)_0%,rgba(255,255,255,1)_90%,rgba(255,255,255,0)_100%)]`}
-				>
-					<p className="font-bold text-2xl">Planned Routes</p>
-				</div>
-				<PlannedRoutesCards routes={plannedRoutes} />
-			</motion.div>
+			{routes.length > 0 && (
+				<motion.div className="flex flex-col" layout>
+					<motion.div
+						className={`pt-10 pb-5 sticky inset-x-0 top-0 px-10 z-30
+						bg-[linear-gradient(180deg,rgba(255,255,255,1)_0%,rgba(255,255,255,1)_90%,rgba(255,255,255,0)_100%)]`}
+						layout
+					>
+						<p className="font-bold text-2xl">Planned Routes</p>
+					</motion.div>
+					<PlannedRoutesCards routes={routes} setEditorRoute={setEditorRoute} />
+				</motion.div>
+			)}
 
-			<motion.div className="flex flex-col" layout>
-				<div
-					className={`pt-10 pb-5 sticky inset-x-0 top-0 px-10 z-30
-                    bg-[linear-gradient(180deg,rgba(255,255,255,1)_0%,rgba(255,255,255,1)_90%,rgba(255,255,255,0)_100%)]`}
-				>
-					<p className="font-bold text-2xl">Pinned Places</p>
-				</div>
-				<SavedPlaceCards places={savedPlaces} />
-				<div className="h-14"></div>
-			</motion.div>
+			{savedPlaces.length > 0 && (
+				<motion.div className="flex flex-col" layout>
+					<motion.div
+						className={`pt-10 pb-5 sticky inset-x-0 top-0 px-10 z-30
+						bg-[linear-gradient(180deg,rgba(255,255,255,1)_0%,rgba(255,255,255,1)_90%,rgba(255,255,255,0)_100%)]`}
+						layout
+					>
+						<p className="font-bold text-2xl">Saved Places</p>
+					</motion.div>
+					<SavedPlaceCards places={savedPlaces} />
+					<div className="h-14"></div>
+				</motion.div>
+			)}
 		</motion.div>
 	);
 }
 
-const PlannedRoutesCards = ({ routes }: { routes: MapRoute[] }) => {
-	const { setSelectedRoute } = useMapRouteSelectionContext();
-	const { setMode } = useMapSidePanelContext();
+const PlannedRoutesCards = (props: { routes: MapRoute[], setEditorRoute: (route: MapRoute) => void }) => {
+	const { routes, setEditorRoute } = props;
 
 	return (
-		<div className="flex-column gap-8 px-8 mb-4">
-			{routes.map((route) => (
-				<RouteCard
-					key={route.id}
-					route={route}
-					onClick={() => {
-						setSelectedRoute(route);
-						route ? setMode(SidePanelMode.RoutePlanner) : setMode(SidePanelMode.Overview);
-					}}
-				/>
-			))}
-		</div>
+		<motion.div className="relative flex-column gap-8 px-8 mb-4" layout>
+			<AnimatePresence mode="popLayout">
+				{routes.map((route, index) => (
+					<motion.div key={index} initial={{ scale: 0.9, opacity: 0 }}
+						animate={{ scale: 1, opacity: 1 }}
+						exit={{ scale: 0.9, opacity: 0 }}
+					>
+						<RouteCard route={route} onClick={() => setEditorRoute(route)} />
+					</motion.div>
+				))}
+			</AnimatePresence>
+		</motion.div>
 	);
 };
 
 const SavedPlaceCards = ({ places }: { places: MapPlace[] }) => {
-	const { setSelectedPlace } = useMapPlaceSelectionContext();
-	const { setMode } = useMapSidePanelContext();
+	const dispatch = useAppDispatch();
 
 	return (
-		<div className="flex-column gap-8 px-8">
-			{places.map((place) => (
-				<PlaceCard
-					key={place.id}
-					place={place}
-					onClick={(place) => {
-						setSelectedPlace(place);
-						place ? setMode(SidePanelMode.PlaceDetails) : setMode(SidePanelMode.Overview);
-					}}
-				/>
-			))}
-		</div>
+		<motion.div className="relative flex-column gap-8 px-8" layout>
+			<AnimatePresence mode="popLayout">
+				{places.map((place) => (
+					<motion.div key={place._id}
+						initial={{ scale: 0.9, opacity: 0 }}
+						animate={{ scale: 1, opacity: 1 }}
+						exit={{ scale: 0.9, opacity: 0 }}
+					>
+						<PlaceCard
+							place={place}
+							onClick={(place) => {
+								dispatch(setSelectedPlace(place));
+								dispatch(place ? (
+									setSidePanelMode(SidePanelMode.PlaceDetails)
+								) : (
+									setSidePanelMode(SidePanelMode.Overview)
+								));
+							}}
+						/>
+					</motion.div>
+				))}
+			</AnimatePresence>
+		</motion.div>
 	);
 };

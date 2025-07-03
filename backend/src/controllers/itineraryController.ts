@@ -9,6 +9,7 @@ const itineraryController: SocketController = {
             sessionInfo,
             io: SocketIOServer,
             socket: Socket,
+            _,
             tripId
         ) => {
             try {
@@ -25,6 +26,7 @@ const itineraryController: SocketController = {
             sessionInfo,
             io: SocketIOServer,
             socket: Socket,
+            _,
             { startDate, endDate }
         ) => {
             try {
@@ -59,6 +61,7 @@ const itineraryController: SocketController = {
             sessionInfo,
             io: SocketIOServer,
             socket: Socket,
+            _,
             { activity, dayId }
         ) => {
             try {
@@ -86,6 +89,7 @@ const itineraryController: SocketController = {
             sessionInfo,
             io: SocketIOServer,
             socket: Socket,
+            _,
             { activityId, dayId }
         ) => {
             try {
@@ -121,6 +125,7 @@ const itineraryController: SocketController = {
             sessionInfo,
             io: SocketIOServer,
             socket: Socket,
+            _,
             { dayId, activityId, updatedActivity }
         ) => {
             try {

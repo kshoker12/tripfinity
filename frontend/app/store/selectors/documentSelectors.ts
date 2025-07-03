@@ -1,6 +1,6 @@
 import { createSelector } from '@reduxjs/toolkit';
 import type { RootState } from '../store';
-import { selectActiveUser } from '~/store/selectors/appSelectors';
+import { selectActiveUserId } from '~/store/selectors/appSelectors';
 
 /**
  * Selector function to retrieve the `document` state slice from the root state.

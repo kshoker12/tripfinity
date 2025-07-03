@@ -1,5 +1,27 @@
 import { useEffect, type RefObject } from 'react';
-import type { User } from '~/types/appTypes';
+import type { Optional } from './types';
+
+export function debugLog(message?: any, ...args: any[]) {
+	if (import.meta.env.DEV) {
+		console.debug('[Debug]', ...[message, ...args]);
+	}
+}
+
+export function deepCopyPlainObject<T extends object>(source: Optional<T> | undefined): Optional<T> {
+	if (typeof source !== 'object') return null;
+	try {
+		return JSON.parse(JSON.stringify(source));
+	} catch (error) {
+		return null;
+	}
+}
+
+String.prototype.toTitleCase = function () {
+	return this.toLowerCase()
+		.split(' ')
+		.map((word) => (word ? word.at(0)!.toUpperCase().concat(word.substring(1)) : word))
+		.join(' ');
+};
 
 /**
  * @description Handles and tracks outside clicks of a ref
@@ -24,18 +46,6 @@ export function useOnClickOutside(ref: RefObject<Element | null>, handler: () =>
 		};
 	}, [ref, handler]);
 }
-
-/**
- * @description Create user with given parameters
- * @param id
- * @param firstname
- * @param lastname
- * @param email
- * @param password
- */
-export const createUser = (_id: string, firstName: string, lastName: string, email: string, password: string): User => {
-	return { _id, username: firstName + lastName, friends: [], firstName, lastName, email, password, trips: [] };
-};
 
 /**
  * @description Format the message datetime string into proper format

@@ -1,40 +1,48 @@
 import { Socket, Server as SocketIOServer } from "socket.io";
-import { tripSocketControllers } from "./controllers/controllers";
+import { allSocketControllers } from "./controllers/controllers";
 
-export default class TripUserRoomSession {
-    public readonly sessionInfo: Record<string, any>;
+export type UserTripRoomSessionInfo = {
+    userId: string;
+    tripId: string;
+    roomName: string;
+    [key: string]: any;
+}
+
+export default class UserTripRoomSession {
+    private readonly _sessionInfo: UserTripRoomSessionInfo;
     private readonly server: SocketIOServer;
     private readonly sockets: Map<string, Socket>;
 
-    public constructor(
-        userId: string,
-        tripId: string,
-        roomName: string,
-        server: SocketIOServer,
-        socket: Socket
-    ) {
+    public constructor(sessionInfo: UserTripRoomSessionInfo, server: SocketIOServer, socket: Socket) {
+        this._sessionInfo = sessionInfo;
         this.server = server;
-        this.sessionInfo = { userId, tripId, roomName };
         this.sockets = new Map();
         this.sockets.set(socket.id, socket);
         this.registerListeners(socket);
     }
 
     private registerListeners(socket: Socket) {
-        for (const socketController of tripSocketControllers) {
+        for (const socketController of allSocketControllers) {
             if (!socketController.trip) continue;
-            for (const [eventName, listener] of Object.entries(
-                socketController.trip
-            )) {
-                socket.on(eventName, (...args) =>
-                    listener(this.sessionInfo, this.server, socket, ...args)
-                );
+            for (const [eventName, listener] of Object.entries(socketController.trip)) {
+                socket.on(eventName, (...args) => {
+                    let callback = null;
+                    if (typeof args.at(-1) === "function") {
+                        callback = args.pop();
+                    }
+                    listener(this._sessionInfo, this.server, socket, callback, ...args);
+                });
             }
         }
     }
 
     private deregisterListeners(socket: Socket) {
-        socket.removeAllListeners();
+        for (const socketController of allSocketControllers) {
+            if (!socketController.trip) continue;
+            for (const eventName of Object.keys(socketController.trip)) {
+                socket.removeAllListeners(eventName);
+            }
+        }
     }
 
     public addSockets(...sockets: Socket[]) {
@@ -53,6 +61,10 @@ export default class TripUserRoomSession {
                 this.deregisterListeners(socket);
             }
         }
+    }
+
+    public get sessionInfo() {
+        return this._sessionInfo;
     }
 
     public get socketsCount() {

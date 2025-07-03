@@ -1,7 +1,6 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
 import type { PayloadAction } from '@reduxjs/toolkit';
 import type { BudgetState, CalculatedPaymentOwed, GroupPurchase, Transaction } from '~/types/budgetTypes';
-import type { RootState } from '../store';
 import { socketManager } from '~/lib/socket';
 
 /** @description Budget variables along with the reducer functions to modify them */

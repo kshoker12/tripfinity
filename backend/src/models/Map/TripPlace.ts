@@ -1,13 +1,11 @@
 import { Schema, model } from "mongoose";
+import Trip from "../Trip";
+import TripPlaceTag from './TripPlaceTag';
 
 const tripPlaceSchema = new Schema({
     trip_id: {
         type: Schema.Types.ObjectId,
-        ref: "Trip",
-        required: true,
-    },
-    googlePlaceId: {
-        type: String,
+        ref: Trip,
         required: true,
     },
     name: {
@@ -21,6 +19,10 @@ const tripPlaceSchema = new Schema({
     description: {
         type: String,
         default: "",
+    },
+    googlePlaceId: {
+        type: String,
+        required: true,
     },
     location: {
         lat: { type: Number, required: true },
@@ -43,6 +45,14 @@ const tripPlaceSchema = new Schema({
             { _id: false }
         ),
     },
+    tags: {
+        type: [{
+            type: Schema.Types.ObjectId,
+            ref: TripPlaceTag
+        }],
+        required: true,
+        default: () => []
+    }
 });
 
 export default model("TripPlace", tripPlaceSchema);

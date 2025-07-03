@@ -2,9 +2,6 @@ import { type JSX, useEffect, useState } from 'react';
 import { AnimatePresence, LayoutGroup, motion } from 'motion/react';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 
-import { v4 as uuid } from 'uuid';
-import { cubicBezier } from 'motion';
-
 type AccordionProps = {
 	summary: JSX.Element | string;
 	children?: JSX.Element | JSX.Element[];

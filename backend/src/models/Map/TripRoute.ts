@@ -1,4 +1,7 @@
 import { Schema, model } from "mongoose";
+import Trip from "../Trip";
+import ItineraryDay from "../Itinerary/ItineraryDay";
+import TripPlaceTag from "./TripPlaceTag";
 
 const mapRouteStopSchema = new Schema(
     {
@@ -34,7 +37,7 @@ const mapRouteStopSchema = new Schema(
 const tripRouteSchema = new Schema({
     trip_id: {
         type: Schema.Types.ObjectId,
-        ref: "Trip",
+        ref: Trip,
         required: true,
     },
     name: {
@@ -61,9 +64,17 @@ const tripRouteSchema = new Schema({
         enum: ["WALKING", "BICYCLING", "DRIVING", "TRANSIT"],
         required: true,
     },
-    itineraryItemId: {
+    tags: {
+        type: [{
+            type: Schema.Types.ObjectId,
+            ref: TripPlaceTag,
+        }],
+        required: true,
+        default: () => []
+    },
+    itineraryItem: {
         type: Schema.Types.ObjectId,
-        ref: "ItineraryDay",
+        ref: ItineraryDay,
         default: null,
     },
 });

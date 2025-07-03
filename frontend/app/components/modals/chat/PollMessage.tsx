@@ -1,7 +1,7 @@
 // PollMessage.tsx
 import React, { useMemo, useState, useLayoutEffect, useRef } from 'react';
 import { useAppDispatch, useAppSelector } from '~/store/hooks';
-import { selectActiveUser, selectUsers } from '~/store/selectors/appSelectors';
+import { selectTrip, selectActiveUserId } from '~/store/selectors/appSelectors';
 import { votePoll } from '~/store/slices/chatSlice';
 import { formatMessageTimestamp } from '~/utils/helpers';
 import type { Sendable, Poll, PollOption } from '~/types/chatTypes';
@@ -14,15 +14,15 @@ interface PollMessageProps {
 
 export default function PollMessage({ message, index }: PollMessageProps) {
 	const dispatch = useAppDispatch();
-	const activeUser = useAppSelector(selectActiveUser);
-	const users = useAppSelector(selectUsers);
+	const { members: users } = useAppSelector(selectTrip)!;
+	const activeUserId = useAppSelector(selectActiveUserId);
 
 	// Type‐narrow to Poll
 	const poll = message as Poll;
 	if (poll.type !== 'poll') return null;
 
 	const messageUser = useMemo(() => users.find((u) => u._id === poll.user_id), [users, poll.user_id]);
-	const isMine = poll.user_id === activeUser;
+	const isMine = poll.user_id === activeUserId;
 	const avatarText = `${messageUser?.firstName.charAt(0) || ''}${messageUser?.lastName.charAt(0) || ''}`;
 	const timestampColor = isMine ? 'text-gray-200' : 'text-gray-400';
 	const alignSelf = isMine ? 'self-end' : 'self-start';
@@ -41,7 +41,7 @@ export default function PollMessage({ message, index }: PollMessageProps) {
 	}, [poll.options]);
 
 	const handleVote = (optionIdx: number) => {
-		dispatch(votePoll({ pollId: poll._id, userId: activeUser, optionIndex: optionIdx }));
+		dispatch(votePoll({ pollId: poll._id, userId: activeUserId, optionIndex: optionIdx }));
 	};
 
 	return (
@@ -69,7 +69,7 @@ export default function PollMessage({ message, index }: PollMessageProps) {
 
 					<div className="flex-column space-y-2 w-full">
 						{poll.options.map((opt: PollOption, idx: number) => {
-							const votedHere = opt.votes.includes(activeUser);
+							const votedHere = opt.votes.includes(activeUserId);
 							return (
 								<button
 									key={idx}

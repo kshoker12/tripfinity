@@ -1,8 +1,4 @@
-import { Icon } from '@mui/material';
-import React, { useEffect } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router';
-import AccountCircleIcon from '@mui/icons-material/AccountCircle';
-import { socketManager } from '~/lib/socket';
 
 export default function Navigation() {
 	const location = useLocation();
@@ -50,7 +46,8 @@ export default function Navigation() {
 					</div>
 				</nav>
 			</header>
-			<main className="relative flex-1">
+			{/* FIXME: fix weird container sizing */}
+			<main className="relative h-full">
 				<Outlet />
 			</main>
 		</div>

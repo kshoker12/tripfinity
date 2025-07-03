@@ -1,9 +1,17 @@
 import { Fragment, type JSX, useEffect, useState } from 'react';
 import { LayoutGroup, motion } from 'motion/react';
-import { useMapAPIContext, useMapPlaceSelectionContext, useMapSidePanelContext } from '~/components/modals/map/Contexts';
-import { debugLog, type Optional, sidePanelContentLayoutId } from '../shared';
-import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
+import { useMapAPIContext } from '~/components/modals/map/Contexts';
+import { sidePanelContentLayoutId } from '../shared';
+import { createMapGooglePlace, createNewPlace, type MapGooglePlace, placeCompleteFieldMask } from '~/components/modals/map/utilities/Places';
+import mockGooglePlace from '../data/MockPlaceObject1.json';
+import { useAppDispatch, useAppSelector } from '~/store/hooks';
+import { selectSelectedPlace } from '~/store/selectors/mapSelectors';
+import { savePlace, unsavePlace, syncPlaceDetails, setSelectedPlace, setSidePanelMode, setSelectedRoute } from '~/store/slices/mapSlice';
+import { Accordion } from '~/components/shared/Accordion';
+import { debugLog } from '~/utils/helpers';
+import type { Optional } from "~/utils/types";
 import { SidePanelMode } from '~/components/modals/map/SidePanel';
+import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
 import ContentCarousel from '~/components/shared/ContentCarousel';
 import StarBorderIcon from '@mui/icons-material/StarBorder';
 import StarHalfIcon from '@mui/icons-material/StarHalf';
@@ -20,29 +28,25 @@ import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
 import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline';
 import BlockIcon from '@mui/icons-material/Block';
 import LocalParkingIcon from '@mui/icons-material/LocalParking';
-import ScheduleIcon from '@mui/icons-material/Schedule';
 
-import { createMapGooglePlace, createNewPlace, type MapGooglePlace, placeCompleteFieldMask } from '~/components/modals/map/utilities/Places';
+export type PlaceDetailsProps = {
+	selectedGooglePlace: Optional<MapGooglePlace>;
+	setSelectedGooglePlace: (selectedGooglePlace: Optional<MapGooglePlace>) => void;
+};
 
-import mockGooglePlace from '../data/MockPlaceObject1.json';
-import { useAppDispatch, useAppSelector } from '~/store/hooks';
-import { selectedSavedPlaces } from '~/store/selectors/mapSelectors';
-import { savePlace, unsavePlace, updatePlace } from '~/store/slices/mapSlice';
-import { Accordion } from '~/components/shared/Accordion';
-
-type Props = {};
-
-export default function PlaceDetails(props: Props) {
+export default function PlaceDetails(props: PlaceDetailsProps) {
 	const dispatch = useAppDispatch();
-	const savedPlaces = useAppSelector(selectedSavedPlaces);
+	const selectedPlace = useAppSelector(selectSelectedPlace)!;
+
+	const { selectedGooglePlace, setSelectedGooglePlace } = props;
 
 	const { map, placesLibrary } = useMapAPIContext();
-	const { selectedPlace: place, setSelectedPlace, selectedGooglePlace, setSelectedGooglePlace } = useMapPlaceSelectionContext();
-	const selectedPlace = place!;
 
-	const isSaved = !!savedPlaces.find((place) => place.id === selectedPlace.id);
+	// the selected place is saved if and only if an ID was assigned
+	const isSaved = !!selectedPlace._id;
 
 	function toggleSavePlace() {
+		if (!selectedPlace) return;
 		if (isSaved) {
 			dispatch(unsavePlace(selectedPlace));
 		} else {
@@ -55,9 +59,11 @@ export default function PlaceDetails(props: Props) {
 		if (googlePlace) {
 			// update cached info by creating a new MapPlace object
 			const newSelectedPlace = createNewPlace(googlePlace, selectedPlace);
-			setSelectedPlace(newSelectedPlace);
-			// update Redux store
-			dispatch(updatePlace(newSelectedPlace));
+			dispatch(setSelectedPlace(newSelectedPlace));
+			// sync place details with collaborators
+			if (newSelectedPlace._id) {
+				dispatch(syncPlaceDetails(newSelectedPlace));
+			}
 		}
 		// update viewport
 		if (googlePlace?.viewport) {
@@ -66,10 +72,18 @@ export default function PlaceDetails(props: Props) {
 	}
 
 	useEffect(() => {
+		return () => {
+			dispatch(setSelectedPlace(null));
+			setSelectedGooglePlace(null);
+		};
+	}, []);
+
+	useEffect(() => {
 		if (!placesLibrary || selectedGooglePlace) return;
 		debugLog(`Place with ID '${selectedPlace.googlePlaceId}' missing details, fetching...`);
 
 		if (import.meta.env.DEV) {
+			debugLog("In development mode, using mock Google Place.");
 			return syncGooglePlace(mockGooglePlace as MapGooglePlace);
 		}
 
@@ -85,95 +99,101 @@ export default function PlaceDetails(props: Props) {
 		});
 	}, [placesLibrary]);
 
-	const images = selectedGooglePlace?.photos.map((photoInfo) => photoInfo.uri) ?? selectedPlace.images;
+	const images = selectedGooglePlace?.photos.map((photoInfo) => photoInfo.uri) ?? selectedPlace?.images ?? [];
 
 	return (
-		<motion.div className="relative flex-column size-full" exit={{ opacity: 0 }} layoutId={sidePanelContentLayoutId}>
-			<TopActionBar isSaved={isSaved} toggleSave={toggleSavePlace} />
-			<motion.div className="w-full h-1/3 min-h-1/3" layout="position">
-				<ContentCarousel>
-					{images.map((imageUrl, index) => (
-						<img src={imageUrl} alt={`Image-${index}: ${selectedPlace.name}`} key={imageUrl} className="size-full object-cover" />
-					))}
-				</ContentCarousel>
-			</motion.div>
-			<motion.div className="flex-column gap-5 px-6 pt-5 pb-10" layout="position">
-				<div className="flex-column gap-0.5">
-					<h3 className="font-bold text-xl">{selectedGooglePlace?.displayName ?? selectedPlace.name}</h3>
-					<div className="flex items-start gap-2">
-						<span>
-							<LocationPinIcon fontSize="inherit" />
-						</span>
-						<p>{selectedGooglePlace?.formattedAddress ?? selectedPlace.address}</p>
-					</div>
-					{selectedGooglePlace?.primaryTypeDisplayName && <p>{selectedGooglePlace.primaryTypeDisplayName}</p>}
-					{selectedGooglePlace?.rating && <RatingStars rating={selectedGooglePlace.rating} />}
-					{selectedGooglePlace?.editorialSummary && (
-						<>
-							<div />
-							<p>{selectedGooglePlace.editorialSummary}</p>
-						</>
-					)}
-				</div>
-				<LayoutGroup>
-					<motion.div className="flex-column gap-7" layout>
-						{selectedGooglePlace?.regularOpeningHours && (
-							<Accordion summary={<p className="font-medium">Opening Hours</p>} isInitiallyExpanded={true}>
-								<div className="flex-column gap-1 px-4">
-									{selectedGooglePlace.regularOpeningHours.weekdayDescriptions.map((description) => (
-										<p key={description}>{description}</p>
-									))}
-								</div>
-							</Accordion>
+		<>{selectedPlace && (
+			<motion.div className="relative flex-column size-full" exit={{ opacity: 0 }} layoutId={sidePanelContentLayoutId}>
+				<TopActionBar isSaved={isSaved} toggleSave={toggleSavePlace} />
+				<motion.div className="w-full h-1/3 min-h-1/3" layout="position">
+					<ContentCarousel>
+						{images.map((imageUrl, index) => (
+							<img src={imageUrl} alt={`Image-${index}: ${selectedPlace.name}`} key={imageUrl} className="size-full object-cover" />
+						))}
+					</ContentCarousel>
+				</motion.div>
+				<motion.div className="flex-column gap-5 px-6 pt-5 pb-10" layout="position">
+					<div className="flex-column gap-0.5">
+						<h3 className="font-bold text-xl">{selectedGooglePlace?.displayName ?? selectedPlace.name}</h3>
+						<div className="flex items-start gap-2">
+							<span>
+								<LocationPinIcon fontSize="inherit" />
+							</span>
+							<p>{selectedGooglePlace?.formattedAddress ?? selectedPlace.address}</p>
+						</div>
+						{selectedGooglePlace?.primaryTypeDisplayName && <p>{selectedGooglePlace.primaryTypeDisplayName}</p>}
+						{selectedGooglePlace?.rating && <RatingStars rating={selectedGooglePlace.rating} />}
+						{selectedGooglePlace?.editorialSummary && (
+							<>
+								<div />
+								<p>{selectedGooglePlace.editorialSummary}</p>
+							</>
 						)}
-						<DetailItemGroup title="Details">
-							<DetailItem item={selectedGooglePlace} infoKey="businessStatus" icon={renderBusinessStatusIcon} render={(businessStatus) => businessStatus.replace('_', ' ').toTitleCase()} />
-							<DetailItem item={selectedGooglePlace} infoKey="websiteURI" icon={<LinkIcon />} />
-							<DetailItem item={selectedGooglePlace} infoKey="internationalPhoneNumber" icon={<PhoneIcon />} />
-							{/*<DetailItem item={selectedGooglePlace} infoKey="plusCode"*/}
-							{/*            icon={<PushPinIcon />} />*/}
-							<DetailItem item={selectedGooglePlace} infoKey="priceLevel" icon={<AttachMoneyIcon />} render={(priceLevel) => priceLevel.replace('_', ' ').toTitleCase()} />
-							<DetailItem item={selectedGooglePlace} infoKey="paymentOptions" icon={<CreditCardIcon />} render={renderPaymentOptions} />
-							<DetailItem item={selectedGooglePlace} infoKey="parkingOptions" icon={<LocalParkingIcon />} render={renderParkingOptions} />
-						</DetailItemGroup>
-						<DetailItemGroup title="Additional Information">
-							{Object.entries({
-								allowsDogs: 'Allows dogs',
-								hasRestroom: 'Has restroom',
-								hasDineIn: 'Dine in',
-								hasDelivery: 'Delivery',
-								hasTakeout: 'Takeout',
-								hasOutdoorSeating: 'Outdoor seating',
-								hasCurbsidePickup: 'Curbside pickup',
-								hasLiveMusic: 'Live music',
-								hasMenuForChildren: 'Menu for children',
-								isReservable: 'Reservable',
-								isGoodForChildren: 'Good for children',
-								isGoodForGroups: 'Good for groups',
-								isGoodForWatchingSports: 'Good for watching sports',
-								servesBeer: 'Serves beer',
-								servesBreakfast: 'Serves breakfast',
-								servesBrunch: 'Serves brunch',
-								servesLunch: 'Serves lunch',
-								servesDinner: 'Serves dinner',
-								servesCoffee: 'Serves coffee',
-								servesDessert: 'Serves dessert',
-								servesCocktails: 'Serves cocktails',
-								servesWine: 'Serves wine',
-								servesVegetarianFood: 'Serves vegetarian food',
-							}).map(([key, label]) => (
-								<DetailItem item={selectedGooglePlace} infoKey={key as keyof MapGooglePlace} icon={<InfoOutlineIcon />} render={() => label} />
-							))}
-						</DetailItemGroup>
-					</motion.div>
-				</LayoutGroup>
+					</div>
+					<LayoutGroup>
+						<motion.div className="flex-column gap-7" layout>
+							{selectedGooglePlace?.regularOpeningHours && (
+								<Accordion summary={<p className="font-medium">Opening Hours</p>} isInitiallyExpanded={true}>
+									<div className="flex-column gap-1 px-4">
+										{selectedGooglePlace.regularOpeningHours.weekdayDescriptions.map((description) => (
+											<p key={description}>{description}</p>
+										))}
+									</div>
+								</Accordion>
+							)}
+							<DetailItemGroup title="Details">
+								<DetailItem item={selectedGooglePlace} infoKey="businessStatus" icon={renderBusinessStatusIcon} render={(businessStatus) => businessStatus.replace('_', ' ').toTitleCase()} />
+								<DetailItem item={selectedGooglePlace} infoKey="websiteURI" icon={<LinkIcon />} />
+								<DetailItem item={selectedGooglePlace} infoKey="internationalPhoneNumber" icon={<PhoneIcon />} />
+								{/*<DetailItem item={selectedGooglePlace} infoKey="plusCode"*/}
+								{/*            icon={<PushPinIcon />} />*/}
+								<DetailItem item={selectedGooglePlace} infoKey="priceLevel" icon={<AttachMoneyIcon />} render={(priceLevel) => priceLevel.replace('_', ' ').toTitleCase()} />
+								<DetailItem item={selectedGooglePlace} infoKey="paymentOptions" icon={<CreditCardIcon />} render={renderPaymentOptions} />
+								<DetailItem item={selectedGooglePlace} infoKey="parkingOptions" icon={<LocalParkingIcon />} render={renderParkingOptions} />
+							</DetailItemGroup>
+							<DetailItemGroup title="Additional Information">
+								{Object.entries({
+									allowsDogs: 'Allows dogs',
+									hasRestroom: 'Has restroom',
+									hasDineIn: 'Dine in',
+									hasDelivery: 'Delivery',
+									hasTakeout: 'Takeout',
+									hasOutdoorSeating: 'Outdoor seating',
+									hasCurbsidePickup: 'Curbside pickup',
+									hasLiveMusic: 'Live music',
+									hasMenuForChildren: 'Menu for children',
+									isReservable: 'Reservable',
+									isGoodForChildren: 'Good for children',
+									isGoodForGroups: 'Good for groups',
+									isGoodForWatchingSports: 'Good for watching sports',
+									servesBeer: 'Serves beer',
+									servesBreakfast: 'Serves breakfast',
+									servesBrunch: 'Serves brunch',
+									servesLunch: 'Serves lunch',
+									servesDinner: 'Serves dinner',
+									servesCoffee: 'Serves coffee',
+									servesDessert: 'Serves dessert',
+									servesCocktails: 'Serves cocktails',
+									servesWine: 'Serves wine',
+									servesVegetarianFood: 'Serves vegetarian food',
+								}).map(([key, label]) => (
+									<DetailItem key={key}
+										item={selectedGooglePlace} infoKey={key as keyof MapGooglePlace}
+										icon={<InfoOutlineIcon />}
+										render={() => label}
+									/>
+								))}
+							</DetailItemGroup>
+						</motion.div>
+					</LayoutGroup>
+				</motion.div>
 			</motion.div>
-		</motion.div>
+		)}</>
 	);
 }
 
 function TopActionBar({ isSaved, toggleSave }: { isSaved: boolean; toggleSave: () => void }) {
-	const { setMode } = useMapSidePanelContext();
+	const dispatch = useAppDispatch();
 
 	return (
 		<motion.div className="absolute w-full flex justify-between p-5 z-10" layout>
@@ -181,7 +201,7 @@ function TopActionBar({ isSaved, toggleSave }: { isSaved: boolean; toggleSave: (
 				className="flex items-center justify-center size-11
                     bg-white/50 rounded-full control-shadow text-4xl text-white
                     hover:bg-white/70 transition-all"
-				onClick={() => setMode(SidePanelMode.Overview)}
+				onClick={() => dispatch(setSidePanelMode(SidePanelMode.Overview))}
 				whileTap={{ scale: 0.95 }}
 			>
 				<ChevronLeftIcon fontSize="inherit" />

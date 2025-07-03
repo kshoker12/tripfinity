@@ -1,4 +1,5 @@
 import { Schema, model } from "mongoose";
+import Trip from "../Trip";
 
 const driveFolderSchema = new Schema({
     folderID: {
@@ -7,7 +8,7 @@ const driveFolderSchema = new Schema({
     }, // Google Drive folder UUID
     tripID: {
         type: Schema.Types.ObjectId,
-        ref: "Trip",
+        ref: Trip,
         required: true,
     },
 });

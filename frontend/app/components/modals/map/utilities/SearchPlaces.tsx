@@ -1,8 +1,6 @@
-import { type ChangeEvent, type FocusEvent, type JSX, type Ref, useContext, useRef, useState } from 'react';
+import { type FocusEvent, type Ref, useContext, useState } from 'react';
 import { motion } from 'motion/react';
-import { v4 as uuid } from 'uuid';
-import { PlacesAutocompleteSuggestionList, getSuggestionPreviewInfo, type SearchPlacesAutocompleteOptions, usePlacesAutocompleteSuggestions, PlacesAutocompleteContext } from '~/components/modals/map/utilities/Autocomplete';
-import { useMapAPIContext } from '~/components/modals/map/Contexts';
+import { PlacesAutocompleteSuggestionList, usePlacesAutocompleteSuggestions, PlacesAutocompleteContext } from '~/components/modals/map/utilities/Autocomplete';
 import CloseIcon from '@mui/icons-material/Close';
 import SearchIcon from '@mui/icons-material/Search';
 
@@ -31,7 +29,17 @@ export type SearchPlacesComboboxOptions = {
 };
 
 export function SearchPlacesCombobox(props: SearchPlacesComboboxProps) {
-	const { placeholder, inputRef, inputFocused, onInputFocusChange, featurePills, setFeaturePills, confirmSearch, selectPlace, hideSearchAction, hideDefaultSuggestionList, disableSearchText, noContentShadow, fullSizeInput } = props;
+	const {
+		placeholder, inputRef, inputFocused, onInputFocusChange,
+		featurePills, setFeaturePills,
+		confirmSearch, selectPlace } = props;
+	const {
+		hideSearchAction,
+		hideDefaultSuggestionList,
+		disableSearchText,
+		noContentShadow,
+		fullSizeInput
+	} = props;
 	const { searchString, setSearchString, fetchSuggestions, resetSession } = useContext(PlacesAutocompleteContext)!;
 
 	function updateSearchString(newSearchString: string) {

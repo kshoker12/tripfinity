@@ -1,19 +1,21 @@
-import { Schema, model, Types } from "mongoose";
+import { Schema, model } from "mongoose";
+import User from "../User";
+import Trip from "../Trip";
 
 const transactionSchema = new Schema({
     trip_id: {
-        type: Types.ObjectId,
-        ref: "Trip",
+        type: Schema.Types.ObjectId,
+        ref: Trip,
         required: true,
     },
     sender_id: {
-        type: Types.ObjectId,
-        ref: "User",
+        type: Schema.Types.ObjectId,
+        ref: User,
         required: true,
     },
     receiver_id: {
-        type: Types.ObjectId,
-        ref: "User",
+        type: Schema.Types.ObjectId,
+        ref: User,
         required: true,
     },
     amount: {

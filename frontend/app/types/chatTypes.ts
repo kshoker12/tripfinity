@@ -1,5 +1,3 @@
-import type { User } from './appTypes';
-
 export enum SendableTypes {
 	MESSAGE = 'message',
 	POLL = 'poll',

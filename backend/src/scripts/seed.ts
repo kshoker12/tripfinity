@@ -1,5 +1,4 @@
 import mongoose from "mongoose";
-import { insertUsers, insertTrips } from "./insertHelper";
 
 import dotenv from "dotenv";
 dotenv.config();

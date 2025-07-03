@@ -2,12 +2,12 @@ import '~/components/modals/map/map-modal.css';
 import { useEffect, useState } from 'react';
 import { AdvancedMarker, Map as GoogleMap, Pin, useMap, useMapsLibrary } from '@vis.gl/react-google-maps';
 import SidePanel from '~/components/modals/map/SidePanel';
-import { useAppSelector } from '~/store/hooks';
-import { selectedSavedPlaces } from '~/store/selectors/mapSelectors';
-import { GOOGLE_MAPS_MAP_ID, type Optional } from '~/components/modals/map/shared';
-import type { MapPlace, MapRoute } from '~/types/mapTypes';
+import { useAppDispatch, useAppSelector } from '~/store/hooks';
+import { selectSavedPlaces, selectSelectedPlace, selectSelectedRoute } from '~/store/selectors/mapSelectors';
+import { GOOGLE_MAPS_MAP_ID } from '~/components/modals/map/shared';
+import type { Optional } from '~/utils/types';
 import type { MapGooglePlace } from '~/components/modals/map/utilities/Places';
-import { MapAPIContext, MapPlaceSelectionContext, MapRouteSelectionContext } from './Contexts';
+import { MapAPIContext } from './Contexts';
 
 const defaultMapCenter: google.maps.LatLngLiteral = {
 	lat: 49.26541558534649,
@@ -15,7 +15,9 @@ const defaultMapCenter: google.maps.LatLngLiteral = {
 };
 
 export default function MapModal() {
-	const savedPlaces = useAppSelector(selectedSavedPlaces);
+	const savedPlaces = useAppSelector(selectSavedPlaces);
+	const selectedPlace = useAppSelector(selectSelectedPlace);
+	const selectedRoute = useAppSelector(selectSelectedRoute);
 
 	const map = useMap();
 	const routesLibrary = useMapsLibrary('routes');
@@ -24,9 +26,7 @@ export default function MapModal() {
 	const [directionsService, setDirectionsService] = useState<Optional<google.maps.DirectionsService>>(null);
 	const [directionsRenderer, setDirectionsRenderer] = useState<Optional<google.maps.DirectionsRenderer>>(null);
 
-	const [selectedPlace, setSelectedPlace] = useState<Optional<MapPlace>>(null);
 	const [selectedGooglePlace, setSelectedGooglePlace] = useState<Optional<MapGooglePlace>>(null);
-	const [selectedRoute, setSelectedRoute] = useState<Optional<MapRoute>>(null);
 
 	useEffect(() => {
 		if (!map || !routesLibrary) return;
@@ -38,7 +38,7 @@ export default function MapModal() {
 		<div className="relative size-full">
 			<GoogleMap
 				mapId={GOOGLE_MAPS_MAP_ID}
-				className="absolute inset-0 z-0"
+				className="absolute inset-0"
 				defaultZoom={14.5}
 				defaultCenter={defaultMapCenter}
 				isFractionalZoomEnabled
@@ -53,7 +53,7 @@ export default function MapModal() {
 				{!selectedPlace &&
 					!selectedRoute &&
 					savedPlaces.map((place) => (
-						<AdvancedMarker key={place.id} position={place.location}>
+						<AdvancedMarker key={place._id} position={place.location}>
 							<Pin />
 						</AdvancedMarker>
 					))}
@@ -75,11 +75,8 @@ export default function MapModal() {
 					setDirectionsRenderer,
 				}}
 			>
-				<MapPlaceSelectionContext.Provider value={{ selectedPlace, setSelectedPlace, selectedGooglePlace, setSelectedGooglePlace }}>
-					<MapRouteSelectionContext.Provider value={{ selectedRoute, setSelectedRoute }}>
-						<SidePanel />
-					</MapRouteSelectionContext.Provider>
-				</MapPlaceSelectionContext.Provider>
+				<SidePanel selectedGooglePlace={selectedGooglePlace}
+					setSelectedGooglePlace={setSelectedGooglePlace} />
 			</MapAPIContext.Provider>
 		</div>
 	);
