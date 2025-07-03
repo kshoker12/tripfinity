@@ -20,12 +20,10 @@ export default function LoginPage() {
         setIsSubmitting(true)
 
         try {
-            const action = await dispatch(login({ email, password }))
-            // store token if returned
-            if (action.payload?.token) localStorage.setItem('accessToken', action.payload.token)
-            navigate('/Landing')
+            const action = await dispatch(login({email, password})).unwrap()
+            navigate('/trips')
         } catch (err: any) {
-            setError(err.message || 'Login failed')
+            setError(err || 'Login failed')
         } finally {
             setIsSubmitting(false)
         }

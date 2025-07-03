@@ -1,6 +1,5 @@
 import type { Request, Response } from "express";
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-export const handleRefresh = async (request: Request, response: Response) => {
-    // TODO: implement refresh logic
+export const handleRefresh = async (req: Request,  res: Response) => {
+    //TODO
 }

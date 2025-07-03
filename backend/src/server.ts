@@ -46,7 +46,7 @@ export default class Server {
                 );
                 resolve();
             });
-
+            console.log("CORS origin: ", frontendOrigin)
             this.io = new SocketIOServer(this.server, {
                 cors: {
                     origin: frontendOrigin,
@@ -68,7 +68,10 @@ export default class Server {
         this.app.use(express.raw({ type: "application/*", limit: "10mb" }));
 
         // enable cors in request headers to allow cross-origin HTTP requests
-        this.app.use(cors());
+        this.app.use(cors({
+                origin: frontendOrigin,
+                credentials: true,
+            }));
     }
 
     // Registers all request handlers to routes

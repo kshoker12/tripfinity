@@ -1,5 +1,5 @@
 import {createAsyncThunk, createSlice} from "@reduxjs/toolkit";
-import axios from "axios";
+import axios, {AxiosError, type AxiosResponse} from "axios";
 
 const BASE_URI = import.meta.env.VITE_APP_URL as string;
 
@@ -22,20 +22,52 @@ interface loginFormData {
 
 export const signUp = createAsyncThunk('auth/signUp', async (formData: registrationFormData, thunkAPI) => {
     try {
-        const response = await axios.post(BASE_URI + "/auth/register", { user: formData });
-        return response.data.user;
-    } catch (err) {
-        // @ts-ignore
-        return thunkAPI.rejectWithValue(err.response.data.errors);
+        const response = await axios.post(BASE_URI + "/auth/register", formData);
+        if (response.status === 201) {
+            //TODO don't save to local storage
+            localStorage.setItem('accessToken', response.data.token);
+            return thunkAPI.fulfillWithValue(response.data.user);
+        }
+        return thunkAPI.rejectWithValue('Unexpected Response from server');
+    } catch (err: any) {
+        if (!(err instanceof AxiosError)) return thunkAPI.rejectWithValue(err.response?.data?.errors || err.message);
+
+        const error = (err as AxiosError);
+        const response = error.response;
+        if (!response) return thunkAPI.rejectWithValue(error.message || "Axios error");
+
+        if (response.status >= 400 && response.status < 600)
+            { // @ts-ignore
+                return thunkAPI.rejectWithValue(response.data.error || 'Request failed');
+            }
+
+        return thunkAPI.rejectWithValue('Unexpected Response from server');
     }
 });
 
 export const login = createAsyncThunk('auth/login', async (formData: loginFormData, thunkAPI) => {
     try {
-        const response = await axios.post("http://api.realworld.io/api/users/login", { user: formData });
-        return response.data.user;
+        const response = await axios.post(BASE_URI + "/auth/login", formData);
+        console.log(response.data.error);
+        if (response.status === 200) {
+            //TODO don't save to local storage
+            localStorage.setItem('accessToken', response.data.token);
+            return thunkAPI.fulfillWithValue(response.data.user);
+        }
+        return thunkAPI.rejectWithValue('Unexpected Response from server');
     } catch (err: any) {
-        return thunkAPI.rejectWithValue(err.response?.data?.errors || err.message);
+        if (!(err instanceof AxiosError)) return thunkAPI.rejectWithValue(err.response?.data?.errors || err.message);
+
+        const error = (err as AxiosError);
+        const response = error.response;
+        if (!response) return thunkAPI.rejectWithValue(error.message || "Axios error");
+
+        if (response.status >= 400 && response.status < 600)
+            { // @ts-ignore
+                return thunkAPI.rejectWithValue(response.data.error || 'Request failed');
+            }
+
+        return thunkAPI.rejectWithValue('Unexpected Response from server');
     }
 });
 

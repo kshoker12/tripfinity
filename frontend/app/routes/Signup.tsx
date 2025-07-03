@@ -25,12 +25,10 @@ export default function Signup() {
         setError(null)
         setIsSubmitting(true)
         try {
-            const action = await dispatch(signUp({ name, username, email, password }))
-            //TODO don't save to local storage
-            // localStorage.setItem('accessToken', action.payload.token)
-            navigate('/')
+            const action = await dispatch(signUp({ name, username, email, password })).unwrap()
+            navigate('/trips')
         } catch (err: any) {
-            setError(err.message || 'Signup failed')
+            setError(err || 'Signup failed')
         } finally {
             setIsSubmitting(false)
         }

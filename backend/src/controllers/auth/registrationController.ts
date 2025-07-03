@@ -3,6 +3,8 @@ import {StatusCodes} from "http-status-codes";
 import bcrypt from "bcryptjs";
 import crypto from "node:crypto";
 import type {Request, Response} from "express";
+import {basicCheck } from "./helpers";
+import jwt from "jsonwebtoken";
 
 const DEFAULT_PHOTO_URL: string = "https://example.com/default-photo.png";
 
@@ -15,14 +17,8 @@ export const handleRegistration = async (request: Request, response: Response) =
         //Get data
         const { username, name, email, password } = request.body;
 
-        //Ensure email is unique
-        const registeredWithEmail = await User.findOne().where("email").equals(email).select("email");
-        if (registeredWithEmail) {
-            console.error("Failed to register user: email already registered");
-            response.status(StatusCodes.CONFLICT).json({
-                error: "Email already registered. Please try logging in instead.",
-            });
-        }
+        //Ensure email and username are unique
+        if (!(await isUniquelyIdentifiable(username, email, response))) return;
 
         //Hash password
         const hashedPassword = await bcrypt.hash(password, 10);
@@ -41,7 +37,7 @@ export const handleRegistration = async (request: Request, response: Response) =
         const saved = await newUser.save();
         const userObj = saved.toJSON();
 
-        //TODO JWT token nonsense
+        //TODO refresh token nonsense
 
         //Generate refresh token
         const refreshToken = crypto.randomBytes(64).toString('hex');
@@ -54,7 +50,11 @@ export const handleRegistration = async (request: Request, response: Response) =
         //     secure: true
         // }).status(StatusCodes.CREATED).json({user: userObj});
 
-        response.status(StatusCodes.CREATED).json({user: userObj});
+        const accessToken = jwt.sign(
+            {"username": newUser.username},
+            process.env.ACCESS_TOKEN_SECRET as string
+        );
+        response.status(StatusCodes.CREATED).json({user: userObj, accessToken: accessToken});
     } catch (error) {
         console.error("Error creating user:", error);
         response
@@ -66,42 +66,49 @@ export const handleRegistration = async (request: Request, response: Response) =
 }
 
 function isRegistrationBodyCorrect(request: Request, response: Response): boolean {
-    const basicError = (msg: string) => {
-        console.error(msg);
-        response.status(StatusCodes.BAD_REQUEST).json({
-            error: msg,
+    return basicCheck((request.body.name && request.body.password && request.body.email && request.body.username),
+            "Invalid request body: missing username, name, password, or email", response)
+        && basicCheck((typeof request.body.username === "string"),
+            "Invalid request body: username must be a string", response)
+        && basicCheck((typeof request.body.name === "string"),
+            "Invalid request body: name must be a string", response)
+        && basicCheck((typeof request.body.password === "string"),
+            "Invalid request body: password must be a string", response)
+        && basicCheck((typeof request.body.email === "string"),
+            "Invalid request body: email must be a string", response)
+        && basicCheck((/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(request.body.email)),
+            "Invalid request body: email must be in the form of <EMAIL>", response);
+}
+
+async function hasUniqueUsername(username: string, response: Response) {
+    const registeredWithUsername = await User.findOne().where("username").equals(username).select("username");
+    if (registeredWithUsername) {
+        console.error("Failed to register user: username already taken");
+        response.status(StatusCodes.CONFLICT).json({
+            error: "Username is already taken. Please try a different username.",
         });
-    }
-
-    //Check request to ensure proper fields exist
-    if (!request.body.name || !request.body.password || !request.body.email || !request.body.username) {
-        basicError("Invalid request body: missing username, name, password, or email");
         return false;
     }
-
-    //Check types
-    if (typeof request.body.username !== "string") {
-        basicError("Invalid request body: username must be a string");
-        return false;
-    }
-    if (typeof request.body.name !== "string") {
-        basicError("Invalid request body: name must be a string");
-        return false;
-    }
-    if (typeof request.body.password !== "string") {
-        basicError("Invalid request body: password must be a string");
-        return false;
-    }
-    if (typeof request.body.email !== "string") {
-        basicError("Invalid request body: email must be a string");
-        return false;
-    }
-
-    //Check email formatting
-    if (!/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(request.body.email)) {
-        basicError("Invalid request body: email must be in the form of <EMAIL>");
-        return false;
-    }
-
     return true;
+}
+
+async function hasUniqueEmail(email: string, response: Response) {
+    const registeredWithEmail = await User.findOne().where("email").equals(email).select("email");
+    if (registeredWithEmail) {
+        console.error("Failed to register user: email already registered");
+        response.status(StatusCodes.CONFLICT).json({
+            error: "Email already registered. Please try logging in instead.",
+        });
+        return false;
+    }
+    return true;
+}
+
+/**
+ * Checks if username and email are unique
+ * @param username
+ * @param email
+ */
+async function isUniquelyIdentifiable(username: string, email: string, res: Response) {
+    return (await hasUniqueUsername(username, res)) && (await hasUniqueEmail(email, res));
 }
