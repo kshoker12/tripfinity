@@ -1,24 +1,23 @@
 import type { Trip } from '~/types/appTypes';
+import api from "~/api/axios";
 const BASE_URI = import.meta.env.VITE_APP_URL as string;
 
 export async function createItineraryDays(newTrip: Partial<Trip>): Promise<Trip> {
-	const res = await fetch(`${BASE_URI}/itinerary`, {
-		method: 'POST',
-		headers: {
-			'Content-Type': 'application/json',
-		},
-		body: JSON.stringify({
-			startDate: newTrip.startDate,
-			endDate: newTrip.endDate,
-			tripId: newTrip._id,
-		}),
-	});
+	try {
+		const res = await api.post(BASE_URI + '/itinerary',
+			{
+				startDate: newTrip.startDate,
+				endDate: newTrip.endDate,
+				tripId: newTrip._id,
+			},
+			{
+				headers: {
+					'Content-Type': 'application/json',
+				},
+			});
 
-	if (!res.ok) {
-		const error = await res.text();
+		return res.data.trip;
+	} catch (error) {
 		throw new Error(`Failed to create trip: ${error}`);
 	}
-
-	const json = await res.json();
-	return json.trip;
 }

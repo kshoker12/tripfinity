@@ -1,7 +1,7 @@
 import {createAsyncThunk, createSlice} from "@reduxjs/toolkit";
-import axios, {AxiosError, type AxiosResponse} from "axios";
-
-const BASE_URI = import.meta.env.VITE_APP_URL as string;
+import  {AxiosError } from "axios";
+import api from "~/api/axios";
+import {socketManager} from "~/lib/socket";
 
 const initialState = {
     user: undefined,
@@ -22,13 +22,13 @@ interface loginFormData {
 
 export const signUp = createAsyncThunk('auth/signUp', async (formData: registrationFormData, thunkAPI) => {
     try {
-        const response = await axios.post(BASE_URI + "/auth/register", formData);
-        if (response.status === 201) {
-            //TODO don't save to local storage
-            localStorage.setItem('accessToken', response.data.token);
-            return thunkAPI.fulfillWithValue(response.data.user);
-        }
-        return thunkAPI.rejectWithValue('Unexpected Response from server');
+        const response = await api.post("/auth/register", formData);
+        if (response.status !== 201) return thunkAPI.rejectWithValue('Unexpected Response from server');
+
+        //TODO don't save to local storage
+        localStorage.setItem('accessToken', response.data.token);
+        socketManager.connect();
+        return thunkAPI.fulfillWithValue(response.data.user);
     } catch (err: any) {
         if (!(err instanceof AxiosError)) return thunkAPI.rejectWithValue(err.response?.data?.errors || err.message);
 
@@ -45,16 +45,16 @@ export const signUp = createAsyncThunk('auth/signUp', async (formData: registrat
     }
 });
 
-export const login = createAsyncThunk('auth/login', async (formData: loginFormData, thunkAPI) => {
+export const login = createAsyncThunk('auth/log.in', async (formData: loginFormData, thunkAPI) => {
     try {
-        const response = await axios.post(BASE_URI + "/auth/login", formData);
+        const response = await api.post("/auth/login", formData);
         console.log(response.data.error);
-        if (response.status === 200) {
-            //TODO don't save to local storage
-            localStorage.setItem('accessToken', response.data.token);
-            return thunkAPI.fulfillWithValue(response.data.user);
-        }
-        return thunkAPI.rejectWithValue('Unexpected Response from server');
+        if (response.status !== 200) return thunkAPI.rejectWithValue('Unexpected Response from server');
+
+        //TODO don't save to local storage
+        localStorage.setItem('accessToken', response.data.token);
+        socketManager.connect();
+        return thunkAPI.fulfillWithValue(response.data.user);
     } catch (err: any) {
         if (!(err instanceof AxiosError)) return thunkAPI.rejectWithValue(err.response?.data?.errors || err.message);
 

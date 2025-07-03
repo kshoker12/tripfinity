@@ -1,4 +1,4 @@
-import type { Application, Request, Response } from "express";
+import type {Application, NextFunction, Request, Response} from "express";
 import Router from "./Router";
 import mongoose from "mongoose";
 import TripRouter from "./TripRouter";
@@ -10,15 +10,20 @@ import ItineraryRouter from "./ItineraryRouter";
 import MapRouter from "./MapRouter";
 import AuthenticationRouter from "./AuthenticationRouter";
 import UserRouter from "./UserRouter";
+import {StatusCodes} from "http-status-codes";
+import jwt from "jsonwebtoken";
 
 export default class APIRouter extends Router {
     public constructor(app: Application, route: string) {
         super(app, route);
 
-        this.addSubrouter("trip", new TripRouter(this, "/trips"));
         this.addSubrouter("auth", new AuthenticationRouter(this, "/auth"));
-        this.addSubrouter("users", new UserRouter(this, "/users"));
 
+        const protectedRoutes = this.router;
+        protectedRoutes.use(this.verifyToken.bind(this));
+
+        this.addSubrouter("users", new UserRouter(this, "/users"));
+        this.addSubrouter("trip", new TripRouter(this, "/trips"));
         this.addSubrouter("budget", new BudgetRouter(this, "/budget"));
         this.addSubrouter("chat", new ChatRouter(this, "/chat"));
         this.addSubrouter("document", new DocumentRouter(this, "/document"));
@@ -34,5 +39,23 @@ export default class APIRouter extends Router {
             mongoose.connection.readyState ===
             mongoose.ConnectionStates.connected;
         response.json({ status: ready ? "OK" : "Error" });
+    }
+
+    private verifyToken(req: Request, res: Response, next: NextFunction): any {
+        const token = req.headers.authorization?.split(' ')[1];
+
+        if (!token)
+            return res.status(StatusCodes.UNAUTHORIZED).json({ error: "Please log in to access this resource" });
+
+        try {
+            const decoded = jwt.verify(token, process.env.ACCESS_TOKEN_SECRET as string) as any;
+            (req as any).user = decoded;
+            next();
+        } catch (error) {
+            return res.status(StatusCodes.UNAUTHORIZED).json({
+                message: "Invalid token"
+            });
+        }
+
     }
 }

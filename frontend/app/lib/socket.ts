@@ -20,7 +20,17 @@ class SocketManager {
 		if (!socketUrl) {
 			throw new Error("Missing socket URL.");
 		}
-		this._socket = io(socketUrl);
+
+		this._socket = io(socketUrl, {
+			auth: {
+				token: localStorage.getItem("accessToken") ?? "",
+			}
+		});
+
+		this._socket.on("connect_error", (error: any) => {
+			console.error("Failed to connect to socket:", error.message);
+		});
+
 		this._socket.once("connect", () => {
 			console.log(`📡 Connected to socket as ${this._socket!.id}`);
 			onConnect?.call(undefined, this._socket!);

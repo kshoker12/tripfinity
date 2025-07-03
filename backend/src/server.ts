@@ -6,6 +6,7 @@ import APIRouter from "./routers/APIRouter";
 import UserTripRoomSession from "./session";
 import { allSocketControllers, SocketAcknowledgementResponse } from "./controllers/controllers";
 import Trip from "./models/Trip";
+import jwt from "jsonwebtoken";
 
 const port = process.env.PORT ?? 3000;
 const frontendOrigin = process.env.CORS_ORIGIN ?? "*";
@@ -53,12 +54,30 @@ export default class Server {
                     credentials: true,
                 },
             });
+
+
+            this.io.use(this.socketAuthMiddleware);
             this.registerSocketConnectionEvent();
         });
     }
 
     public stop() {
         this.server?.closeAllConnections();
+    }
+
+    private socketAuthMiddleware(socket: Socket, next: any) {
+        const token = socket.handshake.auth.token || socket.handshake.headers.authorization?.split(' ')[1];
+
+        if (!token) return next(new Error("Authentication token is required"));
+
+        try {
+            const decoded = jwt.verify(token, process.env.ACCESS_TOKEN_SECRET as string) as any;
+            (socket as any).user = decoded;
+            next();
+        } catch (error) {
+            return next(new Error("Invalid authentication token"));
+        }
+
     }
 
     // Registers middleware to process requests before passing them to request handlers

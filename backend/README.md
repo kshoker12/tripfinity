@@ -187,18 +187,18 @@ Calling server using redux thunks - This step doesn't have anything particularly
 1. Define a api call within /frontend/app/api/<file> - There is a specific file for each widget
 ```javascript
 export async function createUserApi(user: any) {
-    const res = await fetch(`${BASE_URI}/users`, {
-      method:  'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body:    JSON.stringify(user),
-    });
-    return res.json();
+    try {
+        const res = await api.post("users/", user);
+        return res.data;
+    } catch (err) {
+        //...
+    }
   }
 ```
 
 2. Inside your slice, add a thunk. Here is a template below
 ```javascript
-export const actionName = createAsyncThunk<returnType, inputType>>(
+export const actionName = createAsyncThunk<returnType, inputType>(
   'app/createUser',
   async (newUser, { rejectWithValue, dispatch, getStore }) => {
     try {
