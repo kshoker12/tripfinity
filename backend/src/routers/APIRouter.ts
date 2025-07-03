@@ -8,14 +8,14 @@ import DocumentRouter from "./DocumentRouter";
 import GalleryRouter from "./GalleryRouter";
 import ItineraryRouter from "./ItineraryRouter";
 import MapRouter from "./MapRouter";
-import UserRouter from "./UserRouter";
+import AuthenticationRouter from "./AuthenticationRouter";
 
 export default class APIRouter extends Router {
     public constructor(app: Application, route: string) {
         super(app, route);
 
         this.addSubrouter("trip", new TripRouter(this, "/trips"));
-        this.addSubrouter("user", new UserRouter(this, "/users"));
+        this.addSubrouter("user", new AuthenticationRouter(this, "/auth"));
 
         this.addSubrouter("budget", new BudgetRouter(this, "/budget"));
         this.addSubrouter("chat", new ChatRouter(this, "/chat"));

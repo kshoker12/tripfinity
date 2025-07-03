@@ -6,7 +6,8 @@ export default [
 		// route('explore', 'routes/Explore.tsx'),
 		// route('dashboard', 'routes/Dashboard.tsx'),
 		route('dashboard/:tripId', 'routes/Dashboard.tsx'),
-		// route('login', 'routes/Authentication.tsx')
+		route('login', 'routes/Login.tsx'),
+		route('signup', 'routes/Signup.tsx')
 	]),
 ] satisfies RouteConfig;
 
