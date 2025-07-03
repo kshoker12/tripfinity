@@ -14,6 +14,7 @@ import { AnimatePresence, LayoutGroup, motion, MotionConfig } from 'motion/react
 import ButtonGroup from '~/components/shared/ButtonGroup';
 import { useParams } from 'react-router';
 import { socketManager } from '~/lib/socket';
+import LoadingAnimation from '~/components/LoadingAnimation';
 
 export enum DashboardWidgetSize {
 	small = 'Small',
@@ -137,16 +138,16 @@ export default function Dashboard() {
 					</div>
 				</div>
 			)}
-			{loadStatus === 'loading' && (
-				<div className="flex flex-col items-center justify-center h-full">
-					<span className="text-gray-500">Loading...</span>
+			{loadStatus === 'loading' && 
+				<div className='flex items-center justify-center h-screen w-full -translate-y-30'>
+					<LoadingAnimation/>
 				</div>
-			)}
-			{loadStatus === 'error' && (
+			}
+			{loadStatus === 'error' &&
 				<div className="flex flex-col items-center justify-center h-full">
 					<span className="text-red-500">Error loading dashboard. Please try again later.</span>
 				</div>
-			)}
+			}
 		</div>
 	);
 }

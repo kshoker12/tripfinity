@@ -13,7 +13,7 @@ export default function Navigation() {
 				<nav>
 					<div className="flex justify-between items-center px-4">
 						<div className="">
-							<NavLink to={'/'}>
+							<NavLink to={'/trips'}>
 								<div className="flex items-start justify-center">
 									<button className="h-16 w-16 ">
 										{/* <span className="text-[28px] font-bold text-gray-800">TripFinity</span> */}
@@ -28,7 +28,7 @@ export default function Navigation() {
 						</div>
 						<div className="flex justify-center items-center space-x-10">
 							{[
-								{ name: 'Home', route: '/' },
+								{ name: 'Trips', route: '/trips' },
 								// { name: 'Explore', route: '/explore' },
 								// { name: 'Dashboard', route: '/dashboard' },
 							].map(({ name, route }) => (

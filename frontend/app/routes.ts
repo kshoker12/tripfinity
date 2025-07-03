@@ -1,13 +1,16 @@
 import { type RouteConfig, index, layout, route } from '@react-router/dev/routes';
+import { redirect } from 'react-router';
 
 export default [
 	layout('routes/Navigation.tsx', [
-		index('routes/Landing.tsx'),
+		// index('routes/Landing.tsx'),
 		// route('explore', 'routes/Explore.tsx'),
 		// route('dashboard', 'routes/Dashboard.tsx'),
+		index('routes/RedirectToLogin.tsx'),
 		route('dashboard/:tripId', 'routes/Dashboard.tsx'),
 		route('login', 'routes/Login.tsx'),
-		route('signup', 'routes/Signup.tsx')
+		route('signup', 'routes/Signup.tsx'),
+		route('trips', 'routes/Landing.tsx')
 	]),
 ] satisfies RouteConfig;
 
