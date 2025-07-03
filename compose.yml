@@ -1,29 +1,14 @@
-version: '3.8'
 services:
-  mongo:
-    image: mongo:6.0
-    restart: unless-stopped
-    ports:
-      - "27017:27017"
-    volumes:
-      - mongo-data:/data/db
-
   backend:
     build:
       context: ./backend
-      dockerfile: Dockerfile
-    depends_on:
-      - mongo
     environment:
+      - MONGODB_URI=mongodb+srv://generic_user:generic_user@data.qb2wnej.mongodb.net/main?retryWrites=true&w=majority&appName=data
+      - NODE_ENV=development
+      - PORT=4000
       - CORS_ORIGIN=http://localhost:3000
-    env_file:
-      - ./backend/.env
     ports:
       - "4000:4000"
-    volumes:
-      - ./backend:/app
-      - ./backend/data/users.json:/app/data/users.json:ro
-    command: sh -c "npm run seed && npm run start"
 
   frontend:
     build:
@@ -31,10 +16,7 @@ services:
     depends_on:
       - backend
     environment:
-      - HOST=0.0.0.0
-    env_file:
-      - ./frontend/.env
+      - VITE_APP_URL=http://localhost:4000/api
+      - VITE_SOCKET_URL=http://localhost:4000
     ports:
       - "3000:3000"
-volumes:
-  mongo-data:

@@ -40,8 +40,8 @@
         "start": "node dist/main.js",
         "dev": "nodemon src/main.ts",
         "test": "mocha --require ts-node/register --timeout 30000 --recursive test",
-        "cover": "nyc --report-dir coverage npm run test",
-        "seed": "node scripts/seed.js",
+        "cover": "nyc --reporter text --reporter html --report-dir coverage npm run test",
+        "seed": "node scripts/seed.ts",
         "format": "prettier --write \"src/**/*.{js,jsx,ts,tsx,css,md,json}\""
     },
     "prettier": {
