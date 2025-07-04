@@ -8,8 +8,8 @@ export default function Navigation() {
 	const userProfile = useAppSelector(selectUserProfile);
 
 	return (
-		<div className="relative flex-column h-screen">
-			<header className="z-50 bg-white sticky top-0 left-0 right-0 control-shadow px-4">
+		<body className="relative flex-column h-screen">
+			<header className="z-50 bg-white sticky top-0 w-full control-shadow px-4 shrink-0">
 				<nav>
 					<div className="flex justify-between items-center px-4">
 						<div className="">
@@ -54,9 +54,9 @@ export default function Navigation() {
 				</nav>
 			</header>
 			{/* FIXME: fix weird container sizing */}
-			<main className="relative h-full">
+			<main className="relative flex-1 min-h-0 overflow-y-auto flex flex-col ">
 				<Outlet />
 			</main>
-		</div>
+		</body>
 	);
 }

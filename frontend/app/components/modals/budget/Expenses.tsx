@@ -38,8 +38,7 @@ export default function Expenses() {
 
 	return (
 		<div className="grow flex-column gap-7 px-10 py-7 rounded-3xl panel-shadow text-xl whitespace-nowrap">
-			<div className="flex-column gap-5">
-				{showEditor ? (
+			{showEditor ? (
 					<div className="flex justify-end">
 						<div className="w-fit rounded-full border-sage border-[2px] control-shadow bg-sage text-white transition-all">
 							<button onClick={cancelAddGroupExpense} className="px-3.5 py-1 font-medium">
@@ -56,6 +55,8 @@ export default function Expenses() {
 						</div>
 					</div>
 				)}
+			<div className="flex-column flex-1 overflow-y-scroll gap-5 p-2">
+				
 				{showEditor ? (
 					<ExpenseEditor onClose={() => setShowEditor(false)} />
 				) : (
@@ -66,7 +67,7 @@ export default function Expenses() {
 								<div className="flex-column w-1/3 items-center justify-center text-lg overflow-hidden">
 									<p>{format(new Date(purchase.date), 'MMMM d, yyyy')}</p>
 								</div>
-								<div className="flex-column gap-1 w-full px-6 pt-4 pb-5 bg-light-sage/60 rounded-r-4xl">
+								<div className="flex-column flex-1 px-6 pt-4 pb-5 bg-light-sage/60 rounded-r-4xl">
 									<p>
 										{getUsersNameFromId(purchase.purchase_id)} paid ${purchase.cost} for {purchase.description}
 									</p>

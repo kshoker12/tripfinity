@@ -1,5 +1,6 @@
-import { createSlice } from '@reduxjs/toolkit';
+import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
 import type { PayloadAction } from '@reduxjs/toolkit';
+import socketManager from '~/lib/socket';
 import type { GalleryState, GalleryImage } from '~/types/galleryTypes';
 
 /** @description Gallery variables along with the reducer functions to modify them */
@@ -12,54 +13,87 @@ const initialState: GalleryState = {
 	error: null,
 };
 
+export const initGalleryImages = createAsyncThunk<
+	string,
+	Partial<GalleryImage>[]
+>('gallery/initGalleryImages', async (imagesData) => {
+	return await socketManager.emitWithCallback('gallery:images:add', 15, imagesData);
+});
+
+export const deleteGalleryImages = createAsyncThunk<
+	string,
+	string[]
+>('gallery/deleteGalleryImages', async (imageIds) => {
+	return await socketManager.emitWithCallback('gallery:images:delete', 15, imageIds);
+});
+
+export const fetchGalleryImages = createAsyncThunk<
+	GalleryImage[]
+>('gallery/fetchGalleryImages', async () => {
+	return await socketManager.emitWithCallback('gallery:images:get', 15);
+});
+
 // gallery slice
 const gallerySlice = createSlice({
 	name: 'gallery',
 	initialState,
 	reducers: {
 		/**
-		 * Replace the entire images array (e.g., when fetching from a server).
-		 * action.payload should be an array of GalleryImage.
-		 */
-		setImages(state, action: PayloadAction<GalleryImage[]>) {
-			state.images = action.payload;
-			state.error = null;
-		},
-		/**
 		 * Add a single image to the gallery.
 		 * action.payload is a GalleryImage object.
 		 */
-		addImage(state, action: PayloadAction<GalleryImage>) {
-			state.images.push(action.payload);
-			state.error = null;
+		addImages(state, action: PayloadAction<GalleryImage[]>) {
+			state.images = [...state.images, ...action.payload];
+			state.loading = false;
 		},
-		/**
-		 * Remove an image by its unique ID.
-		 * action.payload is the ID (string) of the image to remove.
-		 */
-		removeImage(state, action: PayloadAction<string>) {
-			state.images = state.images.filter((img) => img.id !== action.payload);
-			state.error = null;
+		removeImages: (state, action: PayloadAction<string[]>) => {
+			const imageIdSet = new Set(action.payload);
+			state.images = state.images.filter(img => !imageIdSet.has(img._id));
+			state.loading = false;
 		},
-		/**
-		 * Toggle a loading spinner (e.g., while uploading or fetching).
-		 */
-		setLoading(state, action: PayloadAction<boolean>) {
-			state.loading = action.payload;
-		},
-		/**
-		 * Record an error message (or clear it if payload is null).
-		 */
-		setError(state, action: PayloadAction<string | null>) {
-			state.error = action.payload;
-			if (action.payload) {
-				state.loading = false; // automatically stop loading on error
-			}
-		},
+	},
+	extraReducers(builder) {
+		builder
+			.addCase(fetchGalleryImages.fulfilled, (state, action: PayloadAction<GalleryImage[]>) => {
+				state.images = action.payload;
+				state.loading = false;
+			})
+			.addCase(fetchGalleryImages.rejected, (state, {error}) => {
+				state.loading = false;
+				console.error(error.message ?? 'Unexpected error occurred');
+				state.error = error.message ?? 'Unexpected error occurred';
+				
+			})
+			.addCase(fetchGalleryImages.pending, (state) => {
+				state.error = null;
+				state.loading = true;
+			})
+		builder	
+			.addCase(initGalleryImages.rejected, (state, {error}) => {
+				state.loading = false;
+				console.error(error.message ?? 'Unexpected error occurred');
+				state.error = error.message ?? 'Unexpected error occurred';
+				
+			})
+			.addCase(initGalleryImages.pending, (state) => {
+				state.error = null;
+				state.loading = true;
+			})
+		builder 
+			.addCase(deleteGalleryImages.rejected, (state, {error}) => {
+				state.loading = false;
+				console.error(error.message ?? 'Unexpected error occurred');
+				state.error = error.message ?? 'Unexpected error occurred';
+				
+			})
+			.addCase(deleteGalleryImages.pending, (state) => {
+				state.error = null;
+				state.loading = true;
+			})
 	},
 });
 
 // 4) Export actions and reducer
-export const { setImages, addImage, removeImage, setLoading, setError } = gallerySlice.actions;
+export const { addImages, removeImages } = gallerySlice.actions;
 
 export default gallerySlice.reducer;

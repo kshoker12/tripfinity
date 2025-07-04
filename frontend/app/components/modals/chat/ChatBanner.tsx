@@ -10,7 +10,7 @@ export default function ChatBanner() {
 	const trip = useAppSelector(selectTrip);
 
 	return (
-		<div className="flex justify-between items-center w-full control-shadow bg-sage p-3 ">
+		<div className="shrink-0 flex justify-between items-center w-full control-shadow bg-sage p-3 z-30">
 			<span className="text-lg text-white font-semibold">{trip !== null ? trip.name : chatName}</span>
 			<div className="flex-row-center space-x-2">
 				<button

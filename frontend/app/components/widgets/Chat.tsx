@@ -7,9 +7,9 @@ import ChatControls from '../modals/chat/ChatControls';
 export default function Chat() {
 	return (
 		<>
-			<div className="flex-column items-center size-full control-shadow rounded-xl overflow-hidden">
+			<div className="flex flex-col size-full control-shadow rounded-xl overflow-hidden">
 				<ChatBanner />
-				<ChatMessages />
+					<ChatMessages />	
 				<ChatControls />
 			</div>
 		</>

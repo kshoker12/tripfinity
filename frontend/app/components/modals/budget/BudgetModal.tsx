@@ -50,7 +50,7 @@ export default function BudgetModal() {
 					<div className="flex items-center font-bold text-4xl">
 						<h1>Smart Split</h1>
 					</div>
-					<div className="w-2/5 max-w-[500px] min-w-[300px]">
+					<div className="w-2/5 max-w-[500px] min-w-[300px] pt-0.5">
 						<SegmentedControl
 							titles={{
 								Balance: TabType.Balance,
@@ -63,7 +63,7 @@ export default function BudgetModal() {
 					</div>
 				</div>
 			</div>
-			<div className="grow flex px-20 pb-20 h-full mt-7">
+			<div className="grow flex px-20 h-[90%] pb-10 pt-4">
 				{renderContent()}
 				<div
 					className={`flex-column gap-5 py-10 rounded-3xl panel-shadow text-xl overflow-hidden

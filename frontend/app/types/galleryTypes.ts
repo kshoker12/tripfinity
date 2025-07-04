@@ -1,8 +1,11 @@
 export interface GalleryImage {
-	id: string;
+	_id: string;
+	trip_id: string;
+	user_id: string;
 	url: string;
 	title?: string;
-	// add later
+	createdAt?: string;
+	updatedAt?: string;
 }
 
 export interface GalleryState {

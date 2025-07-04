@@ -1,7 +1,10 @@
 import React, { useState, useRef } from 'react';
 import { useAppDispatch, useAppSelector } from '~/store/hooks';
+import { selectTrip } from '~/store/selectors/appSelectors';
 import { selectAllImages, selectGalleryLoading, selectGalleryError } from '~/store/selectors/gallerySelectors';
-import { addImage, removeImage, setLoading, setError } from '~/store/slices/gallerySlice';
+import { selectUserProfile } from '~/store/selectors/userSelector';
+import { deleteGalleryImages, initGalleryImages } from '~/store/slices/gallerySlice';
+import type { GalleryImage } from '~/types/galleryTypes';
 
 export default function GalleryModal() {
 	const dispatch = useAppDispatch();
@@ -16,29 +19,28 @@ export default function GalleryModal() {
 
 	const [lightboxOpen, setLightboxOpen] = useState(false);
 	const [currentIndex, setCurrentIndex] = useState(0);
+	const userId = useAppSelector(selectUserProfile)!._id;
+	const tripId = useAppSelector(selectTrip)!._id;
 
 	const handleUploadClick = () => fileInputRef.current?.click();
 	const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
 		const files = e.target.files;
 		if (!files?.length) return;
-		dispatch(setLoading(true));
-		dispatch(setError(null));
-		try {
-			for (const file of Array.from(files)) {
-				await new Promise((r) => setTimeout(r, 500));
-				const fileURL = URL.createObjectURL(file);
-				dispatch(
-					addImage({
-						id: crypto.randomUUID(),
-						url: fileURL,
-						title: file.name,
-					})
-				);
+		const imagesData: Partial<GalleryImage>[] = [];
+		for (const file of Array.from(files)) {
+			const fileURL = URL.createObjectURL(file);
+			const date = new Date().toISOString();
+			const imageData: Partial<GalleryImage> = {
+				url: fileURL,
+				title: file.name,
+				user_id: userId,
+				trip_id: tripId,
+				createdAt: date,
+				updatedAt: date,
 			}
-		} catch {
-			dispatch(setError('Failed to upload image(s).'));
+			imagesData.push(imageData);
 		}
-		dispatch(setLoading(false));
+		dispatch(initGalleryImages(imagesData));
 	};
 
 	const handleSelectToggle = () => {
@@ -50,7 +52,7 @@ export default function GalleryModal() {
 		setSelectedIds((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
 	};
 	const handleBulkDelete = () => {
-		selectedIds.forEach((id) => dispatch(removeImage(id)));
+		dispatch(deleteGalleryImages(selectedIds));
 		setSelectedIds([]);
 	};
 
@@ -105,11 +107,11 @@ export default function GalleryModal() {
 				/* ——— Image Grid ——— */
 				<div className="grid gap-4 overflow-y-auto hide-scrollbar grid-cols-[repeat(auto-fill,minmax(300px,1fr))]">
 					{images.map((img, idx) => {
-						const isSelected = selectedIds.includes(img.id);
+						const isSelected = selectedIds.includes(img._id);
 						return (
 							<div
-								key={img.id}
-								onClick={() => (isSelecting ? toggleSelectImage(img.id) : openLightbox(idx))}
+								key={img._id}
+								onClick={() => (isSelecting ? toggleSelectImage(img._id) : openLightbox(idx))}
 								className={`relative group rounded-lg overflow-hidden transform transition-all
                   ${isSelected ? 'ring-4 ring-blue-500 shadow-inner' : 'shadow-lg hover:scale-105'}`}
 							>
@@ -118,9 +120,9 @@ export default function GalleryModal() {
 								<button
 									onClick={(e) => {
 										e.stopPropagation();
-										dispatch(removeImage(img.id));
+										dispatch(deleteGalleryImages([img._id]));
 										if (isSelected) {
-											setSelectedIds((p) => p.filter((x) => x !== img.id));
+											setSelectedIds((p) => p.filter((x) => x !== img._id));
 										}
 									}}
 									className="absolute top-2 right-2 rounded-full bg-white p-1 shadow opacity-0 group-hover:opacity-100 transition-opacity"

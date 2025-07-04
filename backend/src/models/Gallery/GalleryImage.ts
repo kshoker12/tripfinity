@@ -1,35 +1,27 @@
-import { Schema, model } from "mongoose";
-import User from "../User";
-import Trip from "../Trip";
+// models/GalleryImage.ts
+import { Schema, model, Types } from 'mongoose';
 
-const galleryImageMetaSchema = new Schema({
-    driveFileID: {
-        type: String,
-        required: true,
-    }, // ID from Google Drive
-    tripID: {
-        type: Schema.Types.ObjectId,
-        ref: Trip,
-        required: true,
-    },
-    uploaderID: {
-        type: Schema.Types.ObjectId,
-        ref: User,
-        required: true,
-    },
-    fileName: {
-        type: String,
-        required: true,
-    },
-    uploadedAt: {
-        type: Date,
-        default: Date.now,
-    },
-    visibility: {
-        type: String,
-        enum: ["public", "private", "unlisted"],
-        default: "public",
-    },
+const galleryImageSchema = new Schema({
+	trip_id: {
+		type: Types.ObjectId,
+		ref: 'Trip',
+		required: true,
+	},
+	user_id: {
+		type: Types.ObjectId,
+		ref: 'User',
+		required: true,
+	},
+	url: {
+		type: String,
+		required: true,
+	},
+	title: {
+		type: String,
+		required: false,
+	},
+}, {
+	timestamps: true,
 });
 
-export default model("GalleryImageMeta", galleryImageMetaSchema);
+export default model('GalleryImage', galleryImageSchema);

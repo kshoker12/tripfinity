@@ -78,38 +78,42 @@ export default function Dashboard() {
 				</div>
 			)}
 			{(tripLoadStatus.name === TripLoadStatus.initialized) && trip && userProfile && (
-				<div className="relative flex-col-center gap-5 p-5 h-full">
-					<div className="flex-column gap-2 w-full control-shadow rounded-3xl p-4">
-						<div className="flex justify-between items-start">
-							<span className="font-bold text-xl">{trip.name}</span>
-							<div className="flex-row-center space-x-4">
-								{trip.members.map((user) => (
-									<TextAvatar key={user._id}
-										// onClick={() => dispatch(setActiveUserId(user._id))}
-										text={`${user.firstName.charAt(0)}${user.lastName.charAt(0)}`}
-										color={userProfile?._id === user._id ? 'bg-blue-200' : 'bg-none'}
-										// additionalStyle="hover:bg-blue-200 ease-in-out duration-200"
-									/>
-								))}
+				<div className="relative flex flex-col flex-1 min-h-0 overflow-hidden p-2">
+					<div className="shrink-0 px-4 pt-2">
+						<div className="flex flex-col control-shadow rounded-3xl p-4 gap-2">
+							<div className="flex justify-between items-start">
+								<span className="font-bold text-xl">{trip.name}</span>
+								<div className="flex-row-center space-x-4">
+									{trip.members.map((user) => (
+										<TextAvatar key={user._id}
+											// onClick={() => dispatch(setActiveUserId(user._id))}
+											text={`${user.firstName.charAt(0)}${user.lastName.charAt(0)}`}
+											color={userProfile?._id === user._id ? 'bg-blue-200' : 'bg-none'}
+											// additionalStyle="hover:bg-blue-200 ease-in-out duration-200"
+										/>
+									))}
+								</div>
 							</div>
-						</div>
-						<div className="flex justify-between min-h-10">
-							<ButtonGroup
-								titles={{
-									Chat: DashboardWidgetType.chat,
-									Itineraries: DashboardWidgetType.itineraries,
-									Map: DashboardWidgetType.map,
-									Budget: DashboardWidgetType.budget,
-									Document: DashboardWidgetType.document,
-									Gallery: DashboardWidgetType.gallery,
-								}}
-								selectedItems={visibleWidgets}
-								setSelectedItems={setVisibleWidgets}
-							/>
-							<TripModal />
-						</div>
+							<div className="flex justify-between min-h-6">
+								<ButtonGroup
+									titles={{
+										Chat: DashboardWidgetType.chat,
+										Itineraries: DashboardWidgetType.itineraries,
+										Map: DashboardWidgetType.map,
+										Budget: DashboardWidgetType.budget,
+										Document: DashboardWidgetType.document,
+										Gallery: DashboardWidgetType.gallery,
+									}}
+									selectedItems={visibleWidgets}
+									setSelectedItems={setVisibleWidgets}
+								/>
+								<TripModal />
+							</div>
+						</div>	
 					</div>
-					<WidgetsView visibleWidgets={visibleWidgets} />
+					<div className="relative flex-1 min-h-0 overflow-y-auto px-4 py-4">
+						<WidgetsView visibleWidgets={visibleWidgets} />	
+					</div>
 				</div>
 			)}
 		</>
@@ -122,7 +126,7 @@ type WidgetsViewProps = {
 
 function WidgetsView({ visibleWidgets }: WidgetsViewProps) {
 	return (
-		<div className="relative grid grid-cols-12 grid-rows-6 gap-5 size-full pb-4">
+		<div className="relative grid grid-cols-12 grid-rows-6 gap-5 size-full">
 			<MotionConfig transition={{ type: "spring", duration: 0.7 }}>
 				<LayoutGroup>
 					<WidgetPreviewContainer name="chat"
@@ -159,7 +163,7 @@ function WidgetsView({ visibleWidgets }: WidgetsViewProps) {
 						show={visibleWidgets.includes(DashboardWidgetType.gallery)}
 						defaultSize={DashboardWidgetSize.medium}>
 						<Gallery />
-					</WidgetPreviewContainer>
+					</WidgetPreviewContainer> 
 				</LayoutGroup>
 			</MotionConfig>
 		</div>
@@ -224,7 +228,7 @@ function WidgetPreviewContainer({ name, defaultSize, show, hideSizeOptions, chil
 							<SizeSelector />
 						</motion.div>
 					)}
-					{children}
+						{children}	
 				</motion.div>
 			)}
 		</AnimatePresence>

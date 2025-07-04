@@ -25,25 +25,22 @@ export default function ChatMessages() {
 		<div
 			ref={containerRef}
 			className="
-        w-full
-		min-h-[36rem]
-		max-h-[36rem]
-        overflow-y-auto
-        hide-scrollbar
-		flex-1
-        bg-white bg-opacity-50 backdrop-blur-sm
-        p-6
-        space-y-6
-      "
+			w-full
+			overflow-y-auto
+			hide-scrollbar
+			bg-white 
+			flex-1
+			min-h-0
+			p-6
+			space-y-6
+	"
 		>
-			<div className="flex-column space-y-4 w-full">
 				{toRender.map((message, idx) => {
 					if (!message.active) {
 						return <DeletedMessage key={idx} message={message} index={idx} />;
 					}
 					return message.type === SendableTypes.MESSAGE ? <Message key={idx} message={message} index={idx} /> : <PollMessage key={idx} message={message} index={idx} />;
 				})}
-			</div>
-		</div>
+		</div>	
 	);
 }

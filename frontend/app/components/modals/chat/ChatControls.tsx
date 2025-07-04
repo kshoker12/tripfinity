@@ -32,9 +32,9 @@ export default function ChatControls() {
 		);
 		setMessage('');
 	};
-
+	
 	return (
-		<div className="flex w-full items-end bg-white bg-opacity-80 backdrop-blur-sm p-4 rounded-b-2xl control-shadow  space-x-3">
+		<div  className="flex shrink-0 w-full items-end bg-white bg-opacity-80 backdrop-blur-sm p-4 rounded-b-2xl control-shadow  space-x-3 z-30">
 			{/* paperclip */}
 			{/* <button className="p-2 bg-gray-100 rounded-full control-shadow hover:bg-gray-200 transition">
 				<i className="fas fa-paperclip text-lg text-gray-600 -rotate-45" />

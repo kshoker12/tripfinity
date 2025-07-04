@@ -30,7 +30,7 @@ export default function Message({ message, index }: { message: Sendable; index: 
 	return (
 		<>
 			<MessageDialog open={openOptions} setOpen={setOpenOptions}>
-				<div className="relative mx-auto w-80 space-y-6 bg-white bg-opacity-80 backdrop-blur-sm rounded-2xl shadow-xl p-6">
+				<div className=" mx-auto w-80 space-y-6 bg-white bg-opacity-80 backdrop-blur-sm rounded-2xl shadow-xl p-6">
 					<div
 						className={`
               w-full px-4 py-2
