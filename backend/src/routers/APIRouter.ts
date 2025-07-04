@@ -13,6 +13,7 @@ import UserRouter from "./UserRouter";
 import {StatusCodes} from "http-status-codes";
 import jwt from "jsonwebtoken";
 import User from "../models/User";
+import { AuthUserInfo } from "../utils/types";
 
 export default class APIRouter extends Router {
     public constructor(app: Application, route: string) {
@@ -45,7 +46,7 @@ export default class APIRouter extends Router {
     }
 
     private async getUserProfile(request: Request, response: Response) {
-        const { id } = (request as any).user;
+        const { id } = request.userInfo!;
         try {
             const userProfile = await User.findById(id)
                 .select("_id username firstName lastName email trips")
@@ -66,9 +67,9 @@ export default class APIRouter extends Router {
             return res.status(StatusCodes.UNAUTHORIZED).json({ error: "Please log in to access this resource" });
 
         try {
-            const decoded = jwt.verify(token, process.env.ACCESS_TOKEN_SECRET as string) as any;
+            const decoded = jwt.verify(token, process.env.ACCESS_TOKEN_SECRET as string) as AuthUserInfo;
             // attach user info to request for subsequent handlers to use
-            (req as any).user = decoded;
+            req.userInfo = decoded;
             next();
         } catch {
             return res.status(StatusCodes.UNAUTHORIZED).json({

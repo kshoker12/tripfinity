@@ -154,7 +154,7 @@ export default function SidePanel(props: SidePanelProps) {
 								{!isSearching && mode !== SidePanelMode.SearchResults && (
 									<motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
 										<PrimaryTextButton text="Plan a Route"
-											onClick={() => editRoute(templateRoute)} />
+											onClick={() => editRoute(getTemplateRoute())} />
 									</motion.div>
 								)}
 							</AnimatePresence>
@@ -195,29 +195,31 @@ const PlanRouteActionBar = ({ onCancel, onSave }: { onCancel: () => void; onSave
 	</div>
 );
 
-const templateRoute: MapRoute = {
-	_id: null,
-	name: '',
-	description: '',
-	tags: [],
-	images: [],
-	from: {
+function getTemplateRoute(): MapRoute {
+	return {
+		_id: null,
 		name: '',
-		googlePlaceId: null,
-		address: null,
-		location: null,
-		level: 0,
-		iconId: null,
-	},
-	stops: [],
-	to: {
-		name: '',
-		googlePlaceId: null,
-		address: null,
-		location: null,
-		level: 0,
-		iconId: null,
-	},
-	travelMode: TravelMode.Walking,
-	itineraryItem: null,
-};
+		description: '',
+		tags: [],
+		images: [],
+		from: {
+			name: '',
+			googlePlaceId: null,
+			address: null,
+			location: null,
+			level: 0,
+			iconId: null,
+		},
+		stops: [],
+		to: {
+			name: '',
+			googlePlaceId: null,
+			address: null,
+			location: null,
+			level: 0,
+			iconId: null,
+		},
+		travelMode: TravelMode.Walking,
+		itineraryItem: null,
+	};
+}

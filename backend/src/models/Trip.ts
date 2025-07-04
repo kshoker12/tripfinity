@@ -30,6 +30,7 @@ const tripSchema = new Schema({
     },
     photo: {
         type: String,
+        default: null
     },
 });
 

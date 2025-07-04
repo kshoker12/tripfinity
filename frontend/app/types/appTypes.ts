@@ -25,3 +25,5 @@ export interface Trip {
 	members: User[];
 	photo: Optional<string>;
 }
+
+export type TemplateTrip = Omit<Trip, '_id'>;

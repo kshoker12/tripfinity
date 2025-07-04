@@ -1,15 +1,24 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { createTrip, deleteTrip, fetchTrips } from '~/api/trips';
-import type { Trip } from '~/types/appTypes';
+import { createTrip, deleteTrip } from '~/api/trips';
+import type { TemplateTrip } from '~/types/appTypes';
 import { AddTripModal } from '../components/AddTrip';
 import { clearTrip, joinTripRoom } from '~/store/slices/appSlice';
 import { useAppDispatch, useAppSelector } from '~/store/hooks';
-import socketManager from '~/lib/socket';
-import { initItineraryDays } from '~/store/slices/itinerariesSlice';
 import { createItineraryDays } from '~/api/itinerary';
 import { selectAuthStatus, selectUserProfile } from '~/store/selectors/userSelector';
 import { fetchUserProfile } from '~/store/slices/userSlice';
+
+function getTemplateTrip(): TemplateTrip {
+	return {
+		name: '',
+		startDate: '',
+		endDate: '',
+		description: '',
+		members: [],
+		photo: null
+	};
+}
 
 export default function Landing() {
 	const navigate = useNavigate();
@@ -20,12 +29,7 @@ export default function Landing() {
 	const userProfile = useAppSelector(selectUserProfile);
 	const { errorMessage: authErrorMessage } = useAppSelector(selectAuthStatus);
 
-	const [newTrip, setNewTrip] = useState({
-		name: '',
-		startDate: '',
-		endDate: '',
-		description: '',
-	});
+	const [newTrip, setNewTrip] = useState<TemplateTrip>(getTemplateTrip());
 
 	useEffect(() => {
 		if (authErrorMessage) {
@@ -56,10 +60,27 @@ export default function Landing() {
 		}
 	};
 
+	const handleAddTripSubmit = async () => {
+		try {
+			const createdTrip = await createTrip(newTrip);
+			await createItineraryDays(createdTrip);
+			// re-fetch user profile with the new trip included
+			await dispatch(fetchUserProfile());
+			// reset template trip
+			setNewTrip(getTemplateTrip());
+			setShowModal(false);
+		} catch (err) {
+			console.error('Failed to create trip:', err);
+			alert('There was an error creating the trip. Please try again.');
+		}
+	};
+
 	const confirmDeleteTrips = async () => {
 		try {
 			// FIXME: delete trip should be an atomic operation, i.e. all or nothing
 			// this can fail after successful deletions
+			// instead of using separate delete requests, use one that specifies all trips to be deleted and
+			// let the server handle the deletion via database transaction (which is reversible on error)
 			await Promise.all([...selectedTripIds].map((tripId) => deleteTrip(tripId)));
 			dispatch(fetchUserProfile());
 			setSelectedTripIds(new Set());
@@ -73,19 +94,6 @@ export default function Landing() {
 	const cancelDeleteMode = () => {
 		setDeleteMode(false);
 		setSelectedTripIds(new Set());
-	};
-
-	const handleAddTripSubmit = async () => {
-		try {
-			const createdTrip = await createTrip(newTrip);
-			await createItineraryDays(createdTrip);
-			dispatch(fetchUserProfile());
-			setNewTrip({ name: '', startDate: '', endDate: '', description: '' });
-			setShowModal(false);
-		} catch (err) {
-			console.error('Failed to create trip:', err);
-			alert('There was an error creating the trip. Please try again.');
-		}
 	};
 
 	return (
@@ -142,7 +150,12 @@ export default function Landing() {
 			</div>
 
 			{/* Add Trip Modal */}
-			{showModal && <AddTripModal onClose={() => setShowModal(false)} onSubmit={handleAddTripSubmit} newTrip={newTrip} setNewTrip={setNewTrip} />}
+			{showModal && (
+				<AddTripModal onClose={() => setShowModal(false)}
+					onSubmit={handleAddTripSubmit}
+					newTrip={newTrip} setNewTrip={setNewTrip}
+				/>
+			)}
 		</div>
 	);
 }

@@ -1,18 +1,7 @@
-import type { Trip } from '~/types/appTypes';
+import type { Trip, TemplateTrip } from '~/types/appTypes';
 import api from "~/api/axios"; // Assuming you have a Trip type defined
 
-export async function fetchTrips(): Promise<Trip[]> {
-	try {
-		const res = await api.get('/trips');
-
-		return res.data;
-	}
-	catch (err) {
-		throw new Error('Failed to fetch trips');
-	}
-}
-
-export async function createTrip(newTrip: Partial<Trip>): Promise<Trip> {
+export async function createTrip(newTrip: TemplateTrip): Promise<Trip> {
 	try {
 		const res = await api.post('/trips', newTrip);
 		return res.data.trip;
