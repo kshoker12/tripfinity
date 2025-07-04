@@ -4,6 +4,7 @@ import bcrypt from "bcryptjs";
 import type {Request, Response} from "express";
 import {basicCheck } from "./helpers";
 import jwt from "jsonwebtoken";
+import { AuthUserInfo } from "../../utils/types";
 
 const DEFAULT_PHOTO_URL: string = "https://example.com/default-photo.png";
 
@@ -50,10 +51,11 @@ export const handleRegistration = async (request: Request, response: Response) =
         //     secure: true
         // }).status(StatusCodes.CREATED).json({user: userObj});
 
-        const accessToken = jwt.sign(
-            {"username": newUser.username},
-            process.env.ACCESS_TOKEN_SECRET as string
-        );
+        const accessToken = jwt.sign(<AuthUserInfo>{
+            id: userObj._id.toString(),
+            username: newUser.username
+        }, process.env.ACCESS_TOKEN_SECRET as string);
+        // TODO: check frontend if provided payload is correct
         response.status(StatusCodes.CREATED).json({user: userObj, accessToken: accessToken});
     } catch (error) {
         console.error("Error creating user:", error);

@@ -7,6 +7,7 @@ import UserTripRoomSession from "./session";
 import { allSocketControllers, SocketAcknowledgementResponse } from "./controllers/controllers";
 import Trip from "./models/Trip";
 import jwt from "jsonwebtoken";
+import { AuthUserInfo } from "./utils/types";
 
 const port = process.env.PORT ?? 3000;
 const frontendOrigin = process.env.CORS_ORIGIN ?? "*";
@@ -18,8 +19,8 @@ export default class Server {
 
     private apiRouter!: APIRouter;
 
-    private tripSessions: Map<string, UserTripRoomSession>;
-    // A map from the socket ID to the ID of the trip session the socket belongs to.
+    private userTripRoomSessions: Map<string, UserTripRoomSession>;
+    /** A map from the socket ID to the ID of the trip session the socket belongs to. */
     private socketTripSessionIds: Map<string, string>;
 
     public constructor(app: express.Application) {
@@ -28,7 +29,7 @@ export default class Server {
         this.registerMiddleware();
         this.registerRoutes();
 
-        this.tripSessions = new Map();
+        this.userTripRoomSessions = new Map();
         this.socketTripSessionIds = new Map();
     }
 
@@ -55,14 +56,16 @@ export default class Server {
                 },
             });
 
-
+            // set up socket user authentication middleware
             this.io.use(this.socketAuthMiddleware);
+            // register 'connection' event listeners
             this.registerSocketConnectionEvent();
         });
     }
 
     public stop() {
         this.server?.closeAllConnections();
+        this.io?.disconnectSockets();
     }
 
     private socketAuthMiddleware(socket: Socket, next: (error?: any) => void) {
@@ -74,11 +77,13 @@ export default class Server {
         }
 
         try {
-            const decoded = jwt.verify(token, process.env.ACCESS_TOKEN_SECRET as string);
-            (socket as any).user = decoded;
+            const decoded = jwt.verify(token, process.env.ACCESS_TOKEN_SECRET as string) as AuthUserInfo;
+            // TODO: not sure if it is necessary but should probably validate decoded payload
+            // attach user info to socket object
+            socket.userInfo = decoded;
             next();
         } catch {
-            return next(new Error("Invalid authentication token"));
+            next(new Error("Invalid authentication token"));
         }
     }
 
@@ -132,27 +137,25 @@ export default class Server {
 
     private configureJoinTripRoomEvent(socket: Socket) {
         socket.on("trip:joinRoom", async (info, callback) => {
-            // TODO: authenticate user using socket middleware to determine if trip access is permitted
-            const { tripId, userId } = info;
+            const { id: userId } = socket.userInfo!;
+            const { tripId } = info;
             
             // add prefix to distinguish trip rooms from other rooms
             const roomName = `trip-${tripId}`;
 
             socket.join(roomName);
-            console.log(
-                `🛖 Socket '${socket.id}' joined trip room ${roomName}`
-            );
+            console.log(`🛖 Socket '${socket.id}' joined trip room ${roomName}`);
 
             // get unique user-room session id
             const sessionId = `${userId}:${roomName}`;
-            let userRoomSession = this.tripSessions.get(sessionId);
+            let userRoomSession = this.userTripRoomSessions.get(sessionId);
             if (userRoomSession) {
                 userRoomSession.addSockets(socket);
             } else {
                 userRoomSession = new UserTripRoomSession(
                     { userId, tripId, roomName}, this.io!, socket
                 );
-                this.tripSessions.set(sessionId, userRoomSession);
+                this.userTripRoomSessions.set(sessionId, userRoomSession);
             }
             this.socketTripSessionIds.set(socket.id, sessionId);
 
@@ -180,18 +183,22 @@ export default class Server {
     }
 
     private configureLeaveTripRoomEvent(socket: Socket) {
-        socket.on("trip:leaveRoom", (info) => {
-            const { userId, tripId } = info;
-            const roomName = `trip-${tripId}`;
+        socket.on("trip:leaveRoom", () => {
+            const socketTripSessionId = this.socketTripSessionIds.get(socket.id);
+            if (!socketTripSessionId) return;
 
+            const userTripRoomSession = this.userTripRoomSessions.get(socketTripSessionId)!;
+            // removing socket from trip room session, deregistering all trip event listeners
+            userTripRoomSession.removeSockets(socket);
+            // leave room
+            const roomName = userTripRoomSession.sessionInfo.roomName;
             socket.leave(roomName);
             console.log(`🚪 Socket '${socket.id}' left trip room ${roomName}`);
 
-            const sessionId = `${userId}:${roomName}`;
-            const userRoomSession = this.tripSessions.get(sessionId)!;
-            userRoomSession.removeSockets(socket);
-            if (!userRoomSession.hasActiveSockets) {
-                this.tripSessions.delete(sessionId);
+            if (!userTripRoomSession.hasActiveSockets) {
+                // no active sockets in the user trip room session, ƒree resources
+                this.userTripRoomSessions.delete(socketTripSessionId);
+                // remove mapping from socket ID to user trip room session ID
                 this.socketTripSessionIds.delete(socket.id);
             }
 
@@ -201,18 +208,14 @@ export default class Server {
 
     private configureSocketDisconnectEvent(socket: Socket) {
         socket.on("disconnect", (reason) => {
-            console.log(
-                `🔌 Socket '${socket.id}' disconnected, reason:`,
-                reason
-            );
+            console.log(`🔌 Socket '${socket.id}' disconnected, reason:`, reason);
 
             const sessionId = this.socketTripSessionIds.get(socket.id);
             if (sessionId) {
-                const tripSession = this.tripSessions.get(sessionId)!;
+                const tripSession = this.userTripRoomSessions.get(sessionId)!;
                 tripSession.removeSockets(socket);
-                // TODO: double check if listeners are auto-released when sockets disconnect
                 if (!tripSession.hasActiveSockets) {
-                    this.tripSessions.delete(sessionId);
+                    this.userTripRoomSessions.delete(sessionId);
                 }
                 this.socketTripSessionIds.delete(socket.id);
             }
@@ -223,12 +226,9 @@ export default class Server {
 
     private logTripRoomSessions() {
         console.log("—".repeat(20));
-        console.log(`🏡 Trip Room Sessions: ${this.tripSessions.size}`);
-        for (const [sessionId, session] of this.tripSessions.entries()) {
-            console.log(
-                `• Trip Session ID '${sessionId}':`,
-                session.sessionInfo
-            );
+        console.log(`🏡 Trip Room Sessions: ${this.userTripRoomSessions.size}`);
+        for (const [sessionId, session] of this.userTripRoomSessions.entries()) {
+            console.log(`• Trip Session ID '${sessionId}':`, session.sessionInfo);
             console.log(`  Active sockets: ${session.socketsCount}`);
         }
         console.log("—".repeat(20));

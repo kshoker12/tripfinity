@@ -14,7 +14,7 @@ import Map from '~/components/widgets/Map';
 import socketManager from '~/lib/socket';
 import { useAppDispatch, useAppSelector } from '~/store/hooks';
 import { selectTrip, selectTripLoadStatus } from '~/store/selectors/appSelectors';
-import { joinTripRoom } from '~/store/slices/appSlice';
+import { joinTripRoom, leaveTripRoom } from '~/store/slices/appSlice';
 import { TripLoadStatus } from '~/types/appTypes';
 import LoadingAnimation from '~/components/LoadingAnimation';
 import { selectUserProfile } from '~/store/selectors/userSelector';
@@ -43,17 +43,16 @@ export default function Dashboard() {
 	
 	const { tripId } = useParams();
 	const userProfile = useAppSelector(selectUserProfile);
-	const activeUserId = userProfile?._id;
 
 	const [visibleWidgets, setVisibleWidgets] = useState<DashboardWidgetType[]>(
 		Object.values(DashboardWidgetType)
 	);
 
 	useEffect(() => {
-		if (socketManager.connected && !trip && activeUserId) {
-			dispatch(joinTripRoom({ userId: activeUserId, tripId: tripId! }));
+		if (socketManager.connected && !trip) {
+			dispatch(joinTripRoom({ tripId: tripId! }));
 		}
-	}, [socketManager.connected, activeUserId]);
+	}, [socketManager.connected]);
 
 	useEffect(() => {
 		if (!localStorage.getItem("accessToken")) {
@@ -61,9 +60,9 @@ export default function Dashboard() {
 		}
 
 		return () => {
-			// TODO: leave trip room here
+			dispatch(leaveTripRoom());
 		}
-	}, [])
+	}, []);
 
 	return (
 		<>
@@ -179,6 +178,7 @@ type WidgetPreviewContainerProps = {
 };
 
 function WidgetPreviewContainer({ name, defaultSize, show, hideSizeOptions, children }: WidgetPreviewContainerProps) {
+	// this is kept for Tailwind CSS to resolve dynamic class names
 	const sizeClasses = ["col-span-2 col-span-4 col-span-6", "row-span-2 row-span-4 row-span-6"];
 
 	const [selectedSize, setSelectedSize] = useState(defaultSize);
@@ -222,7 +222,12 @@ function WidgetPreviewContainer({ name, defaultSize, show, hideSizeOptions, chil
 	return (
 		<AnimatePresence mode="popLayout">
 			{show && (
-				<motion.div key={name} className={`relative col-span-${width} row-span-${height}`} initial={{ opacity: 0, scale: 0 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0 }} layout>
+				<motion.div key={name} className={`relative col-span-${width} row-span-${height}`}
+					initial={{ opacity: 0, scale: 0 }}
+					animate={{ opacity: 1, scale: 1 }}
+					exit={{ opacity: 0, scale: 0 }}
+					layout
+				>
 					{!hideSizeOptions && (
 						<motion.div className="absolute top-2 right-2 z-50" layout>
 							<SizeSelector />

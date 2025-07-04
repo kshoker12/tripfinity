@@ -45,7 +45,7 @@
         "test": "mocha --require ts-node/register --timeout 30000 --recursive test",
         "cover": "nyc coverage npm run test",
         "seed": "node scripts/seed.js",
-        "format": "prettier --write \"src/**/*.{js,jsx,ts,tsx,css,md,json}\""
+        "format": "prettier --write \"src/**/*.{ts,json}\""
     },
     "prettier": {
         "trailingComma": "es5",

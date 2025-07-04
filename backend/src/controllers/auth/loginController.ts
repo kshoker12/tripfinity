@@ -4,6 +4,7 @@ import {StatusCodes} from "http-status-codes";
 import bcrypt from "bcryptjs";
 import {basicCheck} from "./helpers";
 import jwt from "jsonwebtoken";
+import { AuthUserInfo } from "../../utils/types";
 
 
 export const handleLogin = async (req: Request, res: Response) => {
@@ -25,7 +26,7 @@ export const handleLogin = async (req: Request, res: Response) => {
             return;
         }
 
-        //TODO send refresh token to user
+        // TODO send refresh token to user (! make sure JWT sign an AuthUserInfo object !)
         // const accessToken = jwt.sign(
         //     {"username": userDBEntry.username},
         //     process.env.ACCESS_TOKEN_SECRET as string,
@@ -37,8 +38,8 @@ export const handleLogin = async (req: Request, res: Response) => {
         //     {expiresIn: "15d"}
         // );
 
-        const accessToken = jwt.sign({
-            id: userDBEntry._id,
+        const accessToken = jwt.sign(<AuthUserInfo>{
+            id: userDBEntry._id.toString(),
             username: userDBEntry.username
         }, process.env.ACCESS_TOKEN_SECRET as string);
         res.status(StatusCodes.OK).json({

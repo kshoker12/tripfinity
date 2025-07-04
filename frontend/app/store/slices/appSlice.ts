@@ -5,7 +5,6 @@ import socketManager from '~/lib/socket';
 
 export type TripRoomJoinInfo = {
 	tripId: string;
-	userId: string;
 };
 
 const initialState: AppState = {
@@ -24,13 +23,15 @@ export const joinTripRoom = createAsyncThunk<Trip, TripRoomJoinInfo>(
 	}
 );
 
-export const editTripDetails = createAsyncThunk<void, Trip>(
-	'app/updateTripDetails',
-	async (tripData) => {
-		// TODO: validate incoming trip object
-		return await socketManager.emitWithCallback("trip:details:edit", 15, tripData);
-	}
-);
+export const leaveTripRoom = createAsyncThunk("app/leaveTripRoom", async () => {
+	// TODO: technically this action isn't asynchronous
+	socketManager.emit("trip:leaveRoom");
+});
+
+export const editTripDetails = createAsyncThunk<void, Trip>('app/updateTripDetails', async (tripData) => {
+	// TODO: validate incoming trip object
+	return await socketManager.emitWithCallback("trip:details:edit", 15, tripData);
+});
 
 const appSlice = createSlice({
 	name: 'app',
