@@ -8,6 +8,7 @@ import { allSocketControllers, SocketAcknowledgementResponse } from "./controlle
 import Trip from "./models/Trip";
 import jwt from "jsonwebtoken";
 import { AuthUserInfo } from "./utils/types";
+import { Types } from "mongoose";
 
 const port = process.env.PORT ?? 3000;
 const frontendOrigin = process.env.CORS_ORIGIN ?? "*";
@@ -37,15 +38,9 @@ export default class Server {
         return new Promise((resolve, reject) => {
             this.server = this.app.listen(port, (error?: Error) => {
                 if (error) {
-                    reject(
-                        new Error(
-                            `Server could not be started: ${error.message}`
-                        )
-                    );
+                    reject(new Error(`Server could not be started: ${error.message}`));
                 }
-                console.log(
-                    `🚀 Server started, listening on http://localhost:${port}`
-                );
+                console.log(`🚀 Server started, listening on http://localhost:${port}`);
                 resolve();
             });
             console.log("CORS origin: ", frontendOrigin)
@@ -139,45 +134,48 @@ export default class Server {
         socket.on("trip:joinRoom", async (info, callback) => {
             const { id: userId } = socket.userInfo!;
             const { tripId } = info;
-            
-            // add prefix to distinguish trip rooms from other rooms
-            const roomName = `trip-${tripId}`;
-
-            socket.join(roomName);
-            console.log(`🛖 Socket '${socket.id}' joined trip room ${roomName}`);
-
-            // get unique user-room session id
-            const sessionId = `${userId}:${roomName}`;
-            let userRoomSession = this.userTripRoomSessions.get(sessionId);
-            if (userRoomSession) {
-                userRoomSession.addSockets(socket);
-            } else {
-                userRoomSession = new UserTripRoomSession(
-                    { userId, tripId, roomName}, this.io!, socket
-                );
-                this.userTripRoomSessions.set(sessionId, userRoomSession);
-            }
-            this.socketTripSessionIds.set(socket.id, sessionId);
-
-            this.logTripRoomSessions();
 
             const response: SocketAcknowledgementResponse<any> = {};
             try {
-                const trip = await Trip.findById(tripId)
-                    .populate({
-                        path: "members",
-                        select: "-password"
-                    })
-                    .exec();
+                const trip = await Trip.findOne({
+                    _id: tripId,
+                    members: Types.ObjectId.createFromHexString(userId)
+                }).populate({
+                    path: "members",
+                    select: "-password"
+                }).exec();
+                
                 if (trip) {
+                    // trip exists, proceed to join room
                     response.data = trip;
+
+                    // add prefix to distinguish trip rooms from other rooms
+                    const roomName = `trip-${tripId}`;
+
+                    socket.join(roomName);
+                    console.log(`🛖 Socket '${socket.id}' joined trip room ${roomName}`);
+
+                    // get unique user-room session id
+                    const sessionId = `${userId}:${roomName}`;
+                    let userRoomSession = this.userTripRoomSessions.get(sessionId);
+                    if (userRoomSession) {
+                        userRoomSession.addSockets(socket);
+                    } else {
+                        userRoomSession = new UserTripRoomSession(
+                            { userId, tripId, roomName}, this.io!, socket
+                        );
+                        this.userTripRoomSessions.set(sessionId, userRoomSession);
+                    }
+                    this.socketTripSessionIds.set(socket.id, sessionId);
+
+                    this.logTripRoomSessions();
                 } else {
-                    response.error = "No trip returned from database.";
+                    response.error = "No such trip exists.";
                 }
             } catch (error) {
                 console.error(`Failed to fetch trip with ID ${tripId}`, error);
                 response.error = `Failed to fetch trip with ID ${tripId}.`;
-            }
+            }            
             callback(response);
         });
     }

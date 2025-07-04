@@ -50,7 +50,7 @@ export default function Landing() {
 		} else {
 			if (userProfile) {
 				dispatch(clearTrip());
-				dispatch(joinTripRoom({ tripId, userId: userProfile._id }));
+				dispatch(joinTripRoom({ tripId }));
 				navigate(`/dashboard/${tripId}`);
 			}
 		}
