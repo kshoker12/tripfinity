@@ -6,7 +6,9 @@ import { Provider } from 'react-redux';
 import { store } from './store/store';
 import '@fortawesome/fontawesome-free/css/all.min.css';
 import { useEffect } from 'react';
-import { socketManager } from './lib/socket';
+import socketManager from './lib/socket';
+import { useAppDispatch } from './store/hooks';
+import { clearAuthStatus, fetchUserProfile } from './store/slices/userSlice';
 
 export const links: Route.LinksFunction = () => [
 	{ rel: 'preconnect', href: 'https://fonts.googleapis.com' },
@@ -31,26 +33,29 @@ export function Layout({ children }: { children: React.ReactNode }) {
 				<Links />
 			</head>
 			<body>
-				{children}
-				<ScrollRestoration />
-				<Scripts />
+				<Provider store={store}>
+					{children}
+					<ScrollRestoration />
+					<Scripts />
+				</Provider>
 			</body>
 		</html>
 	);
 }
 
 export default function App() {
+	const dispatch = useAppDispatch();
+
 	useEffect(() => {
+		console.log("hello");
+		dispatch(fetchUserProfile());
+		socketManager.connect();
 		return () => {
 			socketManager.disconnect();
 		};
 	}, []);
 
-	return (
-		<Provider store={store}>
-			<Outlet />
-		</Provider>
-	);
+	return <Outlet />;
 }
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {

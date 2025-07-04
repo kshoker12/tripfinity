@@ -1,7 +1,11 @@
 import { NavLink, Outlet, useLocation } from 'react-router';
+import AccountCircleIcon from '@mui/icons-material/AccountCircle';
+import { useAppSelector } from '~/store/hooks';
+import { selectUserProfile } from '~/store/selectors/userSelector';
 
 export default function Navigation() {
 	const location = useLocation();
+	const userProfile = useAppSelector(selectUserProfile);
 
 	return (
 		<div className="relative flex-column h-screen">
@@ -35,14 +39,17 @@ export default function Navigation() {
 								</NavLink>
 							))}
 						</div>
-						<NavLink to={'login'}>
-							<div className="flex-row-center space-x-2 text-[40px] text-gray-600">
-								{/* <button className='text-lg text-gray-600 hover:opacity-black ease-in-out duration-200' >
-									<span>Login/Signup</span>
-								</button>	 */}
-								{/* <AccountCircleIcon fontSize="inherit" /> */}
+						{userProfile && (
+							<div className="flex-row-center gap-2 text-right text-gray-600">
+								<div className="flex-column -space-y-0.5">
+									<p className="font-medium text-[1rem]">{userProfile.firstName} {userProfile.lastName}</p>
+									<p className="text-[0.75rem]">{userProfile.username}</p>
+								</div>
+								<div className="flex text-[45px]">
+									<AccountCircleIcon fontSize="inherit" />
+								</div>
 							</div>
-						</NavLink>
+						)}
 					</div>
 				</nav>
 			</header>

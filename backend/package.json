@@ -22,7 +22,6 @@
         "@types/express": "^5.0.3",
         "@types/jsonwebtoken": "^9.0.10",
         "@types/mocha": "^10.0.10",
-        "@types/jsonwebtoken": "^9.0.10",
         "@types/node": "^24.0.7",
         "@types/supertest": "^6.0.3",
         "@typescript-eslint/eslint-plugin": "^8.35.0",
@@ -42,7 +41,7 @@
     "scripts": {
         "build": "tsc --build",
         "start": "node dist/main.js",
-        "dev": "nodemon src/main.ts",
+        "dev": "CORS_ORIGIN='http://localhost:5173' nodemon src/main.ts",
         "test": "mocha --require ts-node/register --timeout 30000 --recursive test",
         "cover": "nyc coverage npm run test",
         "seed": "node scripts/seed.js",
@@ -66,10 +65,6 @@
             "src/controllers/auth/*.ts",
             "src/models/**/*.ts",
             "src/*.ts"
-        ],
-        "reporter": [
-            "text",
-            "html"
         ],
         "all": true,
         "require": ["ts-node/register"]

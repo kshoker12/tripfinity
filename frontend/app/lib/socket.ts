@@ -8,65 +8,59 @@ export type SocketAcknowledgementResponse<T> = {
 	error?: string;
 };
 
-// Singleton socket manage
-class SocketManager {
-	private _socket: Optional<Socket>;
+export class SocketManager {
+	private _socket: Socket;
 
-	constructor() {
-		this._socket = null;
-	}
-
-	public connect(onConnect?: (socket: Socket) => void) {
+	public constructor() {
 		if (!socketUrl) {
 			throw new Error("Missing socket URL.");
 		}
-
 		this._socket = io(socketUrl, {
-			auth: {
-				token: localStorage.getItem("accessToken") ?? "",
-			}
+			auth: SocketManager.getCachedAccessToken,
+			autoConnect: false
 		});
-
 		this._socket.on("connect_error", (error: any) => {
-			console.error("Failed to connect to socket:", error.message);
+			console.error("Socket connect error:", error.message);
 		});
+	}
 
+	private static getCachedAccessToken(callback: (data: object) => void) {
+		const accessToken = localStorage.getItem("accessToken");
+		callback({ token: accessToken });
+	}
+
+	public connect(onConnect?: (socket: Socket) => void) {
+		if (this._socket.connected) return;
+
+		this._socket.connect();
 		this._socket.once("connect", () => {
-			console.log(`📡 Connected to socket as ${this._socket!.id}`);
-			onConnect?.call(undefined, this._socket!);
+			console.log(`📡 Connected to socket server as ${this._socket.id}`);
+			onConnect?.(this._socket);
 		});
 	}
 
 	public disconnect(onDisconnect?: () => void) {
-		if (!this._socket) return;
-		this._socket.on("disconnect", () => {
-			console.log(`⛓️‍💥 Disconnected socket '${this._socket!.id}'.`);
-			onDisconnect?.apply(undefined);
-		});
+		if (!this._socket.connected) return;
+		
 		this._socket.disconnect();
-		this._socket = null;
+		this._socket.once("disconnect", () => {
+			console.log("⛓️‍💥 Disconnected socket.");
+			onDisconnect?.();
+		});
 	}
 
 	public emit(event: string, ...args: any[]): SocketManager {
-		if (!this._socket) {
-			throw new Error("Socket is not connected");
-		}
 		this._socket.emit(event, ...args);
 		return this;
 	}
 
-	public async emitWithAcknowledgement<T>(
-		event: string, timeout: number, ...args: any[]
-	) {
-		if (!this._socket) {
-			throw new Error("Socket is not connected");
-		}
+	public async emitWithCallback<T>(event: string, timeout: number, ...args: any[]) {
 		let response: SocketAcknowledgementResponse<T>;
 		try {
 			response = (await this._socket.timeout(timeout * 1000)
 				.emitWithAck(event, ...args));
-		} catch (_) {
-			throw new Error("Emit with acknowledgement timed out.");
+		} catch {
+			throw new Error(`Emit with callback timed out (${timeout}s).`);
 		}
 		if (response.error) {
 			throw new Error(response.error);
@@ -75,32 +69,29 @@ class SocketManager {
 	}
 
 	public on(event: string, listener: (...args: any[]) => void) {
-		if (!this._socket) {
-			throw new Error("Socket is not connected");
-		}
 		this._socket.on(event, listener);
 		return this;
 	}
 
 	public once(event: string, listener: (...args: any[]) => void) {
-		if (!this._socket) {
-			throw new Error("Socket is not connected");
-		}
 		this._socket.once(event, listener);
 		return this;
 	}
 
 	public off(event: string) {
-		if (!this._socket) return;
 		this._socket.off(event);
 		return this;
 	}
 
-	public get socket(): Optional<Socket> {
-		// simply expose this field for now rather than writing a whole wrapper
+	public get socket() {
+		// simply expose this field for now rather than writing a full wrapper
 		return this._socket;
+	}
+
+	public get connected() {
+		return this._socket.connected;
 	}
 
 }
 
-export const socketManager = new SocketManager();
+export default new SocketManager();

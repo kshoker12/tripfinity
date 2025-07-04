@@ -2,6 +2,7 @@
     "compilerOptions": {
         "target": "ES2022",
         "module": "NodeNext",
+        "rootDir": "src",
         "outDir": "dist",
         "moduleResolution": "NodeNext",
         "lib": ["ES2022"],
@@ -11,8 +12,7 @@
         "strict": true
     },
     "include": [
-        "src/**/*.ts",
-        "test/**/*.ts"
+        "src",
     ],
     "exclude": [
         "node_modules"

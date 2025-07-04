@@ -1,12 +1,13 @@
 import { useMemo, useState } from 'react';
 import { useAppDispatch, useAppSelector } from '~/store/hooks';
-import { selectTrip, selectActiveUserId } from '~/store/selectors/appSelectors';
+import { selectTrip } from '~/store/selectors/appSelectors';
 import { Reactions, type Sendable } from '~/types/chatTypes';
 import { formatMessageTimestamp } from '~/utils/helpers';
 import TextAvatar from '../../shared/TextAvatar';
+import { selectUserProfile } from '~/store/selectors/userSelector';
 
 export default function DeletedMessage({ message, index }: { message: Sendable; index: number }) {
-	const activeUserId = useAppSelector(selectActiveUserId);
+	const activeUserId = useAppSelector(selectUserProfile)!._id;
 	const { members: users } = useAppSelector(selectTrip)!;
 	const messageUser = useMemo(() => users.find((user) => user._id === message.user_id), [message]);
 

@@ -2,7 +2,7 @@ import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
 import type { PayloadAction } from '@reduxjs/toolkit';
 import { ItineraryMode, type Activity, type ItinerariesState, type ItineraryDay } from '~/types/itinerariesTypes';
 import type { Trip } from '~/types/appTypes';
-import { socketManager } from '~/lib/socket';
+import socketManager from '~/lib/socket';
 import type { RootState } from '../store';
 
 /** @description Itineraries variables along with the reducer functions to modify them */
@@ -12,63 +12,36 @@ const initialState: ItinerariesState = {
 	currentDay: 0,
 };
 
-export const fetchItineraryDays = createAsyncThunk<ItineraryDay[], string>('itinerary/fetchDays', async (tripId, { rejectWithValue }) => {
-	return new Promise((resolve, reject) => {
-		const socket = socketManager?.socket;
-		if (!socket) return reject(rejectWithValue('Socket not connected'));
-
-		socket.emit('itinerary:days:get', tripId);
-
-		socket.once('itinerary:days:data', (days: ItineraryDay[]) => {
-			resolve(days);
-		});
-
-		socket.once('itinerary:days:error', (err) => {
-			reject(rejectWithValue(err.message));
-		});
-	});
+export const fetchItineraryDays = createAsyncThunk<
+	ItineraryDay[], 
+	void
+>('itinerary/fetchDays', async () => {
+	return await socketManager.emitWithCallback('itinerary:days:get', 15);
 });
 
-export const initItineraryDays = createAsyncThunk<ItineraryDay[], Trip>('itinerary/initDays', async (tripData, { rejectWithValue }) => {
-	return new Promise((resolve, reject) => {
-		const socket = socketManager?.socket;
-		if (!socket) return reject(rejectWithValue('Socket not connected'));
-		socket.emit('itinerary:initDays', { startDate: tripData.startDate, endDate: tripData.endDate });
-
-		socket.once('itinerary:initDays:success', (days: ItineraryDay[]) => {
-			resolve(days);
-		});
-
-		socket.once('itinerary:initDays:error', (err) => {
-			reject(rejectWithValue(err.message));
-		});
-	});
+export const initItineraryDays = createAsyncThunk<
+	ItineraryDay[], 
+	Trip
+>('itinerary/initDays', async (tripData, _) => {
+	return await socketManager.emitWithCallback(`itinerary:initDays`, 15, { startDate: tripData.startDate, endDate: tripData.endDate })
 });
 
-export const initActivity = createAsyncThunk<Activity, Partial<Activity>, { state: RootState }>('itinerary/initActivity', async (activity, { rejectWithValue, getState }) => {
-	return new Promise((resolve, reject) => {
-		const socket = socketManager?.socket;
-		if (!socket) return reject(rejectWithValue('Socket not connected'));
-		const { currentDay, days } = getState().itineraries;
-		socket.emit('itinerary:activity:add', { activity, dayId: days[currentDay]._id });
-
-		socket.once('itinerary:activity:add:error', (err) => {
-			reject(rejectWithValue(err.message));
-		});
-	});
+export const initActivity = createAsyncThunk<
+	Activity, 
+	Partial<Activity>, 
+	{ state: RootState }
+>('itinerary/initActivity', async (activity, { getState }) => {
+	const { currentDay, days } = getState().itineraries;
+	return await socketManager.emitWithCallback(`itinerary:activity:add`, 15, { activity, dayId: days[currentDay]._id });
 });
 
-export const deleteActivity = createAsyncThunk<{ DayId: string; activityId: string }, string, { state: RootState }>('itinerary/deleteActivity', async (activityId, { rejectWithValue, getState }) => {
-	return new Promise((resolve, reject) => {
-		const socket = socketManager?.socket;
-		if (!socket) return reject(rejectWithValue('Socket not connected'));
-		const { currentDay, days } = getState().itineraries;
-		socket.emit('itinerary:activity:delete', { dayId: days[currentDay]._id, activityId });
-
-		socket.once('itinerary:activity:delete:error', (err) => {
-			reject(rejectWithValue(err.message));
-		});
-	});
+export const deleteActivity = createAsyncThunk<
+	{ DayId: string; activityId: string }, 
+	string, 
+	{ state: RootState }
+>('itinerary/deleteActivity', async (activityId, { getState }) => {
+	const { currentDay, days } = getState().itineraries;
+	return await socketManager.emitWithCallback('itinerary:activity:delete', 15, { dayId: days[currentDay]._id, activityId });
 });
 
 const itinerariesSlice = createSlice({
@@ -125,9 +98,25 @@ const itinerariesSlice = createSlice({
 		},
 	},
 	extraReducers: (builder) => {
-		builder.addCase(fetchItineraryDays.fulfilled, (state, action: PayloadAction<ItineraryDay[]>) => {
-			state.days = action.payload;
-		});
+		builder
+			.addCase(fetchItineraryDays.fulfilled, (state, action: PayloadAction<ItineraryDay[]>) => {
+				state.days = action.payload;
+			})
+			.addCase(fetchItineraryDays.rejected, ( state, { error }) => {
+				console.error(error.message ?? 'Failed to fetch itinerary days');
+			});
+		builder
+			.addCase(initItineraryDays.rejected, ( state, { error }) => {
+				console.error(error.message ?? 'Failed to initialize itinerary days');
+			});
+		builder 
+			.addCase(initActivity.rejected, ( state, { error }) => {
+				console.error(error.message ?? 'Failed to initialize activity days');
+			});
+		builder
+			.addCase(deleteActivity.rejected, ( state, { error }) => {
+				console.error(error.message ?? 'Failed to delete activity');
+			});
 	},
 });
 

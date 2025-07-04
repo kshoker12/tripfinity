@@ -1,128 +1,132 @@
-import React, { useState } from 'react'
-import { useAppDispatch } from '~/store/hooks'
-import { signUp } from '~/store/slices/authSlice'
-import { useNavigate, Link } from 'react-router'
-import loginBg from '../assets/login-bg.jpg'
-import loginSide from '../assets/login-side.png'
+import React, { useEffect, useState } from 'react';
+import { useAppDispatch, useAppSelector } from '~/store/hooks';
+import { signUp } from '~/store/slices/userSlice';
+import { useNavigate, Link } from 'react-router';
+import loginBg from '../assets/login-bg.jpg';
+import loginSide from '../assets/login-side.png';
+import { selectUserProfile } from '~/store/selectors/userSelector';
 
 export default function Signup() {
-    const dispatch = useAppDispatch()
-    const navigate = useNavigate()
-    const [name, setName] = useState('')
-    const [email, setEmail] = useState('')
-    const [password, setPassword] = useState('')
-    const [confirmedPassword, setConfirmedPassword] = useState('')
-    const [isSubmitting, setIsSubmitting] = useState(false)
-    const [error, setError] = useState<string | null>(null)
-    const [username, setUsername] = useState('')
+	const dispatch = useAppDispatch();
+	const navigate = useNavigate();
+	const [firstName, setFirstName] = useState('');
+	const [lastName, setLastName] = useState('');
+	const [email, setEmail] = useState('');
+	const [password, setPassword] = useState('');
+	const [confirmedPassword, setConfirmedPassword] = useState('');
+	const [isSubmitting, setIsSubmitting] = useState(false);
+	const [error, setError] = useState<string | null>(null);
+	const [username, setUsername] = useState('');
 
-    const handleSubmit = async (e: React.FormEvent) => {
-        e.preventDefault()
-        if (password !== confirmedPassword) {
-            setError('Passwords do not match')
-            return
-        }
-        setError(null)
-        setIsSubmitting(true)
-        try {
-            const action = await dispatch(signUp({ name, username, email, password })).unwrap()
-            navigate('/trips')
-        } catch (err: any) {
-            setError(err || 'Signup failed')
-        } finally {
-            setIsSubmitting(false)
-        }
-    }
+	const userProfile = useAppSelector(selectUserProfile);
 
-    return (
-        <div className="min-h-screen flex items-center justify-center bg-cover" style={{ backgroundImage: `url(${loginBg})` }}>
-            <div className="bg-white rounded-lg shadow-lg flex w-full max-w-5xl overflow-hidden min-h-[600px]">
-                <div className="w-1/2 p-8">
-                    <h2 className="text-3xl font-bold mb-4">Sign Up</h2>
-                    <p className="text-sm mb-6">
-                        Already have an account?{' '}
-                        <Link to="/login" className="text-blue-600 hover:underline">Log in</Link>
-                    </p>
+	useEffect(() => {
+		if (userProfile) {
+			navigate('/trips', { replace: true });
+		}
+	}, [userProfile]);
 
-                    {error && <div className="mb-4 text-red-500 text-sm">{error}</div>}
+	const handleSubmit = async (e: React.FormEvent) => {
+		e.preventDefault();
+		if (password !== confirmedPassword) {
+			setError('Passwords do not match');
+			return;
+		}
+		setError(null);
+		setIsSubmitting(true);
+		try {
+			await dispatch(signUp({ firstName, lastName, username, email, password }));
+		} catch (err: any) {
+			setError(err || 'Signup failed');
+		} finally {
+			setIsSubmitting(false);
+		}
+	};
 
-                    <form onSubmit={handleSubmit} className="space-y-4">
-                        <InputField label="Username" type="text" value={username} onChange={e => setUsername(e.target.value)} />
-                        <InputField label="Name" type="text" value={name} onChange={e => setName(e.target.value)} />
-                        <InputField label="Email" type="email" value={email} onChange={e => setEmail(e.target.value)} />
-                        <InputField label="Password" type="password" value={password} onChange={e => setPassword(e.target.value)} />
-                        <InputField label="Confirm Password" type="password" value={confirmedPassword} onChange={e => setConfirmedPassword(e.target.value)} />
+	return (
+		<div className="min-h-screen flex items-center justify-center bg-cover" style={{ backgroundImage: `url(${loginBg})` }}>
+			<div className="bg-white rounded-lg shadow-lg flex w-full max-w-5xl overflow-hidden min-h-[600px]">
+				<div className="w-1/2 p-8">
+					<h2 className="text-3xl font-bold mb-4">Sign Up</h2>
+					<p className="text-sm mb-6">
+						Already have an account?{' '}
+						<Link to="/login" className="text-blue-600 hover:underline">
+							Log in
+						</Link>
+					</p>
 
-                        <SubmitButton loading={isSubmitting}>Sign Up</SubmitButton>
-                    </form>
-                </div>
+					{error && <div className="mb-4 text-red-500 text-sm">{error}</div>}
 
-                <SidePanel imageUrl={loginSide} text={<>JOIN YOUR<br />NEXT ADVENTURE</>} />
-            </div>
-        </div>
-    )
+					<form onSubmit={handleSubmit} className="space-y-4">
+						<InputField label="Username" type="text" value={username} onChange={(e) => setUsername(e.target.value)} />
+						<div className="flex justify-evenly gap-5">
+							<InputField label="First Name" type="text" value={firstName} onChange={(e) => setFirstName(e.target.value)} />
+							<InputField label="Last Name" type="text" value={lastName} onChange={(e) => setLastName(e.target.value)} />
+						</div>
+						<InputField label="Email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+						<InputField label="Password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} />
+						<InputField label="Confirm Password" type="password" value={confirmedPassword} onChange={(e) => setConfirmedPassword(e.target.value)} />
+
+						<SubmitButton loading={isSubmitting}>Sign Up</SubmitButton>
+					</form>
+				</div>
+
+				<SidePanel
+					imageUrl={loginSide}
+					text={
+						<>
+							JOIN YOUR
+							<br />
+							NEXT ADVENTURE
+						</>
+					}
+				/>
+			</div>
+		</div>
+	);
 }
 
 interface InputFieldProps {
-    label: string
-    type: React.HTMLInputTypeAttribute
-    value: string
-    onChange: (e: React.ChangeEvent<HTMLInputElement>) => void
+	label: string;
+	type: React.HTMLInputTypeAttribute;
+	value: string;
+	onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
 }
 
 function InputField({ label, type, value, onChange }: InputFieldProps) {
-    return (
-        <label className="block">
-            <span className="text-sm font-medium mb-1 block">{label}</span>
-            <input
-                type={type}
-                value={value}
-                onChange={onChange}
-                required
-                className="w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-400"
-            />
-        </label>
-    )
+	return (
+		<label className="block">
+			<span className="text-sm font-medium mb-1 block">{label}</span>
+			<input type={type} value={value} onChange={onChange} required className="w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-400" />
+		</label>
+	);
 }
 
 interface SubmitButtonProps {
-    loading: boolean
-    children: React.ReactNode
+	loading: boolean;
+	children: React.ReactNode;
 }
 
 function SubmitButton({ loading, children }: SubmitButtonProps) {
-    return (
-        <button
-            type="submit"
-            disabled={loading}
-            className={`w-full py-2 rounded text-white transition ${loading
-                ? 'bg-gray-500 cursor-not-allowed'
-                : 'bg-black hover:bg-gray-800'
-            }`}
-        >
-            {loading ? 'Signing up…' : children}
-        </button>
-    )
+	return (
+		<button type="submit" disabled={loading} className={`w-full py-2 rounded text-white transition ${loading ? 'bg-gray-500 cursor-not-allowed' : 'bg-black hover:bg-gray-800'}`}>
+			{loading ? 'Signing up…' : children}
+		</button>
+	);
 }
 
 interface SidePanelProps {
-    imageUrl: string
-    text: React.ReactNode
+	imageUrl: string;
+	text: React.ReactNode;
 }
 
 function SidePanel({ imageUrl, text }: SidePanelProps) {
-    return (
-        <div className="w-1/2 min-h-[500px] relative overflow-hidden rounded-tr-lg rounded-br-lg">
-            <img
-                src={imageUrl}
-                alt="Adventure"
-                className="absolute inset-0 w-full h-full object-cover"
-            />
-            <div className="relative z-10 flex items-center justify-center h-full p-4">
-                <h3 className="text-black text-4xl font-bold text-center leading-tight drop-shadow-lg">
-                    {text}
-                </h3>
-            </div>
-        </div>
-    )
+	return (
+		<div className="w-1/2 min-h-[500px] relative overflow-hidden rounded-tr-lg rounded-br-lg">
+			<img src={imageUrl} alt="Adventure" className="absolute inset-0 w-full h-full object-cover" />
+			<div className="relative z-10 flex items-center justify-center h-full p-4">
+				<h3 className="text-black text-4xl font-bold text-center leading-tight drop-shadow-lg">{text}</h3>
+			</div>
+		</div>
+	);
 }

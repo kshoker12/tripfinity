@@ -1,13 +1,16 @@
 import { useState } from 'react';
 import { useAppSelector } from '~/store/hooks';
-import { selectActiveUserId, selectGroupPurchases, selectTransactions, selectTrip } from '~/store/selectors/appSelectors';
+import { selectTrip } from '~/store/selectors/appSelectors';
+import { selectTransactions } from '~/store/selectors/budgetSelectors';
+import { selectGroupPurchases } from '~/store/selectors/budgetSelectors';
 import ExpenseEditor from './ExpenseEditor';
 import { format } from 'date-fns';
 import type { Transaction } from '~/types/budgetTypes';
+import { selectUserProfile } from '~/store/selectors/userSelector';
 
 export default function Expenses() {
 	const { members: users } = useAppSelector(selectTrip)!;
-	const activeUserId = useAppSelector(selectActiveUserId);
+	const activeUserId = useAppSelector(selectUserProfile)!._id;
 
 	const [showEditor, setShowEditor] = useState(false);
 	const transactions = useAppSelector(selectTransactions);

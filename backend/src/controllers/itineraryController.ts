@@ -9,30 +9,27 @@ const itineraryController: SocketController = {
             sessionInfo,
             io: SocketIOServer,
             socket: Socket,
-            _,
-            tripId
+            callback
         ) => {
             try {
-                const days = await ItineraryDay.find({ trip_id: tripId });
-                socket.emit("itinerary:days:data", days);
+                const days = await ItineraryDay.find({ trip_id: sessionInfo.tripId });
+                callback!({data: days});
             } catch (err: unknown) {
                 console.error("❌ Failed to fetch itinerary days:", err);
-                socket.emit("itinerary:days:get:error", {
-                    message: "Failed to fetch itinerary days",
-                });
+                callback!({ error: `Failed to fetch itinerary days: ${(err as Error).message}`});
             }
         },
         "itinerary:initDays": async (
             sessionInfo,
             io: SocketIOServer,
             socket: Socket,
-            _,
+            callback,
             { startDate, endDate }
         ) => {
             try {
                 await ItineraryDay.deleteMany({ trip_id: sessionInfo.tripId });
-                const itineraryDays = [];
-                let cursor = new Date(startDate);
+                const itineraryDays: any[] = [];
+                const cursor = new Date(startDate);
                 const end = new Date(endDate);
 
                 while (cursor <= end) {
@@ -49,19 +46,17 @@ const itineraryController: SocketController = {
                     "itinerary:days:created",
                     itineraryDays
                 );
-                socket.emit("itinerary:initDays:success", itineraryDays);
+                callback!({ data: 'success'});
             } catch (err: unknown) {
                 console.error("❌ Failed to init itinerary days:", err);
-                socket.emit("itinerary:initDays:error", {
-                    message: "Failed to initialize itinerary days",
-                });
+                callback!({ error: `Failed to initialize itinerary days: ${(err as Error).message}`});
             }
         },
         "itinerary:activity:add": async (
             sessionInfo,
             io: SocketIOServer,
             socket: Socket,
-            _,
+            callback,
             { activity, dayId }
         ) => {
             try {
@@ -78,18 +73,17 @@ const itineraryController: SocketController = {
                         activity: day.activities[day.activities.length - 1],
                     }
                 );
+                callback!({data: 'success'});
             } catch (err) {
                 console.error("❌ Error adding activity:", err);
-                socket.emit("itinerary:activity:add:error", {
-                    message: "Failed to add activity",
-                });
+                callback!({error: `Failed to add activity: ${(err as Error).message}`});
             }
         },
         "itinerary:activity:delete": async (
             sessionInfo,
             io: SocketIOServer,
             socket: Socket,
-            _,
+            callback,
             { activityId, dayId }
         ) => {
             try {
@@ -114,18 +108,17 @@ const itineraryController: SocketController = {
                         activityId,
                     }
                 );
+                callback!({data: 'success'});
             } catch (error) {
                 console.error("❌ Error deleting activity:", error);
-                socket.emit("itinerary:activity:delete:error", {
-                    message: "Failed to delete activity",
-                });
+                callback!({ error: `Failed to delete activity: ${(error as Error).message}`});
             }
         },
         "itinerary:activity:update": async (
             sessionInfo,
             io: SocketIOServer,
             socket: Socket,
-            _,
+            callback,
             { dayId, activityId, updatedActivity }
         ) => {
             try {
@@ -145,11 +138,7 @@ const itineraryController: SocketController = {
                     { new: true }
                 );
 
-                if (!updated) {
-                    return socket.emit("itinerary:activity:update:error", {
-                        message: "Activity not found",
-                    });
-                }
+                if (!updated) throw new Error(`Activity not found`);
 
                 const updatedAct = updated.activities.find(
                     (act) => act._id.toString() === activityId
@@ -163,13 +152,10 @@ const itineraryController: SocketController = {
                         activity: updatedAct,
                     }
                 );
-
-                socket.emit("itinerary:activity:update:success", "success");
+                callback!({ data: 'success'});
             } catch (err) {
                 console.error("❌ Error updating activity:", err);
-                socket.emit("itinerary:activity:update:error", {
-                    message: "Failed to update activity",
-                });
+                callback!({ error: `Failed to update activity: ${(err as Error).message}`});
             }
         },
     },

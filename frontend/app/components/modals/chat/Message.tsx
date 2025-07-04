@@ -1,15 +1,16 @@
 import { useMemo, useState } from 'react';
 import { useAppDispatch, useAppSelector } from '~/store/hooks';
-import { selectTrip, selectActiveUserId } from '~/store/selectors/appSelectors';
+import { selectTrip } from '~/store/selectors/appSelectors';
 import { Reactions, type Sendable } from '~/types/chatTypes';
 import { formatMessageTimestamp } from '~/utils/helpers';
 import MessageDialog from './MessageDialog';
 import { deleteMessage, reactToMessage, togglePinnedMessage } from '~/store/slices/chatSlice';
 import TextAvatar from '../../shared/TextAvatar';
+import { selectUserProfile } from '~/store/selectors/userSelector';
 
 export default function Message({ message, index }: { message: Sendable; index: number }) {
 	const { members: users } = useAppSelector(selectTrip)!;
-	const activeUserId = useAppSelector(selectActiveUserId);
+	const activeUserId = useAppSelector(selectUserProfile)!._id;
 	const [openOptions, setOpenOptions] = useState(false);
 	const dispatch = useAppDispatch();
 

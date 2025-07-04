@@ -2,15 +2,16 @@
 import React, { useMemo, useState } from 'react';
 import ReactTextareaAutosize from 'react-textarea-autosize';
 import { useAppDispatch, useAppSelector } from '~/store/hooks';
-import { selectActiveUserId, selectTrip } from '~/store/selectors/appSelectors';
+import { selectTrip } from '~/store/selectors/appSelectors';
 import { selectPinnedChat } from '~/store/selectors/chatSelectors';
 import { createSendable, sendMessage } from '~/store/slices/chatSlice';
 import { SendableTypes } from '~/types/chatTypes';
 import PollDialog from './PollDialog';
+import { selectUserProfile } from '~/store/selectors/userSelector';
 
 export default function ChatControls() {
 	const [message, setMessage] = useState('');
-	const activeUserId = useAppSelector(selectActiveUserId);
+	const activeUserId = useAppSelector(selectUserProfile)!._id;
 	const pinnedChat = useAppSelector(selectPinnedChat);
 	const dispatch = useAppDispatch();
 	const [openPoll, setOpenPoll] = useState(false);

@@ -4,20 +4,21 @@ import { createTrip, deleteTrip, fetchTrips } from '~/api/trips';
 import type { Trip } from '~/types/appTypes';
 import { AddTripModal } from '../components/AddTrip';
 import { clearTrip, joinTripRoom } from '~/store/slices/appSlice';
-import { selectActiveUserId } from '~/store/selectors/appSelectors';
 import { useAppDispatch, useAppSelector } from '~/store/hooks';
-import { socketManager } from '~/lib/socket';
+import socketManager from '~/lib/socket';
 import { initItineraryDays } from '~/store/slices/itinerariesSlice';
 import { createItineraryDays } from '~/api/itinerary';
+import { selectAuthStatus, selectUserProfile } from '~/store/selectors/userSelector';
+import { fetchUserProfile } from '~/store/slices/userSlice';
 
 export default function Landing() {
 	const navigate = useNavigate();
-	const [trips, setTrips] = useState<Trip[]>([]);
 	const [deleteMode, setDeleteMode] = useState(false);
 	const [selectedTripIds, setSelectedTripIds] = useState<Set<string>>(new Set());
 	const [showModal, setShowModal] = useState(false);
 	const dispatch = useAppDispatch();
-	const userId = useAppSelector(selectActiveUserId);
+	const userProfile = useAppSelector(selectUserProfile);
+	const { errorMessage: authErrorMessage } = useAppSelector(selectAuthStatus);
 
 	const [newTrip, setNewTrip] = useState({
 		name: '',
@@ -27,10 +28,16 @@ export default function Landing() {
 	});
 
 	useEffect(() => {
+		if (authErrorMessage) {
+			navigate("/login", { replace: true });
+		}
+	}, [authErrorMessage]);
+
+	useEffect(() => {
 		dispatch(clearTrip());
-		fetchTrips()
-			.then((data) => setTrips(data))
-			.catch((err) => console.error('Failed to load trips:', err));
+		if (!localStorage.getItem("accessToken")) {
+			navigate("/login", { replace: true });
+		}
 	}, []);
 
 	const handleTripSelect = (tripId: string) => {
@@ -41,16 +48,20 @@ export default function Landing() {
 				return newSet;
 			});
 		} else {
-			dispatch(clearTrip());
-			dispatch(joinTripRoom({ tripId, userId }));
-			navigate(`/dashboard/${tripId}`);
+			if (userProfile) {
+				dispatch(clearTrip());
+				dispatch(joinTripRoom({ tripId, userId: userProfile._id }));
+				navigate(`/dashboard/${tripId}`);
+			}
 		}
 	};
 
 	const confirmDeleteTrips = async () => {
 		try {
+			// FIXME: delete trip should be an atomic operation, i.e. all or nothing
+			// this can fail after successful deletions
 			await Promise.all([...selectedTripIds].map((tripId) => deleteTrip(tripId)));
-			setTrips((prev) => prev.filter((trip) => !selectedTripIds.has(trip._id)));
+			dispatch(fetchUserProfile());
 			setSelectedTripIds(new Set());
 			setDeleteMode(false);
 		} catch (err) {
@@ -68,7 +79,7 @@ export default function Landing() {
 		try {
 			const createdTrip = await createTrip(newTrip);
 			await createItineraryDays(createdTrip);
-			setTrips((prev) => [...prev, createdTrip]);
+			dispatch(fetchUserProfile());
 			setNewTrip({ name: '', startDate: '', endDate: '', description: '' });
 			setShowModal(false);
 		} catch (err) {
@@ -111,7 +122,7 @@ export default function Landing() {
 
 			{/* Trip Cards */}
 			<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 w-full max-w-6xl">
-				{trips.map((trip) => {
+				{(userProfile?.trips ?? []).map((trip) => {
 					const isSelected = selectedTripIds.has(trip._id);
 					return (
 						<div

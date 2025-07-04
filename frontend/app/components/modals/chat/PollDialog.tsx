@@ -1,14 +1,15 @@
 // PollDialog.tsx
 import React, { useState } from 'react';
 import { useAppDispatch, useAppSelector } from '~/store/hooks';
-import { selectActiveUserId, selectTrip } from '~/store/selectors/appSelectors';
+import { selectTrip } from '~/store/selectors/appSelectors';
 import { selectPinnedChat } from '~/store/selectors/chatSelectors';
+import { selectUserProfile } from '~/store/selectors/userSelector';
 import { createSendable, sendMessage } from '~/store/slices/chatSlice';
 import { SendableTypes, type Poll, type PollOption } from '~/types/chatTypes';
 
 export default function PollDialog({ open, setOpen }: { open: boolean; setOpen: (v: boolean) => void }) {
 	const dispatch = useAppDispatch();
-	const activeUserId = useAppSelector(selectActiveUserId);
+	const activeUserId = useAppSelector(selectUserProfile)!._id;
 	const trip = useAppSelector(selectTrip)!;
 	const pinnedChat = useAppSelector(selectPinnedChat);
 

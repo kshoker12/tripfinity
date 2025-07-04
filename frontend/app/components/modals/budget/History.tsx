@@ -1,12 +1,14 @@
 import { useMemo, useState } from 'react';
 import { useAppSelector } from '~/store/hooks';
-import { selectTrip, selectActiveUserId, selectTransactions } from '~/store/selectors/appSelectors';
+import { selectTrip } from '~/store/selectors/appSelectors';
+import { selectTransactions } from '~/store/selectors/budgetSelectors';
 import type { CalculatedPaymentOwed, Transaction } from '~/types/budgetTypes';
 import { format } from 'date-fns';
+import { selectUserProfile } from '~/store/selectors/userSelector';
 
 export default function History() {
 	const { members: users } = useAppSelector(selectTrip)!;
-	const activeUserId = useAppSelector(selectActiveUserId);
+	const activeUserId = useAppSelector(selectUserProfile)!._id;
 	const transactions = useAppSelector(selectTransactions);
 
 	const paymentsOwedToYou: CalculatedPaymentOwed[] = [];

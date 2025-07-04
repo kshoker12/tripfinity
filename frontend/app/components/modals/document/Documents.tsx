@@ -2,10 +2,10 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useAppDispatch, useAppSelector } from '~/store/hooks';
 import { ViewType, type VaultDocument } from '~/types/documentTypes';
 import AddDocumentDialog from '~/components/modals/document/AddDocumentDialog';
-import { selectActiveUserId } from '~/store/selectors/appSelectors';
 import DocumentLightbox from '~/components/modals/document/DocumentLightbox';
 import { selectDocuments } from '~/store/selectors/documentSelectors';
 import { deletePersonalDocument, deleteSharedDocument, initPersonalDocument, initSharedDocument } from '~/store/slices/documentSlice';
+import { selectUserProfile } from '~/store/selectors/userSelector';
 
 interface DocumentsViewProps {
 	view: ViewType;
@@ -13,7 +13,7 @@ interface DocumentsViewProps {
 
 function Documents({ view }: DocumentsViewProps) {
 	const dispatch = useAppDispatch();
-	const activeUserId = useAppSelector(selectActiveUserId);
+	const activeUserId = useAppSelector(selectUserProfile)!._id;
 	
 	const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
 
@@ -35,8 +35,9 @@ function Documents({ view }: DocumentsViewProps) {
 			<div className="flex flex-wrap w-full h-full gap-9 justify-start panel-shadow rounded-xl p-4 overflow-y-scroll">
 				{/** TODO: Change document size dynamically */}
 				{documents.map(
-					(document) => ((view === document.kind && document.kind === ViewType.Personal && activeUserId === document.user_id) || (document.kind === ViewType.Shared && view === document.kind)) && <Document view={view} document={document} />
-				)}
+					(document) => ((view === document.kind && document.kind === ViewType.Personal && activeUserId === document.user_id) || (document.kind === ViewType.Shared && view === document.kind)) && (
+					<Document key={document._id} view={view} document={document} />
+				))}
 
 				{/*Add new document button*/}
 				<button onClick={() => setIsAddDialogOpen(true)} className="flex-column w-[150px] h-[200px] min-h-[100px] bg-sage/80 rounded-xl hover:bg-sage cursor-pointer items-center justify-center">

@@ -12,6 +12,7 @@ import AuthenticationRouter from "./AuthenticationRouter";
 import UserRouter from "./UserRouter";
 import {StatusCodes} from "http-status-codes";
 import jwt from "jsonwebtoken";
+import User from "../models/User";
 
 export default class APIRouter extends Router {
     public constructor(app: Application, route: string) {
@@ -31,6 +32,8 @@ export default class APIRouter extends Router {
         this.addSubrouter("itinerary", new ItineraryRouter(this, "/itinerary"));
         this.addSubrouter("map", new MapRouter(this, "/map"));
 
+        this.getAsync("/user-profile", this.getUserProfile);
+
         this.getSync("/db-heath", this.getDatabaseHealth);
     }
 
@@ -41,6 +44,21 @@ export default class APIRouter extends Router {
         response.json({ status: ready ? "OK" : "Error" });
     }
 
+    private async getUserProfile(request: Request, response: Response) {
+        const { id } = (request as any).user;
+        try {
+            const userProfile = await User.findById(id)
+                .select("_id username firstName lastName email trips")
+                .populate("trips")
+                .exec();
+            response.json(userProfile);
+        } catch (error) {
+            console.error("Error fetching user profile:", error);
+            response.status(StatusCodes.INTERNAL_SERVER_ERROR)
+                .json({ error: (error as Error).message });
+        }
+    }
+
     private verifyToken(req: Request, res: Response, next: NextFunction): any {
         const token = req.headers.authorization?.split(' ')[1];
 
@@ -49,9 +67,10 @@ export default class APIRouter extends Router {
 
         try {
             const decoded = jwt.verify(token, process.env.ACCESS_TOKEN_SECRET as string) as any;
+            // attach user info to request for subsequent handlers to use
             (req as any).user = decoded;
             next();
-        } catch (error) {
+        } catch {
             return res.status(StatusCodes.UNAUTHORIZED).json({
                 message: "Invalid token"
             });

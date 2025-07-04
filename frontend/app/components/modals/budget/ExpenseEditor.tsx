@@ -5,7 +5,7 @@ import ButtonGroup from '~/components/shared/ButtonGroup';
 import PrimaryTextButton from '~/components/shared/PrimaryTextButton';
 import { addGroupPurchase, initGroupExpense } from '~/store/slices/budgetSlice';
 import { useAppDispatch, useAppSelector } from '~/store/hooks';
-import { selectActiveUserId } from '~/store/selectors/appSelectors';
+import { selectUserProfile } from '~/store/selectors/userSelector';
 
 enum SplitStrategy {
 	Even = 'even',
@@ -21,7 +21,7 @@ function ExpenseEditor({ onClose }: ExpenseEditorProps) {
 	const [splitType, setSplitType] = useState(SplitStrategy.Even);
 	const [description, setDescription] = useState('');
 
-	const activeUser = useAppSelector(selectActiveUserId);
+	const activeUser = useAppSelector(selectUserProfile)!._id;
 
 	const dispatch = useAppDispatch();
 

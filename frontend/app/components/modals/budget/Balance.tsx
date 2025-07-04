@@ -1,11 +1,15 @@
 import React, { useEffect, useState } from 'react';
 import { useAppDispatch, useAppSelector } from '~/store/hooks';
-import { selectTrip, selectActiveUserId, selectCalculatedPaymentsOwed, selectGroupPurchases, selectTransactions } from '~/store/selectors/appSelectors';
+import { selectTrip } from '~/store/selectors/appSelectors';
+import { selectCalculatedPaymentsOwed } from '~/store/selectors/budgetSelectors';
+import { selectTransactions } from '~/store/selectors/budgetSelectors';
+import { selectGroupPurchases } from '~/store/selectors/budgetSelectors';
 import ButtonGroup from '~/components/shared/ButtonGroup';
 import TextAvatar from '~/components/shared/TextAvatar';
 import PaymentLogEditor from './PaymentLogEditor';
 import { setCalculatedPaymentsOwed } from '~/store/slices/budgetSlice';
 import type { CalculatedPaymentOwed } from '~/types/budgetTypes';
+import { selectUserProfile } from '~/store/selectors/userSelector';
 
 function calculateNetDebts(rawDebts: CalculatedPaymentOwed[], activeUserId: string) {
 	const balances = new Map<string, number>();
@@ -36,7 +40,7 @@ function calculateNetDebts(rawDebts: CalculatedPaymentOwed[], activeUserId: stri
 
 export default function Balance() {
 	const { members: users } = useAppSelector(selectTrip)!;
-	const activeUserId = useAppSelector(selectActiveUserId);
+	const activeUserId = useAppSelector(selectUserProfile)!._id;
 	const groupPurchases = useAppSelector(selectGroupPurchases);
 	const dispatch = useAppDispatch();
 	const calculatedPaymentOwed = useAppSelector(selectCalculatedPaymentsOwed);

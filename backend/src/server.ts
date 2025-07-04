@@ -65,19 +65,21 @@ export default class Server {
         this.server?.closeAllConnections();
     }
 
-    private socketAuthMiddleware(socket: Socket, next: any) {
-        const token = socket.handshake.auth.token || socket.handshake.headers.authorization?.split(' ')[1];
+    private socketAuthMiddleware(socket: Socket, next: (error?: any) => void) {
+        const token = socket.handshake.auth.token ??
+            socket.handshake.headers.authorization?.split(' ')[1];
 
-        if (!token) return next(new Error("Authentication token is required"));
-
-        try {
-            const decoded = jwt.verify(token, process.env.ACCESS_TOKEN_SECRET as string) as any;
-            (socket as any).user = decoded;
-            next();
-        } catch (error) {
-            return next(new Error("Invalid authentication token"));
+        if (!token) {
+            return next(new Error("Authentication token is required"));
         }
 
+        try {
+            const decoded = jwt.verify(token, process.env.ACCESS_TOKEN_SECRET as string);
+            (socket as any).user = decoded;
+            next();
+        } catch {
+            return next(new Error("Invalid authentication token"));
+        }
     }
 
     // Registers middleware to process requests before passing them to request handlers
@@ -88,9 +90,9 @@ export default class Server {
 
         // enable cors in request headers to allow cross-origin HTTP requests
         this.app.use(cors({
-                origin: frontendOrigin,
-                credentials: true,
-            }));
+            origin: frontendOrigin,
+            credentials: true,
+        }));
     }
 
     // Registers all request handlers to routes
@@ -194,8 +196,6 @@ export default class Server {
             }
 
             this.logTripRoomSessions();
-
-            socket.to(roomName).emit("user:left");
         });
     }
 

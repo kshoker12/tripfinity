@@ -1,5 +1,6 @@
 import { configureStore } from '@reduxjs/toolkit';
 import { enableMapSet } from 'immer';
+import user from './slices/userSlice';
 import app from './slices/appSlice';
 import chat from './slices/chatSlice';
 import budget from './slices/budgetSlice';
@@ -14,6 +15,7 @@ enableMapSet();
 
 export const store = configureStore({
 	reducer: {
+		user,
 		app,
 		chat,
 		budget,

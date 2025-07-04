@@ -8,7 +8,6 @@ import User from "../src/models/User";
 // const app = new App();
 
 describe("Users API (in-memory Mongo)", function () {
-    this.timeout(60000);
 
     let mongoServer: MongoMemoryServer;
 

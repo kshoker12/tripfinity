@@ -25,4 +25,5 @@ export default class AuthenticationRouter extends Router {
     private async refreshToken(request: Request, response: Response) {
         await handleRefresh(request, response);
     }
+
 }

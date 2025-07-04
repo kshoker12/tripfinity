@@ -1,11 +1,12 @@
 // PollMessage.tsx
 import React, { useMemo, useState, useLayoutEffect, useRef } from 'react';
 import { useAppDispatch, useAppSelector } from '~/store/hooks';
-import { selectTrip, selectActiveUserId } from '~/store/selectors/appSelectors';
+import { selectTrip } from '~/store/selectors/appSelectors';
 import { votePoll } from '~/store/slices/chatSlice';
 import { formatMessageTimestamp } from '~/utils/helpers';
 import type { Sendable, Poll, PollOption } from '~/types/chatTypes';
 import TextAvatar from '../../shared/TextAvatar';
+import { selectUserProfile } from '~/store/selectors/userSelector';
 
 interface PollMessageProps {
 	message: Sendable;
@@ -15,7 +16,7 @@ interface PollMessageProps {
 export default function PollMessage({ message, index }: PollMessageProps) {
 	const dispatch = useAppDispatch();
 	const { members: users } = useAppSelector(selectTrip)!;
-	const activeUserId = useAppSelector(selectActiveUserId);
+	const activeUserId = useAppSelector(selectUserProfile)!._id;
 
 	// Type‐narrow to Poll
 	const poll = message as Poll;

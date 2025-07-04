@@ -2,11 +2,11 @@ import { useAppDispatch, useAppSelector } from '~/store/hooks';
 import { selectCodes } from '~/store/selectors/documentSelectors';
 import { useState } from 'react';
 import AddCodeDialog from '~/components/modals/document/AddCodeDialog';
-import { v4 as uuidv4 } from 'uuid';
 import React from 'react';
-import { selectActiveUserId, selectTrip } from '~/store/selectors/appSelectors';
+import { selectTrip } from '~/store/selectors/appSelectors';
 import { ViewType, type Code } from '~/types/documentTypes';
 import { deletePersonalCode, deleteSharedCode, initPersonalCode, initSharedCode, removeCode } from '~/store/slices/documentSlice';
+import { selectUserProfile } from '~/store/selectors/userSelector';
 
 interface CodesViewProps {
 	view: ViewType;
@@ -16,7 +16,7 @@ function Codes({ view }: CodesViewProps) {
 	const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
 	const dispatch = useAppDispatch();
 
-	const activeUserId = useAppSelector(selectActiveUserId);
+	const activeUserId = useAppSelector(selectUserProfile)!._id;
 	const trip = useAppSelector(selectTrip)!;
 
 	const addCode = () => {

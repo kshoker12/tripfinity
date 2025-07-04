@@ -1,6 +1,6 @@
 import { AnimatePresence, LayoutGroup, motion, MotionConfig } from 'motion/react';
 import { useEffect, useState, type JSX } from 'react';
-import { useParams } from 'react-router';
+import { useNavigate, useParams } from 'react-router';
 import TripModal from '~/components/modals/TripModal';
 import ButtonGroup from '~/components/shared/ButtonGroup';
 import MaterialIcon from '~/components/shared/MaterialIcon';
@@ -11,12 +11,13 @@ import Document from '~/components/widgets/Document';
 import Gallery from '~/components/widgets/Gallery';
 import Itineraries from '~/components/widgets/Itineraries';
 import Map from '~/components/widgets/Map';
-import { socketManager } from '~/lib/socket';
+import socketManager from '~/lib/socket';
 import { useAppDispatch, useAppSelector } from '~/store/hooks';
-import { selectActiveUserId, selectTrip, selectTripLoadStatus } from '~/store/selectors/appSelectors';
-import { joinTripRoom, setActiveUserId } from '~/store/slices/appSlice';
+import { selectTrip, selectTripLoadStatus } from '~/store/selectors/appSelectors';
+import { joinTripRoom } from '~/store/slices/appSlice';
 import { TripLoadStatus } from '~/types/appTypes';
 import LoadingAnimation from '~/components/LoadingAnimation';
+import { selectUserProfile } from '~/store/selectors/userSelector';
 
 export enum DashboardWidgetSize {
 	small = 'Small',
@@ -36,25 +37,37 @@ enum DashboardWidgetType {
 
 export default function Dashboard() {
 	const dispatch = useAppDispatch();
+	const navigate = useNavigate();
 	const trip = useAppSelector(selectTrip);
-	const activeUserId = useAppSelector(selectActiveUserId);
 	const tripLoadStatus = useAppSelector(selectTripLoadStatus);
-
+	
 	const { tripId } = useParams();
+	const userProfile = useAppSelector(selectUserProfile);
+	const activeUserId = userProfile?._id;
 
 	const [visibleWidgets, setVisibleWidgets] = useState<DashboardWidgetType[]>(
 		Object.values(DashboardWidgetType)
 	);
 
 	useEffect(() => {
-		if (!trip && socketManager.socket) {
+		if (socketManager.connected && !trip && activeUserId) {
 			dispatch(joinTripRoom({ userId: activeUserId, tripId: tripId! }));
 		}
-	}, [socketManager.socket]);
+	}, [socketManager.connected, activeUserId]);
+
+	useEffect(() => {
+		if (!localStorage.getItem("accessToken")) {
+			navigate("/login", { replace: true });
+		}
+
+		return () => {
+			// TODO: leave trip room here
+		}
+	}, [])
 
 	return (
 		<>
-			{(tripLoadStatus.name === TripLoadStatus.loading) && (
+			{(tripLoadStatus.name === TripLoadStatus.loading || userProfile === null) && (
 				<div className="flex justify-center items-center size-full">
 					<LoadingAnimation />
 				</div>
@@ -64,7 +77,7 @@ export default function Dashboard() {
 					<span className="text-red-500">Error loading dashboard. Please try again later. {tripLoadStatus.errorMessage}</span>
 				</div>
 			)}
-			{(tripLoadStatus.name === TripLoadStatus.initialized) && trip && (
+			{(tripLoadStatus.name === TripLoadStatus.initialized) && trip && userProfile && (
 				<div className="relative flex-col-center gap-5 p-5 h-full">
 					<div className="flex-column gap-2 w-full control-shadow rounded-3xl p-4">
 						<div className="flex justify-between items-start">
@@ -72,10 +85,10 @@ export default function Dashboard() {
 							<div className="flex-row-center space-x-4">
 								{trip.members.map((user) => (
 									<TextAvatar key={user._id}
-										onClick={() => dispatch(setActiveUserId(user._id))}
+										// onClick={() => dispatch(setActiveUserId(user._id))}
 										text={`${user.firstName.charAt(0)}${user.lastName.charAt(0)}`}
-										color={activeUserId === user._id ? 'bg-blue-200' : 'bg-none'}
-										additionalStyle="hover:bg-blue-200 ease-in-out duration-200"
+										color={userProfile?._id === user._id ? 'bg-blue-200' : 'bg-none'}
+										// additionalStyle="hover:bg-blue-200 ease-in-out duration-200"
 									/>
 								))}
 							</div>

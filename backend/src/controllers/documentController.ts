@@ -10,7 +10,7 @@ const documentController: SocketController = {
             sessionInfo,
             io: SocketIOServer,
             socket: Socket,
-            _,
+            callback,
             userId
         ) => {
             try {
@@ -32,112 +32,102 @@ const documentController: SocketController = {
                         document.kind === "shared"
                     );
                 });
-                socket.emit("documents:data:success", { codes, documents });
+                callback!({data: { codes, documents }});
             } catch (error: unknown) {
                 console.error("❌ Error fetching codes/documents:", error);
-                socket.emit("documents:data:error", {
-                    message: "Failed to fetch",
-                });
+                callback!({ error: `Failed to fetch: ${(error as Error).message}`});
             }
         },
         "document:code:add": async (
             sessionInfo,
             io: SocketIOServer,
             socket: Socket,
-            _,
+            callback,
             codeData
         ) => {
             try {
                 const code = await new Code(codeData).save();
                 if (code.type === "personal") {
-                    socket.emit("document:code:add:success", code);
+                    callback!({ data: code});
                 } else {
                     io.to(`trip-${sessionInfo.tripId}`).emit(
                         "document:code:added",
                         code
                     );
-                    socket.emit("document:code:add:success", "success");
+                    callback!({ data: 'success'});
                 }
             } catch (error: unknown) {
                 console.error("❌ Error adding code:", error);
-                socket.emit("document:code:add:error", {
-                    message: "Failed to add code",
-                });
+                callback!({ error: `Failed to add code: ${(error as Error).message}`});
             }
         },
         "document:code:delete": async (
             sessionInfo,
             io: SocketIOServer,
             socket: Socket,
-            _,
+            callback,
             { codeId, type }
         ) => {
             try {
                 await Code.findByIdAndDelete(codeId);
                 if (type === "personal") {
-                    socket.emit("document:code:delete:success", codeId);
+                    callback!({ data: codeId});
                 } else {
                     io.to(`trip-${sessionInfo.tripId}`).emit(
                         "document:code:deleted",
                         codeId
                     );
-                    socket.emit("document:code:delete:success", "success");
+                    callback!({ data: 'success'});
                 }
             } catch (err) {
                 console.error("❌ Error deleting code:", err);
-                socket.emit("document:code:delete:error", {
-                    message: "Failed to delete code",
-                });
+                callback!({ error: `Failed to delete code" ${(err as Error).message}`});
             }
         },
         "document:add": async (
             sessionInfo,
             io: SocketIOServer,
             socket: Socket,
-            _,
+            callback,
             documentData
         ) => {
             try {
                 const doc = await new Document(documentData).save();
                 if (doc.kind === "personal") {
-                    socket.emit("document:add:success", doc);
+                    callback!({ data: doc});
                 } else {
                     io.to(`trip-${sessionInfo.tripId}`).emit(
                         "document:added",
                         doc
                     );
-                    socket.emit("document:add:success", "success");
+                    callback!({ data: 'success'});
                 }
             } catch (err) {
                 console.error("❌ Error adding document:", err);
-                socket.emit("document:add:error", {
-                    message: "Failed to add document",
-                });
+                callback!({ error: `Failed to add document: ${(err as Error).message}`});
             }
         },
         "document:delete": async (
             sessionInfo,
             io: SocketIOServer,
             socket: Socket,
-            _,
+            callback,
             { documentId, type }
         ) => {
             try {
                 await Document.findByIdAndDelete(documentId);
                 if (type === "personal") {
-                    socket.emit("document:delete:success", documentId);
+                    callback!({ data: documentId});
                 } else {
                     io.to(`trip-${sessionInfo.tripId}`).emit(
                         "document:deleted",
                         documentId
                     );
-                    socket.emit("document:delete:success", "success");
+                    callback!({ data: 'success'});
                 }
             } catch (err) {
                 console.error("❌ Error deleting document:", err);
-                socket.emit("document:delete:error", {
-                    message: "Failed to delete document",
-                });
+                callback!({ error: `Failed to delete document: ${(err as Error).message}`});
             }
         },
     },

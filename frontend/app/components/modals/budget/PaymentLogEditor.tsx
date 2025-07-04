@@ -1,12 +1,14 @@
 import { useState } from 'react';
 import { Box, Button, InputAdornment, InputBase, inputBaseClasses, TextField } from '@mui/material';
 import { useAppDispatch, useAppSelector } from '~/store/hooks';
-import { selectActiveUserId, selectCalculatedPaymentsOwed, selectTrip } from '~/store/selectors/appSelectors';
+import { selectTrip } from '~/store/selectors/appSelectors';
+import { selectCalculatedPaymentsOwed } from '~/store/selectors/budgetSelectors';
 import ButtonGroup from '~/components/shared/ButtonGroup';
 import AttachMoneyIcon from '@mui/icons-material/AttachMoney';
 import PrimaryTextButton from '~/components/shared/PrimaryTextButton';
 import { addTransaction, initTransaction, setCalculatedPaymentsOwed } from '~/store/slices/budgetSlice';
 import type { Transaction } from '~/types/budgetTypes';
+import { selectUserProfile } from '~/store/selectors/userSelector';
 
 interface PaymentLogEditorProps {
 	onClose: () => void;
@@ -23,7 +25,7 @@ enum PaymentMethod {
 function PaymentLogEditor({ onClose }: PaymentLogEditorProps) {
 	const dispatch = useAppDispatch();
 	const trip = useAppSelector(selectTrip)!;
-	const activeUserId = useAppSelector(selectActiveUserId);
+	const activeUserId = useAppSelector(selectUserProfile)!._id;
 	const existingDebts = useAppSelector(selectCalculatedPaymentsOwed);
 
 	const othersInGroup = trip.members.filter((member) => member._id !== activeUserId);

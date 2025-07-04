@@ -10,7 +10,7 @@ const budgetController: SocketController = {
             sessionInfo,
             io: SocketIOServer,
             socket: Socket,
-            _
+            callback
         ) => {
             try {
                 const groupPurchases = await GroupPurchase.find({
@@ -19,23 +19,17 @@ const budgetController: SocketController = {
                 const transactions = await Transaction.find({
                     trip_id: sessionInfo.tripId,
                 });
-
-                socket.emit("budget:data:success", {
-                    groupPurchases,
-                    transactions,
-                });
+                callback!({data: {groupPurchases, transactions}});
             } catch (error) {
                 console.error("❌ Error fetching budget data:", error);
-                socket.emit("budget:data:error", {
-                    message: "Failed to fetch budget data",
-                });
+                callback!({error: `Failed to fetch budget data: ${(error as Error).message}`})
             }
         },
         "budget:transactions:add": async (
             sessionInfo,
             io: SocketIOServer,
             socket: Socket,
-            _,
+            callback,
             transactionData: {
                 sender_id: string;
                 receiver_id: string;
@@ -58,19 +52,17 @@ const budgetController: SocketController = {
                     "budget:transactions:added",
                     transaction
                 );
-                socket.emit("budget:transactions:add:success", "success");
+                callback!({data: 'success'});
             } catch (err) {
                 console.error("❌ Error adding transaction:", err);
-                socket.emit("budget:transactions:add:error", {
-                    message: "Failed to add transaction",
-                });
+                callback!({error: `Failed to add transactions: ${(err as Error).message}`});
             }
         },
         "budget:group:add": async (
             sessionInfo,
             io: SocketIOServer,
             socket: Socket,
-            _,
+            callback,
             groupExpense: {
                 cost: number;
                 description: string;
@@ -93,12 +85,10 @@ const budgetController: SocketController = {
                     "budget:group:added",
                     groupPurchase
                 );
-                socket.emit("budget:group:add:success", "success");
+                callback!({data: 'success'});
             } catch (err) {
                 console.error("❌ Error adding group purchase:", err);
-                socket.emit("budget:group:add:error", {
-                    message: "Failed to add group purchase",
-                });
+                callback!({error: `Failed to add group purchase: ${(err as Error).message}`});
             }
         },
     },

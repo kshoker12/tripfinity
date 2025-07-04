@@ -37,12 +37,16 @@ export const handleLogin = async (req: Request, res: Response) => {
         //     {expiresIn: "15d"}
         // );
 
-        const accessToken = jwt.sign(
-            {"username": userDBEntry.username},
-            process.env.ACCESS_TOKEN_SECRET as string
-        );
-        res.status(StatusCodes.OK).json({message: "Login successful", user: (userDBEntry.username as string), token: accessToken});
-    } catch (err) {
+        const accessToken = jwt.sign({
+            id: userDBEntry._id,
+            username: userDBEntry.username
+        }, process.env.ACCESS_TOKEN_SECRET as string);
+        res.status(StatusCodes.OK).json({
+            message: "Login successful",
+            user: (userDBEntry.username as string),
+            token: accessToken
+        });
+    } catch {
         res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({error: "Login failed"});
     }
 }

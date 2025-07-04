@@ -3,6 +3,7 @@ import Router from "./Router";
 import type APIRouter from "./APIRouter";
 import Trip from "../models/Trip";
 import { StatusCodes } from "http-status-codes";
+import User from "../models/User";
 
 export default class TripRouter extends Router {
     public constructor(parentRouter: APIRouter, path: string) {
@@ -15,8 +16,10 @@ export default class TripRouter extends Router {
 
     private async getAllTrips(request: Request, response: Response) {
         try {
-            const trips = await Trip.find();
-            response.json(trips);
+            const { id } = (request as any).user;
+            const trips = await User.findById(id)
+                .select("trips").populate("trips").exec();
+            response.json(trips!.toJSON());
         } catch (error) {
             console.error("Error fetching trips:", error);
             response

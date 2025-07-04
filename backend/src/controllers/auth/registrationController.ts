@@ -1,7 +1,6 @@
 import User from "../../models/User";
 import {StatusCodes} from "http-status-codes";
 import bcrypt from "bcryptjs";
-import crypto from "node:crypto";
 import type {Request, Response} from "express";
 import {basicCheck } from "./helpers";
 import jwt from "jsonwebtoken";
@@ -15,7 +14,7 @@ export const handleRegistration = async (request: Request, response: Response) =
         if (!isRegistrationBodyCorrect(request, response)) return;
 
         //Get data
-        const { username, name, email, password } = request.body;
+        const { username, firstName, lastName, email, password } = request.body;
 
         //Ensure email and username are unique
         if (!(await isUniquelyIdentifiable(username, email, response))) return;
@@ -26,12 +25,13 @@ export const handleRegistration = async (request: Request, response: Response) =
         //Create new user and save to db
         const newUser = new User({
             username,
-            name,
+            firstName,
+            lastName,
             email,
             password: hashedPassword,
             photo: DEFAULT_PHOTO_URL,
-            trips: [],
             friends: [],
+            trips: [],
         });
 
         const saved = await newUser.save();
@@ -40,7 +40,7 @@ export const handleRegistration = async (request: Request, response: Response) =
         //TODO refresh token nonsense
 
         //Generate refresh token
-        const refreshToken = crypto.randomBytes(64).toString('hex');
+        // const refreshToken = crypto.randomBytes(64).toString('hex');
 
         //Store refresh token in db
 

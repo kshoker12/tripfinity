@@ -13,30 +13,25 @@ const chatController: SocketController = {
             sessionInfo,
             io: SocketIOServer,
             socket: Socket,
-            _,
-            { tripId }
+            callback
         ) => {
             try {
-                const sendables = await Sendable.find({ trip_id: tripId })
+                const sendables = await Sendable.find({ trip_id: sessionInfo.tripId })
                     .sort({ time: 1 }) // optional: sort oldest -> newest
                     .lean(); // get plain JS objects
-
-                socket.emit("chat:messages:data", sendables);
+                callback!({data: sendables});
             } catch (error) {
                 console.error("Error fetching messages:", error);
-                socket.emit("chat:messages:error", {
-                    message: "Failed to fetch messages",
-                });
+                callback!({error: `Failed to fetch messages: ${(error as Error).message}`});
             }
         },
         "chat:sendable:create": async (
             sessionInfo,
             io: SocketIOServer,
             socket: Socket,
-            _,
+            callback,
             data
         ) => {
-            console.log(data);
             try {
                 let created;
                 if (data.type === "message") {
@@ -44,47 +39,34 @@ const chatController: SocketController = {
                 } else if (data.type === "poll") {
                     created = await new Poll(data).save();
                 } else {
-                    return socket.emit("chat:sendable:create:error", {
-                        message: "Invalid kind. Must be 'Message' or 'Poll'.",
-                    });
+                    throw new Error('Invalid kind. must be Message or Poll');
                 }
 
                 io.to(`trip-${data.trip_id}`).emit(
                     "chat:sendable:created",
                     created
                 );
-                socket.emit("chat:sendable:create:success", created);
+                callback!({data: 'success'});
             } catch (error) {
                 console.error("Error creating sendable:", error);
-                socket.emit("chat:sendable:create:error", {
-                    message: "Failed to create sendable",
-                });
+                callback!({error: `Failed to create sendable: ${(error as Error).message}`});
             }
         },
         "chat:poll:vote": async (
             sessionInfo,
             io: SocketIOServer,
             socket: Socket,
-            _,
+            callback,
             { pollId, userId, optionIndex }
         ) => {
             try {
                 // Load the poll from DB
-                const poll = (await Poll.findById(pollId)) as Document &
-                    PollType;
+                const poll = (await Poll.findById(pollId)) as Document & PollType;
 
-                if (!poll || poll.type !== "poll") {
-                    return socket.emit("chat:poll:vote:error", {
-                        message: "Poll not found or invalid",
-                    });
-                }
+                if (!poll || poll.type !== "poll") throw new Error(`Poll not found or invalid`);
 
                 const option = poll.options?.[optionIndex];
-                if (!option) {
-                    return socket.emit("chat:poll:vote:error", {
-                        message: "Invalid option index",
-                    });
-                }
+                if (!option) throw new Error(`Invalid option index`);
 
                 let prevIndex = -1;
                 poll.options.forEach((opt: PollOption, idx: number) => {
@@ -112,19 +94,17 @@ const chatController: SocketController = {
                     "chat:sendable:updated",
                     poll
                 );
-                socket.emit("chat:poll:vote:success", poll);
+                callback!({data: 'success'});
             } catch (err) {
                 console.error("❌ Error voting on poll:", err);
-                socket.emit("chat:poll:vote:error", {
-                    message: "Failed to vote",
-                });
+                callback!({error: `Failed to vote: ${(err as Error).message}`});
             }
         },
         "chat:sendables:pin": async (
             sessionInfo,
             io: SocketIOServer,
             socket: Socket,
-            _,
+            callback,
             sendableId
         ) => {
             try {
@@ -136,19 +116,17 @@ const chatController: SocketController = {
                     "chat:sendable:updated",
                     sendable
                 );
-                socket.emit("chat:sendables:pin:success", sendable);
+                callback!({data: 'success'});
             } catch (err: unknown) {
                 console.error("❌ Error pinning message:", err);
-                socket.emit("chat:sendables:pin:error", {
-                    message: "Failed to update reaction",
-                });
+                callback!({error: `Failed to update reaction: ${(err as Error).message}`});
             }
         },
         "chat:sendables:hide": async (
             sessionInfo,
             io: SocketIOServer,
             socket: Socket,
-            _,
+            callback,
             sendableId
         ) => {
             try {
@@ -160,19 +138,17 @@ const chatController: SocketController = {
                     "chat:sendable:updated",
                     sendable
                 );
-                socket.emit("chat:sendables:hide:success", sendable);
+                callback!({data: 'success'});
             } catch (err: unknown) {
                 console.error("❌ Error pinning message:", err);
-                socket.emit("chat:sendables:hide:error", {
-                    message: "Failed to update reaction",
-                });
+                callback!({error: `Failed to update reaction: ${(err as Error).message}`});
             }
         },
         "chat:sendables:react": async (
             sessionInfo,
             io: SocketIOServer,
             socket: Socket,
-            _,
+            callback,
             { sendableId, userId, reaction }
         ) => {
             try {
@@ -203,12 +179,10 @@ const chatController: SocketController = {
                     "chat:sendable:updated",
                     sendable
                 );
-                socket.emit("chat:sendables:react:success", sendable);
+                callback!({data: 'success'});
             } catch (err: unknown) {
                 console.error("❌ Error toggling reaction:", err);
-                socket.emit("chat:sendables:react:error", {
-                    message: "Failed to update reaction",
-                });
+                callback!({error: `Failed to update reaction: ${(err as Error).message}`});
             }
         },
     },

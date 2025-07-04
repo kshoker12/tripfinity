@@ -1,6 +1,6 @@
 import { createAsyncThunk, createSlice, type PayloadAction } from '@reduxjs/toolkit';
 import { SidePanelMode } from '~/components/modals/map/SidePanel';
-import { socketManager } from '~/lib/socket';
+import socketManager from '~/lib/socket';
 import { type MapPlace, type MapRoute, type MapState } from '~/types/mapTypes';
 import type { Optional } from '~/utils/types';
 import type { AppDispatch, RootState } from '../store';
@@ -18,12 +18,12 @@ const initialState: MapState = {
 
 export const fetchRoutes = createAsyncThunk<MapRoute[]>("map/fetchRoutes", async () => {
 	// TODO: validate incoming route objects
-	return await socketManager.emitWithAcknowledgement<MapRoute[]>("map:getRoutes", 15);
+	return await socketManager.emitWithCallback<MapRoute[]>("map:getRoutes", 15);
 });
 
 export const fetchSavedPlaces = createAsyncThunk<MapPlace[]>("map/fetchSavedPlaces", async () => {
 	// TODO: validate incoming place objects
-	return await socketManager.emitWithAcknowledgement<MapPlace[]>("map:getSavedPlaces", 15);
+	return await socketManager.emitWithCallback<MapPlace[]>("map:getSavedPlaces", 15);
 });
 
 export const saveSelectedRoute = createAsyncThunk.withTypes<{
@@ -32,7 +32,7 @@ export const saveSelectedRoute = createAsyncThunk.withTypes<{
 }>()("map/saveRoute", async (_, thunkApi) => {
 	const selectedRoute = thunkApi.getState().map.selectedRoute;
 	if (!selectedRoute) throw new Error("No selected route.");
-	await socketManager.emitWithAcknowledgement<void>("map:saveRoute", 10, selectedRoute);
+	await socketManager.emitWithCallback<void>("map:saveRoute", 10, selectedRoute);
 });
 
 // Map slice
@@ -56,12 +56,12 @@ const mapSlice = createSlice({
 			state.selectedPlace = payload;
 		},
 		savePlace(state, { payload: place }: PayloadAction<MapPlace>) {
-			socketManager.emitWithAcknowledgement("map:savePlace", 10, place).catch((error) => {
+			socketManager.emitWithCallback("map:savePlace", 10, place).catch((error) => {
 				// TODO: error handling
 			});
 		},
 		unsavePlace(state, { payload: place }: PayloadAction<MapPlace>) {
-			socketManager.emitWithAcknowledgement("map:unsavePlace", 10, place).catch((error) => {
+			socketManager.emitWithCallback("map:unsavePlace", 10, place).catch((error) => {
 				// TODO: error handling
 			});
 		},

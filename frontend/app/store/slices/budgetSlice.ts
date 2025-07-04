@@ -1,7 +1,7 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
 import type { PayloadAction } from '@reduxjs/toolkit';
 import type { BudgetState, CalculatedPaymentOwed, GroupPurchase, Transaction } from '~/types/budgetTypes';
-import { socketManager } from '~/lib/socket';
+import socketManager from '~/lib/socket';
 
 /** @description Budget variables along with the reducer functions to modify them */
 
@@ -13,55 +13,25 @@ const initialState: BudgetState = {
 	transactions: [],
 };
 
-export const fetchBudgetData = createAsyncThunk<{ groupPurchases: GroupPurchase[]; transactions: Transaction[] }, void>('budget/fetchData', async (_, { rejectWithValue }) => {
-	return new Promise((resolve, reject) => {
-		const socket = socketManager?.socket;
-		if (!socket) return reject(rejectWithValue('Socket not connected'));
-
-		socket.emit('budget:data:get');
-
-		socket.once('budget:data:success', ({ groupPurchases, transactions }) => {
-			resolve({ groupPurchases, transactions });
-		});
-
-		socket.once('budget:data:error', (err) => {
-			reject(rejectWithValue(err.message));
-		});
-	});
+export const fetchBudgetData = createAsyncThunk<
+	{ groupPurchases: GroupPurchase[]; transactions: Transaction[] }, 
+	void
+>('budget/fetchData', async () => {
+	return await socketManager.emitWithCallback('budget:data:get', 15)
 });
 
-export const initGroupExpense = createAsyncThunk<GroupPurchase, Partial<GroupPurchase>>('budget/initGroupExpense', async (groupExpense, { rejectWithValue, getState }) => {
-	return new Promise((resolve, reject) => {
-		const socket = socketManager?.socket;
-		if (!socket) return reject(rejectWithValue('Socket not connected'));
-
-		socket.emit('budget:group:add', groupExpense);
-
-		socket.once('budget:group:add:success', (message) => {
-			resolve(message);
-		});
-
-		socket.once('budget:group:add:error', (err) => {
-			reject(rejectWithValue(err.message));
-		});
-	});
+export const initGroupExpense = createAsyncThunk<
+	GroupPurchase, 
+	Partial<GroupPurchase>
+>('budget/initGroupExpense', async (groupExpense) => {
+	return await socketManager.emitWithCallback('budget:group:add', 15, groupExpense);
 });
 
-export const initTransaction = createAsyncThunk<string, Partial<Transaction>>('budget/initTransaction', async (transaction, { rejectWithValue, getState }) => {
-	return new Promise((resolve, reject) => {
-		const socket = socketManager?.socket;
-		if (!socket) return reject(rejectWithValue('Socket not connected'));
-
-		socket.emit('budget:transactions:add', transaction);
-
-		socket.once('budget:transactions:add:success', (message) => {
-			resolve(message);
-		});
-
-		socket.once('budget:transactions:add:error', (err) => {
-			reject(rejectWithValue(err.message));
-		});
-	});
+export const initTransaction = createAsyncThunk<
+	string, 
+	Partial<Transaction>
+>('budget/initTransaction', async (transaction) => {
+	return await socketManager.emitWithCallback('budget:transactions:add', 15, transaction);
 });
 
 // Budget slice
@@ -86,11 +56,23 @@ const budgetSlice = createSlice({
 		},
 	},
 	extraReducers: (builder) => {
-		builder.addCase(fetchBudgetData.fulfilled, (state, action: PayloadAction<{ groupPurchases: GroupPurchase[]; transactions: Transaction[] }>) => {
-			const { transactions, groupPurchases } = action.payload;
-			state.groupPurchases = groupPurchases;
-			state.transactions = transactions;
-		});
+		builder
+			.addCase(fetchBudgetData.fulfilled, (state, action: PayloadAction<{ groupPurchases: GroupPurchase[]; transactions: Transaction[] }>) => {
+				const { transactions, groupPurchases } = action.payload;
+				state.groupPurchases = groupPurchases;
+				state.transactions = transactions;
+			})
+			.addCase(fetchBudgetData.rejected, (_, { error }) => {
+				console.error(error.message ?? 'Failed to fetch budget');
+			});
+		builder
+			.addCase(initGroupExpense.rejected, (state, {error}) => {
+				console.error(error.message ?? 'Failed to add group expense');
+			});
+		builder
+			.addCase(initTransaction.rejected, (state, { error }) => {
+				console.error(error.message ?? 'Failed to add transaction');
+			});
 	},
 });
 
