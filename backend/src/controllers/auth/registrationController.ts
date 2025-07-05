@@ -37,6 +37,9 @@ export const handleRegistration = async (request: Request, response: Response) =
 
         const saved = await newUser.save();
         const userObj = saved.toJSON();
+        
+        // Remove password from the user object before sending to client
+        const { password: _, ...userWithoutPassword } = userObj;
 
         //TODO refresh token nonsense
 
@@ -56,7 +59,7 @@ export const handleRegistration = async (request: Request, response: Response) =
             username: newUser.username
         }, process.env.ACCESS_TOKEN_SECRET as string);
         // TODO: check frontend if provided payload is correct
-        response.status(StatusCodes.CREATED).json({user: userObj, token: accessToken});
+        response.status(StatusCodes.CREATED).json({user: userWithoutPassword, token: accessToken});
     } catch (error) {
         console.error("Error creating user:", error);
         response

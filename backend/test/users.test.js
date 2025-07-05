@@ -18,7 +18,7 @@ describe('Users API (in-memory Mongo)', function() {
     // 1) Start in-memory MongoDB
     mongoServer = await MongoMemoryServer.create();
     const uri = mongoServer.getUri();
-    console.log('🧪  Test MongoDB URI:', uri);
+    console.log('Test MongoDB URI:', uri);
 
     // 2) Connect mongoose to it
     await mongoose.connect(uri);
