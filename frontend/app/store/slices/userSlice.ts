@@ -80,7 +80,6 @@ export const login = createAsyncThunk(
 
         //TODO don't save to local storage
         localStorage.setItem('accessToken', response.data.token);
-        socketManager.connect();
         return fulfillWithValue(response.data.user);
     } catch (err: any) {
         if (!(err instanceof AxiosError)) return rejectWithValue(err.response?.data?.errors || err.message);
