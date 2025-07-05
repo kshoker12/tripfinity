@@ -16,9 +16,19 @@ export default {
         },
         "map:saveRoute": async ({ tripId, roomName }, server, sender, callback, route) => {
             try {
-                await TripRoute.findOneAndUpdate(
-                    { _id: route._id, trip_id: tripId }, route, { new: true, upsert: true }
-                ).exec();
+                if (route._id) {
+                    await TripRoute.findOneAndUpdate(
+                        { _id: route._id, trip_id: tripId },
+                        route,
+                        { upsert: true, new: true, setDefaultsOnInsert: true }
+                    );
+                } else {
+                    const newRoute = new TripRoute({
+                        ...route,
+                        trip_id: tripId
+                    });
+                    await newRoute.save();
+                }
 
                 const routes = await TripRoute.find({ trip_id: tripId }).populate("tags").exec();
                 server.in(roomName).emit("map:updateRoutes", routes);

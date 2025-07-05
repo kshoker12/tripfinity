@@ -34,6 +34,10 @@ export interface MapRoute extends Taggable {
 	itineraryItem: Optional<any>;
 }
 
+export type TemplateMapRoute = Omit<MapRoute, 'tags'> & {
+	tags: string[];
+}
+
 export interface MapRouteStop {
 	name: string;
 	googlePlaceId: Optional<string>;

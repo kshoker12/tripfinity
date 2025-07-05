@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import OverviewView from '~/components/modals/map/overview/OverviewView';
 import { RoutePlanner } from '~/components/modals/map/routePlanner/RoutePlanner';
-import { type MapRoute, type MapPlace, TravelMode } from '~/types/mapTypes';
+import { type MapRoute, type MapPlace, TravelMode, type TemplateMapRoute } from '~/types/mapTypes';
 import PrimaryTextButton from '~/components/shared/PrimaryTextButton';
 import { useAppDispatch, useAppSelector } from '~/store/hooks';
 import { saveSelectedRoute, setSelectedPlace, setSelectedRoute, setSidePanelMode, syncPlaceDetails } from '~/store/slices/mapSlice';
@@ -14,6 +14,7 @@ import { createNewPlace, type MapGooglePlace } from '~/components/modals/map/uti
 import { selectSavedPlaces, selectSelectedRoute, selectSidePanelMode } from '~/store/selectors/mapSelectors';
 import { PlacesAutocompleteContext, usePlacesAutocompleteSuggestions } from '~/components/modals/map/utilities/Autocomplete';
 import type { Optional } from '~/utils/types';
+import { selectTrip } from '~/store/selectors/appSelectors';
 
 export enum SidePanelMode {
 	Overview = 'Overview',
@@ -48,12 +49,6 @@ export default function SidePanel(props: SidePanelProps) {
 
 	const [isSearching, setIsSearching] = useState(false);
 
-	function editRoute(route: MapRoute) {
-		dispatch(setSelectedRoute(route));
-		setEditorRoute(route);
-		dispatch(setSidePanelMode(SidePanelMode.RoutePlanner));
-	}
-
 	function renderPanelContent() {
 		const key = mode.toString();
 		if (isSearching) {
@@ -63,7 +58,8 @@ export default function SidePanel(props: SidePanelProps) {
 		switch (mode) {
 			case SidePanelMode.Overview:
 				return (
-					<motion.div exit={{ opacity: 0 }} layoutId={sidePanelContentLayoutId}>
+					<motion.div className="flex size-full"
+						exit={{ opacity: 0 }} layoutId={sidePanelContentLayoutId}>
 						<OverviewView key={key} setEditorRoute={editRoute} />
 					</motion.div>
 				);
@@ -100,6 +96,12 @@ export default function SidePanel(props: SidePanelProps) {
 	function searchPlaces(keyword: string) {
 		// TODO: implement text search
 		console.log(`User searched for ${keyword}`);
+	}
+
+	function editRoute(route: MapRoute) {
+		dispatch(setSelectedRoute(route));
+		setEditorRoute(route);
+		dispatch(setSidePanelMode(SidePanelMode.RoutePlanner));
 	}
 
 	function cancelEditRoute() {

@@ -136,7 +136,7 @@ export function RoutePlanner({ selectedRoute, setSelectedRoute }: RoutePlannerPr
 			</motion.span>
 			<div className="flex-column px-10">
 				<NameInput selectedRoute={selectedRoute} setSelectedRoute={setSelectedRoute} />
-				<div className="flex-column my-6 w-full">
+				<div className="relative flex-column my-6 w-full">
 					<PlacesAutocompleteContext.Provider
 						value={{
 							searchString: startPlaceName,

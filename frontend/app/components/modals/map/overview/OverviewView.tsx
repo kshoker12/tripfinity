@@ -37,7 +37,13 @@ export default function OverviewView({ setEditorRoute }: OverviewViewProps) {
 	}, [mapAPIIsLoaded]);
 
 	return (
-		<motion.div className="flex flex-col" layout>
+		<motion.div className="flex flex-col size-full" layout>
+			{routes.length === 0 && savedPlaces.length === 0 && (
+				<div className="flex size-full justify-center items-center">
+					No saved routes or places, start searching!
+				</div>
+			)}
+
 			{routes.length > 0 && (
 				<motion.div className="flex flex-col" layout>
 					<motion.div
@@ -68,7 +74,10 @@ export default function OverviewView({ setEditorRoute }: OverviewViewProps) {
 	);
 }
 
-const PlannedRoutesCards = (props: { routes: MapRoute[], setEditorRoute: (route: MapRoute) => void }) => {
+const PlannedRoutesCards = (props: {
+	routes: MapRoute[],
+	setEditorRoute: (route: MapRoute) => void
+}) => {
 	const { routes, setEditorRoute } = props;
 
 	return (

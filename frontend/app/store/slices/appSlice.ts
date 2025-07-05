@@ -28,7 +28,9 @@ export const leaveTripRoom = createAsyncThunk("app/leaveTripRoom", async () => {
 	// TODO: technically this action isn't asynchronous
 	for (const socketController of socketControllers) {
 		for (const [eventName] of Object.entries(socketController.listeners ?? {})) {
-			if (socketManager.socket.listeners(eventName).length > 0) socketManager.off(eventName);
+			if (socketManager.socket.listeners(eventName).length > 0) {
+				socketManager.off(eventName);
+			}
 		}
 	}
 	socketManager.emit("trip:leaveRoom");

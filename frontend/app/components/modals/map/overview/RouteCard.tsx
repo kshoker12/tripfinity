@@ -38,7 +38,7 @@ const StopsView = ({ route }: Pick<Props, 'route'>) => (
 		{[route.from, ...route.stops, route.to].map((stop, index) => (
 			<Fragment key={index}>
 				<div className={`row-start-${index + 1} col-start-1 justify-self-center`}>
-					{stop.level ? (
+					{stop.level === 1 ? (
 						<span className="flex text-sm pt-1">
 							<TripOriginIcon fontSize="inherit" />
 						</span>

@@ -31,8 +31,13 @@ export const saveSelectedRoute = createAsyncThunk.withTypes<{
 	dispatch: AppDispatch
 }>()("map/saveRoute", async (_, thunkApi) => {
 	const selectedRoute = thunkApi.getState().map.selectedRoute;
-	if (!selectedRoute) throw new Error("No selected route.");
-	await socketManager.emitWithCallback<void>("map:saveRoute", 10, selectedRoute);
+	if (!selectedRoute) {
+		throw new Error("No selected route.");
+	}
+	await socketManager.emitWithCallback<void>("map:saveRoute", 10, {
+		...selectedRoute,
+		tags: selectedRoute.tags.map((tag) => tag._id)
+	});
 });
 
 // Map slice
