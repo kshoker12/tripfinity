@@ -1,5 +1,4 @@
 import { Schema, model } from "mongoose";
-import User from "./User";
 
 const tripSchema = new Schema({
     name: {
@@ -22,7 +21,7 @@ const tripSchema = new Schema({
         type: [
             {
                 type: Schema.Types.ObjectId,
-                ref: User,
+                ref: 'User',
             },
         ],
         required: true,

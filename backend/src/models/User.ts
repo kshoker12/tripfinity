@@ -26,7 +26,7 @@ const userSchema = new Schema({
     friends: [
         {
             type: Schema.Types.ObjectId,
-            ref: "User",
+            ref: 'User'
         },
     ],
     photo: {
@@ -35,7 +35,7 @@ const userSchema = new Schema({
     trips: [
         {
             type: Schema.Types.ObjectId,
-            ref: "Trip",
+            ref: 'Trip',
         },
     ],
 });

@@ -18,6 +18,7 @@ import { joinTripRoom, leaveTripRoom } from '~/store/slices/appSlice';
 import { TripLoadStatus } from '~/types/appTypes';
 import LoadingAnimation from '~/components/LoadingAnimation';
 import { selectUserProfile } from '~/store/selectors/userSelector';
+import { useMediaQuery } from 'react-responsive';
 
 export enum DashboardWidgetSize {
 	small = 'Small',
@@ -180,12 +181,13 @@ type WidgetPreviewContainerProps = {
 function WidgetPreviewContainer({ name, defaultSize, show, hideSizeOptions, children }: WidgetPreviewContainerProps) {
 	// this is kept for Tailwind CSS to resolve dynamic class names
 	const sizeClasses = ["col-span-2 col-span-4 col-span-6", "row-span-2 row-span-4 row-span-6"];
+	const smallScreen = useMediaQuery({ query: '(max-width: 900px)'});
 
 	const [selectedSize, setSelectedSize] = useState(defaultSize);
 	const [sizeOptionsExpanded, setSizeOptionsExpanded] = useState(false);
 
 	const { width, height } = {
-		width: selectedSize === DashboardWidgetSize.small ? 2 : 4,
+		width: selectedSize === DashboardWidgetSize.small ? 2 : smallScreen ? 6 : 4,
 		height: selectedSize === DashboardWidgetSize.large ? 4 : selectedSize === DashboardWidgetSize.huge ? 6 : 2,
 	};
 

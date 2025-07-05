@@ -18,10 +18,12 @@ listenerMiddleware.startListening.withTypes<RootState, AppDispatch>()({
 		for (const socketController of socketControllers) {
 			// register socket event listeners
 			for (const [eventName, listener] of Object.entries(socketController.listeners ?? {})) {
-				socketManager.on(
-					eventName,
-					(...args: any[]) => listener(trip, socketManager.socket, listenerApi, ...args)
-				);
+				if (socketManager.socket.listeners(eventName).length === 0) {
+					socketManager.on(
+						eventName,
+						(...args: any[]) => listener(trip, socketManager.socket, listenerApi, ...args)
+					);	
+				}
 			}
 			// prepare initialization promises
 			for (const handler of socketController.initializations ?? []) {

@@ -2,6 +2,7 @@ import { createSlice, createAsyncThunk, type PayloadAction } from '@reduxjs/tool
 import { TripLoadStatus } from '~/types/appTypes';
 import type { AppState, Trip } from '~/types/appTypes';
 import socketManager from '~/lib/socket';
+import socketControllers from '../controllers/controllers';
 
 export type TripRoomJoinInfo = {
 	tripId: string;
@@ -25,6 +26,11 @@ export const joinTripRoom = createAsyncThunk<Trip, TripRoomJoinInfo>(
 
 export const leaveTripRoom = createAsyncThunk("app/leaveTripRoom", async () => {
 	// TODO: technically this action isn't asynchronous
+	for (const socketController of socketControllers) {
+		for (const [eventName] of Object.entries(socketController.listeners ?? {})) {
+			if (socketManager.socket.listeners(eventName).length > 0) socketManager.off(eventName);
+		}
+	}
 	socketManager.emit("trip:leaveRoom");
 });
 
