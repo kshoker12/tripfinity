@@ -105,6 +105,14 @@ const userSlice = createSlice({
                 name: AuthStatus.unauthenticated,
                 errorMessage: null
             };
+        },
+        logOut(state) {
+            localStorage.removeItem("accessToken");
+            state.user = null;
+            state.authStatus = {
+                name: AuthStatus.unauthenticated,
+                errorMessage: null
+            }
         }
     },
     extraReducers: builder => {
@@ -167,6 +175,6 @@ const userSlice = createSlice({
     }
 });
 
-export const { clearAuthStatus } = userSlice.actions;
+export const { clearAuthStatus, logOut } = userSlice.actions;
 
 export default userSlice.reducer;

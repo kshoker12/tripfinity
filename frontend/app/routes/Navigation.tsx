@@ -1,7 +1,12 @@
-import { NavLink, Outlet, useLocation } from 'react-router';
+import {NavLink, Outlet, useLocation, useNavigate} from 'react-router';
 import AccountCircleIcon from '@mui/icons-material/AccountCircle';
 import { useAppSelector } from '~/store/hooks';
 import { selectUserProfile } from '~/store/selectors/userSelector';
+import React from "react";
+import { Menu, MenuItem } from "@mui/material";
+import type {UserProfile} from "~/types/userTypes";
+import {useDispatch} from "react-redux";
+import {logOut} from "~/store/slices/userSlice";
 
 export default function Navigation() {
 	const location = useLocation();
@@ -39,17 +44,7 @@ export default function Navigation() {
 								</NavLink>
 							))}
 						</div>
-						{userProfile && (
-							<div className="flex-row-center gap-2 text-right text-gray-600">
-								<div className="flex-column -space-y-0.5">
-									<p className="font-medium text-[1rem]">{userProfile.firstName} {userProfile.lastName}</p>
-									<p className="text-[0.75rem]">{userProfile.username}</p>
-								</div>
-								<div className="flex text-[45px]">
-									<AccountCircleIcon fontSize="inherit" />
-								</div>
-							</div>
-						)}
+						{userProfile && <AccountButton userProfile={userProfile}/>}
 					</div>
 				</nav>
 			</header>
@@ -59,4 +54,60 @@ export default function Navigation() {
 			</main>
 		</body>
 	);
+}
+
+interface AccountButtonProps {
+	userProfile: UserProfile;
+}
+
+function AccountButton({ userProfile }: AccountButtonProps) {
+	const navigate = useNavigate();
+	const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
+	const open = Boolean(anchorEl);
+	const dispatch = useDispatch();
+
+	const handleClick = (event: React.MouseEvent<HTMLDivElement>) => {
+		setAnchorEl(event.currentTarget);
+	}
+
+	const handleClose = () => {
+		setAnchorEl(null);
+	}
+
+	const handleLogout = () => {
+		dispatch(logOut());
+		handleClose();
+		navigate('/login');
+	}
+
+	return (
+			<>
+				<div
+					className="flex-row-center gap-2 text-right text-gray-600 cursor-pointer"
+					onClick={handleClick}
+				>
+					<div className="flex-column -space-y-0.5">
+						<p className="font-medium text-[1rem]">{userProfile.firstName} {userProfile.lastName}</p>
+						<p className="text-[0.75rem]">{userProfile.username}</p>
+					</div>
+					<div className="flex text-[45px]">
+						<AccountCircleIcon fontSize="inherit" />
+					</div>
+				</div>
+				<Menu
+					anchorEl={anchorEl}
+					open={open}
+					onClose={handleClose}
+					anchorOrigin={{
+						vertical: 'bottom',
+						horizontal: 'right',
+					}}
+					transformOrigin={{
+						vertical: 'top',
+						horizontal: 'right',
+					}}
+				>
+					<MenuItem onClick={handleLogout}>Logout</MenuItem>
+				</Menu>
+			</>)
 }
