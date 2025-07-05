@@ -8,14 +8,16 @@ import { useAppDispatch, useAppSelector } from '~/store/hooks';
 import { createItineraryDays } from '~/api/itinerary';
 import { selectAuthStatus, selectUserProfile } from '~/store/selectors/userSelector';
 import { fetchUserProfile } from '~/store/slices/userSlice';
+import type { UserProfile } from '~/types/userTypes';
+import type { Optional } from '~/utils/types';
 
-function getTemplateTrip(): TemplateTrip {
+function getTemplateTrip(currentUser: Optional<UserProfile>): TemplateTrip {
 	return {
 		name: '',
 		startDate: '',
 		endDate: '',
 		description: '',
-		members: [],
+		members: currentUser ? [currentUser] : [],
 		photo: null
 	};
 }
@@ -29,13 +31,7 @@ export default function Landing() {
 	const userProfile = useAppSelector(selectUserProfile);
 	const { errorMessage: authErrorMessage } = useAppSelector(selectAuthStatus);
 
-	const [newTrip, setNewTrip] = useState<TemplateTrip>(getTemplateTrip());
-
-	useEffect(() => {
-		if (authErrorMessage) {
-			navigate("/login", { replace: true });
-		}
-	}, [authErrorMessage]);
+	const [newTrip, setNewTrip] = useState<TemplateTrip>(getTemplateTrip(userProfile));
 
 	useEffect(() => {
 		dispatch(clearTrip());
@@ -43,6 +39,12 @@ export default function Landing() {
 			navigate("/login", { replace: true });
 		}
 	}, []);
+	
+	useEffect(() => {
+		if (authErrorMessage) {
+			navigate("/login", { replace: true });
+		}
+	}, [authErrorMessage]);
 
 	const handleTripSelect = (tripId: string) => {
 		if (deleteMode) {
@@ -60,6 +62,11 @@ export default function Landing() {
 		}
 	};
 
+	function openAddTripModal() {
+		setNewTrip(getTemplateTrip(userProfile));
+		setShowModal(true);
+	}
+
 	const handleAddTripSubmit = async () => {
 		try {
 			const createdTrip = await createTrip(newTrip);
@@ -67,7 +74,7 @@ export default function Landing() {
 			// re-fetch user profile with the new trip included
 			await dispatch(fetchUserProfile());
 			// reset template trip
-			setNewTrip(getTemplateTrip());
+			setNewTrip(getTemplateTrip(userProfile));
 			setShowModal(false);
 		} catch (err) {
 			console.error('Failed to create trip:', err);
@@ -103,7 +110,8 @@ export default function Landing() {
 				<h1 className="text-4xl font-bold">Your Trips</h1>
 				<div className="flex gap-3">
 					{!deleteMode && (
-						<button onClick={() => setShowModal(true)} className="px-4 py-2 rounded-2xl bg-green-100 text-green-800 shadow-md hover:bg-green-200 hover:shadow-lg transition duration-200">
+						<button onClick={openAddTripModal} disabled={!userProfile}
+							className="px-4 py-2 rounded-2xl bg-green-100 text-green-800 shadow-md hover:bg-green-200 hover:shadow-lg transition duration-200">
 							Add Trip
 						</button>
 					)}

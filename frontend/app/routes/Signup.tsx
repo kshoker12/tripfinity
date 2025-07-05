@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useAppDispatch, useAppSelector } from '~/store/hooks';
-import { signUp } from '~/store/slices/userSlice';
+import { clearAuthStatus, signUp } from '~/store/slices/userSlice';
 import { useNavigate, Link } from 'react-router';
 import loginBg from '../assets/login-bg.jpg';
 import loginSide from '../assets/login-side.png';
@@ -35,7 +35,7 @@ export default function Signup() {
 		setError(null);
 		setIsSubmitting(true);
 		try {
-			await dispatch(signUp({ firstName, lastName, username, email, password }));
+			await dispatch(signUp({ firstName, lastName, username, email, password })).unwrap();
 		} catch (err: any) {
 			setError(err || 'Signup failed');
 		} finally {

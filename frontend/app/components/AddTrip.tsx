@@ -4,6 +4,8 @@ import { searchUsers } from '~/api/users';
 import type { User } from '~/types/userTypes';
 import type { TemplateTrip } from '~/types/appTypes';
 import type { ReactSetter } from '~/utils/types';
+import { useAppSelector } from '~/store/hooks';
+import { selectUserProfile } from '~/store/selectors/userSelector';
 
 export type AddTripModalProps = {
 	onClose: () => void;
@@ -18,6 +20,8 @@ export function AddTripModal({
 	newTrip,
 	setNewTrip,
 }: AddTripModalProps) {
+	const userProfile = useAppSelector(selectUserProfile)!;
+
 	const [memberInput, setMemberInput] = useState('');
 	const [suggestions, setSuggestions] = useState<User[]>([]);
 
@@ -35,10 +39,10 @@ export function AddTripModal({
 	}, [memberInput]);
 
 	const addMember = (user: User) => {
-		if (!newTrip.members?.some((m) => m._id === user._id)) {
+		if (!newTrip.members.some((m) => m._id === user._id)) {
 			setNewTrip({
 				...newTrip,
-				members: [...(newTrip.members ?? []), user],
+				members: [...newTrip.members, user],
 			});
 		}
 		setMemberInput('');
@@ -48,7 +52,7 @@ export function AddTripModal({
 	const removeMember = (userId: string) => {
 		setNewTrip({
 			...newTrip,
-			members: (newTrip.members ?? []).filter((m) => m._id !== userId),
+			members: newTrip.members.filter((m) => m._id !== userId),
 		});
 	};
 
@@ -99,22 +103,25 @@ export function AddTripModal({
 									{suggestions.map((user) => (
 										<li key={user._id}
 											onClick={() => addMember(user)}
-											className="px-3 py-2 hover:bg-gray-100 cursor-pointer"
+											className="flex-row space-x-1 px-3 py-2 hover:bg-gray-100 cursor-pointer"
 										>
-											{user.username}
+											<span>{`${user.firstName} ${user.lastName}`}</span>
+											<span>{`(@${user.username})`}</span>
 										</li>
 									))}
 								</ul>
 							)}
 
 							<div className="mt-2 flex flex-wrap gap-2">
-								{newTrip.members?.map((user) => (
-									<span key={user._id} className="bg-gray-200 px-3 py-1 rounded-full flex items-center gap-2">
-										{user.username}
-										<button onClick={() => removeMember(user._id)}
-											className="text-red-500 hover:text-red-700">
-											✗
-										</button>
+								{newTrip.members.map((member) => (
+									<span key={member._id} className="bg-gray-200 px-3 py-1 rounded-full flex items-center gap-2">
+										{`${member.firstName} ${member.lastName}`}
+										{member._id !== userProfile._id && (
+											<button onClick={() => removeMember(member._id)}
+												className="text-red-500 hover:text-red-700">
+												✗
+											</button>
+										)}
 									</span>
 								))}
 							</div>

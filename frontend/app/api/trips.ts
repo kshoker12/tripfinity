@@ -3,7 +3,10 @@ import api from "~/api/axios"; // Assuming you have a Trip type defined
 
 export async function createTrip(newTrip: TemplateTrip): Promise<Trip> {
 	try {
-		const res = await api.post('/trips', newTrip);
+		const res = await api.post('/trips', {
+			...newTrip,
+			members: newTrip.members.map((member) => member._id)
+		});
 		return res.data.trip;
 	} catch (err) {
 		console.log(err);

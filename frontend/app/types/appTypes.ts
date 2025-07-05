@@ -1,5 +1,5 @@
 import type { Optional } from "~/utils/types";
-import type { User } from "./userTypes";
+import type { User, UserProfile } from "./userTypes";
 
 export enum TripLoadStatus {
 	none = "none",
@@ -26,4 +26,4 @@ export interface Trip {
 	photo: Optional<string>;
 }
 
-export type TemplateTrip = Omit<Trip, '_id'>;
+export type TemplateTrip = Omit<Trip, '_id' | 'members'> & { members: UserProfile[] };

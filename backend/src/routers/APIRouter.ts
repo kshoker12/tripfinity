@@ -52,7 +52,11 @@ export default class APIRouter extends Router {
                 .select("_id username firstName lastName email trips")
                 .populate("trips")
                 .exec();
-            response.json(userProfile);
+            if (userProfile) {
+                response.json(userProfile);
+            } else {
+                response.status(StatusCodes.NOT_FOUND).json({ error: "No such user exists." });
+            }
         } catch (error) {
             console.error("Error fetching user profile:", error);
             response.status(StatusCodes.INTERNAL_SERVER_ERROR)

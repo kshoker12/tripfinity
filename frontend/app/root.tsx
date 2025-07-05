@@ -47,7 +47,6 @@ export default function App() {
 	const dispatch = useAppDispatch();
 
 	useEffect(() => {
-		console.log("hello");
 		dispatch(fetchUserProfile());
 		socketManager.connect();
 		return () => {

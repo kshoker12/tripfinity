@@ -56,7 +56,7 @@ export const handleRegistration = async (request: Request, response: Response) =
             username: newUser.username
         }, process.env.ACCESS_TOKEN_SECRET as string);
         // TODO: check frontend if provided payload is correct
-        response.status(StatusCodes.CREATED).json({user: userObj, accessToken: accessToken});
+        response.status(StatusCodes.CREATED).json({user: userObj, token: accessToken});
     } catch (error) {
         console.error("Error creating user:", error);
         response
@@ -68,12 +68,14 @@ export const handleRegistration = async (request: Request, response: Response) =
 }
 
 function isRegistrationBodyCorrect(request: Request, response: Response): boolean {
-    return basicCheck((request.body.name && request.body.password && request.body.email && request.body.username),
+    return basicCheck((request.body.firstName && request.body.lastName && request.body.password && request.body.email && request.body.username),
             "Invalid request body: missing username, name, password, or email", response)
         && basicCheck((typeof request.body.username === "string"),
             "Invalid request body: username must be a string", response)
-        && basicCheck((typeof request.body.name === "string"),
-            "Invalid request body: name must be a string", response)
+        && basicCheck((typeof request.body.firstName === "string"),
+            "Invalid request body: first name must be a string", response)
+        && basicCheck((typeof request.body.lastName === "string"),
+            "Invalid request body: last name must be a string", response)
         && basicCheck((typeof request.body.password === "string"),
             "Invalid request body: password must be a string", response)
         && basicCheck((typeof request.body.email === "string"),

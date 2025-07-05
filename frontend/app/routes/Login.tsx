@@ -28,9 +28,8 @@ export default function LoginPage() {
 		setError(null);
 		setIsSubmitting(true);
 
-        console.log("submitting form");
 		try {
-			await dispatch(login({ email, password }));
+			await dispatch(login({ email, password })).unwrap();
 		} catch (err: any) {
 			setError(err || 'Login failed');
 		} finally {

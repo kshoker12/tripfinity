@@ -47,7 +47,6 @@ listenerMiddleware.startListening({
 	matcher: isAnyOf(login.fulfilled, signUp.fulfilled),
 	effect: async (action, { dispatch }) => {
 		dispatch(fetchUserProfile());
-		console.log("bye");
 		socketManager.connect();
 	}
 });

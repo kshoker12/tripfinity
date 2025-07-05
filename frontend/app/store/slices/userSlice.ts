@@ -129,12 +129,11 @@ const userSlice = createSlice({
                 errorMessage: null
             };
         })
-        .addCase(fetchUserProfile.rejected, (state, { error }) => {
-            console.error(error);
+        .addCase(fetchUserProfile.rejected, (state, { payload: errorMessage }) => {
             state.user = null;
             state.authStatus = {
                 name: AuthStatus.unauthenticated,
-                errorMessage: error.message ?? "Failed to fetch user profile due to unknown error."
+                errorMessage: errorMessage as string
             };
         });
 
@@ -149,10 +148,10 @@ const userSlice = createSlice({
                     name: AuthStatus.authenticated,
                     errorMessage: null
                 };
-            }).addCase(signUp.rejected, (state, { error }) => {
+            }).addCase(signUp.rejected, (state, { payload: errorMessage }) => {
                 state.authStatus = {
                     name: AuthStatus.unauthenticated,
-                    errorMessage: error.message ?? "Failed to sign up due to unknown error."
+                    errorMessage: errorMessage as string
                 };
             });
             
@@ -166,10 +165,10 @@ const userSlice = createSlice({
                     name: AuthStatus.authenticated,
                     errorMessage: null
                 };
-            }).addCase(login.rejected, (state, { error }) => {
+            }).addCase(login.rejected, (state, action) => {
                 state.authStatus = {
                     name: AuthStatus.unauthenticated,
-                    errorMessage: error.message ?? "Failed to sign up due to unknown error."
+                    errorMessage: action.payload as string
                 };
             });
     }
