@@ -73,7 +73,7 @@ export default function Balance() {
 		const combinedDebts = [...debtsFromPurchases, ...payments];
 
 		dispatch(setCalculatedPaymentsOwed(combinedDebts));
-	}, [groupPurchases, users, dispatch]);
+	}, [groupPurchases, users, dispatch, transactions]);
 	// -------------------------------------------------------
 
 	const { youOwe, owesYou: owesYouList } = calculateNetDebts(calculatedPaymentOwed ?? [], activeUserId ?? '');

@@ -1,4 +1,6 @@
+import mongoose from "mongoose";
 import Trip from "../models/Trip";
+import User from "../models/User";
 import type { SocketController } from "./controllers";
 import type { Server as SocketIOServer, Socket } from "socket.io";
 
@@ -53,35 +55,40 @@ const tripController: SocketController = {
         ) => {
             try {
                 const { tripId } = sessionInfo;
-                const updatedTrip = await Trip.findByIdAndUpdate(
-                    tripId,
-                    {
-                        $set: {
-                            name: tripData.name,
-                            description: tripData.description,
-                            destination: tripData.destination,
-                            startDate: tripData.startDate,
-                            endDate: tripData.endDate,
-                            members: tripData.members,
-                        },
-                    },
-                    { new: true }
-                ).populate({
-                    path: "members",
-                    select: "-password"
-                }).exec();
+                const session = await mongoose.startSession();
+                const savedTrip = await session.withTransaction(async () => {
+                    const tripToUpdate = await Trip.findById(tripId);
+                    if (!tripToUpdate) throw new Error('No Trip Found');
+                    const originalMembers = tripToUpdate.members;
+                    const membersToKick = originalMembers.filter(id => !tripData.members.includes(String(id)));
+                    const membersToAdd = tripData.members.filter((id: mongoose.Types.ObjectId) => !originalMembers.includes(id));
+                    tripToUpdate.name = tripData.name;
+                    tripToUpdate.description = tripData.description;
+                    tripToUpdate.startDate = tripData.startDate;
+                    tripToUpdate.endDate = tripData.endDate;
+                    tripToUpdate.members = tripData.members;
+                    await tripToUpdate.save();
+                    await tripToUpdate.populate('members');
+                    
+                    await User.updateMany({
+                        _id: { $in: membersToAdd }
+                    }, {
+                        $addToSet: { trips: tripToUpdate!._id.toHexString() }
+                    }).exec();
 
-                if (!updatedTrip) {
-                    socket.emit("trip:details:error", {
-                        message: "Trip not found.",
-                    });
-                    return;
-                }
+                    await User.updateMany({
+                        _id: { $in: membersToKick}
+                    }, {
+                        $pull: { trips: tripToUpdate!._id.toHexString()}
+                    });    
+                    return tripToUpdate;
+                });
+                
 
                 // Emit the updated trip to all sockets in the room
                 io.to(sessionInfo.roomName).emit(
                     "trip:details:edited",
-                    updatedTrip
+                    savedTrip
                 );
                 
                 callback!({ data: null });

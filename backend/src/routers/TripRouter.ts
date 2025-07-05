@@ -11,7 +11,7 @@ export default class TripRouter extends Router {
         super(parentRouter, path);
 
         this.postAsync("/", this.createTrip);
-        this.deleteAsync("/:id", this.deleteTrip);
+        this.deleteAsync("/", this.deleteTrips);
     }
 
     private async createTrip(request: Request, response: Response) {
@@ -45,31 +45,21 @@ export default class TripRouter extends Router {
         }
     }
 
-    private async deleteTrip(request: Request, response: Response) {
+    private async deleteTrips(request: Request, response: Response) {
         try {
-            const { id } = request.params;
-
-            // start a transaction session to update both trips and users collections
+            const { ids } = request.body;
+            const objectIds = ids.map((id: string) => new mongoose.Types.ObjectId(id));
             const session = await mongoose.startSession();
-            const deletedTrip = session.withTransaction(async () => {
-                const deleted = await Trip.findByIdAndDelete(id);
-                if (!deleted) {
-                    throw new Error("Trip not found");
-                }
-                
-                // FIXME: trips array is not being updated for each member
-
-                return deleted;
+            await session.withTransaction(async () => {
+                await Trip.deleteMany({ _id: { $in: objectIds } });
+                await User.updateMany(
+                    { trips: { $in: objectIds } },
+                    { $pull: { trips: { $in: objectIds } } }
+                );
             });
-
-            if (!deletedTrip) {
-                response
-                    .status(StatusCodes.NOT_FOUND)
-                    .json({ error: "Trip not found" });
-                return;
-            }
+            // start a transaction session to update both trips and users collections
             response.status(StatusCodes.OK)
-                .json({ message: "Trip deleted", trip: deletedTrip });
+                .json({ message: "Trip deleted", trip: ids });
         } catch (error) {
             console.error("Error deleting trip:", error);
             response

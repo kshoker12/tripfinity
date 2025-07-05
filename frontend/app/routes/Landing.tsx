@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { createTrip, deleteTrip } from '~/api/trips';
+import { createTrip, deleteTrips } from '~/api/trips';
 import type { TemplateTrip } from '~/types/appTypes';
 import { AddTripModal } from '../components/AddTrip';
 import { clearTrip, joinTripRoom } from '~/store/slices/appSlice';
@@ -88,7 +88,7 @@ export default function Landing() {
 			// this can fail after successful deletions
 			// instead of using separate delete requests, use one that specifies all trips to be deleted and
 			// let the server handle the deletion via database transaction (which is reversible on error)
-			await Promise.all([...selectedTripIds].map((tripId) => deleteTrip(tripId)));
+			await deleteTrips([...selectedTripIds]);
 			dispatch(fetchUserProfile());
 			setSelectedTripIds(new Set());
 			setDeleteMode(false);

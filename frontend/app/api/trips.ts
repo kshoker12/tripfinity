@@ -14,9 +14,11 @@ export async function createTrip(newTrip: TemplateTrip): Promise<Trip> {
 	}
 }
 
-export async function deleteTrip(tripId: string): Promise<void> {
+export async function deleteTrips(tripIds: string[]): Promise<void> {
 	try {
-		await api.delete(`/trips/${tripId}`);
+		await api.delete(`/trips`, {
+			data: { ids: tripIds}
+		});
 	} catch (error) {
 		throw new Error(`Failed to delete trip: ${error instanceof Error ? error.message : String(error)}`);
 	}

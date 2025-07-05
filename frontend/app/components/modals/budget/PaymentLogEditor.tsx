@@ -27,6 +27,7 @@ function PaymentLogEditor({ onClose }: PaymentLogEditorProps) {
 	const trip = useAppSelector(selectTrip)!;
 	const activeUserId = useAppSelector(selectUserProfile)!._id;
 	const existingDebts = useAppSelector(selectCalculatedPaymentsOwed);
+	const [error, setError] = useState<string | null>(null);
 
 	const othersInGroup = trip.members.filter((member) => member._id !== activeUserId);
 
@@ -41,6 +42,10 @@ function PaymentLogEditor({ onClose }: PaymentLogEditorProps) {
 
 	const handleSubmit = () => {
 		const parsedAmount = parseFloat(amount);
+		if (parsedAmount < 0) {
+			setError('Must enter Positive amount');
+			return;
+		}
 
 		const newTransaction = {
 			sender_id: activeUserId,
@@ -116,7 +121,10 @@ function PaymentLogEditor({ onClose }: PaymentLogEditorProps) {
 						<InputBase
 							placeholder="3.14"
 							value={amount}
-							onChange={(event) => setAmount(event.target.value)}
+							onChange={(event) => {
+								if (error !== null) setError(null);
+								setAmount(event.target.value)
+							}}
 							sx={{
 								width: '100%',
 								fontSize: '1rem',
@@ -126,6 +134,9 @@ function PaymentLogEditor({ onClose }: PaymentLogEditorProps) {
 							}}
 						/>
 					</div>
+					{error && (
+						<p className="text-red-500">{error}</p>
+					)}
 				</div>
 			</div>
 			<div className="flex h-12">
