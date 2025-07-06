@@ -1,53 +1,52 @@
 [
-    {
-      "username": "karnshoker",
-      "firstName": "Karn",
-      "lastName": "Shoker",
-      "email": "kshoker1@student.ubc.ca",
-      "password": "TripFinity",
-      "friends": [],
-      "photo": "https://example.com/photos/karn.jpg",
-      "trips": []
-    },
-    {
-      "username": "romansinkus",
-      "firstName": "Roman",
-      "lastName": "Sinkus",
-      "email": "roman.sinkus@student.ubc.ca",
-      "password": "TripFinity",
-      "friends": [],
-      "photo": "https://example.com/photos/roman.jpg",
-      "trips": []
-    },
-    {
-      "username": "narimant",
-      "firstName": "Nariman",
-      "lastName": "T",
-      "email": "nariman.t@student.ubc.ca",
-      "password": "TripFinity",
-      "friends": [],
-      "photo": "https://example.com/photos/nariman.jpg",
-      "trips": []
-    },
-    {
-      "username": "dylanmed",
-      "firstName": "Dylan",
-      "lastName": "Med",
-      "email": "dylan@student.ubc.ca",
-      "password": "TripFinity",
-      "friends": [],
-      "photo": "https://example.com/photos/dylan.jpg",
-      "trips": []
-    },
-    {
-      "username": "billyli",
-      "firstName": "Billy",
-      "lastName": "Li",
-      "email": "billy.li@student.ubc.ca",
-      "password": "TripFinity",
-      "friends": [],
-      "photo": "https://example.com/photos/billy.jpg",
-      "trips": []
-    }
-  ]
-
+	{
+		"username": "karnshoker",
+		"firstName": "Karn",
+		"lastName": "Shoker",
+		"email": "kshoker1@student.ubc.ca",
+		"password": "TripFinity",
+		"friends": [],
+		"photo": "https://example.com/photos/karn.jpg",
+		"trips": []
+	},
+	{
+		"username": "romansinkus",
+		"firstName": "Roman",
+		"lastName": "Sinkus",
+		"email": "roman.sinkus@student.ubc.ca",
+		"password": "TripFinity",
+		"friends": [],
+		"photo": "https://example.com/photos/roman.jpg",
+		"trips": []
+	},
+	{
+		"username": "narimant",
+		"firstName": "Nariman",
+		"lastName": "T",
+		"email": "nariman.t@student.ubc.ca",
+		"password": "TripFinity",
+		"friends": [],
+		"photo": "https://example.com/photos/nariman.jpg",
+		"trips": []
+	},
+	{
+		"username": "dylanmed",
+		"firstName": "Dylan",
+		"lastName": "Med",
+		"email": "dylan@student.ubc.ca",
+		"password": "TripFinity",
+		"friends": [],
+		"photo": "https://example.com/photos/dylan.jpg",
+		"trips": []
+	},
+	{
+		"username": "billyli",
+		"firstName": "Billy",
+		"lastName": "Li",
+		"email": "billy.li@student.ubc.ca",
+		"password": "TripFinity",
+		"friends": [],
+		"photo": "https://example.com/photos/billy.jpg",
+		"trips": []
+	}
+]

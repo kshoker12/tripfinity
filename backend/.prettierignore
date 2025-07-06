@@ -1,4 +1,5 @@
 node_modules
 dist
-build
+test_results
+.nyc_output
 .cache

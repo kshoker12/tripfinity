@@ -1,42 +1,42 @@
 [
-    {
-      "name": "Kelowna Weekend",
-      "startDate": "2025-07-18",
-      "endDate": "2025-07-20",
-      "description": "A summer weekend getaway to Kelowna with wine tours and lake time.",
-      "members": [],
-      "photo": "https://example.com/photos/kelowna.jpg"
-    },
-    {
-      "name": "Whistler Ski Trip",
-      "startDate": "2025-01-10",
-      "endDate": "2025-01-13",
-      "description": "Snowboarding, hot tubbing, and cabin chill vibes in Whistler.",
-      "members": [],
-      "photo": "https://example.com/photos/whistler.jpg"
-    },
-    {
-      "name": "California Road Trip",
-      "startDate": "2025-08-05",
-      "endDate": "2025-08-18",
-      "description": "Driving down the west coast from Vancouver to San Diego, hitting all the major stops.",
-      "members": [],
-      "photo": "https://example.com/photos/california.jpg"
-    },
-    {
-      "name": "Camping at Golden Ears",
-      "startDate": "2025-06-22",
-      "endDate": "2025-06-24",
-      "description": "Two nights of camping, hiking, and hanging out by the lake at Golden Ears.",
-      "members": [],
-      "photo": "https://example.com/photos/goldenears.jpg"
-    },
-    {
-      "name": "New York City Exploration",
-      "startDate": "2025-09-01",
-      "endDate": "2025-09-07",
-      "description": "Museum hopping, food crawling, and sightseeing in the Big Apple.",
-      "members": [],
-      "photo": "https://example.com/photos/nyc.jpg"
-    }
-  ]
+	{
+		"name": "Kelowna Weekend",
+		"startDate": "2025-07-18",
+		"endDate": "2025-07-20",
+		"description": "A summer weekend getaway to Kelowna with wine tours and lake time.",
+		"members": [],
+		"photo": "https://example.com/photos/kelowna.jpg"
+	},
+	{
+		"name": "Whistler Ski Trip",
+		"startDate": "2025-01-10",
+		"endDate": "2025-01-13",
+		"description": "Snowboarding, hot tubbing, and cabin chill vibes in Whistler.",
+		"members": [],
+		"photo": "https://example.com/photos/whistler.jpg"
+	},
+	{
+		"name": "California Road Trip",
+		"startDate": "2025-08-05",
+		"endDate": "2025-08-18",
+		"description": "Driving down the west coast from Vancouver to San Diego, hitting all the major stops.",
+		"members": [],
+		"photo": "https://example.com/photos/california.jpg"
+	},
+	{
+		"name": "Camping at Golden Ears",
+		"startDate": "2025-06-22",
+		"endDate": "2025-06-24",
+		"description": "Two nights of camping, hiking, and hanging out by the lake at Golden Ears.",
+		"members": [],
+		"photo": "https://example.com/photos/goldenears.jpg"
+	},
+	{
+		"name": "New York City Exploration",
+		"startDate": "2025-09-01",
+		"endDate": "2025-09-07",
+		"description": "Museum hopping, food crawling, and sightseeing in the Big Apple.",
+		"members": [],
+		"photo": "https://example.com/photos/nyc.jpg"
+	}
+]

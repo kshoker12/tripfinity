@@ -1,4 +1,16 @@
 {
-    "extension": ["ts"],
-    "spec": "test/**/*.test.ts"
+	"extension": ["ts"],
+	"recursive": true,
+	"reporter": "node_modules/mochawesome",
+	"reporter-options": [
+		"reportDir=test_results/tests",
+		"reportFilename=index",
+		"quiet=true",
+		"overwrite=true",
+		"html=true",
+		"json=false"
+	],
+	"require": "ts-node/register",
+	"spec": "test/**/*.test.ts",
+	"timeout": 30000
 }

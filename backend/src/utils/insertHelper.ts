@@ -1,23 +1,23 @@
-import User from "../models/User";
-import Trip from "../models/Trip";
+import User from '../models/User';
+import Trip from '../models/Trip';
 
-import * as users from "../../data/users.json";
-import * as trips from "../../data/trips.json";
+import * as users from '../../data/users.json';
+import * as trips from '../../data/trips.json';
 
 async function insertUsers() {
-    await User.deleteMany({});
-    console.log("🗑️  Cleared users collection");
+	await User.deleteMany({});
+	console.log('🗑️  Cleared users collection');
 
-    const inserted = await User.insertMany(users);
-    console.log(`✅ Inserted ${inserted.length} users`);
+	const inserted = await User.insertMany(users);
+	console.log(`✅ Inserted ${inserted.length} users`);
 }
 
 async function insertTrips() {
-    await Trip.deleteMany({});
-    console.log("🗑️  Cleared trips collection");
+	await Trip.deleteMany({});
+	console.log('🗑️  Cleared trips collection');
 
-    const inserted = await Trip.insertMany(trips);
-    console.log(`✅ Inserted ${inserted.length} trips`);
+	const inserted = await Trip.insertMany(trips);
+	console.log(`✅ Inserted ${inserted.length} trips`);
 }
 
 export { insertUsers, insertTrips };

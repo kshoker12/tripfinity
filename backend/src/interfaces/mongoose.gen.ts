@@ -5,7 +5,7 @@
 
 // NOTE: ANY CHANGES MADE WILL BE OVERWRITTEN ON SUBSEQUENT EXECUTIONS OF MONGOOSE-TSGEN.
 
-import mongoose from "mongoose";
+import mongoose from 'mongoose';
 
 /**
  * Lean version of TripDocument
@@ -16,13 +16,13 @@ import mongoose from "mongoose";
  * ```
  */
 export type Trip = {
-    name: string;
-    startDate: string;
-    endDate: string;
-    description: string;
-    members: (User["_id"] | User)[];
-    photo?: string;
-    _id: mongoose.Types.ObjectId;
+	name: string;
+	startDate: string;
+	endDate: string;
+	description: string;
+	members: (User['_id'] | User)[];
+	photo?: string;
+	_id: mongoose.Types.ObjectId;
 };
 
 /**
@@ -43,8 +43,7 @@ export type TripObject = Trip;
  *
  * This type is returned from query functions. For most use cases, you should not need to use this type explicitly.
  */
-export type TripQuery = mongoose.Query<any, TripDocument, TripQueries> &
-    TripQueries;
+export type TripQuery = mongoose.Query<any, TripDocument, TripQueries> & TripQueries;
 
 /**
  * Mongoose Query helper types
@@ -75,12 +74,7 @@ export type TripModel = mongoose.Model<TripDocument, TripQueries> & TripStatics;
  * const TripSchema: TripSchema = new mongoose.Schema({ ... })
  * ```
  */
-export type TripSchema = mongoose.Schema<
-    TripDocument,
-    TripModel,
-    TripMethods,
-    TripQueries
->;
+export type TripSchema = mongoose.Schema<TripDocument, TripModel, TripMethods, TripQueries>;
 
 /**
  * Mongoose Document type
@@ -90,19 +84,16 @@ export type TripSchema = mongoose.Schema<
  * const Trip = mongoose.model<TripDocument, TripModel>("Trip", TripSchema);
  * ```
  */
-export type TripDocument = mongoose.Document<
-    mongoose.Types.ObjectId,
-    TripQueries
-> &
-    TripMethods & {
-        name: string;
-        startDate: string;
-        endDate: string;
-        description: string;
-        members: mongoose.Types.Array<UserDocument["_id"] | UserDocument>;
-        photo?: string;
-        _id: mongoose.Types.ObjectId;
-    };
+export type TripDocument = mongoose.Document<mongoose.Types.ObjectId, TripQueries> &
+	TripMethods & {
+		name: string;
+		startDate: string;
+		endDate: string;
+		description: string;
+		members: mongoose.Types.Array<UserDocument['_id'] | UserDocument>;
+		photo?: string;
+		_id: mongoose.Types.ObjectId;
+	};
 
 /**
  * Lean version of UserDocument
@@ -113,15 +104,15 @@ export type TripDocument = mongoose.Document<
  * ```
  */
 export type User = {
-    username: string;
-    firstName: string;
-    lastName: string;
-    email: string;
-    password: string;
-    friends: (User["_id"] | User)[];
-    photo?: string;
-    trips: (Trip["_id"] | Trip)[];
-    _id: mongoose.Types.ObjectId;
+	username: string;
+	firstName: string;
+	lastName: string;
+	email: string;
+	password: string;
+	friends: (User['_id'] | User)[];
+	photo?: string;
+	trips: (Trip['_id'] | Trip)[];
+	_id: mongoose.Types.ObjectId;
 };
 
 /**
@@ -142,8 +133,7 @@ export type UserObject = User;
  *
  * This type is returned from query functions. For most use cases, you should not need to use this type explicitly.
  */
-export type UserQuery = mongoose.Query<any, UserDocument, UserQueries> &
-    UserQueries;
+export type UserQuery = mongoose.Query<any, UserDocument, UserQueries> & UserQueries;
 
 /**
  * Mongoose Query helper types
@@ -174,12 +164,7 @@ export type UserModel = mongoose.Model<UserDocument, UserQueries> & UserStatics;
  * const UserSchema: UserSchema = new mongoose.Schema({ ... })
  * ```
  */
-export type UserSchema = mongoose.Schema<
-    UserDocument,
-    UserModel,
-    UserMethods,
-    UserQueries
->;
+export type UserSchema = mongoose.Schema<UserDocument, UserModel, UserMethods, UserQueries>;
 
 /**
  * Mongoose Document type
@@ -189,21 +174,18 @@ export type UserSchema = mongoose.Schema<
  * const User = mongoose.model<UserDocument, UserModel>("User", UserSchema);
  * ```
  */
-export type UserDocument = mongoose.Document<
-    mongoose.Types.ObjectId,
-    UserQueries
-> &
-    UserMethods & {
-        username: string;
-        firstName: string;
-        lastName: string;
-        email: string;
-        password: string;
-        friends: mongoose.Types.Array<UserDocument["_id"] | UserDocument>;
-        photo?: string;
-        trips: mongoose.Types.Array<TripDocument["_id"] | TripDocument>;
-        _id: mongoose.Types.ObjectId;
-    };
+export type UserDocument = mongoose.Document<mongoose.Types.ObjectId, UserQueries> &
+	UserMethods & {
+		username: string;
+		firstName: string;
+		lastName: string;
+		email: string;
+		password: string;
+		friends: mongoose.Types.Array<UserDocument['_id'] | UserDocument>;
+		photo?: string;
+		trips: mongoose.Types.Array<TripDocument['_id'] | TripDocument>;
+		_id: mongoose.Types.ObjectId;
+	};
 
 /**
  * Check if a property on a document is populated:
@@ -214,7 +196,7 @@ export type UserDocument = mongoose.Document<
  * ```
  */
 export function IsPopulated<T>(doc: T | mongoose.Types.ObjectId): doc is T {
-    return doc instanceof mongoose.Document;
+	return doc instanceof mongoose.Document;
 }
 
 /**
@@ -234,9 +216,9 @@ type ChildProperty<T> = T extends `${string}.${infer C}` ? C : never;
  * for ref documents (i.e. `mongoose.Types.ObjectId | UserDocument` -> `UserDocument`)
  */
 type PopulatedProperty<Root, T extends keyof Root> = Omit<Root, T> & {
-    [ref in T]: Root[T] extends mongoose.Types.Array<infer U>
-        ? mongoose.Types.Array<Exclude<U, mongoose.Types.ObjectId>>
-        : Exclude<Root[T], mongoose.Types.ObjectId>;
+	[ref in T]: Root[T] extends mongoose.Types.Array<infer U>
+		? mongoose.Types.Array<Exclude<U, mongoose.Types.ObjectId>>
+		: Exclude<Root[T], mongoose.Types.ObjectId>;
 };
 
 /**
@@ -250,28 +232,22 @@ type PopulatedProperty<Root, T extends keyof Root> = Omit<Root, T> & {
  * ```
  */
 export type PopulatedDocument<DocType, T> = T extends keyof DocType
-    ? PopulatedProperty<DocType, T>
-    : ParentProperty<T> extends keyof DocType
-      ? Omit<DocType, ParentProperty<T>> & {
-            [ref in ParentProperty<T>]: DocType[ParentProperty<T>] extends mongoose.Types.Array<
-                infer U
-            >
-                ? mongoose.Types.Array<
-                      ChildProperty<T> extends keyof U
-                          ? PopulatedProperty<U, ChildProperty<T>>
-                          : PopulatedDocument<U, ChildProperty<T>>
-                  >
-                : ChildProperty<T> extends keyof DocType[ParentProperty<T>]
-                  ? PopulatedProperty<
-                        DocType[ParentProperty<T>],
-                        ChildProperty<T>
-                    >
-                  : PopulatedDocument<
-                        DocType[ParentProperty<T>],
-                        ChildProperty<T>
-                    >;
-        }
-      : DocType;
+	? PopulatedProperty<DocType, T>
+	: ParentProperty<T> extends keyof DocType
+		? Omit<DocType, ParentProperty<T>> & {
+				[ref in ParentProperty<T>]: DocType[ParentProperty<T>] extends mongoose.Types.Array<
+					infer U
+				>
+					? mongoose.Types.Array<
+							ChildProperty<T> extends keyof U
+								? PopulatedProperty<U, ChildProperty<T>>
+								: PopulatedDocument<U, ChildProperty<T>>
+						>
+					: ChildProperty<T> extends keyof DocType[ParentProperty<T>]
+						? PopulatedProperty<DocType[ParentProperty<T>], ChildProperty<T>>
+						: PopulatedDocument<DocType[ParentProperty<T>], ChildProperty<T>>;
+			}
+		: DocType;
 
 /**
  * Helper types used by the populate overloads
@@ -282,37 +258,35 @@ type Modify<T, R> = Omit<T, keyof R> & R;
 /**
  * Augment mongoose with Query.populate overloads
  */
-declare module "mongoose" {
-    interface Query<ResultType, DocType, THelpers = {}> {
-        populate<T extends string>(
-            path: T,
-            select?: string | any,
-            model?: string | Model<any, THelpers>,
-            match?: any
-        ): Query<
-            ResultType extends Array<DocType>
-                ? Array<PopulatedDocument<Unarray<ResultType>, T>>
-                : ResultType extends DocType
-                  ? PopulatedDocument<Unarray<ResultType>, T>
-                  : ResultType,
-            DocType,
-            THelpers
-        > &
-            THelpers;
+declare module 'mongoose' {
+	interface Query<ResultType, DocType, THelpers = {}> {
+		populate<T extends string>(
+			path: T,
+			select?: string | any,
+			model?: string | Model<any, THelpers>,
+			match?: any
+		): Query<
+			ResultType extends Array<DocType>
+				? Array<PopulatedDocument<Unarray<ResultType>, T>>
+				: ResultType extends DocType
+					? PopulatedDocument<Unarray<ResultType>, T>
+					: ResultType,
+			DocType,
+			THelpers
+		> &
+			THelpers;
 
-        populate<T extends string>(
-            options:
-                | Modify<PopulateOptions, { path: T }>
-                | Array<PopulateOptions>
-        ): Query<
-            ResultType extends Array<DocType>
-                ? Array<PopulatedDocument<Unarray<ResultType>, T>>
-                : ResultType extends DocType
-                  ? PopulatedDocument<Unarray<ResultType>, T>
-                  : ResultType,
-            DocType,
-            THelpers
-        > &
-            THelpers;
-    }
+		populate<T extends string>(
+			options: Modify<PopulateOptions, { path: T }> | Array<PopulateOptions>
+		): Query<
+			ResultType extends Array<DocType>
+				? Array<PopulatedDocument<Unarray<ResultType>, T>>
+				: ResultType extends DocType
+					? PopulatedDocument<Unarray<ResultType>, T>
+					: ResultType,
+			DocType,
+			THelpers
+		> &
+			THelpers;
+	}
 }

@@ -42,11 +42,11 @@ export class SocketManager {
 	public disconnect(onDisconnect?: () => void) {
 		if (!this._socket.connected) return;
 		
-		this._socket.disconnect();
 		this._socket.once("disconnect", () => {
 			console.log("⛓️‍💥 Disconnected socket.");
 			onDisconnect?.();
 		});
+		this._socket.disconnect();
 	}
 
 	public emit(event: string, ...args: any[]): SocketManager {

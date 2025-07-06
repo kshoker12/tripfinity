@@ -1,3 +1,3 @@
-import type { SocketController } from "./controllers";
+import type { SocketController } from './controllers';
 
 export default {} as SocketController;

@@ -1,5 +1,5 @@
-import {StatusCodes} from "http-status-codes";
-import {Response} from "express";
+import { StatusCodes } from 'http-status-codes';
+import { Response } from 'express';
 
 /**
  * Prints a basic error message to console and responds to client with status 400 and the message
@@ -9,11 +9,11 @@ import {Response} from "express";
  * @param response
  */
 export const basicError = (msg: string, response: Response) => {
-    console.error(msg);
-    response.status(StatusCodes.BAD_REQUEST).json({
-        error: msg,
-    });
-}
+	console.error(msg);
+	response.status(StatusCodes.BAD_REQUEST).json({
+		error: msg,
+	});
+};
 
 /**
  * Runs a basic check on condition with error responding built in
@@ -23,9 +23,9 @@ export const basicError = (msg: string, response: Response) => {
  * @param response
  */
 export const basicCheck = (condition: boolean, errMsg: string, response: Response) => {
-    if (!condition) {
-        basicError(errMsg, response);
-        return false;
-    }
-    return true;
-}
+	if (!condition) {
+		basicError(errMsg, response);
+		return false;
+	}
+	return true;
+};

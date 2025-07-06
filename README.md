@@ -122,3 +122,88 @@ Then once again run:
 ```bash
 docker-compose up
 ```
+
+## Milestone 3 (M3)
+
+### New Features
+#### Accounts & Authentication
+Users can now create personal accounts and securely log into the application!
+The authentication state is generated on the server and securely transmitted to the client, which will be used in subsequent requests to the server, ensuring authenticated requests throughout the user sessions.
+
+#### Trip Management
+Manage trips through an intuitive Trips View page. 
+Create trips by specifying details such as trip name, start/end time, some descriptions, and participants.
+Edit trip details directly from the trip dashboard. 
+Easily delete trips you no longer need. 
+
+#### Data Persistence
+Using MongoDB hosted in Atlas to store application data. 
+Created an Express server integrated with MongoDB to reliably store application data which our frontend communicates with. 
+Ensured data persistence across trips, users, and dashboard widgets, maintaining continuity even after page refreshes. 
+
+#### Real-Time Dashboard Updates
+Implemented live dashboard functionality, providing seamless real-time synchronization between collaborators.
+Changes made by any trip collaborator are immediately reflected across all collaborators in the trip, ensuring everyone remains updated with the latest data. 
+Implemented using a Socket server via Socket.IO which is an additional layer to our Express server that enables event-based communication between the clients.
+
+#### Flexible Dashboard Widgets
+Dashboard widgets now come in three predefined sizes. You can now select between small, medium, and large widgets, allowing users to tailor their workspace. 
+
+### Changes
+#### Removal of Temporary User Switching
+The temporary user-switching feature has been superseded by the new account system.
+The UI element previously used for user-switching now displays the current trip members.
+#### Persistent Actions
+All user actions are now consistently saved in the database, refreshing page no longer erases changes.
+#### Refactored All Widgets for Backend Integration
+- Modified the data interface for all widgets to align with Mongoose Schema for seamless integration.
+- Modified the Redux slices for each widget to use AsyncThunks which emit requests to the socket server to conduct CRUD operations on the widget data.
+
+
+### Test Suite
+The test suite is located at: https://github.students.cs.ubc.ca/CPSC455-2025S/team23/tree/main/backend/test
+
+#### Running the Test Suite
+Open the project in your command line. Use `cd` to navigate to `./backend`
+```bash
+cd ./backend
+```
+To make sure you have all the necessary dependencies to run the test suite, install all the npm dependencies we use:
+```bash
+npm i
+```
+The command to run the tests and get a browser window with a HTML document showing results is:
+To see the test results, run the following command:
+```bash
+npm run test-report
+```
+This will generate an HTML document with the test results at `./backend/test_results/tests/index.html` along with a coverage report at `./backend/test_results/coverage/index.html`. By default, this command will attempt to open the test results in your default browser.
+
+If you wish to simply run the tests without opening the browser, you can run one of the following:
+```bash
+npm run test	# no coverage report
+npm run cover	# with coverage report
+```
+### Running the App:
+
+Build and run the TripFinity application from the `~/team23` directory using Docker Compose:
+```bash
+docker-compose up
+```
+
+Then visit [TripFinity](http://localhost:3000/) to access the app
+
+### Troubleshooting:
+If you see the following error...
+```
+ERROR: Network "team23_default" needs to be recreated - option "com.docker.network.enable_ipv6" has changed
+```
+You most likely you ran `docker-compose up` from the incorrect directory. However, you cannot simply just try again from the correct one.
+First, make sure you are in the `~/team23` directory and run:
+```bash
+docker-compose down
+```
+Then once again run:
+```bash
+docker-compose up
+```

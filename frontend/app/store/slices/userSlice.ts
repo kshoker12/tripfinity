@@ -108,13 +108,12 @@ const userSlice = createSlice({
             };
         },
         logOut(state) {
-            socketManager.disconnect();
             localStorage.removeItem("accessToken");
             state.user = null;
             state.authStatus = {
                 name: AuthStatus.unauthenticated,
                 errorMessage: null
-            }
+            };
         }
     },
     extraReducers: builder => {

@@ -1,12 +1,14 @@
-import {NavLink, Outlet, useLocation, useNavigate} from 'react-router';
+import React from "react";
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 import AccountCircleIcon from '@mui/icons-material/AccountCircle';
 import { useAppSelector } from '~/store/hooks';
 import { selectUserProfile } from '~/store/selectors/userSelector';
-import React from "react";
 import { Menu, MenuItem } from "@mui/material";
-import type {UserProfile} from "~/types/userTypes";
-import {useDispatch} from "react-redux";
-import {logOut} from "~/store/slices/userSlice";
+import type { UserProfile } from "~/types/userTypes";
+import { useDispatch } from "react-redux";
+import { logOut } from "~/store/slices/userSlice";
+import socketManager from "~/lib/socket";
+import type { Optional } from "~/utils/types";
 
 export default function Navigation() {
 	const location = useLocation();
@@ -62,7 +64,7 @@ interface AccountButtonProps {
 
 function AccountButton({ userProfile }: AccountButtonProps) {
 	const navigate = useNavigate();
-	const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
+	const [anchorEl, setAnchorEl] = React.useState<Optional<HTMLElement>>(null);
 	const open = Boolean(anchorEl);
 	const dispatch = useDispatch();
 
@@ -75,9 +77,11 @@ function AccountButton({ userProfile }: AccountButtonProps) {
 	}
 
 	const handleLogout = () => {
-		dispatch(logOut());
-		handleClose();
-		navigate('/login');
+		socketManager.disconnect(() => {
+			dispatch(logOut());
+			handleClose();
+			navigate('/login');
+		});
 	}
 
 	return (

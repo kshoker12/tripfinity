@@ -1,6 +1,10 @@
 # Created at https://www.git-tower.com/free-tools/gitignore
 # Includes: typescript, react, node, vscode, intellij, webstorm, macos, windows, linux
 
+### Custom ###
+# test_results output
+test_results/
+
 ### Universal ###
 # Common files that should be ignored in all projects
 
