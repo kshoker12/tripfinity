@@ -125,36 +125,69 @@ docker-compose up
 
 ## Milestone 3 (M3)
 
+For Milestone 3, we connected our application to MongoDB and implemented a comprehensive test suite. All data is now persistently stored in the database, and we've created backend API endpoints for all frontend interactions.
+
 ### New Features
 #### Accounts & Authentication
 Users can now create personal accounts and securely log into the application!
 The authentication state is generated on the server and securely transmitted to the client, which will be used in subsequent requests to the server, ensuring authenticated requests throughout the user sessions.
+- Password security using bcrypt hashing
+- JWT token-based authentication for API requests
 
 #### Trip Management
 Manage trips through an intuitive Trips View page. 
 Create trips by specifying details such as trip name, start/end time, some descriptions, and participants.
 Edit trip details directly from the trip dashboard. 
 Easily delete trips you no longer need. 
+- Add multiple members to trips during creation
+- Associate trips with user accounts
 
 #### Data Persistence
 Using MongoDB hosted in Atlas to store application data. 
 Created an Express server integrated with MongoDB to reliably store application data which our frontend communicates with. 
 Ensured data persistence across trips, users, and dashboard widgets, maintaining continuity even after page refreshes. 
+- Well-defined Mongoose schemas for all data models
+- Document relationships between collections (Users, Trips, etc)
 
 #### Real-Time Dashboard Updates
 Implemented live dashboard functionality, providing seamless real-time synchronization between collaborators.
 Changes made by any trip collaborator are immediately reflected across all collaborators in the trip, ensuring everyone remains updated with the latest data. 
 Implemented using a Socket server via Socket.IO which is an additional layer to our Express server that enables event-based communication between the clients.
+- Room-based socket connections for each trip
+- Event-based architecture for real-time updates
+- Session management for tracking user-trip connections
 
 #### Flexible Dashboard Widgets
 Dashboard widgets now come in three predefined sizes. You can now select between small, medium, and large widgets, allowing users to tailor their workspace. 
+- All widgets now fully connected to the database
+- State synchronization across multiple users
+- Widget-specific data models and controllers
 
 ### Changes
 #### Removal of Temporary User Switching
 The temporary user-switching feature has been superseded by the new account system.
 The UI element previously used for user-switching now displays the current trip members.
+
 #### Persistent Actions
 All user actions are now consistently saved in the database, refreshing page no longer erases changes.
+- Chat messages
+- Budget transactions
+- Itinerary events
+- Gallery photos
+- Map locations and routes
+- Document uploads
+
+### Our API implementation includes:
+- Token-based authentication middleware
+- Input validation for request data
+- Error handling with appropriate status codes
+- Transaction support for related operations
+
+### Bug Tracking & Resolution
+We're using GitHub Issues to track and manage bugs in our application:
+- Bugs are tracked with clear descriptions and labels
+- Closed issues document how problems were fixed
+
 #### Refactored All Widgets for Backend Integration
 - Modified the data interface for all widgets to align with Mongoose Schema for seamless integration.
 - Modified the Redux slices for each widget to use AsyncThunks which emit requests to the socket server to conduct CRUD operations on the widget data.
@@ -162,6 +195,19 @@ All user actions are now consistently saved in the database, refreshing page no 
 
 ### Test Suite
 The test suite is located at: https://github.students.cs.ubc.ca/CPSC455-2025S/team23/tree/main/backend/test
+
+Our testing approach includes:
+- Unit tests for backend components
+- API endpoint testing with supertest
+- Authentication flow testing with JWT
+- In-memory MongoDB for database testing
+- Socket communication tests
+
+#### Test Coverage Highlights
+- High coverage for critical paths like authentication
+- Error case testing for API endpoints
+- Mocked dependencies for isolated testing
+- In-memory MongoDB for database operation tests
 
 #### Running the Test Suite
 Open the project in your command line. Use `cd` to navigate to `./backend`
