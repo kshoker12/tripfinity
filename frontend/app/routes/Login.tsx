@@ -56,17 +56,17 @@ export default function LoginPage() {
 						<InputField label="Email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
 						<InputField label="Password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} />
 
-						<div className="flex items-center justify-between text-sm">
+						{/* <div className="flex items-center justify-between text-sm">
 							<div></div>
-							{/* <Checkbox
+							<Checkbox
                                 checked={stayLoggedIn}
                                 onChange={e => setStayLoggedIn(e.target.checked)}
                                 label="Stay logged in"
-                            /> */}
+                            />
 							<Link to="/forgot-password" className="text-blue-600 hover:underline">
 								Forgot Password?
 							</Link>
-						</div>
+						</div> */}
 
 						<SubmitButton loading={isSubmitting}>Sign In</SubmitButton>
 					</form>

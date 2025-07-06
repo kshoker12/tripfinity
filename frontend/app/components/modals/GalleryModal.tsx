@@ -22,14 +22,27 @@ export default function GalleryModal() {
 	const userId = useAppSelector(selectUserProfile)!._id;
 	const tripId = useAppSelector(selectTrip)!._id;
 
+	function readFileAsText(file: File): Promise<string> {
+		return new Promise((resolve, reject) => {
+			const reader = new FileReader();
+			reader.onload = () => resolve(reader.result as string);
+			reader.onerror = reject;
+			reader.readAsDataURL(file);
+		});
+	}
+
 	const handleUploadClick = () => fileInputRef.current?.click();
 	const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
 		const files = e.target.files;
+		console.log("handle file upload triggered", files);
 		if (!files?.length) return;
 		const imagesData: Partial<GalleryImage>[] = [];
+
+		const imageReadPromises: Promise<string>[] = [];
 		for (const file of Array.from(files)) {
 			const fileURL = URL.createObjectURL(file);
 			const date = new Date().toISOString();
+			imageReadPromises.push(readFileAsText(file));
 			const imageData: Partial<GalleryImage> = {
 				url: fileURL,
 				title: file.name,
@@ -40,7 +53,13 @@ export default function GalleryModal() {
 			}
 			imagesData.push(imageData);
 		}
-		dispatch(initGalleryImages(imagesData));
+		const imageReps = (await Promise.allSettled(imageReadPromises))
+			.flatMap((imageRep) => imageRep.status === "fulfilled" ? imageRep.value : []);
+		const imagesDataWithReps = imageReps.map((imageRep, index) => ({
+			...imagesData[index],
+			url: imageRep
+		}));
+		dispatch(initGalleryImages(imagesDataWithReps));
 	};
 
 	const handleSelectToggle = () => {
