@@ -232,8 +232,9 @@ npm run cover	# with coverage report
 ```
 ### Running the App:
 
-Build and run the TripFinity application from the `~/team23` directory using Docker Compose:
+Build and run the TripFinity application from the `~/team23` directory using Docker Compose via the following commands:
 ```bash
+docker-compose build --no-cache
 docker-compose up
 ```
 
