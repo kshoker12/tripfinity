@@ -29,6 +29,7 @@
         "chai": "^5.2.0",
         "eslint": "^9.30.0",
         "mocha": "^11.7.1",
+        "mocha-loader": "^5.1.5",
         "mongodb-memory-server": "^10.1.4",
         "nodemon": "^3.1.10",
         "nyc": "^17.1.0",
@@ -36,7 +37,10 @@
         "supertest": "^7.1.1",
         "ts-node": "^10.9.2",
         "typescript": "^5.8.3",
-        "typescript-eslint": "^8.35.0"
+        "typescript-eslint": "^8.35.0",
+        "webpack": "^5.99.9",
+        "webpack-cli": "^6.0.1",
+        "webpack-dev-server": "^5.2.2"
     },
     "scripts": {
         "build": "tsc --build",
@@ -59,7 +63,9 @@
         "ext": "js,ts,json"
     },
     "nyc": {
-        "extension": [".ts"],
+        "extension": [
+            ".ts"
+        ],
         "include": [
             "src/routers/*.ts",
             "src/controllers/auth/*.ts",
@@ -67,6 +73,8 @@
             "src/*.ts"
         ],
         "all": true,
-        "require": ["ts-node/register"]
+        "require": [
+            "ts-node/register"
+        ]
     }
 }

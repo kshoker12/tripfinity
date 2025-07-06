@@ -7,7 +7,7 @@ export async function connectDB() {
         throw new Error("Missing MONGODB_URI in .env");
     }
     await mongoose.connect(uri);
-    console.log("✅ MongoDB connected");
+    console.log("MongoDB connected");
 }
 
 export async function disconnectDB() {

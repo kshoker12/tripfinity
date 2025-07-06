@@ -20,7 +20,7 @@ export default class App {
             process.on("SIGINT", () => this.stop());
             process.on("SIGTERM", () => this.stop());
         } catch (error) {
-            console.error("❌ Fatal error:", error);
+            console.error("Fatal error:", error);
             process.exit(1);
         }
     }
@@ -30,7 +30,7 @@ export default class App {
             await disconnectDB();
             this.server.stop();
         } finally {
-            console.log("🛑 Server stopped");
+            console.log("Server stopped");
             process.exit();
         }
     }
