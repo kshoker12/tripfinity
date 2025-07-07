@@ -2,13 +2,6 @@ services:
   backend:
     build:
       context: ./backend
-    environment:
-      - MONGODB_URI=mongodb+srv://generic_user:generic_user@data.qb2wnej.mongodb.net/main?retryWrites=true&w=majority&appName=data
-      - NODE_ENV=development
-      - PORT=4000
-      - CORS_ORIGIN=http://localhost:3000
-      - ACCESS_TOKEN_SECRET=bf6fa401ec87c8ccc2195b31387a6b4b94dcee6ea1a3de0422f722acbe647b249e79958416ba19db3898cb37fd40e360ec16ed55e47409f11099a0400d6194a8
-      - REFRESH_TOKEN_SECRET=bb9df3ecd7fd7a5fe843555762e0ca0864c5dcca9f46f12906cb0a3f49e2ff401bbc60b5c94b8a8f195c0bf8beb9886099fdffda0c7a153e17983c4f447c14cc
     ports:
       - "4000:4000"
 
@@ -17,8 +10,5 @@ services:
       context: ./frontend
     depends_on:
       - backend
-    environment:
-      - VITE_APP_URL=http://localhost:4000/api
-      - VITE_SOCKET_URL=http://localhost:4000
     ports:
       - "3000:3000"

@@ -1,5 +1,4 @@
 import { io, Socket } from 'socket.io-client';
-import type { Optional } from '~/utils/types';
 
 const socketUrl = import.meta.env.VITE_SOCKET_URL;
 

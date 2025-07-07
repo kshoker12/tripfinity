@@ -1,27 +1,24 @@
-# Stage 1: install dev dependencies
-FROM node:20-alpine AS development-dependencies-env
-WORKDIR /app
-COPY package.json package-lock.json ./
-RUN npm ci
+FROM node:20-alpine
 
-# Stage 2: install production dependencies
-FROM node:20-alpine AS production-dependencies-env
-WORKDIR /app
-COPY package.json package-lock.json ./
-RUN npm ci --omit=dev
+# Vite embeds environment variables at build time
+# thus these must be set before build starts
+ENV VITE_APP_URL=http://localhost:4000/api
+ENV VITE_SOCKET_URL=http://localhost:4000
 
-# Stage 3: build
-FROM node:20-alpine AS build-env
 WORKDIR /app
-COPY package.json package-lock.json ./
+
+# install dependencies
+COPY package*.json ./
+RUN npm install
+
+# copy source to container
 COPY . .
-COPY --from=development-dependencies-env /app/node_modules ./node_modules
+
+# build frontend
 RUN npm run build
 
-# Stage 4: final image
-FROM node:20-alpine
-WORKDIR /app
-COPY package.json package-lock.json ./
-COPY --from=production-dependencies-env /app/node_modules ./node_modules
-COPY --from=build-env /app/build ./build
+# export frontend port
+EXPOSE 3000
+
+# start frontend server
 CMD ["npm", "run", "start"]
