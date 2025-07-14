@@ -1,12 +1,46 @@
+import { motion } from 'motion/react';
 import type { DashboardWidgetProps } from '~/routes/dashboard/Dashboard';
+import type { DashboardWidgetSize } from '~/routes/dashboard/shared';
 
 export default function GalleryWidget({ config }: DashboardWidgetProps) {
+	function renderPreview() {
+		switch (config.sizeLabel) {
+			case 'small':
+				return <GallerySmallWidget />;
+			case 'medium':
+				return <GalleryMediumWidget />;
+			case 'large':
+				return <GalleryLargeWidget />;
+		}
+	}
+
 	return (
-		<div className="flex-row-center space-x-4 size-full rounded-[inherit] control-shadow p-2
-			bg-gradient-to-br from-purple-600 via-pink-400 to-blue-700"
+		<motion.div className="flex-row-center space-x-4 size-full p-2"
+			initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
 		>
-			<i className="fas fa-image text-4xl text-white" />
-			<span className="text-3xl font-bold text-white">Gallery</span>
-		</div>
+			{renderPreview()}
+		</motion.div>
+	);
+}
+
+export const galleryPreviewSizes: DashboardWidgetSize[] = ['small', 'medium', 'large'];
+
+function GallerySmallWidget() {
+	return (
+		<>Gallery (Small)</>
+	);
+}
+
+function GalleryMediumWidget() {
+	return (
+		<>Gallery (Medium)</>
+	);
+}
+
+function GalleryLargeWidget() {
+	return (
+		<>Gallery (Large)</>
 	);
 }

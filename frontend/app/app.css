@@ -126,8 +126,10 @@ button {
 
 /* Gridstack style overrides */
 
-/* React-Grid-Layout style overrides */
+.grid-stack > .grid-stack-placeholder > .placeholder-content {
+	@apply absolute rounded-2xl bg-sage/10;
+}
 
-.react-grid-item.react-grid-placeholder {
-	@apply bg-sage rounded-2xl transition-all duration-150;
+.grid-stack-item .ui-resizable-handle {
+	@apply opacity-0;
 }

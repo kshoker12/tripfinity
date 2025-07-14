@@ -28,7 +28,7 @@ import { GridStack } from 'gridstack';
 import { layoutToString } from './CustomGridStackEngine';
 
 export type DashboardWidgetProps = {
-	config: DashboardWidgetsConfig[DashboardWidgetType];
+	config: NonNullable<DashboardWidgetsConfig[DashboardWidgetType]>;
 };
 
 export default function Dashboard() {

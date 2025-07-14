@@ -1,12 +1,46 @@
+import { motion } from 'motion/react';
 import type { DashboardWidgetProps } from '~/routes/dashboard/Dashboard';
+import type { DashboardWidgetSize } from '~/routes/dashboard/shared';
 
 export default function ItinerariesWidget({ config }: DashboardWidgetProps) {
+	function renderPreview() {
+		switch (config.sizeLabel) {
+			case 'small':
+				return <ItinerariesSmallWidget />;
+			case 'medium':
+				return <ItinerariesMediumWidget />;
+			case 'large':
+				return <ItinerariesLargeWidget />;
+		}
+	}
+
 	return (
-		<div className="flex-row-center space-x-4 size-full rounded-[inherit] control-shadow p-2
-			bg-gradient-to-r from-yellow-400 to-lime-400"
+		<motion.div className="flex-row-center space-x-4 size-full p-2"
+			initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
 		>
-			<i className="fas fa-calendar-days text-4xl text-white" />
-			<span className="text-3xl font-bold text-white">Itineraries</span>
-		</div>
+			{renderPreview()}
+		</motion.div>
+	);
+}
+
+export const itinerariesPreviewSizes: DashboardWidgetSize[] = ['small', 'medium', 'large'];
+
+function ItinerariesSmallWidget() {
+	return (
+		<>Itineraries (Small)</>
+	);
+}
+
+function ItinerariesMediumWidget() {
+	return (
+		<>Itineraries (Medium)</>
+	);
+}
+
+function ItinerariesLargeWidget() {
+	return (
+		<>Itineraries (Large)</>
 	);
 }

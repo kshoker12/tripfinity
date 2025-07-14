@@ -1,3 +1,9 @@
+import { budgetPreviewSizes } from '~/components/widgets/BudgetWidget';
+import { chatPreviewSizes } from '~/components/widgets/ChatWidget';
+import { documentPreviewSizes } from '~/components/widgets/DocumentWidget';
+import { galleryPreviewSizes } from '~/components/widgets/GalleryWidget';
+import { itinerariesPreviewSizes } from '~/components/widgets/ItinerariesWidget';
+import { mapPreviewSizes } from '~/components/widgets/MapWidget';
 import type { Optional } from '~/utils/types';
 
 export type DashboardGridPosition = {
@@ -24,12 +30,12 @@ export const dashboardWidgetDimensions: Record<DashboardWidgetSize, DashboardGri
 };
 
 export const supportedWidgetSizes: Record<DashboardWidgetType, DashboardWidgetSize[]> = {
-	Budget: ['small', 'medium', 'large'],
-	Chat: ['large', 'huge'],
-	Document: ['small', 'medium', 'large'],
-	Gallery: ['small', 'medium', 'large'],
-	Itineraries: ['small', 'medium', 'large'],
-	Map: ['small', 'medium', 'large'],
+	Budget: budgetPreviewSizes,
+	Chat: chatPreviewSizes,
+	Document: documentPreviewSizes,
+	Gallery: galleryPreviewSizes,
+	Itineraries: itinerariesPreviewSizes,
+	Map: mapPreviewSizes,
 };
 
 export type DashboardConfig = {

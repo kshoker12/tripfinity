@@ -6,6 +6,7 @@ import { DashboardContext } from "./DashboardContext";
 import { dashboardWidgetDimensions, makeDefaultDashboardWidgetConfigs, supportedWidgetSizes, type DashboardWidgetsConfig, type DashboardWidgetType } from "./shared";
 import { CustomGridStackEngine } from "./CustomGridStackEngine";
 import MaterialIcon from "~/components/shared/MaterialIcon";
+import type { Optional } from "~/utils/types";
 
 type TestWidgetsViewProps = {};
 
@@ -13,6 +14,7 @@ export default memo(function WidgetsView(props: TestWidgetsViewProps) {
     const { gridStack, config: dashboardConfig, setConfig: setDashboardConfig } = useContext(DashboardContext)!;
 
     const [isDraggingWidget, setIsDraggingWidget] = useState(false);
+    const [resizingWidget, setResizingWidget] = useState<Optional<DashboardWidgetType>>(null);
 
     function updateWidgetItems() {
         if (!gridStack.current) return;
@@ -43,16 +45,25 @@ export default memo(function WidgetsView(props: TestWidgetsViewProps) {
         setDashboardConfig({ ...dashboardConfig, widgets: newWidgetsConfig });
     }
 
-    function beginDrag(event: Event, node: GridItemHTMLElement) {
+    function beginDrag(event: Event, item: GridItemHTMLElement) {
         const customEngine = gridStack.current!.engine as CustomGridStackEngine;
-        customEngine.beginDragging(event, node);
+        customEngine.beginDragging(event, item);
         setIsDraggingWidget(true);
     }
 
-    function endDrag(event: Event, node: GridItemHTMLElement) {
+    function endDrag(event: Event, item: GridItemHTMLElement) {
         const customEngine = gridStack.current!.engine as CustomGridStackEngine;
         customEngine.endDragging();
         setIsDraggingWidget(false);
+    }
+
+    function beginResize(event: Event, item: GridItemHTMLElement) {
+        const widgetType = item.gridstackNode!.id as DashboardWidgetType;
+        setResizingWidget(widgetType);
+    }
+
+    function endResize(event: Event, item: GridItemHTMLElement) {
+        setResizingWidget(null);
     }
 
     useEffect(() => {
@@ -76,9 +87,13 @@ export default memo(function WidgetsView(props: TestWidgetsViewProps) {
         updateWidgetItems();
         // TODO: save widgets config to localStorage for restoration after reload
 
-        gridStack.current!.on('change', updateWidgetItems)
+        gridStack.current!.on('change', updateWidgetItems);
+
         gridStack.current!.on('dragstart', beginDrag);
         gridStack.current!.on('dragstop', endDrag);
+
+        gridStack.current!.on('resizestart', beginResize);
+        gridStack.current!.on('resizestop', endResize);
 
         return () => {
             gridStack.current?.destroy();
@@ -97,8 +112,7 @@ export default memo(function WidgetsView(props: TestWidgetsViewProps) {
 
                     return (
                         <MotionCustomDiv key={widgetTypeKey} id={widgetTypeKey}
-                            className="grid-stack-item relative group
-                                    [&_.ui-resizable-handle]:opacity-0"
+                            className="grid-stack-item relative group"
                             gs-id={widgetTypeKey}
                             gs-x={position?.x} gs-y={position?.y}
                             gs-w={w} gs-h={h}
@@ -108,14 +122,15 @@ export default memo(function WidgetsView(props: TestWidgetsViewProps) {
                             whileTap={{ scale: 0.98 }}
                             exit={{ opacity: 0, scale: 0 }}
                         >
-                            <WidgetContainer key={widgetTypeKey} type={widgetType} />
+                            <WidgetContainer key={widgetTypeKey} type={widgetType}
+                                resizingWidget={resizingWidget} />
                         </MotionCustomDiv>
                     );
                 })}
             </div>
             <div className={`absolute inset-x-5 bottom-5 grid-stack-trash flex-row-center py-3 rounded-2xl bg-red-300
-                    panel-shadow z-50 hover:bg-red-400 transition-all
-                    ${isDraggingWidget ? 'opacity-100 scale-100' : 'opacity-0 scale-[98%]'}`}>
+                    panel-shadow hover:bg-red-400 transition-all
+                    ${isDraggingWidget ? 'opacity-100 scale-100 z-50' : 'opacity-0 scale-[98%] -z-10'}`}>
                 <div className="flex gap-1 items-center font-medium text-white text-md">
                     <MaterialIcon id='delete' extraStyles="text-xl" />
                     Hide widget

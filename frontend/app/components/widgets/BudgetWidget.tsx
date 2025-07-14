@@ -1,12 +1,46 @@
+import { motion } from 'motion/react';
 import type { DashboardWidgetProps } from '~/routes/dashboard/Dashboard';
+import type { DashboardWidgetSize } from '~/routes/dashboard/shared';
 
 export default function BudgetWidget({ config }: DashboardWidgetProps) {
+	function renderPreview() {
+		switch (config.sizeLabel) {
+			case 'small':
+				return <BudgetSmallWidget />;
+			case 'medium':
+				return <BudgetMediumWidget />;
+			case 'large':
+				return <BudgetLargeWidget />;
+		}
+	}
+
 	return (
-		<div className="flex-row-center space-x-4 size-full p-2
-			bg-gradient-to-r from-blue-500 via-teal-400 to-green-300"
+		<motion.div className="flex-row-center space-x-4 size-full p-2"
+			initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
 		>
-			<i className="fas fa-coins text-4xl text-white" />
-			<span className="text-3xl font-bold text-white">Budget</span>
-		</div>
+			{renderPreview()}
+		</motion.div>
+	);
+}
+
+export const budgetPreviewSizes: DashboardWidgetSize[] = ['small', 'medium', 'large'];
+
+function BudgetSmallWidget() {
+	return (
+		<>Budget (Small)</>
+	);
+}
+
+function BudgetMediumWidget() {
+	return (
+		<>Budget (Medium)</>
+	);
+}
+
+function BudgetLargeWidget() {
+	return (
+		<>Budget (Large)</>
 	);
 }

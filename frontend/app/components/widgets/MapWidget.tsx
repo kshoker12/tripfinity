@@ -1,12 +1,47 @@
+import { motion } from 'motion/react';
 import type { DashboardWidgetProps } from '~/routes/dashboard/Dashboard';
+import type { DashboardWidgetSize } from '~/routes/dashboard/shared';
 
 export default function MapWidget({ config }: DashboardWidgetProps) {
+	function renderPreview() {
+		switch (config.sizeLabel) {
+			case 'small':
+				return <MapSmallWidget />;
+			case 'medium':
+				return <MapMediumWidget />;
+			case 'large':
+				return <MapLargeWidget />;
+		}
+	}
+
 	return (
-		<div className="flex-row-center space-x-4 size-full rounded-[inherit] control-shadow p-2
-			bg-[linear-gradient(270deg,hsla(141,81%,87%,1)_0%,hsla(41,88%,75%,1)_50%,hsla(358,82%,71%,1)_100%)]"
+		<motion.div className="flex-row-center space-x-4 size-full p-2"
+			initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
 		>
-			<i className="fas fa-solid fa-map text-4xl text-white" />
-			<span className="text-3xl font-bold text-white">Map</span>
-		</div>
+			{renderPreview()}
+		</motion.div>
 	);
 }
+
+export const mapPreviewSizes: DashboardWidgetSize[] = ['small', 'medium', 'large'];
+
+function MapSmallWidget() {
+	return (
+		<>Map (Small)</>
+	);
+}
+
+function MapMediumWidget() {
+	return (
+		<>Map (Medium)</>
+	);
+}
+
+function MapLargeWidget() {
+	return (
+		<>Map (Large)</>
+	);
+}
+

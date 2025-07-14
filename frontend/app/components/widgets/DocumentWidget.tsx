@@ -1,12 +1,46 @@
+import { motion } from 'motion/react';
 import type { DashboardWidgetProps } from '~/routes/dashboard/Dashboard';
+import type { DashboardWidgetSize } from '~/routes/dashboard/shared';
 
 export default function DocumentWidget({ config }: DashboardWidgetProps) {
+	function renderPreview() {
+		switch (config.sizeLabel) {
+			case 'small':
+				return <DocumentSmallWidget />;
+			case 'medium':
+				return <DocumentMediumWidget />;
+			case 'large':
+				return <DocumentLargeWidget />;
+		}
+	}
+
 	return (
-		<div className="flex-row-center space-x-4 size-full rounded-[inherit] control-shadow p-2
-			bg-gradient-to-r from-orange-600 via-amber-400 to-orange-200"
+		<motion.div className="flex-row-center space-x-4 size-full p-2"
+			initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
 		>
-			<i className="fas fa-file-invoice text-4xl text-white" />
-			<span className="text-3xl font-bold text-white">Document</span>
-		</div>
+			{renderPreview()}
+		</motion.div>
+	);
+}
+
+export const documentPreviewSizes: DashboardWidgetSize[] = ['small', 'medium', 'large'];
+
+function DocumentSmallWidget() {
+	return (
+		<>Document (Small)</>
+	);
+}
+
+function DocumentMediumWidget() {
+	return (
+		<>Document (Medium)</>
+	);
+}
+
+function DocumentLargeWidget() {
+	return (
+		<>Document (Large)</>
 	);
 }
