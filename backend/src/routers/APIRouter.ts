@@ -14,6 +14,7 @@ import { StatusCodes } from 'http-status-codes';
 import jwt from 'jsonwebtoken';
 import User from '../models/User';
 import { AuthUserInfo } from '../utils/types';
+import LLMRouter from './LLMRouter';
 
 export default class APIRouter extends Router {
 	public constructor(app: Application, route: string) {
@@ -32,6 +33,7 @@ export default class APIRouter extends Router {
 		this.addSubrouter('gallery', new GalleryRouter(this, '/gallery'));
 		this.addSubrouter('itinerary', new ItineraryRouter(this, '/itinerary'));
 		this.addSubrouter('map', new MapRouter(this, '/map'));
+		this.addSubrouter('llm', new LLMRouter(this, '/llm'));
 
 		this.get('/user-profile', this.getUserProfile);
 
