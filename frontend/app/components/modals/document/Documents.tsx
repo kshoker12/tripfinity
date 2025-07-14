@@ -27,7 +27,6 @@ function Documents({ view }: DocumentsViewProps) {
 	};
 
 	const documents = useAppSelector(selectDocuments);
-	console.log(documents);
 
 	return (
 		<>

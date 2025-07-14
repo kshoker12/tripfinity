@@ -6,15 +6,12 @@ import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import { useAppDispatch, useAppSelector } from '~/store/hooks';
 import { selectTrip } from '~/store/selectors/appSelectors';
 import { initItineraryDays } from '~/store/slices/itinerariesSlice';
-import type { Trip, User } from '~/types/appTypes';
+import type { Trip } from '~/types/appTypes';
+import type { User } from '~/types/userTypes';
 import { searchUsers } from '~/api/users';                // <-- import API fn
 import { editTripDetails } from '~/store/slices/appSlice';
 
-export default function TripSetupModal({
-    setOpen,
-}: {
-    setOpen: (val: boolean) => void;
-}) {
+export default function TripSetupModal({ close }: { close: () => void }) {
     const dispatch = useAppDispatch();
     const trip = useAppSelector(selectTrip)!;
     const { members: allUsers } = trip;
@@ -95,7 +92,7 @@ export default function TripSetupModal({
         };
         dispatch(initItineraryDays(updated));
         dispatch(editTripDetails(updated));
-        setOpen(false);
+        close();
     };
 
     return (

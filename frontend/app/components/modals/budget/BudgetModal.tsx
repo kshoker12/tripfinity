@@ -1,11 +1,9 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import Balance from './Balance';
 import History from './History';
 import Expenses from './Expenses';
 import PaymentLogEditor from './PaymentLogEditor';
 import ExpenseEditor from './ExpenseEditor';
-import PrimaryTextButton from '~/components/shared/PrimaryTextButton';
-import ButtonGroup from '~/components/shared/ButtonGroup';
 import SegmentedControl from '~/components/shared/SegmentedControl';
 
 enum TabType {

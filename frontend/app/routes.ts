@@ -7,7 +7,7 @@ export default [
 		// route('explore', 'routes/Explore.tsx'),
 		// route('dashboard', 'routes/Dashboard.tsx'),
 		index('routes/RedirectPage.tsx'),
-		route('dashboard/:tripId', 'routes/Dashboard.tsx'),
+		route('dashboard/:tripId', 'routes/dashboard/Dashboard.tsx'),
 		route('login', 'routes/Login.tsx'),
 		route('signup', 'routes/Signup.tsx'),
 		route('trips', 'routes/Landing.tsx')

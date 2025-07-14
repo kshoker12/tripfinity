@@ -86,7 +86,8 @@ function ExpenseEditor({ onClose }: ExpenseEditorProps) {
 				</div>
 			</div>
 			<div className="flex h-12">
-				<PrimaryTextButton onClick={handleSubmit} text="Submit Expense" />
+				<PrimaryTextButton text="Submit Expense"
+					onClick={handleSubmit} />
 			</div>
 		</div>
 	);

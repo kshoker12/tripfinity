@@ -68,7 +68,8 @@
 	word-wrap: break-word;
 
 	/* optionally, ensure lines break anywhere if really needed: */
-	word-break: break-word; /* or “break-all” if you need more aggressive breaking */
+	word-break: break-word;
+	/* or “break-all” if you need more aggressive breaking */
 }
 
 @keyframes fadeUp {
@@ -76,6 +77,7 @@
 		opacity: 0;
 		transform: translateY(2rem);
 	}
+
 	to {
 		opacity: 1;
 		transform: translateY(0);
@@ -86,6 +88,7 @@
 	from {
 		transform: rotate(0deg);
 	}
+
 	to {
 		transform: rotate(90deg);
 	}
@@ -119,4 +122,12 @@ button {
 
 .button-primary {
 	@apply text-white bg-sage hover:bg-sage/80 transition-all;
+}
+
+/* Gridstack style overrides */
+
+/* React-Grid-Layout style overrides */
+
+.react-grid-item.react-grid-placeholder {
+	@apply bg-sage rounded-2xl transition-all duration-150;
 }

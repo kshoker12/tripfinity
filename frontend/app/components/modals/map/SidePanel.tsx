@@ -155,7 +155,7 @@ export default function SidePanel(props: SidePanelProps) {
 							<AnimatePresence mode="popLayout">
 								{!isSearching && mode !== SidePanelMode.SearchResults && (
 									<motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-										<PrimaryTextButton text="Plan a Route"
+										<PrimaryTextButton text="Plan a Route" fullSize
 											onClick={() => editRoute(getTemplateRoute())} />
 									</motion.div>
 								)}

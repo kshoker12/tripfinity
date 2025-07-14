@@ -1,7 +1,10 @@
+import 'react-grid-layout/css/styles.css';
+import 'react-resizable/css/styles.css';
+import 'gridstack/dist/gridstack.min.css';
+import './app.css';
 import { isRouteErrorResponse, Links, Meta, Outlet, Scripts, ScrollRestoration } from 'react-router';
 
 import type { Route } from './+types/root';
-import './app.css';
 import { Provider } from 'react-redux';
 import { store } from './store/store';
 import '@fortawesome/fontawesome-free/css/all.min.css';

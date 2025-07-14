@@ -140,7 +140,8 @@ function PaymentLogEditor({ onClose }: PaymentLogEditorProps) {
 				</div>
 			</div>
 			<div className="flex h-12">
-				<PrimaryTextButton onClick={handleSubmit} text="Submit Record of Payment" />
+				<PrimaryTextButton text="Submit Record of Payment"
+					onClick={handleSubmit} />
 			</div>
 		</div>
 	);
