@@ -61,6 +61,7 @@ const budgetController: SocketController = {
 				split_type: string;
 				date: string;
 				purchase_id: string;
+				splits?: Array<{ member_id: string; amount: number }>;
 			}
 		) => {
 			try {
@@ -71,10 +72,14 @@ const budgetController: SocketController = {
 					split_type: groupExpense.split_type,
 					date: groupExpense.date,
 					purchase_id: groupExpense.purchase_id,
+					splits: groupExpense.splits?.map(split => ({
+						member_id: split.member_id,
+						amount: split.amount,
+					})),
 				});
 				await groupPurchase.save();
 				io.to(`trip-${sessionInfo.tripId}`).emit('budget:group:added', groupPurchase);
-				callback!({ data: 'success' });
+				callback!({ data: groupPurchase });
 			} catch (err) {
 				console.error('❌ Error adding group purchase:', err);
 				callback!({ error: `Failed to add group purchase: ${(err as Error).message}` });

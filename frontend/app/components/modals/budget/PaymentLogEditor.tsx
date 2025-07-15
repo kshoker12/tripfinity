@@ -119,7 +119,7 @@ function PaymentLogEditor({ onClose }: PaymentLogEditorProps) {
 					>
 						<AttachMoneyIcon color="inherit" />
 						<InputBase
-							placeholder="3.14"
+							placeholder="0.00"
 							value={amount}
 							onChange={(event) => {
 								if (error !== null) setError(null);

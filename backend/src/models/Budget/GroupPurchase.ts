@@ -27,6 +27,19 @@ const groupPurchaseSchema = new Schema({
 		type: String,
 		required: true,
 	},
+	splits: [
+    {
+      member_id: {
+        type: Schema.Types.ObjectId,
+        ref: 'User',
+        required: true,
+      },
+      amount: {
+        type: Number,
+        required: true,
+      },
+    },
+  ]
 });
 
 export default model('GroupPurchase', groupPurchaseSchema);

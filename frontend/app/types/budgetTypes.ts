@@ -18,6 +18,7 @@ export interface GroupPurchase {
 	cost: number;
 	split_type: string;
 	description: string;
+	splits?: {member_id: string; amount: number}[];
 }
 
 export interface CalculatedPaymentOwed {

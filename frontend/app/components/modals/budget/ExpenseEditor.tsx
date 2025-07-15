@@ -1,96 +1,213 @@
-import { Button, InputAdornment, InputBase, inputBaseClasses, TextField } from '@mui/material';
+import { Box, InputAdornment, InputBase, inputBaseClasses, TextField } from '@mui/material';
 import { useState } from 'react';
 import AttachMoneyIcon from '@mui/icons-material/AttachMoney';
 import ButtonGroup from '~/components/shared/ButtonGroup';
 import PrimaryTextButton from '~/components/shared/PrimaryTextButton';
-import { addGroupPurchase, initGroupExpense } from '~/store/slices/budgetSlice';
+import { initGroupExpense } from '~/store/slices/budgetSlice';
 import { useAppDispatch, useAppSelector } from '~/store/hooks';
 import { selectUserProfile } from '~/store/selectors/userSelector';
+import { selectTrip } from '~/store/selectors/appSelectors';
 
-enum SplitStrategy {
-	Even = 'even',
-	Custom = 'custom',
+enum SplitType {
+	Equal = 'Equal',
+	Custom = 'Custom',
 }
 
 interface ExpenseEditorProps {
 	onClose: () => void;
 }
 
-function ExpenseEditor({ onClose }: ExpenseEditorProps) {
-	const [amount, setAmount] = useState('');
-	const [splitType, setSplitType] = useState(SplitStrategy.Even);
-	const [description, setDescription] = useState('');
-
+export default function ExpenseEditor({ onClose }: ExpenseEditorProps) {
+	const dispatch = useAppDispatch();
+	const trip = useAppSelector(selectTrip)!;
 	const activeUser = useAppSelector(selectUserProfile)!._id;
 
-	const dispatch = useAppDispatch();
+	const [amount, setAmount] = useState('');
+	const [description, setDescription] = useState('');
+	const [splitType, setSplitType] = useState<SplitType>(SplitType.Equal);
+	const memberIds = trip.members.map(m => m._id);
+	const [customAmounts, setCustomAmounts] = useState<Record<string, string>>(
+		() => memberIds.reduce((acc, id) => ({ ...acc, [id]: '' }), {})
+	);
+
+	const [error, setError] = useState<string | null>(null);
+
+	const handleAmountChange = (val: string) => {
+		if (val === '' || /^\d*\.?\d{0,2}$/.test(val)) {
+			setAmount(val);
+		}
+	};
+
+	const handleCustomChange = (id: string, val: string) => {
+		if (val === '' || /^\d*\.?\d{0,2}$/.test(val)) {
+			setCustomAmounts(prev => ({ ...prev, [id]: val }));
+		}
+	};
 
 	const handleSubmit = () => {
+		setError(null);
+
+		if (!description.trim()) {
+			setError('Description is required');
+			return;
+		}
+
+		const cost = parseFloat(amount);
+		if (isNaN(cost) || cost <= 0) {
+			setError('Must enter a positive amount');
+			return;
+		}
+
+		if (splitType === SplitType.Custom) {
+			const totalCustom = trip.members.reduce(
+				(sum, m) => sum + parseFloat(customAmounts[m._id] || '0'),
+				0
+			);
+			if (Math.abs(totalCustom - cost) > 0.001) {
+				setError('Custom splits must equal total cost');
+				return;
+			}
+		}
+
+		const splits =
+			splitType === SplitType.Custom
+				? trip.members.map(m => ({
+					member_id: m._id,
+					amount: parseFloat(customAmounts[m._id] || '0'),
+				}))
+				: undefined;
+
 		const newGroupExpense = {
 			purchase_id: activeUser,
 			date: new Date().toISOString(),
 			description,
-			cost: parseFloat(amount),
+			cost,
 			split_type: splitType,
+			...(splits && { splits }),
 		};
 		dispatch(initGroupExpense(newGroupExpense));
 		setAmount('');
 		setDescription('');
-
+		setError(null);
 		onClose();
 	};
 
 	return (
-		<div className="flex-column justify-between h-full">
-			<div className="flex-column gap-4 text-lg whitespace-nowrap">
-				<div className="flex-column gap-1">
-					<h1 className="font-bold text-2xl">Add Group Expense</h1>
-					<p>Enter amount to be split amongst group members.</p>
-				</div>
-				<div
-					className={`flex gap-2.5 items-center
-                            size-full px-3 py-2
-                            bg-white rounded-4xl control-shadow`}
+		<Box display="flex" flexDirection="column">
+			{/* Header: Title stays fixed */}
+			<Box px={2} py={1}>
+				<h1 className="font-bold text-2xl">Add Group Expense</h1>
+			</Box>
+
+			{/* Scrollable Body */}
+			<Box
+				flex={1}
+				overflow="auto"
+				px={2}
+				py={1}
+				className="flex-column gap-4 text-lg whitespace-nowrap"
+			>
+				<p>Enter amount to be split amongst group members.</p>
+
+				<Box
+					display="flex"
+					alignItems="center"
+					gap={2.5}
+					className="size-full px-3 py-2 bg-white rounded-4xl control-shadow"
 				>
-					<AttachMoneyIcon color="inherit" />
+					<AttachMoneyIcon />
 					<InputBase
-						placeholder="3.14"
+						placeholder="0.00"
 						value={amount}
-						onChange={(event) => setAmount(event.target.value)}
+						onChange={e => handleAmountChange(e.target.value)}
+						inputProps={{
+							inputMode: 'decimal',
+							pattern: '^\\d*\\.?\\d{0,2}$',
+						}}
 						sx={{
 							width: '100%',
 							fontSize: '1rem',
-							[`& .${inputBaseClasses.input}`]: {
-								paddingBottom: 0.4,
-							},
+							[`& .${inputBaseClasses.input}`]: { paddingBottom: 0.4 },
 						}}
 					/>
-				</div>
-				{/* TODO: Implement even/custom splitting */}
-				{/* <div className="flex-column gap-1.5">
-					<p>How would you like to split the expense?</p>
-					<div className="flex-column gap-5 h-10">
+				</Box>
+
+				<Box className="flex-column gap-1.5">
+					<p>Select split type:</p>
+					<Box className="flex-column gap-5 h-10">
 						<ButtonGroup
-							titles={{
-								Even: SplitStrategy.Even,
-								Custom: SplitStrategy.Custom,
-							}}
-							selectedItems={splitType}
-							setSelectedItems={(items) => setSplitType(items[0])}
+							titles={SplitType}
+							singleSelection
+							selectedItems={[splitType]}
+							setSelectedItems={items =>
+								setSplitType(items[0] as SplitType)
+							}
 						/>
-					</div>
-				</div> */}
-				<div className="flex-column gap-1.5">
+					</Box>
+				</Box>
+
+				{splitType === SplitType.Custom && (
+					<Box mt={2} display="flex" flexDirection="column" gap={1}>
+						<p>Enter custom share for each person:</p>
+						{trip.members.map(member => (
+							<Box
+								key={member._id}
+								display="flex"
+								alignItems="center"
+								gap={1}
+							>
+								<Box width="100px">{member.firstName}</Box>
+								<TextField
+									size="small"
+									placeholder="0.00"
+									value={customAmounts[member._id]}
+									onChange={e =>
+										handleCustomChange(member._id, e.target.value)
+									}
+									inputProps={{
+										inputMode: 'decimal',
+										pattern: '^\\d*\\.?\\d{0,2}$',
+									}}
+									InputProps={{
+										startAdornment: (
+											<InputAdornment position="start">
+												<AttachMoneyIcon fontSize="small" />
+											</InputAdornment>
+										),
+									}}
+								/>
+							</Box>
+						))}
+					</Box>
+				)}
+
+				<Box className="flex-column gap-1.5">
 					<p>Add a description:</p>
-					<textarea cols={40} rows={5} placeholder="Enter a description" value={description} onChange={(event) => setDescription(event.target.value)} className="h-30 min-h-30 p-3 mb-10 placeholder:text-gray-400 rounded-3xl control-shadow"></textarea>
-				</div>
-			</div>
+					<textarea
+						cols={40}
+						rows={5}
+						placeholder="Enter a description"
+						value={description}
+						onChange={e => setDescription(e.target.value)}
+						className="h-30 min-h-30 p-3 mb-10 placeholder:text-gray-400 rounded-3xl control-shadow"
+					/>
+				</Box>
+			</Box>
+
+			{/* Error message renders only after submit if mismatch or missing fields */}
+			{error && (
+				<Box px={2} pb={1}>
+					<p className="text-red-500 text-sm">{error}</p>
+				</Box>
+			)}
+
+			{/* Fixed Footer: Submit button floats */}
 			<div className="flex h-12">
-				<PrimaryTextButton text="Submit Expense"
-					onClick={handleSubmit} />
+				<PrimaryTextButton
+					onClick={handleSubmit}
+					text="Submit Expense"
+				/>
 			</div>
-		</div>
+		</Box>
 	);
 }
-
-export default ExpenseEditor;

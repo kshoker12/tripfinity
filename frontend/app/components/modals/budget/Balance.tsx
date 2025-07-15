@@ -54,14 +54,24 @@ export default function Balance() {
 		const debtsFromPurchases: CalculatedPaymentOwed[] = [];
 
 		for (const purchase of groupPurchases) {
-			const costPerPerson = purchase.cost / numUsersInGroup;
-			for (const user of users) {
+			if (purchase.split_type === 'Custom' && purchase.splits) {
+				purchase.splits.forEach(s => {
+				debtsFromPurchases.push({
+					sender_id: s.member_id,
+					receiver_id: purchase.purchase_id,
+					amount: s.amount,
+				});
+				});
+			} else {
+				const costPerPerson = purchase.cost / numUsersInGroup;
+				for (const user of users) {
 				if (user._id !== purchase.purchase_id) {
 					debtsFromPurchases.push({
-						sender_id: user._id,
-						receiver_id: purchase.purchase_id,
-						amount: costPerPerson,
+					sender_id: user._id,
+					receiver_id: purchase.purchase_id,
+					amount: costPerPerson,
 					});
+				}
 				}
 			}
 		}

@@ -14,21 +14,28 @@ const initialState: BudgetState = {
 };
 
 export const fetchBudgetData = createAsyncThunk<
-	{ groupPurchases: GroupPurchase[]; transactions: Transaction[] }, 
+	{ groupPurchases: GroupPurchase[]; transactions: Transaction[] },
 	void
 >('budget/fetchData', async () => {
 	return await socketManager.emitWithCallback('budget:data:get', 15)
 });
 
 export const initGroupExpense = createAsyncThunk<
-	GroupPurchase, 
-	Partial<GroupPurchase>
+	GroupPurchase,
+	{
+		purchase_id: string;
+		date: string;
+		description: string;
+		cost: number;
+		split_type: string;
+		splits?: Array<{ member_id: string; amount: number }>;
+	}
 >('budget/initGroupExpense', async (groupExpense) => {
 	return await socketManager.emitWithCallback('budget:group:add', 15, groupExpense);
 });
 
 export const initTransaction = createAsyncThunk<
-	string, 
+	string,
 	Partial<Transaction>
 >('budget/initTransaction', async (transaction) => {
 	return await socketManager.emitWithCallback('budget:transactions:add', 15, transaction);
@@ -66,7 +73,7 @@ const budgetSlice = createSlice({
 				console.error(error.message ?? 'Failed to fetch budget');
 			});
 		builder
-			.addCase(initGroupExpense.rejected, (state, {error}) => {
+			.addCase(initGroupExpense.rejected, (state, { error }) => {
 				console.error(error.message ?? 'Failed to add group expense');
 			});
 		builder
