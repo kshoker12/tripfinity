@@ -17,7 +17,7 @@ export const initGalleryImages = createAsyncThunk<
 	string,
 	Partial<GalleryImage>[]
 >('gallery/initGalleryImages', async (imagesData) => {
-	return await socketManager.emitWithCallback('gallery:images:add', 15, imagesData);
+	return await socketManager.emitWithCallback('gallery:images:add', 45, imagesData);
 });
 
 export const deleteGalleryImages = createAsyncThunk<
