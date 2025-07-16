@@ -7,6 +7,7 @@ import { selectDocuments } from '~/store/selectors/documentSelectors';
 import { deletePersonalDocument, deleteSharedDocument, initPersonalDocument, initSharedDocument } from '~/store/slices/documentSlice';
 import { selectUserProfile } from '~/store/selectors/userSelector';
 
+
 interface DocumentsViewProps {
 	view: ViewType;
 }
@@ -18,7 +19,7 @@ function Documents({ view }: DocumentsViewProps) {
 	const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
 
 	const handleSaveDocument = (document: Partial<VaultDocument>) => {
-		// Document already has all required properties from the dialog
+		// DocumentPreview already has all required properties from the dialog
 		if (view === ViewType.Personal) {
 			dispatch(initPersonalDocument(document));
 		} else {
@@ -35,7 +36,7 @@ function Documents({ view }: DocumentsViewProps) {
 				{/** TODO: Change document size dynamically */}
 				{documents.map(
 					(document) => ((view === document.kind && document.kind === ViewType.Personal && activeUserId === document.user_id) || (document.kind === ViewType.Shared && view === document.kind)) && (
-					<Document key={document._id} view={view} document={document} />
+					<DocumentPreview key={document._id} view={view} document={document} />
 				))}
 
 				{/*Add new document button*/}
@@ -52,13 +53,13 @@ function Documents({ view }: DocumentsViewProps) {
 	);
 }
 
-interface DocumentProps {
+interface DocumentPreviewProps {
 	view: ViewType;
 	document: VaultDocument;
 }
 
-function Document({ view, document }: DocumentProps) {
-	// TODO render preview for PDF's
+function DocumentPreview({ view, document }: DocumentPreviewProps) {
+
 	const [aspectRatio, setAspectRatio] = useState(document.aspectRatio || 1);
 	const [isLightboxOpen, setIsLightboxOpen] = useState(false);
 	const containerRef = useRef<HTMLDivElement>(null);
@@ -83,13 +84,7 @@ function Document({ view, document }: DocumentProps) {
 		if (document.type.startsWith('image/')) {
 			return <img src={document.url} alt={document.name} className="w-full h-full object-cover rounded-t-xl" />;
 		} else if (document.type === 'application/pdf') {
-			return (
-				<div className="w-full h-full flex items-center justify-center bg-gray-200 rounded-t-xl">
-					<svg className="w-12 h-12 text-gray-500" fill="currentColor" viewBox="0 0 20 20">
-						<path d="M4 18h12V6h-4V2H4v16zm0-18h8l6 6v14H2V0h2z" />
-					</svg>
-				</div>
-			);
+			// TODO render preview thumbnail for PDFs
 		}
 
 		return (

@@ -16,7 +16,7 @@ interface AddDocumentDialogProps {
 function AddDocumentDialog({ open, onClose, onSave, view }: AddDocumentDialogProps) {
 	const [name, setName] = useState('');
 	const [file, setFile] = useState<File | null>(null);
-	const [preview, setPreview] = useState<string | null>(null);
+	const [data, setData] = useState<string | null>(null);
 	const [aspectRatio, setAspectRatio] = useState<number | undefined>(undefined);
 	const fileInputRef = useRef<HTMLInputElement>(null);
 	const trip = useAppSelector(selectTrip)!;
@@ -28,34 +28,33 @@ function AddDocumentDialog({ open, onClose, onSave, view }: AddDocumentDialogPro
 			setFile(selectedFile);
 			setName(selectedFile.name.split('.')[0]);
 
-			if (selectedFile.type.startsWith('image/')) {
-				const reader = new FileReader();
-				reader.onloadend = () => {
-					setPreview(reader.result as string);
+			const reader = new FileReader();
+			reader.onloadend = () => {
+				setData(reader.result as string);
+
+
+				if (selectedFile.type.startsWith("image/")) {
 					// Calculate aspect ratio for images
 					const img = new Image();
-					img.onload = () => {
-						setAspectRatio(img.width / img.height);
-					};
+					img.onload = () => setAspectRatio(img.width / img.height);
 					img.src = reader.result as string;
-				};
-				reader.readAsDataURL(selectedFile);
-			} else if (selectedFile.type === 'application/pdf') {
-				setPreview('/pdf-icon.png');
-				setAspectRatio(1); // Default aspect ratio for PDFs
-			}
+				} else if (selectedFile.type === 'application/pdf') {
+					setAspectRatio(1);
+				}
+			};
+			reader.readAsDataURL(selectedFile);
 		}
 	};
 
 	const handleSave = () => {
-		if (file && name.trim() && preview) {
-			const newDocument = {
+		if (file && name.trim() && data) {
+			const newDocument: Partial<VaultDocument> = {
 				name: name.trim(),
 				trip_id: trip?._id,
 				user_id: userId,
 				type: file.type,
 				kind: view,
-				url: preview, // Using the preview URL (data URL for images, icon path for PDFs)
+				url: data,
 				aspectRatio: aspectRatio,
 			};
 			onSave(newDocument);
@@ -66,7 +65,7 @@ function AddDocumentDialog({ open, onClose, onSave, view }: AddDocumentDialogPro
 	const handleClose = () => {
 		setFile(null);
 		setName('');
-		setPreview(null);
+		setData(null);
 		onClose();
 	};
 
@@ -78,12 +77,12 @@ function AddDocumentDialog({ open, onClose, onSave, view }: AddDocumentDialogPro
 					{/* Left side - Preview */}
 					<div className="w-1/2 flex-column items-center">
 						<div className="w-full h-[400px] bg-gray-100 rounded-lg flex items-center justify-center overflow-hidden">
-							{preview ? (
-								<img src={preview} alt="Preview" className="max-w-full max-h-full object-contain" />
+							{data ? (
+								<Preview data={data} file={file}/>
 							) : (
 								<div className="text-gray-400 text-center">
 									<p>No file selected</p>
-									<p className="text-sm">Supported formats: PNG, JPG, JPEG</p>
+									<p className="text-sm">Supported formats: PNG, JPG, JPEG, PDF</p>
 									{/**TODO support pdf, word and other common types*/}
 								</div>
 							)}
@@ -92,7 +91,7 @@ function AddDocumentDialog({ open, onClose, onSave, view }: AddDocumentDialogPro
 
 					{/* Right side - Upload controls */}
 					<div className="w-1/2 flex-column gap-4">
-						<input type="file" ref={fileInputRef} onChange={handleFileSelect} accept=".png,.jpg,.jpeg" className="hidden" />
+						<input type="file" ref={fileInputRef} onChange={handleFileSelect} accept=".png,.jpg,.jpeg,.pdf" className="hidden" />
 						<Button variant="contained" onClick={() => fileInputRef.current?.click()} fullWidth>
 							Select File
 						</Button>
@@ -116,5 +115,40 @@ function AddDocumentDialog({ open, onClose, onSave, view }: AddDocumentDialogPro
 		</Dialog>
 	);
 }
+
+
+interface PreviewProps {
+	data: string;
+	file: File | null;
+}
+
+
+function Preview({data, file}: PreviewProps) {
+
+	return (
+		<>
+			{file && (isPDF(file) ? (
+				<iframe src={data} className="w-full h-full" />
+			) : (
+				<img src={data} alt="Preview" className="max-w-full max-h-full object-contain" />
+			))}
+		</>
+	);
+}
+
+const isPDF = (file: File | null): boolean => {
+	if (!file || !file.type) return false;
+
+	// Check for common PDF MIME types
+	const pdfMimeTypes = [
+		'application/pdf',
+		'application/x-pdf',
+		'application/acrobat',
+		'application/vnd.pdf'
+	];
+
+	return pdfMimeTypes.some(mimeType => file.type.toLowerCase() === mimeType);
+};
+
 
 export default AddDocumentDialog;
