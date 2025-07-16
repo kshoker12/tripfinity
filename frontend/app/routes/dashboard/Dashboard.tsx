@@ -26,6 +26,8 @@ import TripSetupModal from '~/components/modals/itineraries/TripSetup';
 import WidgetsView from './WidgetsView';
 import { GridStack } from 'gridstack';
 import { layoutToString } from './CustomGridStackEngine';
+import { ChatIconButton } from '~/components/modals/chatbot/ChatIconButton';
+import ChatBot from '~/components/modals/chatbot/ChatBot';
 
 export type DashboardWidgetProps = {
 	config: NonNullable<DashboardWidgetsConfig[DashboardWidgetType]>;
@@ -100,6 +102,7 @@ function DashboardContent({ userProfile, trip }: DashboardContentProps) {
 	} = useContext(DashboardContext)!;
 
 	const [tripDetailsModalOpen, setTripDetailsModalOpen] = useState(false);
+	const [ chatBotOpen, setChatBotOpen ] = useState<boolean>(false);
 
 	function renderModal(widgetType: DashboardWidgetType) {
 		switch (widgetType) {
@@ -165,6 +168,9 @@ function DashboardContent({ userProfile, trip }: DashboardContentProps) {
 			<div className="relative flex-1 px-4 py-4 overflow-y-auto">
 				<WidgetsView />
 			</div>
+			<div className="absolute bottom-0 right-0 m-4 z-50">
+				<ChatIconButton onClick={()=>setChatBotOpen(true)}/>
+			</div>
 			<div className="absolute">
 				{dashboardWidgetTypes.map((widgetType) => (
 					<DashboardModal key={widgetType}
@@ -174,6 +180,11 @@ function DashboardContent({ userProfile, trip }: DashboardContentProps) {
 						{renderModal(widgetType)}
 					</DashboardModal>
 				))}
+				<ChatBot
+					key={'ChatBot'}
+					isOpen={chatBotOpen}
+					close={() => setChatBotOpen(false)}
+				/>
 				<DashboardModal isOpen={tripDetailsModalOpen}
 					close={() => setTripDetailsModalOpen(false)}>
 					<TripSetupModal close={() => setTripDetailsModalOpen(false)} />

@@ -115,3 +115,18 @@ export function toAmPm(time: string) {
 	hour = hour % 12 || 12;
 	return `${hour}:${mm} ${suffix}`;
 }
+
+/**
+ * @description Sorts two time strings in "HH:mm" format.
+ * @param timeA
+ * @param timeB
+ */
+export function sortTime(timeA: string, timeB: string) {
+	const [aHour, aMinute] = timeA.split(':').map(Number);
+	const [bHour, bMinute] = timeB.split(':').map(Number);
+
+	if (aHour !== bHour) {
+		return aHour - bHour;
+	}
+	return aMinute - bMinute;
+}

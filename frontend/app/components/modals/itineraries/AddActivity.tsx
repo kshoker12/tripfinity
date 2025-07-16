@@ -33,13 +33,13 @@ export default function AddActivity() {
 
 	return (
 		<div className="bg-white w-full max-w-md border-l border-gray-200">
-			<div className="flex justify-between items-center p-6 border-b border-gray-100">
+			<div className="flex justify-between items-center p-6 border-b border-gray-100 w-full">
 				<h2 className="text-xl font-semibold text-gray-900">Add Activity</h2>
 				<button onClick={() => dispatch(setItineraryMode(ItineraryMode.IDLE))} className="p-2 hover:bg-gray-100 rounded-full transition-colors">
 					<XIcon size={20} className="text-gray-500" />
 				</button>
 			</div>
-			<div className="p-6 space-y-6">
+			<div className="p-6 space-y-6 w-full">
 				<div className="space-y-2">
 					<div className="grid grid-cols-3 gap-3">
 						{[ActivityType.accommodation, ActivityType.attraction, ActivityType.excursion, ActivityType.food, ActivityType.shopping, ActivityType.transportation].map((activity, index) => (

@@ -1,16 +1,19 @@
 import { motion } from 'motion/react';
 import type { DashboardWidgetProps } from '~/routes/dashboard/Dashboard';
 import type { DashboardWidgetSize } from '~/routes/dashboard/shared';
+import { ItineraryPreviewLarge } from '../modals/itineraries/previews/ItineraryPreviewLarge';
+import { ItineraryPreviewMedium } from '../modals/itineraries/previews/ItineraryPreviewMedium';
+import { ItineraryPreviewSmall } from '../modals/itineraries/previews/ItineraryPreviewSmall';
 
 export default function ItinerariesWidget({ config }: DashboardWidgetProps) {
 	function renderPreview() {
 		switch (config.sizeLabel) {
 			case 'small':
-				return <ItinerariesSmallWidget />;
+				return <ItineraryPreviewSmall />;
 			case 'medium':
-				return <ItinerariesMediumWidget />;
+				return <ItineraryPreviewMedium />;
 			case 'large':
-				return <ItinerariesLargeWidget />;
+				return <ItineraryPreviewLarge />;
 		}
 	}
 
@@ -26,21 +29,3 @@ export default function ItinerariesWidget({ config }: DashboardWidgetProps) {
 }
 
 export const itinerariesPreviewSizes: DashboardWidgetSize[] = ['small', 'medium', 'large'];
-
-function ItinerariesSmallWidget() {
-	return (
-		<>Itineraries (Small)</>
-	);
-}
-
-function ItinerariesMediumWidget() {
-	return (
-		<>Itineraries (Medium)</>
-	);
-}
-
-function ItinerariesLargeWidget() {
-	return (
-		<>Itineraries (Large)</>
-	);
-}

@@ -35,6 +35,7 @@ export default class LLMRouter extends Router {
                 model: this.model,
                 input: input,
             });
+            
             response
                 .status(StatusCodes.CREATED)
                 .json(resp.output_text);
@@ -46,3 +47,5 @@ export default class LLMRouter extends Router {
         }
     }
 }
+
+
