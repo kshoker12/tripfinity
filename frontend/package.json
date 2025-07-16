@@ -13,7 +13,6 @@
         "@emotion/react": "^11.14.0",
         "@emotion/styled": "^11.14.0",
         "@fortawesome/fontawesome-free": "^6.7.2",
-        "@material-tailwind/react": "^2.1.10",
         "@mui/icons-material": "^7.1.1",
         "@mui/material": "^7.1.1",
         "@mui/x-date-pickers": "^8.5.3",
@@ -38,7 +37,6 @@
         "react-textarea-autosize": "^8.5.9",
         "redux": "^5.0.1",
         "socket.io-client": "^4.8.1",
-        "tailwind": "^2.3.1",
         "uuid": "^11.1.0"
     },
     "devDependencies": {

@@ -10,7 +10,9 @@ export type PrimaryTextButtonProps = {
 export default function PrimaryTextButton({ text, children, onClick, ...options }: PrimaryTextButtonProps) {
 	const { fullSize } = options;
 	return (
-		<button onClick={onClick} className={`button-primary ${fullSize ? 'size-full' : ''} rounded-full control-shadow overflow-hidden`}>
+		<button onClick={onClick} className={`button-primary ${fullSize ? 'size-full' : ''}
+			rounded-full control-shadow select-none overflow-hidden`}
+		>
 			<span className="mx-5 font-medium text-[1rem] whitespace-nowrap">{text ?? 'Button'}</span>
 			{children}
 		</button>

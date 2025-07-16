@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@reference "tailwindcss";
 
 @theme {
 	--font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
@@ -39,16 +40,31 @@
 	-moz-osx-font-smoothing: grayscale;
 }
 
-.flex-column {
+@utility flex-column {
 	@apply flex flex-col;
 }
 
-.flex-row-center {
+@utility flex-row-center {
 	@apply flex justify-center items-center;
 }
 
-.flex-col-center {
+@utility flex-col-center {
 	@apply flex flex-col justify-center items-center;
+}
+
+/* https://css-tricks.com/almanac/properties/l/line-clamp */
+@utility paragraph-clamp-2 {
+	display: -webkit-box;
+	line-clamp: 2;
+	-webkit-line-clamp: 2;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+}
+
+@utility paragraph-clamp-3 {
+	@apply paragraph-clamp-2;
+	line-clamp: 3;
+	-webkit-line-clamp: 3;
 }
 
 .hide-scrollbar {
@@ -124,31 +140,34 @@ button {
 	@apply text-white bg-sage hover:bg-sage/80 transition-all;
 }
 
-/* Gridstack style overrides */
-
-.grid-stack > .grid-stack-placeholder > .placeholder-content {
-	@apply absolute rounded-2xl bg-sage/10;
-}
-
-.grid-stack-item .ui-resizable-handle {
-	@apply opacity-0;
-}
-
 .typing-dot {
 	@apply w-1.5 h-1.5 bg-gray-500 rounded-full mx-0.5;
 	animation: typing 1.4s infinite both;
-  }
-  .typing-dot:nth-child(2) {
+}
+
+.typing-dot:nth-child(2) {
 	animation-delay: 0.2s;
-  }
-  .typing-dot:nth-child(3) {
+}
+
+.typing-dot:nth-child(3) {
 	animation-delay: 0.4s;
-  }
-  @keyframes typing {
+}
+
+@keyframes typing {
 	0%, 60%, 100% {
 	  transform: translateY(0);
 	}
 	30% {
 	  transform: translateY(-4px);
 	}
-  }
+}
+
+/* Gridstack style overrides */
+
+.grid-stack > .grid-stack-placeholder > .placeholder-content {
+	@apply absolute rounded-2xl bg-sage/10 transition-all;
+}
+
+.grid-stack-item .ui-resizable-handle {
+	@apply opacity-0;
+}

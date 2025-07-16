@@ -9,6 +9,8 @@ import ContentCarousel from '~/components/shared/ContentCarousel';
 import type { GalleryImage } from '~/types/galleryTypes';
 import { DashboardContext } from "~/routes/dashboard/DashboardContext";
 
+export const galleryPreviewSizes: DashboardWidgetSize[] = ['small', 'medium', 'large'];
+
 export default function GalleryWidget({ config }: DashboardWidgetProps) {
 	const dispatch = useAppDispatch();
 	const images = useAppSelector(selectAllImages);
@@ -39,15 +41,13 @@ export default function GalleryWidget({ config }: DashboardWidgetProps) {
 	return (
 		<motion.div className="flex-row-center size-full p-2"
 			initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
 		>
 			{renderPreview()}
 		</motion.div>
 	);
 }
-
-export const galleryPreviewSizes: DashboardWidgetSize[] = ['small', 'medium', 'large'];
 
 // Common props for all gallery widget sizes
 type GalleryWidgetSizeProps = {

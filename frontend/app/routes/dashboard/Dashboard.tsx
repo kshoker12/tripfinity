@@ -14,23 +14,24 @@ import DashboardModal from '~/components/DashboardModal';
 import BudgetModal from '~/components/modals/budget/BudgetModal';
 import MapModal from '~/components/modals/map/MapModal';
 import { APIProvider } from '@vis.gl/react-google-maps';
-import { GOOGLE_MAPS_API_KEY } from '~/components/modals/map/shared';
 import ItinerariesModal from '~/components/modals/ItinerariesModal';
 import GalleryModal from '~/components/modals/GalleryModal';
 import DocumentModal from '~/components/modals/document/DocumentModal';
 import ChatModal from '~/components/modals/ChatModal';
 import { DashboardContext } from './DashboardContext';
-import { dashboardWidgetTypes, makeDefaultDashboardConfig, type DashboardWidgetsConfig, type DashboardWidgetType } from './shared';
+import { dashboardWidgetTypes, makeDefaultDashboardConfig, type DashboardConfig, type DashboardWidgetInfo, type DashboardWidgetType } from './shared';
 import PrimaryTextButton from '~/components/shared/PrimaryTextButton';
 import TripSetupModal from '~/components/modals/itineraries/TripSetup';
 import WidgetsView from './WidgetsView';
+import WidgetsDrawer from './WidgetsDrawer';
 import { GridStack } from 'gridstack';
-import { layoutToString } from './CustomGridStackEngine';
+import { AnimatePresence, motion } from 'motion/react';
+import MaterialIcon from '~/components/shared/MaterialIcon';
 import { ChatIconButton } from '~/components/modals/chatbot/ChatIconButton';
 import ChatBot from '~/components/modals/chatbot/ChatBot';
 
 export type DashboardWidgetProps = {
-	config: NonNullable<DashboardWidgetsConfig[DashboardWidgetType]>;
+	config: DashboardWidgetInfo;
 };
 
 export default function Dashboard() {
@@ -44,15 +45,28 @@ export default function Dashboard() {
 
 	const gridStack = useRef<Optional<GridStack>>(null);
 
+	const [isDraggingWidget, setIsDraggingWidget] = useState(false);
+	const [isWidgetsDrawerOpen, setIsWidgetsDrawerOpen] = useState(false);
 	const [selectedWidget, setSelectedWidget] = useState<Optional<DashboardWidgetType>>(null);
 
-	const [config, setConfig] = useState(makeDefaultDashboardConfig());
+	const [config, setConfig] = useState<DashboardConfig>(makeDefaultDashboardConfig());
 
 	useEffect(() => {
-		if (!localStorage.getItem("accessToken")) {
-			navigate("/login", { replace: true });
-		}
+		initialization: {
+			if (!localStorage.getItem("accessToken")) {
+				navigate("/login", { replace: true });
+				break initialization;
+			}
 
+			const configString = localStorage.getItem(`dashboard-${tripId}`);
+			if (!configString) break initialization;
+			try {
+				const config = JSON.parse(configString);
+				setConfig(config);
+			} catch (error) {
+				console.error("Failed to restore dashboard config:", error);
+			}
+		}
 		return () => {
 			dispatch(leaveTripRoom());
 		}
@@ -64,28 +78,51 @@ export default function Dashboard() {
 		}
 	}, [socketManager.connected]);
 
+	useEffect(() => {
+		// FIXME: ideally, this should not be invoked during initialization
+		if (!tripId) return;
+		try {
+			const configString = JSON.stringify(config);
+			localStorage.setItem(`dashboard-${tripId}`, configString);
+		} catch (error) {
+			console.error("Failed to persist dashboard config:", error);
+		}
+	}, [config]);
+
 	return (
 		<>
 			{/* TODO: extract body of the following conditionals to separate React components */}
-			{(tripLoadStatus.name === TripLoadStatus.loading || userProfile === null) && (
-				<div className="flex justify-center items-center size-full">
-					<LoadingAnimation />
-				</div>
-			)}
+			<AnimatePresence mode='popLayout'>
+				{(tripLoadStatus.name === TripLoadStatus.loading || userProfile === null) && (
+					<motion.div className="flex justify-center items-center size-full"
+						initial={{ opacity: 0 }}
+						animate={{ opacity: 1 }}
+						exit={{ opacity: 0 }}
+					>
+						<LoadingAnimation />
+					</motion.div>
+				)}
+			</AnimatePresence>
 			{tripLoadStatus.name === TripLoadStatus.error && (
 				<div className="flex flex-col items-center justify-center h-full">
-					<span className="text-red-500">Error loading dashboard. Please try again later. {tripLoadStatus.errorMessage}</span>
+					<span className="text-red-500">
+						Error loading dashboard. Please try again later. {tripLoadStatus.errorMessage}
+					</span>
 				</div>
 			)}
-			{(tripLoadStatus.name === TripLoadStatus.initialized) && trip && userProfile && (
-				<DashboardContext.Provider value={{
-					config, setConfig,
-					gridStack,
-					selectedWidget, setSelectedWidget
-				}}>
-					<DashboardContent userProfile={userProfile} trip={trip} />
-				</DashboardContext.Provider>
-			)}
+			<AnimatePresence mode='popLayout'>
+				{(tripLoadStatus.name === TripLoadStatus.initialized) && trip && userProfile && (
+					<DashboardContext.Provider value={{
+						config, setConfig,
+						gridStack,
+						isDraggingWidget, setIsDraggingWidget,
+						isWidgetsDrawerOpen: isWidgetsDrawerOpen, setIsWidgetsDrawerOpen: setIsWidgetsDrawerOpen,
+						selectedWidget, setSelectedWidget
+					}}>
+						<DashboardContent userProfile={userProfile} trip={trip} />
+					</DashboardContext.Provider>
+				)}
+			</AnimatePresence>
 		</>
 	);
 }
@@ -97,12 +134,12 @@ type DashboardContentProps = {
 
 function DashboardContent({ userProfile, trip }: DashboardContentProps) {
 	const {
-		gridStack,
+		isWidgetsDrawerOpen,
 		selectedWidget, setSelectedWidget
 	} = useContext(DashboardContext)!;
 
 	const [tripDetailsModalOpen, setTripDetailsModalOpen] = useState(false);
-	const [ chatBotOpen, setChatBotOpen ] = useState<boolean>(false);
+	const [chatBotOpen, setChatBotOpen] = useState(false);
 
 	function renderModal(widgetType: DashboardWidgetType) {
 		switch (widgetType) {
@@ -118,77 +155,100 @@ function DashboardContent({ userProfile, trip }: DashboardContentProps) {
 				return <ItinerariesModal />;
 			case 'Map':
 				return (
-					<APIProvider apiKey={GOOGLE_MAPS_API_KEY}>
+					<APIProvider apiKey={import.meta.env.VITE_GOOGLE_MAPS_API_KEY}>
 						<MapModal />
 					</APIProvider>
 				);
 		}
 	}
 
-	return (
-		<div className="relative flex flex-col flex-1 min-h-0 overflow-hidden p-2">
-			<div className="shrink-0 px-4 pt-2">
-				<div className="flex flex-col control-shadow rounded-3xl p-4 gap-2">
-					<div className="flex justify-between items-start">
-						<span className="font-bold text-xl">{trip.name}</span>
-						<div className="flex-row-center space-x-4">
-							{trip.members.map((user) => (
-								<TextAvatar key={user._id}
-									text={`${user.firstName.charAt(0)}${user.lastName.charAt(0)}`}
-									color={userProfile._id === user._id ? 'bg-blue-200' : 'bg-none'}
-								/>
-							))}
-						</div>
-					</div>
-					<div className="flex justify-between">
-						{/* Testing buttons */}
-						<div className="flex gap-2">
-							<PrimaryTextButton text="Inspect grid stack"
-								onClick={() => console.log(layoutToString(gridStack!.current!.getGridItems().map((item) => item.gridstackNode!)))} />
-						</div>
-						{/* <ButtonGroup
-							titles={{
-								Budget: 'Budget',
-								Chat: 'Chat',
-								Document: 'Document',
-								Gallery: 'Gallery',
-								Itineraries: 'Itineraries',
-								Map: 'Map',
-							}}
-							selectedItems={visibleWidgets}
-							setSelectedItems={setVisibleWidgets}
-							allowEmptySelection
-						/> */}
-						<PrimaryTextButton text='Edit Trip Details'
-							onClick={() => setTripDetailsModalOpen(true)}
-						/>
-					</div>
-				</div>
-			</div>
-			<div className="relative flex-1 px-4 py-4 overflow-y-auto">
-				<WidgetsView />
-			</div>
-			<div className="absolute bottom-0 right-0 m-4 z-50">
-				<ChatIconButton onClick={()=>setChatBotOpen(true)}/>
-			</div>
-			<div className="absolute">
-				{dashboardWidgetTypes.map((widgetType) => (
-					<DashboardModal key={widgetType}
-						isOpen={widgetType === selectedWidget}
-						close={() => setSelectedWidget(null)}
+	return (<>
+		<motion.div className="relative flex-column flex-1 px-2 pt-3 min-w-[400px]"
+			initial={{ opacity: 0, y: -10 }}
+			animate={{ opacity: 1, y: 0 }}
+			exit={{ opacity: 0, y: -10 }}
+			transition={{ delay: 0.3 }}
+		>
+			<AnimatePresence mode='popLayout'>
+				{!isWidgetsDrawerOpen && (
+					<motion.div className="shrink-0 px-4 pt-2"
+						initial={{ opacity: 0, y: -20 }}
+						animate={{ opacity: 1, y: 0, transition: { delay: 0.2 } }}
+						exit={{ opacity: 0, y: -20 }}
+						layout
 					>
-						{renderModal(widgetType)}
-					</DashboardModal>
-				))}
-				<ChatBot
-					key={'ChatBot'}
-					isOpen={chatBotOpen}
-					close={() => setChatBotOpen(false)}
-				/>
-				<DashboardModal isOpen={tripDetailsModalOpen}
-					close={() => setTripDetailsModalOpen(false)}>
-					<TripSetupModal close={() => setTripDetailsModalOpen(false)} />
+						<div className="flex p-4 justify-between control-shadow rounded-3xl">
+							<div className="flex-column justify-center gap-1.5">
+								<span className="font-bold text-xl">{trip.name}</span>
+								<span className="w-4/5 paragraph-clamp-2 text-[0.9rem]/[1.25em] text-gray-600">{trip.description}</span>
+							</div>
+							<div className="flex-column gap-2 justify-between items-end">
+								<div className="flex justify-end gap-1">
+									{trip.members.map((user) => (
+										<TextAvatar key={user._id}
+											text={`${user.firstName.charAt(0)}${user.lastName.charAt(0)}`}
+											color={userProfile._id === user._id ? 'bg-blue-200' : 'bg-none'}
+											additionalStyle="scale-85"
+										/>
+									))}
+								</div>
+								<div className="flex h-[1.8em]">
+									<PrimaryTextButton text='Edit Trip Details'
+										onClick={() => setTripDetailsModalOpen(true)}
+									/>
+								</div>
+							</div>
+						</div>
+					</motion.div>
+				)}
+			</AnimatePresence>
+
+			<motion.div className="relative mb-5 px-4 pt-4 overflow-y-auto" layout>
+				<WidgetsView />
+			</motion.div>
+
+		</motion.div>
+
+		<WidgetsDrawer />
+		<DropToHideWidgetArea />
+
+		<div className="absolute bottom-0 right-0 m-4 z-50">
+			<ChatIconButton onClick={() => setChatBotOpen(true)} />
+		</div>
+
+		<div className="absolute z-[100]">
+			{dashboardWidgetTypes.map((widgetType) => (
+				<DashboardModal key={widgetType}
+					isOpen={widgetType === selectedWidget}
+					close={() => setSelectedWidget(null)}
+				>
+					{renderModal(widgetType)}
 				</DashboardModal>
+			))}
+			<ChatBot
+				key='ChatBot'
+				isOpen={chatBotOpen}
+				close={() => setChatBotOpen(false)}
+			/>
+			<DashboardModal isOpen={tripDetailsModalOpen}
+				close={() => setTripDetailsModalOpen(false)}>
+				<TripSetupModal close={() => setTripDetailsModalOpen(false)} />
+			</DashboardModal>
+		</div>
+	</>);
+}
+
+function DropToHideWidgetArea() {
+	const { isDraggingWidget } = useContext(DashboardContext)!;
+
+	return (
+		<div className={`absolute inset-x-5 bottom-5 grid-stack-trash flex-row-center py-3
+			rounded-2xl panel-shadow bg-red-300 hover:bg-red-400 transition-all
+			${isDraggingWidget ? 'opacity-100 scale-100 z-50' : 'opacity-0 scale-[98%] -z-10'}`}
+		>
+			<div className="flex gap-2 items-center font-medium text-white text-md">
+				<MaterialIcon id='visibility_off' extraStyles="text-xl" />
+				Drop the widget here to hide it
 			</div>
 		</div>
 	);

@@ -26,7 +26,7 @@ export function RouteCard({ route, onClick }: Props) {
 			</div>
 			<div className="flex-column gap-2.5 w-2/3 px-5 py-3">
 				<p className="font-bold text-[1.4rem]/[1.7rem]">{route.name}</p>
-				<p className="text-xs/[1.15rem] paragraph-clamp">{route.description}</p>
+				<p className="text-xs/[1.15rem] paragraph-clamp-3">{route.description}</p>
 				<StopsView route={route} />
 			</div>
 		</motion.div>

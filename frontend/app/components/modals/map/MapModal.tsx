@@ -1,10 +1,8 @@
-import '~/components/modals/map/map-modal.css';
 import { useEffect, useState } from 'react';
 import { AdvancedMarker, Map as GoogleMap, Pin, useMap, useMapsLibrary } from '@vis.gl/react-google-maps';
 import SidePanel from '~/components/modals/map/SidePanel';
 import { useAppDispatch, useAppSelector } from '~/store/hooks';
 import { selectSavedPlaces, selectSelectedPlace, selectSelectedRoute } from '~/store/selectors/mapSelectors';
-import { GOOGLE_MAPS_MAP_ID } from '~/components/modals/map/shared';
 import type { Optional } from '~/utils/types';
 import type { MapGooglePlace } from '~/components/modals/map/utilities/Places';
 import { MapAPIContext } from './Contexts';
@@ -37,7 +35,7 @@ export default function MapModal() {
 	return (
 		<div className="relative size-full">
 			<GoogleMap
-				mapId={GOOGLE_MAPS_MAP_ID}
+				mapId={import.meta.env.VITE_GOOGLE_MAPS_MAP_ID}
 				className="absolute inset-0"
 				defaultZoom={14.5}
 				defaultCenter={defaultMapCenter}

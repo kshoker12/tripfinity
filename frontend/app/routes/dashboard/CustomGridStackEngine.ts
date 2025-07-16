@@ -4,8 +4,9 @@ import {
 	type GridStackMoveOpts,
 	type GridItemHTMLElement,
 	GridStack,
+	type GridStackElement,
 } from 'gridstack';
-import { type DashboardWidgetType, supportedWidgetSizes, dashboardWidgetDimensions } from './shared';
+import { type DashboardWidgetType, supportedWidgetSizes, dashboardWidgetDimensions, type DashboardWidgetsConfig } from './shared';
 import { debugLog } from '~/utils/helpers';
 
 export type GridStackNodeElement = Pick<GridStackNode, 'id' | 'x' | 'y' | 'w' | 'h'>;
@@ -14,6 +15,15 @@ declare module 'gridstack' {
 	interface GridStackNode {
 		_dirty?: boolean;
 	}
+	interface GridStack {
+		_removeWidget(element: GridStackElement, removeDOM?: boolean, triggerEvent?: boolean): GridStack;
+	}
+}
+
+GridStack.prototype._removeWidget = GridStack.prototype.removeWidget;
+
+GridStack.prototype.removeWidget = function(element, removeDOM, triggerEvent) {
+	return this._removeWidget(element, false, triggerEvent);
 }
 
 export class CustomGridStackEngine extends GridStackEngine {
@@ -32,7 +42,7 @@ export class CustomGridStackEngine extends GridStackEngine {
 			return super.swap(a, b);
 		}
 
-        // FIXME: the swapping is a tiny bit janky
+    // FIXME: the swapping is a tiny bit janky
 		// debugLog(`swap called on ${a.id} and ${b.id}, default swap? ${shouldSwap}`);
 		// debugLog(`from (${a.x},${a.y}), to (${b.x},${b.y})`);
 		const targetRect = {
@@ -43,10 +53,10 @@ export class CustomGridStackEngine extends GridStackEngine {
 		};
 		let swappable =
         targetRect.x + targetRect.w <= a.grid!.getColumn() && targetRect.y + targetRect.h <= a.grid!.getRow();
-        if (!swappable) {
-            return super.swap(a, b);
-        }
-        // check if any widget is bordering the targetRect, swappable if not
+    if (!swappable) {
+      return super.swap(a, b);
+    }
+    // check if any widget is bordering the targetRect, swappable if not
 		const nodesInBound: GridStackNode[] = [];
 		for (const node of this.nodes) {
 			if (node.id === a.id!) continue;
@@ -125,22 +135,10 @@ export class CustomGridStackEngine extends GridStackEngine {
 	public override moveNodeCheck(node: GridStackNode, o: GridStackMoveOpts): boolean {
 		const widgetType = node.id! as DashboardWidgetType;
 		const sizeIsSupported = supportedWidgetSizes[widgetType]?.some((sizeKey) => {
-			const { w: width, h: height } = dashboardWidgetDimensions[sizeKey];
-			return o.w === width && o.h === height;
+			const { w, h } = dashboardWidgetDimensions[sizeKey];
+			return o.w === w && o.h === h;
 		});
 		return sizeIsSupported && super.moveNodeCheck(node, o);
-	}
-
-	public override moveNode(node: GridStackNode, o: GridStackMoveOpts): boolean {
-		return super.moveNode(node, o);
-	}
-
-	public override removeNode(node: GridStackNode, removeDOM?: boolean, triggerEvent?: boolean): GridStackEngine {
-		return super.removeNode(node, removeDOM, triggerEvent);
-	}
-
-	public override addNode(node: GridStackNode, triggerAddEvent?: boolean, after?: GridStackNode): GridStackNode {
-		return super.addNode(node, triggerAddEvent, after);
 	}
 }
 
@@ -153,11 +151,21 @@ const widgetDebugSymbols: Record<DashboardWidgetType, string> = {
 	Map: '🗺️',
 };
 
-export function layoutToString(layout: GridStackNodeElement[] | Record<string, GridStackNodeElement>) {
+export function layoutToString(layout: GridStackNodeElement[] | DashboardWidgetsConfig) {
 	const layoutGrid: string[][] = [];
 	const overlaps: { row: number; col: number; i1: string; i2: string }[] = [];
 
-	const layouts = Array.isArray(layout) ? layout : Object.values(layout);
+	let layouts: GridStackNodeElement[];
+	if (Array.isArray(layout)) {
+		layouts = layout;
+	} else {
+		layouts = Object.entries(layout).flatMap(([widgetTypeKey, widgetConfig]) => {
+			if (!widgetConfig) return [];
+			const { w, h } = dashboardWidgetDimensions[widgetConfig.sizeLabel];
+			const { x, y } = widgetConfig.position;
+			return { id: widgetTypeKey, w, h, x, y };
+		});
+	}
 	for (const item of layouts) {
 		for (let row = item.y!; row < item.y! + item.h!; row++) {
 			const targetRow = layoutGrid[row];

@@ -9,6 +9,8 @@ import { selectUserProfile } from '~/store/selectors/userSelector';
 import { setCalculatedPaymentsOwed } from '~/store/slices/budgetSlice';
 import type { CalculatedPaymentOwed } from '~/types/budgetTypes';
 
+export const budgetPreviewSizes: DashboardWidgetSize[] = ['small', 'medium', 'large'];
+
 interface BudgetSmallWidgetProps {
   totalOwedToYou: number;
   totalYouOwe: number;
@@ -138,7 +140,6 @@ export default function BudgetWidget({ config }: DashboardWidgetProps) {
 		}
 	}
 
-
 	return (
 		<motion.div className="flex-row-center space-x-4 size-full p-2"
 			initial={{ opacity: 0 }}
@@ -149,8 +150,6 @@ export default function BudgetWidget({ config }: DashboardWidgetProps) {
 		</motion.div>
 	);
 }
-
-export const budgetPreviewSizes: DashboardWidgetSize[] = ['small', 'medium', 'large'];
 
 function BudgetSmallWidget({totalOwedToYou, totalYouOwe}: BudgetSmallWidgetProps) {
 	return (

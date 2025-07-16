@@ -1,6 +1,6 @@
-import { useContext } from "react";
-import { AnimatePresence, LayoutGroup, motion } from "motion/react";
-import { type DashboardWidgetType } from './shared';
+import { memo, useContext } from "react";
+import { motion } from "motion/react";
+import { type DashboardWidgetInfo, type DashboardWidgetType } from './shared';
 import BudgetWidget from "~/components/widgets/BudgetWidget";
 import ChatWidget from "~/components/widgets/ChatWidget";
 import DocumentWidget from "~/components/widgets/DocumentWidget";
@@ -12,10 +12,11 @@ import type { Optional } from "~/utils/types";
 
 type WidgetContainerProps = {
     type: DashboardWidgetType;
+    config: DashboardWidgetInfo;
     resizingWidget: Optional<DashboardWidgetType>;
 };
 
-export default function WidgetContainer({ type, resizingWidget }: WidgetContainerProps) {
+export default memo(function WidgetContainer({ type, config, resizingWidget }: WidgetContainerProps) {
     // this is kept for Tailwind CSS to resolve dynamic class names
     const sizeClasses = [
         "col-span-2 col-span-4 col-span-6",
@@ -23,9 +24,7 @@ export default function WidgetContainer({ type, resizingWidget }: WidgetContaine
         "order-1 order-2 order-3 order-4 order-5 order-6"
     ];
 
-    const { config: dashboardConfig, setSelectedWidget } = useContext(DashboardContext)!;
-
-    const config = dashboardConfig.widgets[type]!;
+    const { setSelectedWidget } = useContext(DashboardContext)!;
 
     function renderWidget() {
         switch (type) {
@@ -49,13 +48,13 @@ export default function WidgetContainer({ type, resizingWidget }: WidgetContaine
             cursor-pointer overflow-hidden
             control-shadow rounded-2xl"
             onClick={() => setSelectedWidget(type)}
-            layout="size"
+            layout='position'
         >
             {resizingWidget === type ? <TransientGradientView type={type} /> : renderWidget()}
             <SEResizeHandle />
         </motion.div>
     );
-}
+});
 
 type TransientGradientViewProps = {
     type: DashboardWidgetType;
@@ -63,7 +62,7 @@ type TransientGradientViewProps = {
 
 function TransientGradientView({ type }: TransientGradientViewProps) {
     return (
-        <motion.div className={`flex-row-center space-x-4 size-full control-shadow p-2
+        <motion.div className={`flex-row-center space-x-4 size-full p-2
             ${transientGradientStyle[type]}`}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}

@@ -1,3 +1,5 @@
+import { motion } from 'motion/react';
+import type { ReactNode } from 'react';
 import { budgetPreviewSizes } from '~/components/widgets/BudgetWidget';
 import { chatPreviewSizes } from '~/components/widgets/ChatWidget';
 import { documentPreviewSizes } from '~/components/widgets/DocumentWidget';
@@ -42,11 +44,16 @@ export type DashboardConfig = {
 	widgets: DashboardWidgetsConfig;
 };
 
+export type DashboardWidgetInfo = {
+	sizeLabel: DashboardWidgetSize;
+	position: Optional<DashboardGridPosition>;
+};
+
 export type DashboardWidgetsConfig = Record<
 	DashboardWidgetType,
 	Optional<{
 		sizeLabel: DashboardWidgetSize;
-		position: Optional<DashboardGridPosition>;
+		position: DashboardGridPosition;
 	}>
 >;
 
@@ -84,3 +91,14 @@ export function makeDefaultDashboardWidgetConfigs(): DashboardWidgetsConfig {
 		},
 	};
 }
+
+type GridStackItemProps = {
+    children: ReactNode;
+    [prop: string]: any;
+};
+
+const CustomDiv = ({ children, ...props }: GridStackItemProps) => {
+    return <div {...props}>{children}</div>;
+};
+
+export const MotionGridItemDiv = motion.create(CustomDiv);
