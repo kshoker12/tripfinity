@@ -10,6 +10,7 @@ import { selectAuthStatus, selectUserProfile } from '~/store/selectors/userSelec
 import { fetchUserProfile } from '~/store/slices/userSlice';
 import type { UserProfile } from '~/types/userTypes';
 import type { Optional } from '~/utils/types';
+import SegmentedControl from '~/components/shared/SegmentedControl';
 
 function getTemplateTrip(currentUser: Optional<UserProfile>): TemplateTrip {
 	return {
@@ -22,6 +23,12 @@ function getTemplateTrip(currentUser: Optional<UserProfile>): TemplateTrip {
 	};
 }
 
+enum TabType {
+	Active = 'active',
+	Previous = 'previous',
+	All = 'all',
+}
+
 export default function Landing() {
 	const navigate = useNavigate();
 	const [deleteMode, setDeleteMode] = useState(false);
@@ -30,8 +37,27 @@ export default function Landing() {
 	const dispatch = useAppDispatch();
 	const userProfile = useAppSelector(selectUserProfile);
 	const { errorMessage: authErrorMessage } = useAppSelector(selectAuthStatus);
+	const [selectedButton, setSelectedButton] = useState(TabType.Active);
 
 	const [newTrip, setNewTrip] = useState<TemplateTrip>(getTemplateTrip(userProfile));
+
+
+	const trips = userProfile?.trips ?? [];
+	const parseLocalDate = (dateStr: string) =>
+	new Date(`${dateStr}T00:00:00`);
+
+	const today = new Date();
+	today.setHours(0, 0, 0, 0);
+
+	const upcomingTrips = trips.filter(trip => {
+	const end = parseLocalDate(trip.endDate);
+	return end >= today;
+	});
+
+	const previousTrips = trips.filter(trip => {
+	const end = parseLocalDate(trip.endDate);
+	return end < today;
+	});
 
 	useEffect(() => {
 		dispatch(clearTrip());
@@ -39,7 +65,7 @@ export default function Landing() {
 			navigate("/login", { replace: true });
 		}
 	}, []);
-	
+
 	useEffect(() => {
 		if (authErrorMessage) {
 			navigate("/login", { replace: true });
@@ -106,7 +132,7 @@ export default function Landing() {
 	return (
 		<div className="flex flex-col items-center justify-start min-h-screen p-8 bg-gray-100">
 			{/* Header */}
-			<div className="flex justify-between items-center w-full max-w-6xl mb-10">
+			<div className="flex justify-between items-center w-full max-w-6xl mb-5">
 				<h1 className="text-4xl font-bold">Your Trips</h1>
 				<div className="flex gap-3">
 					{!deleteMode && (
@@ -136,26 +162,82 @@ export default function Landing() {
 				</div>
 			</div>
 
-			{/* Trip Cards */}
-			<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 w-full max-w-6xl">
-				{(userProfile?.trips ?? []).map((trip) => {
-					const isSelected = selectedTripIds.has(trip._id);
-					return (
-						<div
-							key={trip._id}
-							onClick={() => handleTripSelect(trip._id)}
-							className={`cursor-pointer group p-6 bg-white rounded-2xl shadow-md hover:shadow-lg transition-all border-4 ${deleteMode && isSelected ? 'border-red-500' : deleteMode ? 'border-gray-300' : 'border-transparent'}`}
-						>
-							<h2 className="text-2xl font-semibold mb-1">{trip.name}</h2>
-							<p className="text-gray-600 text-sm mb-2">
-								{trip.startDate} – {trip.endDate}
-							</p>
-							<p className="text-gray-700">{trip.description}</p>
-							{deleteMode && <p className="text-sm mt-2 text-red-500 font-semibold">{isSelected ? 'Selected for deletion' : 'Click to select'}</p>}
-						</div>
-					);
-				})}
+			<div className="w-2/5 max-w-[500px] min-w-[300px] h-15 flex items-center pb-7">
+				<SegmentedControl
+					titles={{
+						Active: TabType.Active,
+						Previous: TabType.Previous,
+						All: TabType.All,
+					}}
+					selectedItem={selectedButton}
+					setSelectedItem={setSelectedButton}
+				/>
 			</div>
+
+			{/* Trip Cards */}
+			{/* Trip Cards */}
+			{selectedButton === TabType.All &&
+				<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 w-full max-w-6xl">
+					{(userProfile?.trips ?? []).map((trip) => {
+						const isSelected = selectedTripIds.has(trip._id);
+						return (
+							<div
+								key={trip._id}
+								onClick={() => handleTripSelect(trip._id)}
+								className={`cursor-pointer group p-6 bg-white rounded-2xl shadow-md hover:shadow-lg transition-all border-4 ${deleteMode && isSelected ? 'border-red-500' : deleteMode ? 'border-gray-300' : 'border-transparent'}`}
+							>
+								<h2 className="text-2xl font-semibold mb-1">{trip.name}</h2>
+								<p className="text-gray-600 text-sm mb-2">
+									{trip.startDate} – {trip.endDate}
+								</p>
+								<p className="text-gray-700">{trip.description}</p>
+								{deleteMode && <p className="text-sm mt-2 text-red-500 font-semibold">{isSelected ? 'Selected for deletion' : 'Click to select'}</p>}
+							</div>
+						);
+					})}
+				</div>}
+
+			{selectedButton === TabType.Active &&
+				<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 w-full max-w-6xl">
+					{upcomingTrips.map((trip) => {
+						const isSelected = selectedTripIds.has(trip._id);
+						return (
+							<div
+								key={trip._id}
+								onClick={() => handleTripSelect(trip._id)}
+								className={`cursor-pointer group p-6 bg-white rounded-2xl shadow-md hover:shadow-lg transition-all border-4 ${deleteMode && isSelected ? 'border-red-500' : deleteMode ? 'border-gray-300' : 'border-transparent'}`}
+							>
+								<h2 className="text-2xl font-semibold mb-1">{trip.name}</h2>
+								<p className="text-gray-600 text-sm mb-2">
+									{trip.startDate} – {trip.endDate}
+								</p>
+								<p className="text-gray-700">{trip.description}</p>
+								{deleteMode && <p className="text-sm mt-2 text-red-500 font-semibold">{isSelected ? 'Selected for deletion' : 'Click to select'}</p>}
+							</div>
+						);
+					})}
+				</div>}
+
+			{selectedButton === TabType.Previous &&
+				<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 w-full max-w-6xl">
+					{previousTrips.map((trip) => {
+						const isSelected = selectedTripIds.has(trip._id);
+						return (
+							<div
+								key={trip._id}
+								onClick={() => handleTripSelect(trip._id)}
+								className={`cursor-pointer group p-6 bg-white rounded-2xl shadow-md hover:shadow-lg transition-all border-4 ${deleteMode && isSelected ? 'border-red-500' : deleteMode ? 'border-gray-300' : 'border-transparent'}`}
+							>
+								<h2 className="text-2xl font-semibold mb-1">{trip.name}</h2>
+								<p className="text-gray-600 text-sm mb-2">
+									{trip.startDate} – {trip.endDate}
+								</p>
+								<p className="text-gray-700">{trip.description}</p>
+								{deleteMode && <p className="text-sm mt-2 text-red-500 font-semibold">{isSelected ? 'Selected for deletion' : 'Click to select'}</p>}
+							</div>
+						);
+					})}
+				</div>}
 
 			{/* Add Trip Modal */}
 			{showModal && (

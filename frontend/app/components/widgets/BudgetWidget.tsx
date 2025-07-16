@@ -1,18 +1,143 @@
 import { motion } from 'motion/react';
+import { useEffect, useState } from 'react';
 import type { DashboardWidgetProps } from '~/routes/dashboard/Dashboard';
 import type { DashboardWidgetSize } from '~/routes/dashboard/shared';
+import { useAppDispatch, useAppSelector } from '~/store/hooks';
+import { selectTrip } from '~/store/selectors/appSelectors';
+import { selectCalculatedPaymentsOwed, selectGroupPurchases, selectTransactions } from '~/store/selectors/budgetSelectors';
+import { selectUserProfile } from '~/store/selectors/userSelector';
+import { setCalculatedPaymentsOwed } from '~/store/slices/budgetSlice';
+import type { CalculatedPaymentOwed } from '~/types/budgetTypes';
+
+interface BudgetSmallWidgetProps {
+  totalOwedToYou: number;
+  totalYouOwe: number;
+}
+
+interface BudgetLargeWidgetProps {
+  youOwe: { user_id: string; amount: number }[];
+  owesYou: { user_id: string; amount: number }[];
+}
+
+function calculateNetDebts(rawDebts: CalculatedPaymentOwed[], activeUserId: string) {
+	const balances = new Map<string, number>();
+
+	for (const debt of rawDebts) {
+		const { sender_id, receiver_id, amount } = debt;
+
+		if (sender_id === activeUserId) {
+			balances.set(receiver_id, (balances.get(receiver_id) ?? 0) - amount);
+		} else if (receiver_id === activeUserId) {
+			balances.set(sender_id, (balances.get(sender_id) ?? 0) + amount);
+		}
+	}
+
+	const youOwe: { user_id: string, amount: number }[] = [];
+	const owesYou: { user_id: string, amount: number }[] = [];
+
+	for (const [otherUserId, balance] of balances.entries()) {
+		if (balance > 0) {
+			owesYou.push({ user_id: otherUserId, amount: balance });
+		} else if (balance < 0) {
+			youOwe.push({ user_id: otherUserId, amount: -balance });
+		}
+	}
+
+	return { youOwe, owesYou };
+}
 
 export default function BudgetWidget({ config }: DashboardWidgetProps) {
+	
+	const { members: users } = useAppSelector(selectTrip)!;
+	const activeUserId = useAppSelector(selectUserProfile)!._id;
+	const groupPurchases = useAppSelector(selectGroupPurchases);
+	const dispatch = useAppDispatch();
+	const calculatedPaymentOwed = useAppSelector(selectCalculatedPaymentsOwed);
+	const transactions = useAppSelector(selectTransactions);
+
+	// Payment calculation logic----------------------------
+	useEffect(() => {
+		if (groupPurchases.length === 0 || users.length === 0) return;
+
+		const numUsersInGroup = users.length;
+		const debtsFromPurchases: CalculatedPaymentOwed[] = [];
+
+		for (const purchase of groupPurchases) {
+			if (purchase.split_type === 'Custom' && purchase.splits) {
+				purchase.splits.forEach(s => {
+				debtsFromPurchases.push({
+					sender_id: s.member_id,
+					receiver_id: purchase.purchase_id,
+					amount: s.amount,
+				});
+				});
+			} else {
+				const costPerPerson = purchase.cost / numUsersInGroup;
+				for (const user of users) {
+				if (user._id !== purchase.purchase_id) {
+					debtsFromPurchases.push({
+					sender_id: user._id,
+					receiver_id: purchase.purchase_id,
+					amount: costPerPerson,
+					});
+				}
+				}
+			}
+		}
+		const payments = transactions.map((t) => ({
+			sender_id: t.sender_id,
+			receiver_id: t.receiver_id,
+			amount: -t.amount,
+		}));
+		const combinedDebts = [...debtsFromPurchases, ...payments];
+
+		dispatch(setCalculatedPaymentsOwed(combinedDebts));
+	}, [groupPurchases, users, dispatch, transactions]);
+	// -------------------------------------------------------
+
+	const { youOwe, owesYou: owesYouList } = calculateNetDebts(calculatedPaymentOwed ?? [], activeUserId ?? '');
+
+	const totalOwedToYou = owesYouList.reduce((sum, entry) => sum + entry.amount, 0);
+	const totalYouOwe = youOwe.reduce((sum, entry) => sum + entry.amount, 0);
+	const netBalance = totalOwedToYou - totalYouOwe;
+
+	function getUsersNameFromId(userId: string) {
+		const user = users.find((user) => user._id === userId);
+		if (user && user._id === activeUserId) {
+			return `${user.firstName} ${user.lastName} (You)`;
+		}
+		return user ? `${user.firstName} ${user.lastName}` : 'Unknown User';
+	}
+
+	function getInitialsFromId(userId: string): string {
+		const user = users.find((user) => user._id === userId);
+		if (!user) return '??';
+		const firstInitial = user.firstName?.[0] ?? '';
+		const lastInitial = user.lastName?.[0] ?? '';
+		return (firstInitial + lastInitial).toUpperCase();
+	}
+
+	const [logPaymentForm, setLogPaymentForm] = useState(false);
+	const handleLogPayment = () => {
+		setLogPaymentForm(true);
+	};
+	const cancelLogPayment = () => {
+		setLogPaymentForm(false);
+	};
+
+	const [showOwesYou, setShowOwesYou] = useState(true);
+
 	function renderPreview() {
 		switch (config.sizeLabel) {
 			case 'small':
-				return <BudgetSmallWidget />;
+				return <BudgetSmallWidget totalOwedToYou={totalOwedToYou} totalYouOwe={totalYouOwe} />;
 			case 'medium':
-				return <BudgetMediumWidget />;
+				return <BudgetMediumWidget totalOwedToYou={totalOwedToYou} totalYouOwe={totalYouOwe}/>;
 			case 'large':
-				return <BudgetLargeWidget />;
+				return <BudgetLargeWidget youOwe={youOwe} owesYou={owesYouList}/>;
 		}
 	}
+
 
 	return (
 		<motion.div className="flex-row-center space-x-4 size-full p-2"
@@ -27,20 +152,100 @@ export default function BudgetWidget({ config }: DashboardWidgetProps) {
 
 export const budgetPreviewSizes: DashboardWidgetSize[] = ['small', 'medium', 'large'];
 
-function BudgetSmallWidget() {
+function BudgetSmallWidget({totalOwedToYou, totalYouOwe}: BudgetSmallWidgetProps) {
 	return (
-		<>Budget (Small)</>
+		<div>
+			<div>
+				<div className="font-semibold">Owed to you: </div>
+				<div className="text-green-600">${totalOwedToYou.toFixed(2)}</div>
+			</div>
+			<div>
+				<div className="font-semibold">You owe: </div>
+				<div className="text-red-600">${totalYouOwe.toFixed(2)}</div>
+			</div>
+		</div>
 	);
 }
 
-function BudgetMediumWidget() {
-	return (
-		<>Budget (Medium)</>
-	);
+function BudgetMediumWidget({totalOwedToYou, totalYouOwe}: BudgetSmallWidgetProps) {
+  return (
+	<div className="flex flex-row justify-start space-x-6">
+		<div className="flex flex-col">
+			<span className="text-sm font-medium text-gray-500">Owed to you</span>
+			<span className="text-xl font-semibold text-green-600">
+			${totalOwedToYou.toFixed(2)}
+			</span>
+		</div>
+		<div className="flex flex-col">
+			<span className="text-sm font-medium text-gray-500">You owe</span>
+			<span className="text-xl font-semibold text-red-600">
+			${totalYouOwe.toFixed(2)}
+			</span>
+		</div>
+	</div>
+  );
 }
 
-function BudgetLargeWidget() {
-	return (
-		<>Budget (Large)</>
-	);
+function BudgetLargeWidget({
+  youOwe,
+  owesYou,
+}: BudgetLargeWidgetProps) {
+  const members = useAppSelector(selectTrip)!.members;
+  const lookup = (id: string) =>
+    members.find(m => m._id === id)?.firstName || 'Unknown';
+
+  return (
+    <div className="w-full">
+      {/* Owes You */}
+      <div>
+        <h3 className="text-lg font-semibold text-gray-700 mb-2">Owes You</h3>
+        {owesYou.length > 0 ? (
+          owesYou.map(entry => (
+            <div
+              key={entry.user_id}
+              className="flex items-center justify-between py-1"
+            >
+              <span className="font-medium text-gray-800">
+                {lookup(entry.user_id)}
+              </span>
+              <span className="text-green-600 font-semibold">
+                ${entry.amount.toFixed(2)}
+              </span>
+            </div>
+          ))
+        ) : (
+          <div className="italic text-sm text-gray-500">
+            No one owes you
+          </div>
+        )}
+      </div>
+
+      {/* Separator */}
+      <hr className="my-4 border-t border-gray-300" />
+
+      {/* You Owe */}
+      <div>
+        <h3 className="text-lg font-semibold text-gray-700 mb-2">You Owe</h3>
+        {youOwe.length > 0 ? (
+          youOwe.map(entry => (
+            <div
+              key={entry.user_id}
+              className="flex items-center justify-between py-1"
+            >
+              <span className="font-medium text-gray-800">
+                {lookup(entry.user_id)}
+              </span>
+              <span className="text-red-600 font-semibold">
+                ${entry.amount.toFixed(2)}
+              </span>
+            </div>
+          ))
+        ) : (
+          <div className="italic text-sm text-gray-500">
+            You owe no one
+          </div>
+        )}
+      </div>
+    </div>
+  );
 }
