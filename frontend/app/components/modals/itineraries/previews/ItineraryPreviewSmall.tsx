@@ -52,7 +52,7 @@ export const ItineraryPreviewSmall = () => {
                 <div className="flex justify-between items-center">
                     <div className=''>
                         <h3 className="text-sm font-medium text-gray-900">
-                            {formatDate(new Date(day.date))}
+                            {formatDate(new Date(day.date + 'T00:00:00'))}
                         </h3>
                         <p className="text-xs text-gray-500 mt-0.5 flex items-center">
                             <CalendarIcon size={14} className="mr-1" />

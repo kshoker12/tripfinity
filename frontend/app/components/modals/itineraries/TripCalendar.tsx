@@ -30,9 +30,14 @@ export default function TripCalendar() {
 		if (trip === null || days.length === 0) {
 			return { startDate: '', endDate: '', overallDate: '' };
 		} else {
-			return { startDate: formatDate(new Date(trip.startDate)), endDate: formatDate(new Date(trip.endDate)), overallDate: formatDate(new Date(days[currentDay].date)) };
+			// Parse dates as local dates to avoid timezone issues
+			return { 
+				startDate: formatDate(new Date(trip.startDate + 'T00:00:00')), 
+				endDate: formatDate(new Date(trip.endDate + 'T00:00:00')), 
+				overallDate: formatDate(new Date(days[currentDay].date + 'T00:00:00')) 
+			};
 		}
-	}, [trip, currentDay]);
+	}, [trip, currentDay, days]);
 
 	return (
 		<div className="flex-column h-full bg-white w-full">
@@ -55,7 +60,7 @@ export default function TripCalendar() {
 			<div className="border-t border-gray-100 px-6 py-4 overflow-x-auto">
 				<div className="flex space-x-2">
 					{days.map((day, index) => {
-						const date = new Date(day.date).getDate();
+						const date = new Date(day.date + 'T00:00:00').getDate();
 						return (
 							<button
 								key={index}

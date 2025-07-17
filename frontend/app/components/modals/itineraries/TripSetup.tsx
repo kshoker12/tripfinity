@@ -33,8 +33,9 @@ export default function TripSetupModal({ close }: { close: () => void }) {
     useEffect(() => {
         if (trip) {
             setName(trip.name);
-            setStartDate(new Date(trip.startDate));
-            setEndDate(new Date(trip.endDate));
+            // Parse dates as local dates to avoid timezone issues
+            setStartDate(new Date(trip.startDate + 'T00:00:00'));
+            setEndDate(new Date(trip.endDate + 'T00:00:00'));
             setDescription(trip.description ?? '');
             setMembersObj(trip.members);
         }
@@ -94,7 +95,7 @@ export default function TripSetupModal({ close }: { close: () => void }) {
         dispatch(editTripDetails(updated));
         close();
     };
-
+    
     return (
         <>
             {/* blur background when modal open */}
