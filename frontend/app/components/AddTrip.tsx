@@ -24,6 +24,7 @@ export function AddTripModal({
 
 	const [memberInput, setMemberInput] = useState('');
 	const [suggestions, setSuggestions] = useState<User[]>([]);
+	const [errors, setErrors] = useState({ name: '', dates: '' });
 
 	useEffect(() => {
 		const delayDebounce = setTimeout(() => {
@@ -56,9 +57,32 @@ export function AddTripModal({
 		});
 	};
 
+	const validateForm = () => {
+		const newErrors = { name: '', dates: '' };
+		
+		if (!newTrip.name.trim()) {
+			newErrors.name = 'Trip name is required';
+		}
+		
+		if (!newTrip.startDate || !newTrip.endDate) {
+			newErrors.dates = 'Both start and end dates are required';
+		} else if (new Date(newTrip.startDate) > new Date(newTrip.endDate)) {
+			newErrors.dates = 'Start date must be before end date';
+		}
+		
+		setErrors(newErrors);
+		return !newErrors.name && !newErrors.dates;
+	};
+
+	const handleSubmit = () => {
+		if (validateForm()) {
+			onSubmit();
+		}
+	};
+
 	return (
 		<AnimatePresence>
-			<motion.div className="fixed inset-0 bg-black bg-opacity-40 z-50 flex items-center justify-center"
+			<motion.div className="fixed inset-0 bg-white bg-opacity-40 backdrop-blur-sm z-50 flex items-center justify-center"
 				initial={{ opacity: 0 }}
 				animate={{ opacity: 1 }}
 				exit={{ opacity: 0 }}
@@ -72,15 +96,24 @@ export function AddTripModal({
 					<h2 className="text-2xl font-bold mb-4">Add a New Trip</h2>
 					<div className="flex flex-col gap-4">
 						<input type="text" placeholder="Trip Name" value={newTrip.name}
-							onChange={(e) => setNewTrip({ ...newTrip, name: e.target.value })}
+							onChange={(e) => {
+								setNewTrip({ ...newTrip, name: e.target.value });
+								if (errors.name) setErrors({ ...errors, name: '' });
+							}}
 							className="border rounded-md p-2"
 						/>
 						<input type="date" value={newTrip.startDate}
-							onChange={(e) => setNewTrip({ ...newTrip, startDate: e.target.value })}
+							onChange={(e) => {
+								setNewTrip({ ...newTrip, startDate: e.target.value });
+								if (errors.dates) setErrors({ ...errors, dates: '' });
+							}}
 							className="border rounded-md p-2"
 						/>
 						<input type="date" value={newTrip.endDate}
-							onChange={(e) => setNewTrip({ ...newTrip, endDate: e.target.value })}
+							onChange={(e) => {
+								setNewTrip({ ...newTrip, endDate: e.target.value });
+								if (errors.dates) setErrors({ ...errors, dates: '' });
+							}}
 							className="border rounded-md p-2"
 						/>
 						<textarea placeholder="Description" value={newTrip.description}
@@ -128,6 +161,14 @@ export function AddTripModal({
 						</div>
 					</div>
 
+					{/* Error messages */}
+					{errors.name && (
+						<p className="text-red-500 text-sm mt-2">{errors.name}</p>
+					)}
+					{errors.dates && (
+						<p className="text-red-500 text-sm mt-2">{errors.dates}</p>
+					)}
+
 					<div className="flex justify-end gap-3 mt-6">
 						<button className="px-4 py-2 rounded-2xl bg-gray-200 text-gray-800 hover:bg-gray-300 transition"
 							onClick={onClose}
@@ -135,7 +176,7 @@ export function AddTripModal({
 							Cancel
 						</button>
 						<button className="px-4 py-2 rounded-2xl bg-green-100 text-green-800 hover:bg-green-200 transition"
-							onClick={onSubmit}
+							onClick={handleSubmit}
 						>
 							Add Trip
 						</button>
