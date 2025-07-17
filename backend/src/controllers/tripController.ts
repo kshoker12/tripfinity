@@ -60,17 +60,22 @@ const tripController: SocketController = {
 					const tripToUpdate = await Trip.findById(tripId);
 					if (!tripToUpdate) throw new Error('No Trip Found');
 					const originalMembers = tripToUpdate.members;
-					const membersToKick = originalMembers.filter(
-						(id) => !tripData.members.includes(String(id))
+					
+					const newMemberIds = tripData.members.map((member: any) => 
+						typeof member === 'string' ? member : member._id
 					);
-					const membersToAdd = tripData.members.filter(
-						(id: mongoose.Types.ObjectId) => !originalMembers.includes(id)
+					
+					const membersToKick = originalMembers.filter(
+						(id) => !newMemberIds.includes(String(id))
+					);
+					const membersToAdd = newMemberIds.filter(
+						(id: string) => !originalMembers.map(m => String(m)).includes(String(id))
 					);
 					tripToUpdate.name = tripData.name;
 					tripToUpdate.description = tripData.description;
 					tripToUpdate.startDate = tripData.startDate;
 					tripToUpdate.endDate = tripData.endDate;
-					tripToUpdate.members = tripData.members;
+					tripToUpdate.members = newMemberIds;
 					await tripToUpdate.save();
 					await tripToUpdate.populate('members');
 
