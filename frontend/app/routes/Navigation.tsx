@@ -2,18 +2,23 @@ import { useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 import { store } from "~/store/store";
 import AccountCircleIcon from '@mui/icons-material/AccountCircle';
-import { useAppSelector } from '~/store/hooks';
+import { useAppDispatch, useAppSelector } from '~/store/hooks';
 import { selectUserProfile } from '~/store/selectors/userSelector';
 import { Menu, MenuItem } from "@mui/material";
 import type { UserProfile } from "~/types/userTypes";
 import { Provider, useDispatch } from "react-redux";
-import { logOut } from "~/store/slices/userSlice";
+import { fetchUserProfile, logOut } from "~/store/slices/userSlice";
 import socketManager from "~/lib/socket";
 import type { Optional } from "~/utils/types";
 
 export default function Navigation() {
 	const location = useLocation();
 	const userProfile = useAppSelector(selectUserProfile);
+	const dispatch = useAppDispatch();
+
+	const handleTripsClick = () => {
+		dispatch(fetchUserProfile());
+	};
 
 	return (
 		<body className="relative flex-column h-screen">
@@ -21,7 +26,7 @@ export default function Navigation() {
 				<nav>
 					<div className="flex justify-between items-center px-4">
 						<div className="">
-							<NavLink to={'/trips'}>
+							<NavLink to={'/trips'} onClick={handleTripsClick}>
 								<div className="flex items-start justify-center">
 									<button className="h-16 w-16 ">
 										{/* <span className="text-[28px] font-bold text-gray-800">TripFinity</span> */}
@@ -40,7 +45,12 @@ export default function Navigation() {
 								// { name: 'Explore', route: '/explore' },
 								// { name: 'Dashboard', route: '/dashboard' },
 							].map(({ name, route }) => (
-								<NavLink to={`${route}`} key={name} className={`${location.pathname === route ? 'text-gray-800 font-semibold' : 'text-gray-500 font-medium'} text-lg hover:text-gray-800 ease-in-out duration-300`}>
+								<NavLink 
+									to={`${route}`} 
+									key={name} 
+									className={`${location.pathname === route ? 'text-gray-800 font-semibold' : 'text-gray-500 font-medium'} text-lg hover:text-gray-800 ease-in-out duration-300`}
+									onClick={name === 'Trips' ? handleTripsClick : undefined}
+								>
 									<button className="">
 										<span>{name}</span>
 									</button>
