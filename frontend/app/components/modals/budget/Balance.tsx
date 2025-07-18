@@ -60,11 +60,13 @@ export default function Balance() {
 		for (const purchase of groupPurchases) {
 			if (purchase.split_type === 'Custom' && purchase.splits) {
 				purchase.splits.forEach(s => {
-				debtsFromPurchases.push({
-					sender_id: s.member_id,
-					receiver_id: purchase.purchase_id,
-					amount: s.amount,
-				});
+					if (s.member_id !== purchase.purchase_id) {
+						debtsFromPurchases.push({
+							sender_id: s.member_id,
+							receiver_id: purchase.purchase_id,
+							amount: s.amount,
+						});
+					}
 				});
 			} else {
 				const costPerPerson = purchase.cost / numUsersInGroup;
