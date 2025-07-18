@@ -4,6 +4,7 @@ import { ItineraryMode, type Activity, type ItinerariesState, type ItineraryDay 
 import type { Trip } from '~/types/appTypes';
 import socketManager from '~/lib/socket';
 import type { RootState } from '../store';
+import { isToday } from '~/utils/helpers';
 
 /** @description Itineraries variables along with the reducer functions to modify them */
 const initialState: ItinerariesState = {
@@ -101,6 +102,9 @@ const itinerariesSlice = createSlice({
 		builder
 			.addCase(fetchItineraryDays.fulfilled, (state, action: PayloadAction<ItineraryDay[]>) => {
 				state.days = action.payload;
+				state.days.forEach((day, index) => {
+					if (isToday(day.date)) state.currentDay = index;
+				});
 			})
 			.addCase(fetchItineraryDays.rejected, ( state, { error }) => {
 				console.error(error.message ?? 'Failed to fetch itinerary days');

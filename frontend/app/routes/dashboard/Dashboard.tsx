@@ -14,7 +14,7 @@ import DashboardModal from '~/components/DashboardModal';
 import BudgetModal from '~/components/modals/budget/BudgetModal';
 import MapModal from '~/components/modals/map/MapModal';
 import { APIProvider } from '@vis.gl/react-google-maps';
-import ItinerariesModal from '~/components/modals/ItinerariesModal';
+import ItinerariesModal from '~/components/modals/itineraries/ItinerariesModal';
 import GalleryModal from '~/components/modals/GalleryModal';
 import DocumentModal from '~/components/modals/document/DocumentModal';
 import ChatModal from '~/components/modals/ChatModal';

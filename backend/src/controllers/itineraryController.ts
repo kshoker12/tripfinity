@@ -117,6 +117,7 @@ const itineraryController: SocketController = {
 					},
 					{
 						$set: {
+							'activities.$.endTime': updatedActivity.endTime || null,
 							'activities.$.title': updatedActivity.title,
 							'activities.$.time': updatedActivity.time,
 							'activities.$.type': updatedActivity.type,

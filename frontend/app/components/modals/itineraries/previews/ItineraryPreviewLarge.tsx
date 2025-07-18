@@ -15,7 +15,7 @@ import {
 import { useAppSelector } from '~/store/hooks';
 import { selectTrip } from '~/store/selectors/appSelectors';
 import { selectCurrentDay, selectDays } from '~/store/selectors/itinerariesSelectors';
-import { formatDate, sortTime, toAmPm } from '~/utils/helpers';
+import { formatDate, isToday, sortTime, toAmPm } from '~/utils/helpers';
 
 const getActivityIcon = (type: string) => {
     const commonClasses = 'text-sage';
@@ -40,7 +40,13 @@ const getActivityIcon = (type: string) => {
 export const ItineraryPreviewLarge = () => {
     const trip = useAppSelector(selectTrip);
     const days = useAppSelector(selectDays);
-    const currentDay = useAppSelector(selectCurrentDay);
+    const currentDay = useMemo(() => {
+        let currDay = 0;
+        days.forEach((day, index) => {
+            if (isToday(day.date)) currDay = index;
+        });
+        return currDay;
+    }, [trip, days]);
     const day = useMemo(() => days[currentDay], [days, currentDay]);
     
     return day && (
@@ -79,8 +85,8 @@ export const ItineraryPreviewLarge = () => {
                         <div className="flex-1">
                             <h4 className="font-medium text-gray-900">{activity.title}</h4>
                             <p className="text-sm text-gray-500 mt-0.5 flex items-center">
-                                <ClockIcon size={12} className="mr-1" />
-                                {toAmPm(activity.time)}
+                                 <ClockIcon size={12} className="mr-1" />
+                                {`${toAmPm(activity.time)}${activity.endTime ? ' - ' + toAmPm(activity.endTime) : ''}`}
                             </p>
                         </div>
                     </div>

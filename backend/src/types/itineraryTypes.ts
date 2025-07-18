@@ -6,6 +6,7 @@ export interface Activity {
 	itinerary_id: Types.ObjectId;
 	title: string;
 	time: string;
+	endTime?: string;
 	type: string;
 	notes?: string;
 }

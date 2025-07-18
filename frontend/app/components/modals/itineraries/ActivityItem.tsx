@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { BedIcon, UtensilsIcon, LandmarkIcon, ShoppingBagIcon, CarIcon, MapIcon, MoreVerticalIcon } from 'lucide-react';
+import { BedIcon, UtensilsIcon, LandmarkIcon, ShoppingBagIcon, CarIcon, MapIcon, MoreVerticalIcon, ClockIcon } from 'lucide-react';
 import { formatMessageTimestamp, toAmPm } from '~/utils/helpers';
 import type { Activity } from '~/types/itinerariesTypes';
 import { useAppDispatch, useAppSelector } from '~/store/hooks';
@@ -54,7 +54,10 @@ export const ActivityItem = ({ activity }: ActivityItemProps) => {
 						<div className="p-2 bg-light-sage/60 rounded-lg group-hover:bg-light-sage transition-colors duration-200">{getActivityIcon(activity.type)}</div>
 						<div>
 							<h4 className="font-medium text-gray-900">{activity.title}</h4>
-							<p className="text-sm text-gray-500 mt-0.5">{toAmPm(activity.time)}</p>
+							<p className="text-sm text-gray-500 mt-0.5 flex items-center">
+                                 <ClockIcon size={12} className="mr-1" />
+                                {`${toAmPm(activity.time)}${activity.endTime ? ' - ' + toAmPm(activity.endTime) : ''}`}
+                            </p>
 							{activity.notes && <p className="text-sm text-gray-600 mt-2">{activity.notes}</p>}
 						</div>
 					</div>

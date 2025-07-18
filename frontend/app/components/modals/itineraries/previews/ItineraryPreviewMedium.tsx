@@ -1,12 +1,10 @@
-import React, { act, useMemo, useState } from 'react'
+import React, { useMemo,  } from 'react'
 import {
   LandmarkIcon,
   ClockIcon,
   CalendarIcon,
-  EyeIcon,
   MapIcon,
   UtensilsIcon,
-  ChevronRightIcon,
   BedIcon,
   ShoppingBagIcon,
   CarIcon,
@@ -14,8 +12,8 @@ import {
 } from 'lucide-react'
 import { useAppSelector } from '~/store/hooks';
 import { selectTrip } from '~/store/selectors/appSelectors';
-import { selectCurrentDay, selectDays } from '~/store/selectors/itinerariesSelectors';
-import { formatDate, sortTime, toAmPm } from '~/utils/helpers';
+import { selectDays } from '~/store/selectors/itinerariesSelectors';
+import { formatDate, isToday, sortTime, toAmPm } from '~/utils/helpers';
 
 const getActivityIcon = (type: string) => {
     const commonClasses = 'text-sage';
@@ -40,7 +38,13 @@ const getActivityIcon = (type: string) => {
 export const ItineraryPreviewMedium = () => {
     const trip = useAppSelector(selectTrip);
     const days = useAppSelector(selectDays);
-    const currentDay = useAppSelector(selectCurrentDay);
+    const currentDay = useMemo(() => {
+        let currDay = 0;
+        days.forEach((day, index) => {
+            if (isToday(day.date)) currDay = index;
+        });
+        return currDay;
+    }, [trip, days]);
     const day = useMemo(() => days[currentDay], [days, currentDay]);
     
     return day && (
@@ -76,11 +80,11 @@ export const ItineraryPreviewMedium = () => {
                         <div className="p-1 bg-green-50 rounded-lg mr-3">
                             {getActivityIcon(activity.type)}
                         </div>
-                        <div className="flex flex-row items-center justify-between w-full">
+                        <div className="flex flex-col items-start justify-center w-full">
                             <h4 className="font-medium text-gray-900 text-sm">{activity.title}</h4>
                             <p className="text-xs text-gray-500 mt-0.5 flex items-center">
-                                <ClockIcon size={12} className="mr-1" />
-                                {toAmPm(activity.time)}
+                                 <ClockIcon size={12} className="mr-1" />
+                                {`${toAmPm(activity.time)}${activity.endTime ? ' - ' + toAmPm(activity.endTime) : ''}`}
                             </p>
                         </div>
                     </div>

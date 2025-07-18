@@ -130,3 +130,12 @@ export function sortTime(timeA: string, timeB: string) {
 	}
 	return aMinute - bMinute;
 }
+
+/**
+ * Determine if given date is todays date
+ * @param dateString - Date string in ISO format (YYYY-MM-DD)
+ */
+export function isToday(dateString: string): boolean {
+	const d = new Date(dateString + 'T00:00:00');
+	return d.toDateString() === new Date().toDateString();
+}

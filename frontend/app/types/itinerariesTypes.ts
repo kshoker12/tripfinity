@@ -24,6 +24,7 @@ export interface Activity {
 	itinerary_id: string;
 	title: string;
 	time: string;
+	endTime?: string;
 	type: string;
 	notes?: string;
 }

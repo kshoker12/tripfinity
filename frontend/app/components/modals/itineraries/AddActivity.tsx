@@ -13,14 +13,14 @@ const Icon = (type: ActivityType, size: number, color: string) => {
 
 export default function AddActivity() {
 	const dispatch = useAppDispatch();
-	const days = useAppSelector(selectDays);
 	const mode = useAppSelector(selectItineraryMode);
 	const trip = useAppSelector(selectTrip);
-	const currentDay = useAppSelector(selectCurrentDay);
 	const [type, setType] = useState(ActivityType.accommodation);
 	const [title, setTitle] = useState('');
+	const [endTime, setEndTime] = useState('');
 	const [time, setTime] = useState('');
 	const [notes, setNotes] = useState('');
+	const [error, setError] = useState<string | null>(null);
 
 	useEffect(() => {
 		if (mode === ItineraryMode.ADD) {
@@ -28,20 +28,34 @@ export default function AddActivity() {
 			setType(ActivityType.accommodation);
 			setTime('');
 			setNotes('');
+			setEndTime('');
+			setError(null);
 		}
 	}, [mode]);
 
+	useEffect(() => {
+		if (time.length > 0 && endTime.length > 0) {
+			const [startHour, startMinute] = time.split(':').map(Number);
+			const [endHour, endMinute] = endTime.split(':').map(Number);
+
+			if (startHour > endHour || (startHour === endHour && startMinute >= endMinute)) {
+				setError('End time must be after start time.');
+			} else {
+				setError(null);
+			}
+		} else {
+			setError(null);
+		}
+	}, [time, endTime])
+
 	return (
-		<div className="bg-white w-full max-w-md border-l border-gray-200">
+		<div className="bg-white w-full border-l border-gray-200 overflow-y-auto">
 			<div className="flex justify-between items-center p-6 border-b border-gray-100 w-full">
 				<h2 className="text-xl font-semibold text-gray-900">Add Activity</h2>
-				<button onClick={() => dispatch(setItineraryMode(ItineraryMode.IDLE))} className="p-2 hover:bg-gray-100 rounded-full transition-colors">
-					<XIcon size={20} className="text-gray-500" />
-				</button>
 			</div>
 			<div className="p-6 space-y-6 w-full">
 				<div className="space-y-2">
-					<div className="grid grid-cols-3 gap-3">
+					<div className="grid grid-cols-3 md:grid-cols-2 xl:grid-cols-3 gap-3">
 						{[ActivityType.accommodation, ActivityType.attraction, ActivityType.excursion, ActivityType.food, ActivityType.shopping, ActivityType.transportation].map((activity, index) => (
 							<label
 								key={index + 'value'}
@@ -49,7 +63,7 @@ export default function AddActivity() {
 							>
 								<input checked={type === activity} onChange={() => setType(activity)} type="radio" name="activityType" value={activity} className="absolute inset-0 opacity-0 cursor-pointer" />
 								{Icon(activity, 24, 'text-sage')}
-								<span className="text-xs text-gray-600 text-center">{activity}</span>
+								<span className="block md:hidden lg:block text-xs text-gray-600 text-center">{activity}</span>
 							</label>
 						))}
 					</div>
@@ -67,12 +81,21 @@ export default function AddActivity() {
 						className="w-full px-4 py-2 text-sm focus:outline-none rounded-lg border border-gray-200 focus:border-[#5a8f7b] focus:ring-2 focus:ring-[#c3e2c2] transition-colors"
 					/>
 				</div>
-				<div className="gap-4">
-					<div className="space-y-2">
-						<label htmlFor="time" className="block text-sm font-medium text-gray-700">
-							Time
+				<div className="flex flex-row md:flex-col lg:flex-row justify-between items-center md:items-start lg:items-center gap-4 lg:gap-2 xl:gap-4 relative">
+					<div className=" flex-1 space-y-2">
+						<label htmlFor="time" className="block text-xs xl:text-sm font-medium text-gray-700">
+							Start Time
 						</label>
 						<input value={time} onChange={(e) => setTime(e.target.value)} type="time" id="time" className="w-full text-sm px-4 py-2 rounded-lg border border-gray-200 focus:border-[#5a8f7b] focus:ring-2 focus:ring-[#c3e2c2] transition-colors" />
+					</div>
+					<div className="flex-1 space-y-2">
+						<label htmlFor="time" className="block text-xs xl:text-sm font-medium text-gray-700">
+							End Time (Optional)
+						</label>
+						<input value={endTime} onChange={(e) => setEndTime(e.target.value)} type="time" id="end-time" className="w-full text-sm px-4 py-2 rounded-lg border border-gray-200 focus:border-[#5a8f7b] focus:ring-2 focus:ring-[#c3e2c2] transition-colors" />
+					</div>
+					<div className={`${error ? 'absolute' : 'hidden'} -bottom-5 left-0 text-red-500 text-xs`}>
+						<span>{error ?? ''}</span>
 					</div>
 				</div>
 				<div className="space-y-2">
@@ -98,9 +121,12 @@ export default function AddActivity() {
 								type,
 								notes,
 							};
+							if (endTime.length > 0) {
+								activity['endTime'] = endTime;
+							}
 							dispatch(initActivity(activity));
 						}}
-						disabled={[title.length].includes(0)}
+						disabled={[title.length, time.length].includes(0) || error !== null}
 						className="w-full bg-[#5a8f7b] hover:bg-[#4a7b69] disabled:bg-light-sage text-white py-3 px-4 rounded-full transition-colors duration-200"
 					>
 						Add Activity

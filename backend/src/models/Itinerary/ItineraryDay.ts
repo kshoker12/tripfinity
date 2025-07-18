@@ -15,6 +15,10 @@ export const activitySubSchema = new Schema({
 		type: String,
 		required: true,
 	},
+	endTime: {
+		type: String,
+		required: false,
+	},
 	type: {
 		type: String,
 		required: true,

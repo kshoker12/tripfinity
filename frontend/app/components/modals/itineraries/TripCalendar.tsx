@@ -40,7 +40,7 @@ export default function TripCalendar() {
 	}, [trip, currentDay, days]);
 
 	return (
-		<div className="flex-column h-full bg-white w-full">
+		<div className="flex-column flex-1 h-full bg-white">
 			<div className="bg-white border-b border-gray-100 p-6">
 				<h2 className="text-2xl font-bold text-gray-900">{trip?.name}</h2>
 				<p className="text-sm text-gray-500 mt-1">
@@ -79,10 +79,20 @@ export default function TripCalendar() {
 			</div>
 			<div className="border-t border-gray-100 p-6">
 				<button
+					disabled = {mode === ItineraryMode.IDLE}
 					onClick={() => {
-						dispatch(setItineraryMode(mode === ItineraryMode.ADD ? ItineraryMode.IDLE : ItineraryMode.ADD));
+						dispatch(setItineraryMode( ItineraryMode.IDLE));
 					}}
-					className="rounded-full w-full bg-sage hover:bg-[#4c7867] text-white py-3 px-4 flex items-center justify-center transition-colors duration-200"
+					className="disabled:hidden rounded-full w-full bg-red-300 hover:bg-red-400 text-white py-3 px-4 flex items-center justify-center transition-colors duration-200"
+				>
+					Cancel
+				</button>
+				<button
+					disabled = {mode === ItineraryMode.ADD}
+					onClick={() => {
+						dispatch(setItineraryMode( ItineraryMode.ADD));
+					}}
+					className="disabled:hidden rounded-full w-full bg-sage hover:bg-[#4c7867] text-white py-3 px-4 flex items-center justify-center transition-colors duration-200"
 				>
 					<PlusIcon size={20} className="mr-2" />
 					Add Activity
