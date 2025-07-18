@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { AdvancedMarker, Map as GoogleMap, Pin, useMap, useMapsLibrary } from '@vis.gl/react-google-maps';
 import SidePanel from '~/components/modals/map/SidePanel';
-import { useAppDispatch, useAppSelector } from '~/store/hooks';
+import { useAppSelector } from '~/store/hooks';
 import { selectSavedPlaces, selectSelectedPlace, selectSelectedRoute } from '~/store/selectors/mapSelectors';
 import type { Optional } from '~/utils/types';
 import type { MapGooglePlace } from '~/components/modals/map/utilities/Places';
@@ -56,7 +56,8 @@ export default function MapModal() {
 						</AdvancedMarker>
 					))}
 				{selectedGooglePlace && (
-					<AdvancedMarker key={selectedGooglePlace.id} position={selectedGooglePlace.location}>
+					<AdvancedMarker key={selectedGooglePlace.id}
+						position={selectedGooglePlace.location}>
 						<Pin background="#a7dbba" borderColor="#7db592" glyphColor="#7db592" scale={1.4} />
 					</AdvancedMarker>
 				)}

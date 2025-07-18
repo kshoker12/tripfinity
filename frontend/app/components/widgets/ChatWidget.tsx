@@ -4,6 +4,8 @@ import ChatControls from '../modals/chat/ChatControls';
 import type { DashboardWidgetProps } from '~/routes/dashboard/Dashboard';
 import type { DashboardWidgetSize } from '~/routes/dashboard/shared';
 
+export const chatPreviewSizes: DashboardWidgetSize[] = ['large', 'huge'];
+
 export default function ChatWidget({ config }: DashboardWidgetProps) {
 	return (
 		<div className="flex flex-col size-full rounded-[inherit] control-shadow overflow-hidden">
@@ -13,5 +15,3 @@ export default function ChatWidget({ config }: DashboardWidgetProps) {
 		</div>
 	);
 }
-
-export const chatPreviewSizes: DashboardWidgetSize[] = ['large', 'huge'];

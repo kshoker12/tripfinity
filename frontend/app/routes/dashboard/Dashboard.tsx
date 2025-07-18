@@ -112,15 +112,17 @@ export default function Dashboard() {
 			)}
 			<AnimatePresence mode='popLayout'>
 				{(tripLoadStatus.name === TripLoadStatus.initialized) && trip && userProfile && (
-					<DashboardContext.Provider value={{
-						config, setConfig,
-						gridStack,
-						isDraggingWidget, setIsDraggingWidget,
-						isWidgetsDrawerOpen: isWidgetsDrawerOpen, setIsWidgetsDrawerOpen: setIsWidgetsDrawerOpen,
-						selectedWidget, setSelectedWidget
-					}}>
-						<DashboardContent userProfile={userProfile} trip={trip} />
-					</DashboardContext.Provider>
+					<APIProvider apiKey={import.meta.env.VITE_GOOGLE_MAPS_API_KEY}>
+						<DashboardContext.Provider value={{
+							config, setConfig,
+							gridStack,
+							isDraggingWidget, setIsDraggingWidget,
+							isWidgetsDrawerOpen: isWidgetsDrawerOpen, setIsWidgetsDrawerOpen: setIsWidgetsDrawerOpen,
+							selectedWidget, setSelectedWidget
+						}}>
+							<DashboardContent userProfile={userProfile} trip={trip} />
+						</DashboardContext.Provider>
+					</APIProvider>
 				)}
 			</AnimatePresence>
 		</>
@@ -154,11 +156,7 @@ function DashboardContent({ userProfile, trip }: DashboardContentProps) {
 			case 'Itineraries':
 				return <ItinerariesModal />;
 			case 'Map':
-				return (
-					<APIProvider apiKey={import.meta.env.VITE_GOOGLE_MAPS_API_KEY}>
-						<MapModal />
-					</APIProvider>
-				);
+				return <MapModal />;
 		}
 	}
 
