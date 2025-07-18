@@ -151,33 +151,37 @@ export default function BudgetWidget({ config }: DashboardWidgetProps) {
 	);
 }
 
-function BudgetSmallWidget({totalOwedToYou, totalYouOwe}: BudgetSmallWidgetProps) {
-	return (
-		<div>
-			<div>
-				<div className="font-semibold">Owed to you: </div>
-				<div className="text-green-600">${totalOwedToYou.toFixed(2)}</div>
-			</div>
-			<div>
-				<div className="font-semibold">You owe: </div>
-				<div className="text-red-600">${totalYouOwe.toFixed(2)}</div>
-			</div>
-		</div>
-	);
+function BudgetSmallWidget({ totalOwedToYou, totalYouOwe }: BudgetSmallWidgetProps) {
+  return (
+    <div>
+      <div className="mb-4">
+        <div className="font-semibold text-gray-700 text-[1vw]">Owed to you:</div>
+        <div className="text-green-600 text-[1.5vw] font-bold">
+          ${totalOwedToYou.toFixed(2)}
+        </div>
+      </div>
+      <div>
+        <div className="font-semibold text-gray-700 text-[1vw]">You owe:</div>
+        <div className="text-red-600 text-[1.5vw] font-bold">
+          ${totalYouOwe.toFixed(2)}
+        </div>
+      </div>
+    </div>
+  );
 }
 
 function BudgetMediumWidget({totalOwedToYou, totalYouOwe}: BudgetSmallWidgetProps) {
   return (
 	<div className="flex flex-row justify-start space-x-6">
 		<div className="flex flex-col">
-			<span className="text-sm font-medium text-gray-500">Owed to you</span>
-			<span className="text-xl font-semibold text-green-600">
+			<span className="text-[1vw] font-medium text-gray-500">Owed to you</span>
+			<span className="text-[1.75vw] font-semibold text-green-600">
 			${totalOwedToYou.toFixed(2)}
 			</span>
 		</div>
 		<div className="flex flex-col">
-			<span className="text-sm font-medium text-gray-500">You owe</span>
-			<span className="text-xl font-semibold text-red-600">
+			<span className="text-[1vw] font-medium text-gray-500">You owe</span>
+			<span className="text-[1.75vw] font-semibold text-red-600">
 			${totalYouOwe.toFixed(2)}
 			</span>
 		</div>
@@ -194,53 +198,60 @@ function BudgetLargeWidget({
     members.find(m => m._id === id)?.firstName || 'Unknown';
 
   return (
-    <div className="w-full">
+    <div className="p-4 flex flex-col gap-6 h-full w-full">
       {/* Owes You */}
-      <div>
-        <h3 className="text-lg font-semibold text-gray-700 mb-2">Owes You</h3>
+      <div className="flex flex-col">
+        <h3 className="text-xl font-extrabold text-gray-700 mb-2 border-b border-gray-300 pb-1">
+          Owes You
+        </h3>
         {owesYou.length > 0 ? (
           owesYou.map(entry => (
             <div
               key={entry.user_id}
               className="flex items-center justify-between py-1"
             >
-              <span className="font-medium text-gray-800">
+              <span className="font-medium text-gray-800 text-lg md:text-xl">
                 {lookup(entry.user_id)}
               </span>
-              <span className="text-green-600 font-semibold">
+              <span
+                className="font-bold text-green-600 leading-none
+                           text-[clamp(1rem,2vw,1.7rem)]"
+              >
                 ${entry.amount.toFixed(2)}
               </span>
             </div>
           ))
         ) : (
-          <div className="italic text-sm text-gray-500">
+          <div className="italic text-base text-gray-500">
             No one owes you
           </div>
         )}
       </div>
 
-      {/* Separator */}
-      <hr className="my-4 border-t border-gray-300" />
-
       {/* You Owe */}
-      <div>
-        <h3 className="text-lg font-semibold text-gray-700 mb-2">You Owe</h3>
+      <div className="flex flex-col">
+        <h3 className="text-xl font-extrabold text-gray-700 mb-2 border-b border-gray-300 pb-1">
+          You Owe
+        </h3>
         {youOwe.length > 0 ? (
           youOwe.map(entry => (
             <div
               key={entry.user_id}
               className="flex items-center justify-between py-1"
             >
-              <span className="font-medium text-gray-800">
+              <span className="font-medium text-gray-800 text-lg md:text-xl">
                 {lookup(entry.user_id)}
               </span>
-              <span className="text-red-600 font-semibold">
+              <span
+                className="font-bold text-red-600 leading-none
+                           text-[clamp(1rem,2vw,1.7rem)]"
+              >
                 ${entry.amount.toFixed(2)}
               </span>
             </div>
           ))
         ) : (
-          <div className="italic text-sm text-gray-500">
+          <div className="italic text-base text-gray-500">
             You owe no one
           </div>
         )}
