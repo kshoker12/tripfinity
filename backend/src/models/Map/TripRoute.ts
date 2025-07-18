@@ -44,8 +44,16 @@ const tripRouteSchema = new Schema({
 		type: String,
 		required: true,
 	},
-	description: { type: String, required: true },
-	images: [{ type: String }],
+	description: {
+		type: String,
+		required: true,
+		default: "",
+	},
+	images: {
+		type: [{ type: String }],
+		required: true,
+		default: () => [],
+	},
 	from: {
 		type: mapRouteStopSchema,
 		required: true,

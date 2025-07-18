@@ -1,5 +1,8 @@
 import mongoose from 'mongoose';
 
+// Make mongoose schema validator acknowledge empty string for required fields
+mongoose.Schema.Types.String.checkRequired((value) => typeof value === "string");
+
 export async function connectDB() {
 	const uri = process.env.MONGODB_URI;
 	if (!uri) {
