@@ -6,7 +6,11 @@ import DocumentLightbox from '~/components/modals/document/DocumentLightbox';
 import { selectDocuments } from '~/store/selectors/documentSelectors';
 import { deletePersonalDocument, deleteSharedDocument, initPersonalDocument, initSharedDocument } from '~/store/slices/documentSlice';
 import { selectUserProfile } from '~/store/selectors/userSelector';
+import { generatePdfThumbnail, DEFAULT_PDF_ICON } from '~/utils/pdfUtils';
+import { FileText } from 'lucide-react';
 
+// Check if we're running on the client side
+const isClient = typeof window !== 'undefined' && typeof document !== 'undefined';
 
 interface DocumentsViewProps {
 	view: ViewType;
@@ -59,19 +63,57 @@ interface DocumentPreviewProps {
 }
 
 function DocumentPreview({ view, document }: DocumentPreviewProps) {
-
 	const [aspectRatio, setAspectRatio] = useState(document.aspectRatio || 1);
 	const [isLightboxOpen, setIsLightboxOpen] = useState(false);
 	const containerRef = useRef<HTMLDivElement>(null);
+	const [pdfThumbnail, setPdfThumbnail] = useState<string | null>(null);
+	const [pdfLoading, setPdfLoading] = useState<boolean>(false);
+	const [pdfError, setPdfError] = useState<boolean>(false);
 
 	useEffect(() => {
 		// For images, calculate actual aspect ratio
 		if (document.type.startsWith('image/')) {
-			const img = new Image();
-			img.onload = () => {
-				setAspectRatio(img.width / img.height);
-			};
-			img.src = document.url;
+			// Only run on client side
+			if (typeof window !== 'undefined') {
+				const img = new Image();
+				img.onload = () => {
+					setAspectRatio(img.width / img.height);
+				};
+				img.src = document.url;
+			}
+		}
+		// For PDFs, generate a thumbnail only on client side
+		else if (document.type === 'application/pdf' && typeof window !== 'undefined') {
+			setPdfLoading(true);
+			setPdfError(false);
+			
+			// Add a slight delay to ensure the DOM is fully rendered
+			const timeoutId = setTimeout(() => {
+				// Use requestAnimationFrame to ensure we're in a browser context
+				window.requestAnimationFrame(() => {
+					generatePdfThumbnail(document.url, 0.5)
+						.then(thumbnail => {
+							if (thumbnail !== DEFAULT_PDF_ICON) {
+								setPdfThumbnail(thumbnail);
+								// Use a default aspect ratio for PDF thumbnails (letter size: 8.5x11)
+								setAspectRatio(8.5/11);
+							} else {
+								// If we got the default icon, it means generation failed
+								setPdfError(true);
+							}
+						})
+						.catch(error => {
+							console.error('Failed to generate PDF thumbnail:', error);
+							setPdfError(true);
+						})
+						.finally(() => {
+							setPdfLoading(false);
+						});
+				});
+			}, 100); // Small delay to ensure DOM is ready
+			
+			// Clean up timeout if component unmounts
+			return () => clearTimeout(timeoutId);
 		}
 	}, [document.url, document.type]);
 
@@ -84,11 +126,39 @@ function DocumentPreview({ view, document }: DocumentPreviewProps) {
 		if (document.type.startsWith('image/')) {
 			return <img src={document.url} alt={document.name} className="w-full h-full object-cover rounded-t-xl" />;
 		} else if (document.type === 'application/pdf') {
-			// TODO render preview thumbnail for PDFs
+			if (pdfLoading) {
+				return (
+					<div className="w-full h-full flex items-center justify-center bg-gray-100 rounded-t-xl">
+						<div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-sage"></div>
+					</div>
+				);
+			} else if (pdfThumbnail) {
+				return (
+					<div className="w-full h-full bg-white rounded-t-xl flex items-center justify-center overflow-hidden">
+						<img 
+							src={pdfThumbnail} 
+							alt={`${document.name} preview`} 
+							className="w-full h-full object-contain" 
+							onError={(e) => {
+								// If image fails to load, show fallback icon
+								setPdfError(true);
+								setPdfThumbnail(null);
+							}}
+						/>
+					</div>
+				);
+			} else {
+				return (
+					<div className="w-full h-full flex flex-col items-center justify-center bg-white rounded-t-xl p-2">
+						<img src={DEFAULT_PDF_ICON} alt="PDF" className="w-12 h-12 mb-2" />
+						<p className="text-xs text-gray-600 text-center">PDF Document</p>
+					</div>
+				);
+			}
 		}
 
 		return (
-			<div className="w-full h-full flex items-center justify-center bg-gray-200 rounded-t-xl">
+			<div className="w-full h-full flex items-center justify-center bg-gray-100 rounded-t-xl">
 				<svg className="w-12 h-12 text-gray-500" fill="currentColor" viewBox="0 0 20 20">
 					<path d="M4 18h12V6h-4V2H4v16zm0-18h8l6 6v14H2V0h2z" />
 				</svg>

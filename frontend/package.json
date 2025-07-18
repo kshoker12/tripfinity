@@ -3,11 +3,12 @@
     "private": true,
     "type": "module",
     "scripts": {
-        "build": "react-router build",
-        "dev": "react-router dev --host",
+        "build": "npm run copy-pdf-worker && react-router build",
+        "dev": "npm run copy-pdf-worker && react-router dev --host",
         "start": "react-router-serve ./build/server/index.js",
         "typecheck": "react-router typegen && tsc",
-        "format": "prettier --write \"app/**/*.{js,jsx,ts,tsx,css,md,json}\""
+        "format": "prettier --write \"app/**/*.{js,jsx,ts,tsx,css,md,json}\"",
+        "copy-pdf-worker": "cp node_modules/pdfjs-dist/build/pdf.worker.min.mjs public/pdf-worker/"
     },
     "dependencies": {
         "@emotion/react": "^11.14.0",
@@ -27,6 +28,7 @@
         "isbot": "^5.1.27",
         "lucide-react": "^0.515.0",
         "motion": "^12.18.1",
+        "pdfjs-dist": "^5.3.93",
         "react": "^19.1.0",
         "react-datepicker": "^8.4.0",
         "react-dom": "^19.1.0",
