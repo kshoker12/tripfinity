@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Checkbox, IconButton, InputBase, inputBaseClasses } from '@mui/material';
 import { type MapRoute, type MapRouteStop, TravelMode } from '~/types/mapTypes';
 import { sidePanelContentLayoutId } from '~/components/modals/map/shared';
-import { AnimatePresence, LayoutGroup, motion } from 'motion/react';
+import { AnimatePresence, LayoutGroup, motion, MotionConfig } from 'motion/react';
 import { useMapAPIContext } from '~/components/modals/map/Contexts';
 import { Accordion } from '~/components/shared/Accordion';
 import { SearchPlacesCombobox } from '~/components/modals/map/utilities/SearchPlaces';
@@ -96,16 +96,23 @@ export function RoutePlanner({ selectedRoute, setSelectedRoute }: RoutePlannerPr
 
 		if (!route.from.location || !route.to.location) return;
 
-		const cacheKey = `${route.from.googlePlaceId}~~${route.travelMode}~~${route.to.googlePlaceId}`;
+		const waypointsCacheComponent = route.stops.map((stop) => stop.googlePlaceId).join('~~');
+		const cacheKey = `${route.travelMode}|${route.from.googlePlaceId}~~${waypointsCacheComponent}~~${route.to.googlePlaceId}`;
 		const cachedRoute = cachedRoutes[cacheKey];
 		if (cachedRoute) {
 			setCurrentRoute({ [cacheKey]: cachedRoute });
 			return renderRoute(cachedRoute);
 		}
+		// convert waypoints
+		const waypoints = route.stops.flatMap((stop) => {
+			return stop.location ? { location: stop.location } : [];
+		});
+
 		directionsService
 			.route({
 				origin: route.from.location,
 				destination: route.to.location,
+				waypoints: route.travelMode !== TravelMode.Transit ? waypoints : [],
 				travelMode: google.maps.TravelMode[route.travelMode],
 			})
 			.then((result) => {
@@ -130,83 +137,96 @@ export function RoutePlanner({ selectedRoute, setSelectedRoute }: RoutePlannerPr
 	}
 
 	return (
-		<motion.div className="flex flex-col" exit={{ opacity: 0 }} layoutId={sidePanelContentLayoutId}>
-			<motion.span className="pt-15 px-10 pb-6" layout>
-				<p className="font-bold text-3xl">Plan a Route</p>
-			</motion.span>
-			<div className="flex-column px-10">
-				<NameInput selectedRoute={selectedRoute} setSelectedRoute={setSelectedRoute} />
-				<div className="relative flex-column my-6 w-full">
-					<PlacesAutocompleteContext.Provider
-						value={{
-							searchString: startPlaceName,
-							setSearchString: setStartPlaceName,
-							suggestions: startPlaceSuggestions,
-							setSuggestions: setStartPlaceSuggestions,
-							...startPlaceAutocompleteState,
-						}}
-					>
-						<motion.div className="flex gap-4 h-[3em] text-sm" layout>
-							<LayoutGroup>
-								<AnimatePresence mode="popLayout">
-									{!isEditingStartPlace && (
-										<motion.div initial={{ opacity: 0 }}
-											animate={{ opacity: 1 }}
-											exit={{ opacity: 0 }}>
-											<TravelModeMenu selectedRoute={selectedRoute}
-												updateSelectedRoute={updateSelectedRoute}
-											/>
-										</motion.div>
-									)}
-								</AnimatePresence>
-								<SearchPlacesCombobox
-									placeholder="Choose a starting point"
-									inputRef={startPlaceInputRef}
-									inputFocused={isEditingStartPlace}
-									onInputFocusChange={setIsEditingStartPlace}
-									selectPlace={selectStartPlace}
-									hideSearchAction
-									disableSearchText
-									hideDefaultSuggestionList
-								/>
-								{/*<DropPinButton />*/}
-							</LayoutGroup>
-						</motion.div>
-						{isEditingStartPlace && <PlacesAutocompleteSuggestionList focused={isEditingStartPlace} />}
-					</PlacesAutocompleteContext.Provider>
-				</div>
-				<LayoutGroup>
-					<StopsAccordion selectedRoute={selectedRoute} setSelectedRoute={setSelectedRoute} />
-					<div className="flex-column my-6 w-full">
+		<MotionConfig transition={{ layout: { type: 'spring', duration: 0.7 } }}>
+			<motion.div className="flex flex-col" exit={{ opacity: 0 }} layoutId={sidePanelContentLayoutId}>
+				<motion.span className="pt-15 px-10 pb-6" layout>
+					<p className="font-bold text-3xl">Plan a Route</p>
+				</motion.span>
+				<div className="flex-column px-10">
+					<NameInput selectedRoute={selectedRoute} setSelectedRoute={setSelectedRoute} />
+					<div className="relative flex-column my-6 w-full">
 						<PlacesAutocompleteContext.Provider
 							value={{
-								searchString: destinationPlaceName,
-								setSearchString: setDestinationPlaceName,
-								suggestions: destinationPlaceSuggestions,
-								setSuggestions: setDestinationPlaceSuggestions,
-								...destinationPlaceAutocompleteState,
+								searchString: startPlaceName,
+								setSearchString: setStartPlaceName,
+								suggestions: startPlaceSuggestions,
+								setSuggestions: setStartPlaceSuggestions,
+								...startPlaceAutocompleteState,
 							}}
 						>
 							<motion.div className="flex gap-4 h-[3em] text-sm" layout>
-								<SearchPlacesCombobox
-									placeholder="Choose a destination"
-									inputRef={destinationPlaceInputRef}
-									inputFocused={isEditingDestinationPlace}
-									onInputFocusChange={setIsEditingDestinationPlace}
-									selectPlace={selectDestinationPlace}
-									hideSearchAction
-									disableSearchText
-									hideDefaultSuggestionList
-								/>
-								{/*<DropPinButton />*/}
+								<LayoutGroup>
+									<AnimatePresence mode="popLayout">
+										{!isEditingStartPlace && (
+											<motion.div initial={{ opacity: 0 }}
+												animate={{ opacity: 1 }}
+												exit={{ opacity: 0 }}>
+												<TravelModeMenu selectedRoute={selectedRoute}
+													updateSelectedRoute={updateSelectedRoute}
+												/>
+											</motion.div>
+										)}
+									</AnimatePresence>
+									<SearchPlacesCombobox
+										placeholder="Choose a starting point"
+										inputRef={startPlaceInputRef}
+										inputFocused={isEditingStartPlace}
+										onInputFocusChange={setIsEditingStartPlace}
+										selectPlace={selectStartPlace}
+										hideSearchAction
+										disableSearchText
+										hideDefaultSuggestionList
+									/>
+									{/*<DropPinButton />*/}
+								</LayoutGroup>
 							</motion.div>
-							{isEditingDestinationPlace && <PlacesAutocompleteSuggestionList focused={isEditingDestinationPlace} />}
+							{isEditingStartPlace && <PlacesAutocompleteSuggestionList focused={isEditingStartPlace} />}
 						</PlacesAutocompleteContext.Provider>
 					</div>
-					<DescriptionTextarea selectedRoute={selectedRoute} setSelectedRoute={setSelectedRoute} />
-				</LayoutGroup>
-			</div>
-		</motion.div>
+					<LayoutGroup>
+						<AnimatePresence mode="popLayout" initial={false}>
+							{selectedRoute.travelMode !== TravelMode.Transit && (
+								<motion.div className='flex-column mb-6 w-full'
+									initial={{ opacity: 0, scale: 0 }}
+									animate={{ opacity: 1, scale: 1 }}
+									exit={{ opacity: 0, scale: 0 }}
+									transition={{ type: 'spring', duration: 0.7 }}
+								>
+									<WaypointsAccordion selectedRoute={selectedRoute} setSelectedRoute={updateSelectedRoute} />
+								</motion.div>
+							)}
+						</AnimatePresence>
+						<div className="flex-column mb-6 w-full">
+							<PlacesAutocompleteContext.Provider
+								value={{
+									searchString: destinationPlaceName,
+									setSearchString: setDestinationPlaceName,
+									suggestions: destinationPlaceSuggestions,
+									setSuggestions: setDestinationPlaceSuggestions,
+									...destinationPlaceAutocompleteState,
+								}}
+							>
+								<motion.div className="flex gap-4 h-[3em] text-sm" layout>
+									<SearchPlacesCombobox
+										placeholder="Choose a destination"
+										inputRef={destinationPlaceInputRef}
+										inputFocused={isEditingDestinationPlace}
+										onInputFocusChange={setIsEditingDestinationPlace}
+										selectPlace={selectDestinationPlace}
+										hideSearchAction
+										disableSearchText
+										hideDefaultSuggestionList
+									/>
+									{/*<DropPinButton />*/}
+								</motion.div>
+								{isEditingDestinationPlace && <PlacesAutocompleteSuggestionList focused={isEditingDestinationPlace} />}
+							</PlacesAutocompleteContext.Provider>
+						</div>
+						<DescriptionTextarea selectedRoute={selectedRoute} setSelectedRoute={setSelectedRoute} />
+					</LayoutGroup>
+				</div>
+			</motion.div>
+		</MotionConfig>
 	);
 }
 
@@ -306,7 +326,9 @@ const DropPinButton = () => (
 	</button>
 );
 
-const StopsAccordion = ({ selectedRoute, setSelectedRoute }: RoutePlannerProps) => {
+const GOOGLE_MAPS_API_WAYPOINTS_LIMIT = 25;
+
+const WaypointsAccordion = ({ selectedRoute, setSelectedRoute }: RoutePlannerProps) => {
 	const [templateStop, setTemplateStop] = useState<Optional<MapRouteStop>>(null);
 
 	const [stopName, setStopName] = useState('');
@@ -357,7 +379,7 @@ const StopsAccordion = ({ selectedRoute, setSelectedRoute }: RoutePlannerProps) 
 			summary={
 				<div className="flex gap-2 text-gray-500">
 					<AddLocationAltIcon />
-					<p className="font-medium">Stops</p>
+					<p className="font-medium">Waypoints</p>
 				</div>
 			}
 			isInitiallyExpanded={true}
@@ -394,7 +416,7 @@ const StopsAccordion = ({ selectedRoute, setSelectedRoute }: RoutePlannerProps) 
 							<SignpostIcon />
 						</IconButton>
 						<SearchPlacesCombobox
-							placeholder="Enter a stop point"
+							placeholder="Enter a waypoint"
 							inputRef={stopPlaceInputRef}
 							inputFocused={isEditingStopPlaceName}
 							onInputFocusChange={setIsEditingStopPlaceName}
@@ -405,7 +427,10 @@ const StopsAccordion = ({ selectedRoute, setSelectedRoute }: RoutePlannerProps) 
 							noContentShadow
 							fullSizeInput
 						/>
-						<IconButton color="inherit" onClick={addStop} disabled={!templateStop} disableRipple>
+						<IconButton color="inherit" onClick={addStop}
+							disabled={selectedRoute.stops.length >= GOOGLE_MAPS_API_WAYPOINTS_LIMIT || !templateStop}
+							disableRipple
+						>
 							<AddIcon />
 						</IconButton>
 					</motion.div>
