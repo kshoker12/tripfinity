@@ -39,7 +39,7 @@ export default function GalleryWidget({ config }: DashboardWidgetProps) {
 	}
 
 	return (
-		<motion.div className="flex-row-center size-full p-2"
+		<motion.div className="flex-row-center size-full"
 			initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
@@ -77,17 +77,17 @@ function GallerySmallWidget({ images, isLoading, openModal }: GalleryWidgetSizeP
 	
 	// Simple image elements without click handlers
 	const imageElements = images.map(image => (
-		<div key={image._id} className="flex items-center justify-center size-full bg-gray-200 rounded-lg overflow-hidden">
+		<div key={image._id} className="flex items-center justify-center size-full bg-gray-200 overflow-hidden">
 			<img 
 				src={image.url} 
 				alt={image.title || "Gallery image"} 
-				className="object-cover size-full cursor-pointer"
+				className="object-cover size-full w-full h-full cursor-pointer"
 			/>
 		</div>
 	));
 	
 	return (
-		<div className="size-full rounded-lg overflow-hidden">
+		<div className="size-full overflow-hidden">
 			{/* The carousel with onContentClick to open modal */}
 			<ContentCarousel 
 				autoAdvance={true} 
@@ -107,17 +107,17 @@ function GalleryMediumWidget({ images, isLoading, openModal }: GalleryWidgetSize
 	
 	// Simple image elements without click handlers
 	const imageElements = images.map(image => (
-		<div key={image._id} className="flex items-center justify-center size-full bg-gray-200 rounded-lg overflow-hidden">
+		<div key={image._id} className="flex items-center justify-center size-full bg-gray-200 overflow-hidden">
 			<img 
 				src={image.url} 
 				alt={image.title || "Gallery image"} 
-				className="object-cover size-full cursor-pointer"
+				className="object-cover size-full w-full h-full cursor-pointer"
 			/>
 		</div>
 	));
 	
 	return (
-		<div className="size-full rounded-lg overflow-hidden">
+		<div className="size-full overflow-hidden">
 			{/* The carousel with onContentClick to open modal */}
 			<ContentCarousel 
 				autoAdvance={true} 
@@ -137,17 +137,17 @@ function GalleryLargeWidget({ images, isLoading, openModal }: GalleryWidgetSizeP
 	
 	// Simple image elements without click handlers
 	const imageElements = images.map(image => (
-		<div key={image._id} className="flex items-center justify-center size-full bg-gray-200 rounded-lg overflow-hidden">
+		<div key={image._id} className="flex items-center justify-center size-full bg-gray-200 overflow-hidden">
 			<img 
 				src={image.url} 
 				alt={image.title || "Gallery image"} 
-				className="object-cover size-full cursor-pointer"
+				className="object-cover size-full w-full h-full cursor-pointer"
 			/>
 		</div>
 	));
 	
 	return (
-		<div className="size-full rounded-lg overflow-hidden">
+		<div className="size-full overflow-hidden">
 			{/* The carousel with onContentClick to open modal */}
 			<ContentCarousel 
 				autoAdvance={true} 

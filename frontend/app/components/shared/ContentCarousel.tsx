@@ -22,7 +22,7 @@ export default function ContentCarousel({
 	children, 
 	initialIndex, 
 	autoAdvance = false, 
-	autoAdvanceInterval = 5000,
+	autoAdvanceInterval = 4000,
 	pauseOnHover = true,
 	onContentClick
 }: ContentCarouselProps) {
@@ -116,10 +116,10 @@ export default function ContentCarousel({
 	);
 
 	return (
-		<div ref={carouselRef} className="relative flex size-full overflow-hidden">
+		<div ref={carouselRef} className="relative flex size-full w-full h-full overflow-hidden">
 			<AnimatePresence mode="popLayout">
 				<motion.div 
-					className="size-full cursor-pointer" 
+					className="size-full w-full h-full cursor-pointer" 
 					key={selectedIndex} 
 					initial={{ opacity: 0, x: directionUnit * 20 }} 
 					animate={{ opacity: 1, x: 0 }} 
