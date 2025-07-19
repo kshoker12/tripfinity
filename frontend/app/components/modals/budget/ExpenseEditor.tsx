@@ -154,9 +154,20 @@ export default function ExpenseEditor({ onClose }: ExpenseEditorProps) {
 								key={member._id}
 								display="flex"
 								alignItems="center"
-								gap={1}
+								gap={2}
 							>
-								<Box width="100px">{member.firstName}</Box>
+								<div
+									style={{ 
+										width: '120px',
+										minWidth: 0,
+										overflow: 'hidden',
+										textOverflow: 'ellipsis',
+										whiteSpace: 'nowrap'
+									}}
+									title={member.firstName} // Show full name on hover
+								>
+									{member.firstName}
+								</div>
 								<TextField
 									size="small"
 									placeholder="0.00"
@@ -174,6 +185,9 @@ export default function ExpenseEditor({ onClose }: ExpenseEditorProps) {
 												<AttachMoneyIcon fontSize="small" />
 											</InputAdornment>
 										),
+									}}
+									sx={{ 
+										width: '140px'
 									}}
 								/>
 							</Box>
