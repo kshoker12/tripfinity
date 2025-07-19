@@ -9,7 +9,7 @@ import '@fortawesome/fontawesome-free/css/all.min.css';
 import { useEffect } from 'react';
 import socketManager from './lib/socket';
 import { useAppDispatch } from './store/hooks';
-import { clearAuthStatus, fetchUserProfile } from './store/slices/userSlice';
+import {fetchUserProfile, getAccessToken} from './store/slices/userSlice';
 
 export const links: Route.LinksFunction = () => [
 	{ rel: 'preconnect', href: 'https://fonts.googleapis.com' },
@@ -48,12 +48,17 @@ export default function App() {
 	const dispatch = useAppDispatch();
 
 	useEffect(() => {
-		dispatch(fetchUserProfile());
-		socketManager.connect();
-		return () => {
-			socketManager.disconnect();
+		const initializeAuth = async () => {
+			await dispatch(getAccessToken()).unwrap();
+			await dispatch(fetchUserProfile()).unwrap();
+			socketManager.connect();
+			return () => {
+				socketManager.disconnect();
+			};
 		};
-	}, []);
+
+		initializeAuth();
+	}, [dispatch]);
 
 	return <Outlet />;
 }

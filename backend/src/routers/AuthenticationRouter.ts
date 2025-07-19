@@ -4,6 +4,7 @@ import type APIRouter from './APIRouter';
 import { handleRegistration } from '../controllers/auth/registrationController';
 import { handleLogin } from '../controllers/auth/loginController';
 import { handleRefresh } from '../controllers/auth/refreshController';
+import {handleLogout} from "../controllers/auth/logoutController";
 
 export default class AuthenticationRouter extends Router {
 	public constructor(parentRouter: APIRouter, path: string) {
@@ -11,7 +12,8 @@ export default class AuthenticationRouter extends Router {
 
 		this.post('/register', this.registerUser);
 		this.post('/login', this.loginUser);
-		this.post('/refresh', this.refreshToken);
+		this.get('/refresh', this.refreshToken);
+		this.get('/logout', this.logoutUser);
 	}
 
 	private async registerUser(request: Request, response: Response) {
@@ -24,5 +26,9 @@ export default class AuthenticationRouter extends Router {
 
 	private async refreshToken(request: Request, response: Response) {
 		await handleRefresh(request, response);
+	}
+
+	private async logoutUser(request: Request, response: Response) {
+		await handleLogout(request, response);
 	}
 }

@@ -1,8 +1,8 @@
-import type { Request, Response } from 'express';
+import type {CookieOptions, Request, Response} from 'express';
 import User from '../../models/User';
 import { StatusCodes } from 'http-status-codes';
 import bcrypt from 'bcryptjs';
-import { basicCheck } from './helpers';
+import {basicCheck, generateAccessToken, generateRefreshToken, respondToUserLogin} from './helpers';
 import jwt from 'jsonwebtoken';
 import { AuthUserInfo } from '../../utils/types';
 
@@ -25,30 +25,7 @@ export const handleLogin = async (req: Request, res: Response) => {
 			return;
 		}
 
-		// TODO send refresh token to user (! make sure JWT sign an AuthUserInfo object !)
-		// const accessToken = jwt.sign(
-		//     {"username": userDBEntry.username},
-		//     process.env.ACCESS_TOKEN_SECRET as string,
-		//     {expiresIn: "15m"}
-		// );
-		// const refreshToken = jwt.sign(
-		//     {"username": userDBEntry.username},
-		//     process.env.REFRESH_TOKEN_SECRET as string,
-		//     {expiresIn: "15d"}
-		// );
-
-		const accessToken = jwt.sign(
-			<AuthUserInfo>{
-				id: userDBEntry._id.toString(),
-				username: userDBEntry.username,
-			},
-			process.env.ACCESS_TOKEN_SECRET as string
-		);
-		res.status(StatusCodes.OK).json({
-			message: 'Login successful',
-			user: userDBEntry.username as string,
-			token: accessToken,
-		});
+		await respondToUserLogin(res, userDBEntry);
 	} catch {
 		res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: 'Login failed' });
 	}

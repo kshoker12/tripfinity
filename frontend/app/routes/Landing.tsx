@@ -8,7 +8,7 @@ import { useAppDispatch, useAppSelector } from '~/store/hooks';
 import { createItineraryDays } from '~/api/itinerary';
 import { selectAuthStatus, selectUserProfile } from '~/store/selectors/userSelector';
 import { fetchUserProfile } from '~/store/slices/userSlice';
-import type { UserProfile } from '~/types/userTypes';
+import {AuthStatus, type UserProfile} from '~/types/userTypes';
 import type { Optional } from '~/utils/types';
 import SegmentedControl from '~/components/shared/SegmentedControl';
 
@@ -36,7 +36,7 @@ export default function Landing() {
 	const [showModal, setShowModal] = useState(false);
 	const dispatch = useAppDispatch();
 	const userProfile = useAppSelector(selectUserProfile);
-	const { errorMessage: authErrorMessage } = useAppSelector(selectAuthStatus);
+	const { name: authStatus, errorMessage: authErrorMessage } = useAppSelector(selectAuthStatus);
 	const [selectedButton, setSelectedButton] = useState(TabType.Active);
 
 	const [newTrip, setNewTrip] = useState<TemplateTrip>(getTemplateTrip(userProfile));
@@ -61,10 +61,10 @@ export default function Landing() {
 
 	useEffect(() => {
 		dispatch(clearTrip());
-		if (!localStorage.getItem("accessToken")) {
+		if (authStatus === AuthStatus.unauthenticated) {
 			navigate("/login", { replace: true });
 		}
-	}, []);
+	}, [authStatus]);
 
 	useEffect(() => {
 		if (authErrorMessage) {

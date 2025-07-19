@@ -38,6 +38,10 @@ const userSchema = new Schema({
 			ref: 'Trip',
 		},
 	],
+	refreshToken: {
+		type: String,
+		required: false,
+	}
 });
 
 export default model('User', userSchema);

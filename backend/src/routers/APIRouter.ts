@@ -37,7 +37,7 @@ export default class APIRouter extends Router {
 
 		this.get('/user-profile', this.getUserProfile);
 
-		this.get('/db-heath', this.getDatabaseHealth);
+		this.get('/db-health', this.getDatabaseHealth);
 	}
 
 	private async getDatabaseHealth(request: Request, response: Response) {
@@ -72,12 +72,14 @@ export default class APIRouter extends Router {
 	): Promise<any> {
 		const token = request.headers.authorization?.split(' ')[1];
 		if (!token) {
+			console.log('Rejected request because: No token provided');
 			return response.status(StatusCodes.UNAUTHORIZED).json({ error: 'Unauthenticated' });
 		}
 
 		try {
 			const decoded = jwt.verify(token, process.env.ACCESS_TOKEN_SECRET as string) as any;
 			if (!decoded.id || !decoded.username) {
+				console.log('Rejected request because: invalid access token');
 				return response
 					.status(StatusCodes.UNAUTHORIZED)
 					.json({ error: 'Unauthorized, invalid access token' });
@@ -85,6 +87,7 @@ export default class APIRouter extends Router {
 			const { id, username } = decoded as AuthUserInfo;
 			const userExists = await User.exists({ _id: id, username }).exec();
 			if (!userExists) {
+				console.log('Rejected request because: User doesn\'t exist');
 				return response
 					.status(StatusCodes.NOT_FOUND)
 					.json({ error: 'Unauthorized, user not found' });
@@ -93,7 +96,7 @@ export default class APIRouter extends Router {
 			request.userInfo = decoded;
 			next();
 		} catch {
-			response.status(StatusCodes.UNAUTHORIZED).json({ error: 'Unauthorized' });
+			response.sendStatus(StatusCodes.UNAUTHORIZED);
 		}
 	}
 }

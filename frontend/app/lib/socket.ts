@@ -1,4 +1,5 @@
 import { io, Socket } from 'socket.io-client';
+import {store} from "~/store/store";
 
 const socketUrl = import.meta.env.VITE_SOCKET_URL;
 
@@ -24,7 +25,7 @@ export class SocketManager {
 	}
 
 	private static getCachedAccessToken(callback: (data: object) => void) {
-		const accessToken = localStorage.getItem("accessToken");
+		const accessToken = store.getState().user.accessToken;
 		callback({ token: accessToken });
 	}
 

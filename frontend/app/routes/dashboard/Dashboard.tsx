@@ -7,9 +7,9 @@ import { selectTrip, selectTripLoadStatus } from '~/store/selectors/appSelectors
 import { joinTripRoom, leaveTripRoom } from '~/store/slices/appSlice';
 import { TripLoadStatus, type Trip } from '~/types/appTypes';
 import LoadingAnimation from '~/components/LoadingAnimation';
-import { selectUserProfile } from '~/store/selectors/userSelector';
+import {selectAuthStatus, selectUserProfile} from '~/store/selectors/userSelector';
 import type { Optional } from '~/utils/types';
-import type { UserProfile } from '~/types/userTypes';
+import {AuthStatus, type UserProfile} from '~/types/userTypes';
 import DashboardModal from '~/components/DashboardModal';
 import BudgetModal from '~/components/modals/budget/BudgetModal';
 import MapModal from '~/components/modals/map/MapModal';
@@ -41,6 +41,7 @@ export default function Dashboard() {
 	const userProfile = useAppSelector(selectUserProfile);
 	const trip = useAppSelector(selectTrip);
 	const tripLoadStatus = useAppSelector(selectTripLoadStatus);
+	const {name: userAuthStatus} = useAppSelector(selectAuthStatus);
 	const { tripId } = useParams();
 
 	const gridStack = useRef<Optional<GridStack>>(null);
@@ -53,7 +54,7 @@ export default function Dashboard() {
 
 	useEffect(() => {
 		initialization: {
-			if (!localStorage.getItem("accessToken")) {
+			if (userAuthStatus === AuthStatus.unauthenticated) {
 				navigate("/login", { replace: true });
 				break initialization;
 			}
@@ -70,7 +71,7 @@ export default function Dashboard() {
 		return () => {
 			dispatch(leaveTripRoom());
 		}
-	}, []);
+	}, [userAuthStatus]);
 
 	useEffect(() => {
 		if (socketManager.connected && !trip) {

@@ -4,7 +4,8 @@ import { useAppDispatch, useAppSelector } from '~/store/hooks';
 import { login } from '~/store/slices/userSlice';
 import loginBg from '../assets/login-bg.jpg';
 import loginSide from '../assets/login-side.png';
-import { selectUserProfile } from '~/store/selectors/userSelector';
+import {selectAuthStatus, selectUserProfile} from '~/store/selectors/userSelector';
+import {AuthStatus} from "~/types/userTypes";
 
 export default function LoginPage() {
 	const dispatch = useAppDispatch();
@@ -15,13 +16,13 @@ export default function LoginPage() {
 	const [isSubmitting, setIsSubmitting] = useState(false);
 	const [error, setError] = useState<string | null>(null);
 
-	const userProfile = useAppSelector(selectUserProfile);
+	const {name: userAuthStatus} = useAppSelector(selectAuthStatus);
 
 	useEffect(() => {
-		if (userProfile) {
+		if (userAuthStatus === AuthStatus.authenticated) {
 			navigate('/trips', { replace: true });
 		}
-	}, [userProfile]);
+	}, [userAuthStatus]);
 
 	const handleSubmit = async (e: React.FormEvent) => {
 		e.preventDefault();

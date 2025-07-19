@@ -1,10 +1,13 @@
 import 'mocha';
 import { MongoMemoryServer } from 'mongodb-memory-server';
 import mongoose from 'mongoose';
+// @ts-ignore
 import request from 'supertest';
 import { expect } from 'chai';
 import { StatusCodes } from 'http-status-codes';
+// @ts-ignore
 import express from 'express';
+// @ts-ignore
 import bcrypt from 'bcryptjs';
 import User from '../../src/models/User';
 import APIRouter from '../../src/routers/APIRouter';

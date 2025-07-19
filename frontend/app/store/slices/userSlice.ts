@@ -1,15 +1,15 @@
 import {createAsyncThunk, createSlice, type PayloadAction} from "@reduxjs/toolkit";
 import { AxiosError } from "axios";
-import api from "~/api/axios";
-import socketManager from "~/lib/socket";
+import api, {refreshApi} from "~/api/axios";
 import { AuthStatus, type LoginFormData, type RegistrationFormData, type UserProfile, type UserState } from "~/types/userTypes";
 
 const initialState: UserState = {
     user: null,
     authStatus: {
-        name: AuthStatus.unauthenticated,
+        name: AuthStatus.loading,
         errorMessage: null
-    }
+    },
+    accessToken: null
 };
 
 export const fetchUserProfile = createAsyncThunk<UserProfile>(
@@ -31,7 +31,6 @@ export const fetchUserProfile = createAsyncThunk<UserProfile>(
                 // @ts-ignore
                 return rejectWithValue(response.data.error ?? 'Request failed');
             }
-            localStorage.removeItem("accessToken");
             return rejectWithValue("Failed to fetch from user profile");
         }
     }
@@ -47,10 +46,7 @@ export const signUp = createAsyncThunk(
             return rejectWithValue('Unexpected Response from server');
         }
 
-        //TODO don't save to local storage
-        localStorage.setItem('accessToken', response.data.token);
-        socketManager.connect();
-        return fulfillWithValue(response.data.user);
+        return fulfillWithValue(response.data.token);
     } catch (err: any) {
         if (!(err instanceof AxiosError)) return rejectWithValue(err.response?.data?.errors || err.message);
 
@@ -68,19 +64,17 @@ export const signUp = createAsyncThunk(
 });
 
 export const login = createAsyncThunk(
-    'auth/log.in',
+    'auth/login',
     async (formData: LoginFormData, { fulfillWithValue, rejectWithValue }
 ) => {
     try {
         const response = await api.post("/auth/login", formData);
-        console.log(response.data.error);
+
         if (response.status !== 200) {
             return rejectWithValue('Unexpected Response from server');
         }
 
-        //TODO don't save to local storage
-        localStorage.setItem('accessToken', response.data.token);
-        return fulfillWithValue(response.data.user);
+        return fulfillWithValue(response.data.token);
     } catch (err: any) {
         if (!(err instanceof AxiosError)) return rejectWithValue(err.response?.data?.errors || err.message);
 
@@ -97,6 +91,40 @@ export const login = createAsyncThunk(
     }
 });
 
+export const logout = createAsyncThunk<void>(
+    "auth/logout",
+    async (_, { dispatch, rejectWithValue }
+    ) => {
+        dispatch(logOut());
+        try {
+            await api.get("/auth/logout"); // Clear the refresh cookie
+        } catch (error) {
+           return rejectWithValue((error as Error).message || "Failed to logout");
+        }
+    }
+);
+
+/**
+ * Pings refresh endpoint to get access token if refresh token is still valid
+ */
+export const getAccessToken = createAsyncThunk(
+    "auth/getAccessToken",
+    async (_, { fulfillWithValue, rejectWithValue }) => {
+        try {
+            const response = await refreshApi.get("/auth/refresh");
+
+            if (response.status !== 200) {
+                return rejectWithValue('Unexpected Response from server');
+            }
+
+            return fulfillWithValue(response.data.token);
+        }
+        catch (error) {
+            return rejectWithValue((error as Error).message || "Failed to get access token");
+        }
+    }
+);
+
 const userSlice = createSlice({
     name: "auth",
     initialState,
@@ -108,34 +136,28 @@ const userSlice = createSlice({
             };
         },
         logOut(state) {
-            localStorage.removeItem("accessToken");
+            state.accessToken = null;
             state.user = null;
             state.authStatus = {
                 name: AuthStatus.unauthenticated,
                 errorMessage: null
             };
-        }
+        },
+        setAccessToken(state, action: PayloadAction<string>) {
+            state.accessToken = action.payload;
+        },
+        clearAccessToken(state) {
+            state.accessToken = null;
+        },
     },
     extraReducers: builder => {
         builder.addCase(fetchUserProfile.fulfilled, (state, { payload }: PayloadAction<UserProfile>) => {
             state.user = payload;
-            state.authStatus = {
-                name: AuthStatus.authenticated,
-                errorMessage: null
-            };
         })
         .addCase(fetchUserProfile.pending, (state) => {
-            state.authStatus = {
-                name: AuthStatus.loading,
-                errorMessage: null
-            };
         })
         .addCase(fetchUserProfile.rejected, (state, { payload: errorMessage }) => {
             state.user = null;
-            state.authStatus = {
-                name: AuthStatus.unauthenticated,
-                errorMessage: errorMessage as string
-            };
         });
 
         builder
@@ -144,11 +166,12 @@ const userSlice = createSlice({
                     name: AuthStatus.loading,
                     errorMessage: null
                 };
-            }).addCase(signUp.fulfilled, (state, { payload: user }: PayloadAction<UserProfile>) => {
+            }).addCase(signUp.fulfilled, (state, { payload: accessToken }: PayloadAction<string>) => {
                 state.authStatus = {
                     name: AuthStatus.authenticated,
                     errorMessage: null
                 };
+                state.accessToken = accessToken;
             }).addCase(signUp.rejected, (state, { payload: errorMessage }) => {
                 state.authStatus = {
                     name: AuthStatus.unauthenticated,
@@ -161,20 +184,40 @@ const userSlice = createSlice({
                     name: AuthStatus.loading,
                     errorMessage: null
                 };
-            }).addCase(login.fulfilled, (state, { payload: user }: PayloadAction<UserProfile>) => {
+            }).addCase(login.fulfilled, (state, { payload: accessToken }: PayloadAction<string>) => {
                 state.authStatus = {
                     name: AuthStatus.authenticated,
                     errorMessage: null
                 };
+                state.accessToken = accessToken;
             }).addCase(login.rejected, (state, action) => {
                 state.authStatus = {
                     name: AuthStatus.unauthenticated,
                     errorMessage: action.payload as string
                 };
             });
+
+            builder.addCase(getAccessToken.pending, (state) => {
+                state.authStatus = {
+                    name: AuthStatus.loading,
+                    errorMessage: null
+                };
+            }).addCase(getAccessToken.fulfilled, (state, {payload: accessToken}) => {
+                state.authStatus = {
+                    name: AuthStatus.authenticated,
+                    errorMessage: null
+                };
+                state.accessToken = accessToken;
+            }).addCase(getAccessToken.rejected, (state, action) => {
+                state.authStatus = {
+                    name: AuthStatus.unauthenticated,
+                    errorMessage: action.payload as string
+                };
+                state.accessToken = null;
+            })
     }
 });
 
-export const { clearAuthStatus, logOut } = userSlice.actions;
+export const { clearAuthStatus, setAccessToken, logOut, clearAccessToken } = userSlice.actions;
 
 export default userSlice.reducer;

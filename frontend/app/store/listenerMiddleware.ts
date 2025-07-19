@@ -4,7 +4,7 @@ import { initializeTrip, joinTripRoom } from './slices/appSlice';
 import socketControllers, { type InitializationHandler } from './controllers/controllers';
 import type { AppDispatch, RootState } from './store';
 import { debugLog } from '~/utils/helpers';
-import { fetchUserProfile, login, signUp } from './slices/userSlice';
+import {fetchUserProfile, getAccessToken, login, signUp} from './slices/userSlice';
 
 export const listenerMiddleware = createListenerMiddleware();
 
@@ -46,7 +46,7 @@ listenerMiddleware.startListening.withTypes<RootState, AppDispatch>()({
 });
 
 listenerMiddleware.startListening({
-	matcher: isAnyOf(login.fulfilled, signUp.fulfilled),
+	matcher: isAnyOf(login.fulfilled, signUp.fulfilled, getAccessToken.fulfilled),
 	effect: async (action, { dispatch }) => {
 		dispatch(fetchUserProfile());
 		socketManager.connect();

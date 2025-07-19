@@ -2,12 +2,12 @@ import { useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 import { store } from "~/store/store";
 import AccountCircleIcon from '@mui/icons-material/AccountCircle';
-import { useAppDispatch, useAppSelector } from '~/store/hooks';
+import {useAppDispatch, useAppSelector} from '~/store/hooks';
 import { selectUserProfile } from '~/store/selectors/userSelector';
 import { Menu, MenuItem } from "@mui/material";
 import type { UserProfile } from "~/types/userTypes";
 import { Provider, useDispatch } from "react-redux";
-import { fetchUserProfile, logOut } from "~/store/slices/userSlice";
+import { fetchUserProfile, logout } from "~/store/slices/userSlice";
 import socketManager from "~/lib/socket";
 import type { Optional } from "~/utils/types";
 
@@ -45,9 +45,9 @@ export default function Navigation() {
 								// { name: 'Explore', route: '/explore' },
 								// { name: 'Dashboard', route: '/dashboard' },
 							].map(({ name, route }) => (
-								<NavLink 
-									to={`${route}`} 
-									key={name} 
+								<NavLink
+									to={`${route}`}
+									key={name}
 									className={`${location.pathname === route ? 'text-gray-800 font-semibold' : 'text-gray-500 font-medium'} text-lg hover:text-gray-800 ease-in-out duration-300`}
 									onClick={name === 'Trips' ? handleTripsClick : undefined}
 								>
@@ -76,7 +76,7 @@ function AccountButton({ userProfile }: AccountButtonProps) {
 	const navigate = useNavigate();
 	const [anchorEl, setAnchorEl] = useState<Optional<HTMLElement>>(null);
 	const open = Boolean(anchorEl);
-	const dispatch = useDispatch();
+	const dispatch = useAppDispatch();
 
 	const handleClick = (event: React.MouseEvent<HTMLDivElement>) => {
 		setAnchorEl(event.currentTarget);
@@ -86,13 +86,24 @@ function AccountButton({ userProfile }: AccountButtonProps) {
 		setAnchorEl(null);
 	}
 
-	const handleLogout = () => {
-		socketManager.disconnect(() => {
-			dispatch(logOut());
+	const handleLogout = async () => {
+		try {
+			// Only attempt socket disconnect if connected
+			if (socketManager.connected) {
+				await new Promise<void>((resolve) => {
+					socketManager.disconnect(() => resolve());
+				});
+			}
+
+			await dispatch(logout()).unwrap();
 			handleClose();
 			navigate('/login');
-		});
-	}
+		} catch (error) {
+			console.error('Logout failed:', error);
+			// Handle error appropriately
+		}
+	};
+
 
 	return (
 		<>

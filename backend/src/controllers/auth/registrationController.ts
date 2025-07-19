@@ -2,7 +2,7 @@ import User from '../../models/User';
 import { StatusCodes } from 'http-status-codes';
 import bcrypt from 'bcryptjs';
 import type { Request, Response } from 'express';
-import { basicCheck } from './helpers';
+import {basicCheck, respondToUserLogin} from './helpers';
 import jwt from 'jsonwebtoken';
 import { AuthUserInfo } from '../../utils/types';
 
@@ -38,31 +38,7 @@ export const handleRegistration = async (request: Request, response: Response) =
 
 		// Remove password from the user object before sending to client
 		const { password: _, ...userWithoutPassword } = savedUser;
-
-		//TODO refresh token nonsense
-
-		//Generate refresh token
-		// const refreshToken = crypto.randomBytes(64).toString('hex');
-
-		//Store refresh token in db
-
-		//Send back refresh token
-		// response.cookie('refreshToken', refreshToken, {
-		//     httpOnly: true,
-		//     secure: true
-		// }).status(StatusCodes.CREATED).json({user: userObj});
-
-		const accessToken = jwt.sign(
-			<AuthUserInfo>{
-				id: savedUser._id.toString(),
-				username: newUser.username,
-			},
-			process.env.ACCESS_TOKEN_SECRET as string
-		);
-		// TODO: check frontend if provided payload is correct
-		response
-			.status(StatusCodes.CREATED)
-			.json({ user: userWithoutPassword, token: accessToken });
+		await respondToUserLogin(response, userWithoutPassword, StatusCodes.CREATED, 'Registration successful');
 	} catch (error) {
 		console.error('Error creating user:', error);
 		response.status(StatusCodes.INTERNAL_SERVER_ERROR).json({

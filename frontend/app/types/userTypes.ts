@@ -13,6 +13,7 @@ export interface UserState {
         name: AuthStatus;
         errorMessage: Optional<string>;
     };
+	accessToken: Optional<string>;
 }
 
 // This represents the User entity, not the user state.

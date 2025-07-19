@@ -2,6 +2,7 @@ import express from 'express';
 import { Socket, Server as SocketIOServer } from 'socket.io';
 import type http from 'http';
 import cors from 'cors';
+import cookieParser from 'cookie-parser';
 import APIRouter from './routers/APIRouter';
 import UserTripRoomSession from './session';
 import { allSocketControllers, SocketAcknowledgementResponse } from './controllers/controllers';
@@ -96,6 +97,7 @@ export default class Server {
 	private registerMiddleware() {
 		// JSON parser must be place before raw parser because of wildcard matching done by raw parser below
 		this.app.use(express.json());
+		this.app.use(cookieParser());
 		this.app.use(express.raw({ type: 'application/*', limit: '10mb' }));
 
 		// enable cors in request headers to allow cross-origin HTTP requests
