@@ -1,10 +1,10 @@
-import type {CookieOptions, Request, Response} from 'express';
+import type { Request, Response} from 'express';
 import User from '../../models/User';
 import { StatusCodes } from 'http-status-codes';
 import bcrypt from 'bcryptjs';
-import {basicCheck, generateAccessToken, generateRefreshToken, respondToUserLogin} from './helpers';
-import jwt from 'jsonwebtoken';
-import { AuthUserInfo } from '../../utils/types';
+import { respondToUserLogin} from './helpers';
+import {checkBodyContainsElements, checkBodyEmail, checkCondition} from "./inputChecker";
+
 
 export const handleLogin = async (req: Request, res: Response) => {
 	try {
@@ -33,24 +33,18 @@ export const handleLogin = async (req: Request, res: Response) => {
 
 function loginBodySyntaxCheck(req: Request, res: Response): boolean {
 	return (
-		basicCheck(
-			req.body.password && req.body.email,
-			'Invalid request body: missing email or password',
+		checkBodyContainsElements(
+			req.body,
+			['email', 'password'],
 			res
 		) &&
-		basicCheck(
-			typeof req.body.email === 'string',
-			'Invalid request body: email must be a string',
+		checkBodyEmail(
+			req.body,
 			res
 		) &&
-		basicCheck(
+		checkCondition(
 			typeof req.body.password === 'string',
 			'Invalid request body: password must be a string',
-			res
-		) &&
-		basicCheck(
-			/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(req.body.email),
-			'Invalid request body: email must be in the form of <EMAIL>',
 			res
 		)
 	);

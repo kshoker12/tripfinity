@@ -2,9 +2,14 @@ import User from '../../models/User';
 import { StatusCodes } from 'http-status-codes';
 import bcrypt from 'bcryptjs';
 import type { Request, Response } from 'express';
-import {basicCheck, respondToUserLogin} from './helpers';
-import jwt from 'jsonwebtoken';
-import { AuthUserInfo } from '../../utils/types';
+import {respondToUserLogin} from './helpers';
+import {
+	checkBodyContainsElements,
+	checkBodyEmail,
+	checkCondition,
+	checkStringLengthBounds,
+	checkWhitelistedCharacters
+} from "./inputChecker";
 
 const DEFAULT_PHOTO_URL: string = 'https://example.com/default-photo.png';
 
@@ -49,43 +54,33 @@ export const handleRegistration = async (request: Request, response: Response) =
 
 function isRegistrationBodyCorrect(request: Request, response: Response): boolean {
 	return (
-		basicCheck(
-			request.body.firstName &&
-				request.body.lastName &&
-				request.body.password &&
-				request.body.email &&
-				request.body.username,
-			'Invalid request body: missing username, name, password, or email',
+		checkBodyContainsElements(
+			request.body,
+			['username', 'firstName', 'lastName', 'email', 'password'],
 			response
 		) &&
-		basicCheck(
-			typeof request.body.username === 'string',
-			'Invalid request body: username must be a string',
+		checkAllParamsAreStrings(request, response) &&
+		checkParamLengths(request, response) &&
+		checkBodyEmail(
+			request.body,
 			response
 		) &&
-		basicCheck(
-			typeof request.body.firstName === 'string',
-			'Invalid request body: first name must be a string',
+		checkWhitelistedCharacters(
+			request.body.username,
+			/^[a-zA-Z0-9._%+-]*$/,
+			"Invalid request body: username must only contain alphanumeric characters, periods, underscores, dashes, and percent signs",
 			response
 		) &&
-		basicCheck(
-			typeof request.body.lastName === 'string',
-			'Invalid request body: last name must be a string',
+		checkWhitelistedCharacters(
+			request.body.firstName,
+			/^[a-zA-Z! ]*$/,
+			"Invalid request body: first name must only contain alphanumeric characters, exclamations, and spaces",
 			response
 		) &&
-		basicCheck(
-			typeof request.body.password === 'string',
-			'Invalid request body: password must be a string',
-			response
-		) &&
-		basicCheck(
-			typeof request.body.email === 'string',
-			'Invalid request body: email must be a string',
-			response
-		) &&
-		basicCheck(
-			/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(request.body.email),
-			'Invalid request body: email must be in the form of <EMAIL>',
+		checkWhitelistedCharacters(
+			request.body.lastName,
+			/^[a-zA-Z! ]*$/,
+			"Invalid request body: last name must only contain alphanumeric characters, exclamations, and spaces",
 			response
 		)
 	);
@@ -122,7 +117,67 @@ async function hasUniqueEmail(email: string, response: Response) {
  * Checks if username and email are unique
  * @param username
  * @param email
+ * @param res
  */
 async function isUniquelyIdentifiable(username: string, email: string, res: Response) {
 	return (await hasUniqueUsername(username, res)) && (await hasUniqueEmail(email, res));
+}
+
+
+function checkAllParamsAreStrings(request: Request, response: Response) {
+	return (
+		checkCondition(
+			typeof request.body.username === 'string',
+			'Invalid request body: username must be a string',
+			response
+		) &&
+		checkCondition(
+			typeof request.body.firstName === 'string',
+			'Invalid request body: first name must be a string',
+			response
+		) &&
+		checkCondition(
+			typeof request.body.lastName === 'string',
+			'Invalid request body: last name must be a string',
+			response
+		) &&
+		checkCondition(
+			typeof request.body.password === 'string',
+			'Invalid request body: password must be a string',
+			response
+		)
+	);
+}
+
+function checkParamLengths(request: Request, response: Response) {
+	return (
+		checkStringLengthBounds(
+			request.body.password,
+			5,
+			50,
+			"Invalid request body: password must be between 5 and 50 characters long",
+			response
+		) &&
+		checkStringLengthBounds(
+			request.body.username,
+			3,
+			20,
+			"Invalid request body: username must be between 3 and 20 characters long",
+			response
+		) &&
+		checkStringLengthBounds(
+			request.body.firstName,
+			1,
+			20,
+			"Invalid request body: first name must be between 1 and 20 characters long",
+			response
+		) &&
+		checkStringLengthBounds(
+			request.body.lastName,
+			1,
+			20,
+			"Invalid request body: last name must be between 1 and 20 characters long",
+			response
+		)
+	);
 }

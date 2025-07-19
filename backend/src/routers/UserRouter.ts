@@ -9,7 +9,6 @@ export default class UserRouter extends Router {
 		super(parentRouter, path);
 
 		this.get('/', this.getAllUsers);
-		this.post('/', this.createUser);
 		this.get('/search', this.searchUsers);
 	}
 
@@ -22,42 +21,6 @@ export default class UserRouter extends Router {
 			response
 				.status(StatusCodes.INTERNAL_SERVER_ERROR)
 				.json({ error: (error as Error).message });
-		}
-	}
-
-	private async createUser(request: Request, response: Response) {
-		try {
-			const {
-				username,
-				firstName,
-				lastName,
-				email,
-				password,
-				photo,
-				trips = [],
-				friends = [],
-			} = request.body;
-
-			const newUser = new User({
-				username,
-				firstName,
-				lastName,
-				email,
-				password,
-				photo,
-				trips,
-				friends,
-			});
-
-			const saved = await newUser.save();
-			const userObj = saved.toJSON();
-
-			response.status(StatusCodes.CREATED).json({ user: userObj });
-		} catch (error) {
-			console.error('Error creating user:', error);
-			response.status(StatusCodes.INTERNAL_SERVER_ERROR).json({
-				error: `Failed to create user: ${(error as Error).message}`,
-			});
 		}
 	}
 
