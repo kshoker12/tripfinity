@@ -10,18 +10,13 @@ export default function ChatBanner() {
 	const trip = useAppSelector(selectTrip);
 
 	return (
-		<div className="shrink-0 flex justify-between items-center w-full control-shadow bg-sage p-3 z-30">
-			<span className="text-lg text-white font-semibold">{trip !== null ? trip.name : chatName}</span>
-			<div className="flex-row-center space-x-2">
-				<button
-					className=""
-					onClick={() => {
-						dispatch(togglePinnedChat());
-					}}
-				>
-					<i className={`fas fa-map-pin ${pinnedChat ? 'text-blue-900' : 'text-white'} font-bold text-2xl hover:text-blue-300 ease-in-out duration-300`} />
-				</button>
-			</div>
-		</div>
+		<button
+			className={`rounded-full ${pinnedChat ? 'bg-blue-700' : 'bg-gray-200'} w-10 h-10 self-end mx-4 mb-1 mt-2 hover:bg-gray-300 ease-in-out duration-300 transition-all`}
+			onClick={() => {
+				dispatch(togglePinnedChat());
+			}}
+		>
+			<i className={`fas fa-map-pin ${pinnedChat ? 'text-white' : 'text-gray-400'} font-bold text-2xl transition-all ease-in-out duration-300`} />
+		</button>
 	);
 }

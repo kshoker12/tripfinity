@@ -41,7 +41,7 @@ export default function ChatControls() {
 			</button> */}
 
 			{/* message input */}
-			<div className="flex-1 flex items-end justify-center">
+			<div className="grow flex items-end justify-center">
 				<ReactTextareaAutosize
 					placeholder="Write a message..."
 					value={message}

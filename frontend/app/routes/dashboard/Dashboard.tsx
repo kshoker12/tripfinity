@@ -194,7 +194,7 @@ function DashboardContent({ userProfile, trip }: DashboardContentProps) {
 		<WidgetsDrawer />
 		<DropToHideWidgetArea />
 
-		<div className="absolute bottom-0 right-0 m-4 z-50">
+		<div className="fixed bottom-0 right-0 m-4 z-50">
 			<ChatIconButton onClick={() => setChatBotOpen(true)} />
 		</div>
 

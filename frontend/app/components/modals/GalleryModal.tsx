@@ -124,7 +124,7 @@ export default function GalleryModal() {
 				<p className="text-center text-gray-500">No images yet.</p>
 			) : (
 				/* ——— Image Grid ——— */
-				<div className="grid gap-4 overflow-y-auto hide-scrollbar grid-cols-[repeat(auto-fill,minmax(300px,1fr))]">
+				<div className="grid max-h-[500px] gap-4 overflow-y-auto hide-scrollbar grid-cols-[repeat(auto-fill,minmax(300px,1fr))]">
 					{images.map((img, idx) => {
 						const isSelected = selectedIds.includes(img._id);
 						return (
