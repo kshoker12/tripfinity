@@ -15,7 +15,7 @@ const initialState: DocumentState = {
 
 export const fetchDocumentDrawerData = createAsyncThunk<{ documents: VaultDocument[]; codes: Code[] }, void, { state: RootState }>('document/fetchDocumentDrawerData', async (_, { rejectWithValue, getState }) => {
 	const { _id: activeUserId } = getState().user.user!;
-	return await socketManager.emitWithCallback(`documents:data:get`, 15, activeUserId);
+	return await socketManager.emitWithCallback(`documents:data:get`, 120, activeUserId);
 });
 
 export const initPersonalDocument = createAsyncThunk<
