@@ -42,8 +42,8 @@ function PaymentLogEditor({ onClose }: PaymentLogEditorProps) {
 
 	const handleSubmit = () => {
 		const parsedAmount = parseFloat(amount);
-		if (parsedAmount < 0) {
-			setError('Must enter Positive amount');
+		if (isNaN(parsedAmount) || parsedAmount <= 0) {
+			setError('Must enter a valid positive amount');
 			return;
 		}
 
@@ -122,8 +122,11 @@ function PaymentLogEditor({ onClose }: PaymentLogEditorProps) {
 							placeholder="0.00"
 							value={amount}
 							onChange={(event) => {
-								if (error !== null) setError(null);
-								setAmount(event.target.value)
+								const value = event.target.value;
+								if (value === '' || /^\d*\.?\d{0,2}$/.test(value)) {
+									if (error !== null) setError(null);
+									setAmount(value);
+								}
 							}}
 							sx={{
 								width: '100%',
