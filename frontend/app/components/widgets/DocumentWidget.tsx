@@ -254,23 +254,26 @@ function DocumentSmallWidget({ documents, openModal }: DocumentWidgetSizeProps) 
 				<h3 className="text-sm font-semibold text-gray-800">Documents</h3>
 				<button 
 					className="text-xs text-blue-500 hover:text-blue-600 font-medium transition-colors"
-					onClick={openModal}
+					onClick={(e) => {
+						e.stopPropagation(); // Prevent double click event
+						openModal();
+					}}
 				>
 					See All
 				</button>
 			</div>
 			
 			{/* Scrollable docs list */}
-			<div className="flex-grow overflow-y-auto scrollbar-thin pr-1">
-				{documents.slice(0, 3).map(doc => (
+			<div className="flex-grow overflow-y-auto scrollbar-thin pr-1 h-[calc(100%-2rem)] max-h-full">
+				{documents.map((doc, index) => (
 					<div key={doc._id}>
 						<DocumentPreviewItem document={doc} isListItem={true} />
 					</div>
 				))}
 				
-				{documents.length > 3 && (
+				{documents.length > 5 && (
 					<div className="text-center mt-1 text-xs text-gray-500">
-						{documents.length - 3} more document{documents.length - 3 !== 1 ? 's' : ''}
+						{documents.length - 5} more document{documents.length - 5 !== 1 ? 's' : ''}
 					</div>
 				)}
 			</div>
@@ -284,10 +287,13 @@ function DocumentMediumWidget({ documents, openModal }: DocumentWidgetSizeProps)
 	// Mid-sized widget with more document slots
 	return (
 		<div className="size-full flex flex-col p-4 pr-2 bg-white rounded-xl shadow-sm cursor-pointer hover:shadow-md transition-shadow" onClick={openModal}>
-			<div className="flex items-center justify-between mb-3">
+			<div className="flex items-center justify-between mb-3 flex-shrink-0">
 				<h3 className="text-lg font-semibold text-gray-800">Documents</h3>
 				<button 
-					onClick={openModal}
+					onClick={(e) => {
+						e.stopPropagation(); // Prevent double click event
+						openModal();
+					}}
 					className="text-xs text-blue-500 hover:text-blue-600 font-medium transition-colors"
 				>
 					See All
@@ -295,18 +301,12 @@ function DocumentMediumWidget({ documents, openModal }: DocumentWidgetSizeProps)
 			</div>
 			
 			{/* Document list */}
-			<div className="flex-1 overflow-y-auto scrollbar-thin pr-1.5">
-				{documents.slice(0, 6).map(doc => (
+			<div className="flex-1 overflow-y-auto scrollbar-thin pr-1.5 h-[calc(100%-2.5rem)] max-h-full">
+				{documents.map(doc => (
 					<div key={doc._id}>
 						<DocumentPreviewItem document={doc} isListItem={true} />
 					</div>
 				))}
-				
-				{documents.length > 6 && (
-					<div className="text-center mt-1 mb-1 text-xs text-gray-500">
-						{documents.length - 6} more document{documents.length - 6 !== 1 ? 's' : ''}
-					</div>
-				)}
 			</div>
 		</div>
 	);
@@ -318,17 +318,20 @@ function DocumentLargeWidget({ documents, openModal }: DocumentWidgetSizeProps) 
 	// Full-size widget showing document vault
 	return (
 		<div className="size-full flex flex-col p-5 pr-3 bg-white rounded-xl shadow-sm cursor-pointer hover:shadow-md transition-shadow" onClick={openModal}>
-			<div className="flex items-center justify-between mb-4">
+			<div className="flex items-center justify-between mb-4 flex-shrink-0">
 				<h3 className="text-xl font-semibold text-gray-800">Document Vault</h3>
 				<button 
-					onClick={openModal}
+					onClick={(e) => {
+						e.stopPropagation(); // Prevent double click event
+						openModal();
+					}}
 					className="text-xs text-blue-500 hover:text-blue-600 font-medium transition-colors"
 				>
 					See All ({documents.length})
 				</button>
 			</div>
 			
-			<div className="flex-1 overflow-y-auto scrollbar-thin pr-1.5">
+			<div className="flex-1 overflow-y-auto scrollbar-thin pr-1.5 h-[calc(100%-3rem)] max-h-full">
 				{/* All docs in one list */}
 				{documents.map(doc => (
 					<div key={doc._id}>
@@ -336,12 +339,14 @@ function DocumentLargeWidget({ documents, openModal }: DocumentWidgetSizeProps) 
 					</div>
 				))}
 				
-				{/* Extra "View All" button if many docs */}
-				{documents.length > 8 && (
-					<div className="flex items-center justify-center mt-1 mb-2">
+				{documents.length > 12 && (
+					<div className="flex items-center justify-center mt-2 mb-2">
 						<button
-							onClick={openModal}
-							className="text-xs text-blue-500 hover:text-blue-600 font-medium transition-colors"
+							onClick={(e) => {
+								e.stopPropagation(); // Prevent double click event
+								openModal();
+							}}
+							className="text-sm text-blue-500 hover:text-blue-600 font-medium px-3 py-1 bg-blue-50 rounded-md transition-colors"
 						>
 						</button>
 					</div>

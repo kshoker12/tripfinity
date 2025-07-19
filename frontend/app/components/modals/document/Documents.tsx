@@ -34,9 +34,9 @@ function Documents({ view }: DocumentsViewProps) {
 	const documents = useAppSelector(selectDocuments);
 
 	return (
-		<div className="p-2">
+		<div className="p-2 h-full flex flex-col">
 			<h1 className="font-sans font-bold text-2xl mb-4">Documents</h1>
-			<div className="grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 auto-rows-auto gap-y-4 gap-x-1 place-items-center w-full h-full panel-shadow rounded-xl px-1 py-3 overflow-y-auto">
+			<div className="grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 auto-rows-auto gap-y-4 gap-x-1 place-items-center w-full flex-1 panel-shadow rounded-xl px-1 py-3 overflow-y-auto">
 				{/* Document grid layout */}
 				{documents.map(
 					(document) => ((view === document.kind && document.kind === ViewType.Personal && activeUserId === document.user_id) || (document.kind === ViewType.Shared && view === document.kind)) && (
