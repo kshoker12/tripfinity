@@ -2,6 +2,8 @@ import React, { useEffect, useState, useRef } from 'react'
 import { ChatMessage } from './ChatMessage'
 import { ChatInput } from './ChatInput'
 import { sendLLMStreamRequest } from '~/api/llm';
+import { useAppSelector } from '~/store/hooks';
+import { selectTrip } from '~/store/selectors/appSelectors';
 
 type Message = {
   id: string
@@ -19,6 +21,7 @@ export const ChatInterface = () => {
     },
   ])
   const [isAiTyping, setIsAiTyping] = useState(false)
+  const trip = useAppSelector(selectTrip);
   const messagesEndRef = useRef<HTMLDivElement>(null)
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({
@@ -46,7 +49,7 @@ const handleSendMessage = async (content: string) => {
     { role: 'system', content: `You are a helpful travel assistant. Format responses in clean Markdown. 
     Do not omit spaces between words or after punctuation.
     Preserve **all** spacing. Responses will be rendered with a Markdown parser and streamed live.
-    `},
+    User is going on a trip called ${trip?.name} from ${trip?.startDate} to ${trip?.endDate} and the trip description is ${trip?.description}.`},
     ...messages.map((msg) => ({
       role: msg.sender === 'user' ? 'user' : 'assistant',
       content: msg.content,
