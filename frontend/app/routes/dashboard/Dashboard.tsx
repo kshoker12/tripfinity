@@ -1,4 +1,4 @@
-import { useContext, useEffect, useRef, useState } from 'react';
+import { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import TextAvatar from '~/components/shared/TextAvatar';
 import socketManager from '~/lib/socket';
@@ -23,12 +23,12 @@ import { dashboardWidgetTypes, makeDefaultDashboardConfig, type DashboardConfig,
 import PrimaryTextButton from '~/components/shared/PrimaryTextButton';
 import TripSetupModal from '~/components/modals/itineraries/TripSetup';
 import WidgetsView from './WidgetsView';
-import WidgetsDrawer from './WidgetsDrawer';
 import { GridStack } from 'gridstack';
 import { AnimatePresence, motion } from 'motion/react';
-import MaterialIcon from '~/components/shared/MaterialIcon';
 import { ChatIconButton } from '~/components/modals/chatbot/ChatIconButton';
 import ChatBot from '~/components/modals/chatbot/ChatBot';
+import WidgetsDrawer from './WidgetsDrawer';
+import MaterialIcon from '~/components/shared/MaterialIcon';
 
 export type DashboardWidgetProps = {
 	config: DashboardWidgetInfo;
@@ -79,16 +79,16 @@ export default function Dashboard() {
 		}
 	}, [socketManager.connected]);
 
-	useEffect(() => {
-		// FIXME: ideally, this should not be invoked during initialization
+	const updateDashboardConfig = useCallback((newDashboardConfig: DashboardConfig) => {
+		setConfig(newDashboardConfig);
 		if (!tripId) return;
 		try {
-			const configString = JSON.stringify(config);
+			const configString = JSON.stringify(newDashboardConfig);
 			localStorage.setItem(`dashboard-${tripId}`, configString);
 		} catch (error) {
 			console.error("Failed to persist dashboard config:", error);
 		}
-	}, [config]);
+	}, []);
 
 	return (
 		<>
@@ -115,10 +115,11 @@ export default function Dashboard() {
 				{(tripLoadStatus.name === TripLoadStatus.initialized) && trip && userProfile && (
 					<APIProvider apiKey={import.meta.env.VITE_GOOGLE_MAPS_API_KEY}>
 						<DashboardContext.Provider value={{
-							config, setConfig,
+							config, setConfig: updateDashboardConfig,
 							gridStack,
 							isDraggingWidget, setIsDraggingWidget,
-							isWidgetsDrawerOpen: isWidgetsDrawerOpen, setIsWidgetsDrawerOpen: setIsWidgetsDrawerOpen,
+							isWidgetsDrawerOpen: isWidgetsDrawerOpen,
+							setIsWidgetsDrawerOpen: setIsWidgetsDrawerOpen,
 							selectedWidget, setSelectedWidget
 						}}>
 							<DashboardContent userProfile={userProfile} trip={trip} />
@@ -241,7 +242,7 @@ function DropToHideWidgetArea() {
 	const { isDraggingWidget } = useContext(DashboardContext)!;
 
 	return (
-		<div className={`absolute inset-x-5 bottom-5 grid-stack-trash flex-row-center py-3
+		<div className={`fixed inset-x-5 bottom-5 grid-stack-trash flex-row-center py-3
 			rounded-2xl panel-shadow bg-red-300 hover:bg-red-400 transition-all
 			${isDraggingWidget ? 'opacity-100 scale-100 z-50' : 'opacity-0 scale-[98%] -z-10'}`}
 		>

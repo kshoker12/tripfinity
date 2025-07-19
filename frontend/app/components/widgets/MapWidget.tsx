@@ -50,7 +50,7 @@ const MapLocationsWidget = memo(function ({ /* config, */ savedPlaces }: MapLoca
 	const [mapsEmbedUrl, setMapsEmbedUrl] = useState<Optional<string>>(null);
 
 	useLayoutEffect(() => {
-		debugLog("Mounting location widget preview with new saved places");
+		// debugLog("Mounting location widget preview with new saved places");
 		if (!coreLibrary) return;
 
 		let bounds = new coreLibrary.LatLngBounds();
@@ -101,7 +101,7 @@ function MapRoutesWidget({ route }: MapRoutesWidgetProps) {
 	const [mapsEmbedUrl, setMapsEmbedUrl] = useState<Optional<string>>(null);
 
 	useLayoutEffect(() => {
-		debugLog("Mounting location widget preview with new saved places");
+		// debugLog("Mounting location widget preview with new routes");
 		if (!coreLibrary) return;
 
 		console.log(route)

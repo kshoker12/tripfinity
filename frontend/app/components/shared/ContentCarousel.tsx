@@ -134,9 +134,7 @@ export default function ContentCarousel({
 			{/* Buttons don't propagate clicks, but image content will */}
 			<ChevronButtons />
 
-			<div 
-				className="absolute bottom-0 flex justify-center w-full py-3 text-white pointer-events-none"
-			>
+			<div className="absolute bottom-0 flex justify-center w-full py-3 text-white pointer-events-none">
 				<div className="flex gap-2 pointer-events-auto">
 					{Array(children.length)
 						.fill(0)

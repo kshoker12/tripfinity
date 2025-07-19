@@ -3,7 +3,7 @@ import { useSpring, AnimatePresence, motion } from "motion/react";
 import { useContext, useEffect, type RefObject } from "react";
 import MaterialIcon from "~/components/shared/MaterialIcon";
 import { DashboardContext } from "./DashboardContext";
-import { type DashboardWidgetType, supportedWidgetSizes, dashboardWidgetDimensions } from "./shared";
+import { type DashboardWidgetType, supportedWidgetSizes, dashboardWidgetDimensions, makeDefaultDashboardConfig, makeDefaultDashboardWidgetConfigs } from "./shared";
 import WidgetContainer from "./WidgetContainer";
 import type { Optional } from "~/utils/types";
 
@@ -13,7 +13,7 @@ type WidgetsDrawerProps = {};
 
 export default function WidgetsDrawer(props: WidgetsDrawerProps) {
     const {
-        config: dashboardConfig,
+        config: dashboardConfig, setConfig: setDashboardConfig,
         isDraggingWidget,
         isWidgetsDrawerOpen, setIsWidgetsDrawerOpen
     } = useContext(DashboardContext)!;
@@ -27,21 +27,23 @@ export default function WidgetsDrawer(props: WidgetsDrawerProps) {
     });
 
     useEffect(() => {
-        if (!isWidgetsDrawerOpen) return;
+        if (!isWidgetsDrawerOpen && isDraggingWidget) return;
         // the drag-n-drop should be set up every time widgets drawer opens
         setupWidgetsDragIn(
-            () => dodgeOffset.set(WIDGETS_DRAWER_DODGE_OFFSET),
+            () => {dodgeOffset.set(WIDGETS_DRAWER_DODGE_OFFSET)},
             () => { },
-            () => dodgeOffset.set('0vh'),
+            () => {dodgeOffset.set('0vh')},
         );
-    }, [isWidgetsDrawerOpen]);
+    }, [isWidgetsDrawerOpen, isDraggingWidget]);
+
+    const hasModifiedWidgetsLayout = JSON.stringify(widgetsConfig) === JSON.stringify(makeDefaultDashboardWidgetConfigs());
 
     return (<>
         <AnimatePresence mode='popLayout'>
             {/* FIXME: spring effect should ideally not overshoot and expose the bottom edge */}
             {(hasHiddenWidgets && isWidgetsDrawerOpen && !isDraggingWidget) && (
                 <motion.div id='dashboard-widgets-drawer'
-                    className="sticky m-auto bottom-0
+                    className="fixed bottom-0 self-center
                         flex-column w-fit min-w-[50vw] max-h-[60vh] z-50 px-5 pt-5
                         bg-white rounded-t-4xl panel-shadow select-none"
                     style={{ y: dodgeOffset }}
@@ -107,21 +109,40 @@ export default function WidgetsDrawer(props: WidgetsDrawerProps) {
                 </motion.div>
             )}
         </AnimatePresence>
-        <AnimatePresence mode='popLayout'>
-            {(hasHiddenWidgets && !isWidgetsDrawerOpen && !isDraggingWidget) && (
-                <motion.div className="absolute flex-row-center inset-x-1/2 bottom-5 size-12
-                    bg-white rounded-full panel-shadow cursor-pointer text-2xl"
-                    onClick={() => setIsWidgetsDrawerOpen(true)}
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0 }}
-                    whileHover={{ scale: 1.1 }}
-                    whileTap={{ scale: 0.9 }}
-                >
-                    <MaterialIcon id='add' />
-                </motion.div>
-            )}
-        </AnimatePresence>
+        <div className="fixed bottom-5 self-center w-fit flex-row-center gap-5">
+            <AnimatePresence mode='popLayout'>
+                {(hasHiddenWidgets && !isWidgetsDrawerOpen && !isDraggingWidget) && (
+                    <motion.div className="flex-row-center size-12 bg-white
+                        rounded-full panel-shadow cursor-pointer text-2xl"
+                        onClick={() => setIsWidgetsDrawerOpen(true)}
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0 }}
+                        whileHover={{ scale: 1.1 }}
+                        whileTap={{ scale: 0.9 }}
+                        layout
+                    >
+                        <MaterialIcon id='add' />
+                    </motion.div>
+                )}
+            </AnimatePresence>
+            <AnimatePresence mode='popLayout'>
+                {(!hasModifiedWidgetsLayout && !isWidgetsDrawerOpen && !isDraggingWidget) && (
+                    <motion.div className="flex-row-center size-12 bg-white
+                        rounded-full panel-shadow cursor-pointer text-2xl"
+                        onClick={() => setDashboardConfig(makeDefaultDashboardConfig())}
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0 }}
+                        whileHover={{ scale: 1.1 }}
+                        whileTap={{ scale: 0.9 }}
+                        layout
+                    >
+                        <MaterialIcon id='replay' />
+                    </motion.div>
+                )}
+            </AnimatePresence>
+        </div>
     </>);
 }
 
