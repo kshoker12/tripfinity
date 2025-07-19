@@ -1,4 +1,6 @@
-import api from "./axios";
+import api, {refreshAccessToken} from "./axios";
+import {HttpStatusCode} from "axios";
+import {store} from "~/store/store";
 const BASE_URI = import.meta.env.VITE_APP_URL || '/api';
 
 export async function sendLLMRequest(query: string, context: string) {
@@ -15,16 +17,23 @@ export async function sendLLMStreamRequest(
     onToken: (token: string) => void
   ) {
     try {
-      const token = localStorage.getItem('accessToken'); 
-  
-      const resp = await fetch(`${BASE_URI}/llm/stream`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
-        body: JSON.stringify({ messages }),
+      let token = store.getState().user.accessToken;
+      const fetchRequest = (accessToken) => fetch(`${BASE_URI}/llm/stream`, {
+          method: 'POST',
+          headers: {
+              'Content-Type': 'application/json',
+              ...(token ? { Authorization: `Bearer ${accessToken}` } : {}),
+          },
+          body: JSON.stringify({ messages }),
       });
+  
+      let resp = await fetchRequest(token);
+
+      // If we're not authorized, we refresh
+      if (resp.status === HttpStatusCode.Unauthorized) {
+          token = await refreshAccessToken();
+          resp = await fetchRequest(token);
+      }
   
       if (!resp.body) throw new Error('No response body');
   

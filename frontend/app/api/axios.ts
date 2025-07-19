@@ -51,11 +51,7 @@ api.interceptors.response.use(
 
         originalRequest._retry = true;
         try {
-            // We don't want this request to be intercepted, so we use refreshApi
-            const response = await refreshApi.get('/auth/refresh');
-            const newAccessToken = response.data.token;
-
-            store.dispatch(setAccessToken(newAccessToken));
+            const newAccessToken = refreshAccessToken()
             originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
 
             return api(originalRequest);
@@ -66,5 +62,15 @@ api.interceptors.response.use(
         }
     }
 );
+
+
+export const refreshAccessToken = async () => {
+    // We don't want this request to be intercepted, so we use refreshApi
+    const response = await refreshApi.get('/auth/refresh');
+    const newAccessToken: string = response.data.token;
+
+    store.dispatch(setAccessToken(newAccessToken));
+    return newAccessToken;
+}
 
 export default api;
