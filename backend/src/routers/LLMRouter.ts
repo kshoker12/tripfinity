@@ -17,7 +17,48 @@ export default class LLMRouter extends Router {
         this.model = 'gpt-4.1-nano';
 
 		this.post('/', this.postQuery);
+
+        // Streaming route (used for chatbot)
+        this.post('/stream', this.streamChatResponse);
 	}
+
+    /**
+     * @description Streams chat response from OpenAI while preserving context
+     * @param request.body.messages Full chat history [{ role, content }, ...]
+     */
+    private async streamChatResponse(request: Request, response: Response) {
+        try {
+        const { messages } = request.body;
+
+        if (!Array.isArray(messages)) {
+            return response.status(StatusCodes.BAD_REQUEST).json({ error: 'Invalid messages format.' });
+        }
+
+        response.setHeader('Content-Type', 'text/event-stream');
+        response.setHeader('Cache-Control', 'no-cache');
+        response.setHeader('Connection', 'keep-alive');
+
+        const stream = await this.client.chat.completions.create({
+            model: this.model,
+            messages,
+            temperature: 0.7,
+            stream: true,
+        });
+
+        for await (const chunk of stream) {
+            const token = chunk.choices[0]?.delta?.content || '';
+            response.write(`data: ${JSON.stringify({ content: token })}\n\n`);
+          }
+
+        response.write(`event: done\ndata: [DONE]\n\n`);
+        response.end();
+
+        } catch (err: unknown) {
+        console.error('Streaming error:', err);
+        response.write(`event: error\ndata: ${(err as Error).message}\n\n`);
+        response.end();
+        }
+    }
 
 
     /**

@@ -20,7 +20,7 @@ export const ChatIconButton: React.FC<ChatIconButtonProps> = ({
     type="button"
     onClick={onClick}
     aria-label="Open chat"
-    className="relative inline-flex items-center justify-center p-2 bg-white rounded-full border border-gray-200 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-sage"
+    className="relative inline-flex items-center size-12 justify-center p-2 panel-shadow cursor-pointer hover:scale-110 ease-in-out duration-300 active:scale-90 bg-white rounded-full border border-gray-200 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-sage"
   >
     <MessageSquareIcon size={size} className="text-sage" />
     {badgeCount > 0 && (

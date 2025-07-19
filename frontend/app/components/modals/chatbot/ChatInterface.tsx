@@ -1,7 +1,8 @@
 import React, { useEffect, useState, useRef } from 'react'
 import { ChatMessage } from './ChatMessage'
 import { ChatInput } from './ChatInput'
-import { sendLLMRequest } from '~/api/llm'
+import { sendLLMStreamRequest } from '~/api/llm';
+
 type Message = {
   id: string
   content: string
@@ -27,30 +28,78 @@ export const ChatInterface = () => {
   useEffect(() => {
     scrollToBottom()
   }, [messages, isAiTyping])
-  const handleSendMessage = async (content: string) => {
-    if (!content.trim()) return
-    // Add user message
-    const userMessage: Message = {
-      id: Date.now().toString(),
-      content,
-      sender: 'user',
-      timestamp: new Date(),
-    }
-    setMessages((prev) => [...prev, userMessage])
-    // Simulate AI response
-    setIsAiTyping(true)
-    setTimeout(async () => {
-        const resp = await sendLLMRequest(userMessage.content, '');
-      const aiMessage: Message = {
-        id: (Date.now() + 1).toString(),
-        content: resp || 'Sorry, I could not process your request.',
-        sender: 'ai',
-        timestamp: new Date(),
-      }
-      setMessages((prev) => [...prev, aiMessage])
-      setIsAiTyping(false)
-    }, 1500)
-  }
+  
+
+const handleSendMessage = async (content: string) => {
+  if (!content.trim()) return;
+
+  const userMessage: Message = {
+    id: Date.now().toString(),
+    content,
+    sender: 'user',
+    timestamp: new Date(),
+  };
+
+  setMessages((prev) => [...prev, userMessage]);
+
+  const openAIMessages = [
+    { role: 'system', content: `You are a helpful travel assistant. Format responses in clean Markdown. 
+    Do not omit spaces between words or after punctuation.
+    Preserve **all** spacing. Responses will be rendered with a Markdown parser and streamed live.
+    `},
+    ...messages.map((msg) => ({
+      role: msg.sender === 'user' ? 'user' : 'assistant',
+      content: msg.content,
+    })),
+    { role: 'user', content },
+  ];
+
+  setIsAiTyping(true);
+
+  let aiResponse = '';
+
+  await sendLLMStreamRequest(openAIMessages, (token: string) => {
+    aiResponse += token;
+    console.log(JSON.stringify(token));
+
+    setMessages((prev) => {
+        const last = prev[prev.length - 1];
+        if (last?.sender === 'ai' && last.id === 'streaming') {
+          return [
+            ...prev.slice(0, -1),
+            {
+              ...last,
+              content: last.content + token, 
+            },
+          ];
+        }
+      
+        return [
+          ...prev,
+          {
+            id: 'streaming',
+            sender: 'ai',
+            content: token, 
+            timestamp: new Date(),
+          },
+        ];
+      });
+  });
+
+  setMessages((prev) =>
+  prev.map((msg) =>
+    msg.id === 'streaming'
+      ? {
+          ...msg,
+          id: Date.now().toString(),
+          timestamp: new Date(),
+        }
+      : msg
+  )
+);
+  setIsAiTyping(false);
+};
+
 
   return (
     <div className="flex flex-col w-full max-w-3xl mx-auto h-full p-4 bg-white">
