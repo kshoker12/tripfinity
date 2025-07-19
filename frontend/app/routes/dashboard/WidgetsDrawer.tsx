@@ -92,7 +92,6 @@ export default function WidgetsDrawer(props: WidgetsDrawerProps) {
                                                         >
                                                             <WidgetContainer type={widgetType}
                                                                 config={{ sizeLabel, position: null }}
-                                                                resizingWidget={null}
                                                             />
                                                         </div>
                                                     </motion.div>

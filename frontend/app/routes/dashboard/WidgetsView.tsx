@@ -1,5 +1,5 @@
-import { GridStack, type GridItemHTMLElement, type GridStackNode, type GridStackWidget } from "gridstack";
-import { memo, useCallback, useContext, useLayoutEffect, useState } from "react";
+import { GridStack, type GridItemHTMLElement, type GridStackNode } from "gridstack";
+import { useContext, useLayoutEffect, useState } from "react";
 import WidgetContainer from "./WidgetContainer";
 import { DashboardContext } from "./DashboardContext";
 import { dashboardWidgetDimensions, MotionGridItemDiv, supportedWidgetSizes, type DashboardWidgetsConfig, type DashboardWidgetType } from "./shared";
@@ -7,10 +7,8 @@ import { CustomGridStackEngine } from "./CustomGridStackEngine";
 import type { Optional } from "~/utils/types";
 import { debugLog } from "~/utils/helpers";
 import { motion } from "motion/react";
-import WidgetsDrawer, { shouldAcceptWidgets } from "./WidgetsDrawer";
-import { isLayoutValid, layoutToString, type GridStackNodeElement } from "./GridStackHelpers";
-import PrimaryTextButton from "~/components/shared/PrimaryTextButton";
-import MaterialIcon from "~/components/shared/MaterialIcon";
+import { shouldAcceptWidgets } from "./WidgetsDrawer";
+import { isLayoutValid, layoutToString } from "./GridStackHelpers";
 
 type TestWidgetsViewProps = {};
 
@@ -20,6 +18,7 @@ export default function WidgetsView(props: TestWidgetsViewProps) {
         gridStack,
         setIsDraggingWidget,
         setIsWidgetsDrawerOpen,
+        setSelectedWidget
     } = useContext(DashboardContext)!;
 
     const widgetsConfig = dashboardConfig.widgets;
@@ -228,6 +227,8 @@ export default function WidgetsView(props: TestWidgetsViewProps) {
                             <WidgetContainer key={widgetTypeKey} type={widgetType}
                                 config={widgetConfig}
                                 resizingWidget={resizingWidget}
+                                /* FIXME: a general/scalable solution is preferred */
+                                setSelectedWidget={widgetType === 'Chat' ? undefined : setSelectedWidget}
                             />
                         </MotionGridItemDiv>
                     );

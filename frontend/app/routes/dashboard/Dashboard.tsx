@@ -7,9 +7,9 @@ import { selectTrip, selectTripLoadStatus } from '~/store/selectors/appSelectors
 import { joinTripRoom, leaveTripRoom } from '~/store/slices/appSlice';
 import { TripLoadStatus, type Trip } from '~/types/appTypes';
 import LoadingAnimation from '~/components/LoadingAnimation';
-import {selectAuthStatus, selectUserProfile} from '~/store/selectors/userSelector';
+import { selectAuthStatus, selectUserProfile } from '~/store/selectors/userSelector';
 import type { Optional } from '~/utils/types';
-import {AuthStatus, type UserProfile} from '~/types/userTypes';
+import { AuthStatus, type UserProfile } from '~/types/userTypes';
 import DashboardModal from '~/components/DashboardModal';
 import BudgetModal from '~/components/modals/budget/BudgetModal';
 import MapModal from '~/components/modals/map/MapModal';
@@ -17,7 +17,6 @@ import { APIProvider } from '@vis.gl/react-google-maps';
 import ItinerariesModal from '~/components/modals/itineraries/ItinerariesModal';
 import GalleryModal from '~/components/modals/GalleryModal';
 import DocumentModal from '~/components/modals/document/DocumentModal';
-import ChatModal from '~/components/modals/ChatModal';
 import { DashboardContext } from './DashboardContext';
 import { dashboardWidgetTypes, makeDefaultDashboardConfig, type DashboardConfig, type DashboardWidgetInfo, type DashboardWidgetType } from './shared';
 import PrimaryTextButton from '~/components/shared/PrimaryTextButton';
@@ -41,7 +40,7 @@ export default function Dashboard() {
 	const userProfile = useAppSelector(selectUserProfile);
 	const trip = useAppSelector(selectTrip);
 	const tripLoadStatus = useAppSelector(selectTripLoadStatus);
-	const {name: userAuthStatus} = useAppSelector(selectAuthStatus);
+	const { name: userAuthStatus } = useAppSelector(selectAuthStatus);
 	const { tripId } = useParams();
 
 	const gridStack = useRef<Optional<GridStack>>(null);
@@ -145,23 +144,6 @@ function DashboardContent({ userProfile, trip }: DashboardContentProps) {
 	const [tripDetailsModalOpen, setTripDetailsModalOpen] = useState(false);
 	const [chatBotOpen, setChatBotOpen] = useState(false);
 
-	function renderModal(widgetType: DashboardWidgetType) {
-		switch (widgetType) {
-			case 'Budget':
-				return <BudgetModal />;
-			case 'Chat':
-				return <ChatModal />;
-			case 'Document':
-				return <DocumentModal />;
-			case 'Gallery':
-				return <GalleryModal />;
-			case 'Itineraries':
-				return <ItinerariesModal />;
-			case 'Map':
-				return <MapModal />;
-		}
-	}
-
 	return (<>
 		<motion.div className="relative flex-column flex-1 px-2 pt-3 min-w-[400px]"
 			initial={{ opacity: 0, y: -10 }}
@@ -222,7 +204,7 @@ function DashboardContent({ userProfile, trip }: DashboardContentProps) {
 					isOpen={widgetType === selectedWidget}
 					close={() => setSelectedWidget(null)}
 				>
-					{renderModal(widgetType)}
+					{renderWidgetModal(widgetType)}
 				</DashboardModal>
 			))}
 			<ChatBot
@@ -252,4 +234,21 @@ function DropToHideWidgetArea() {
 			</div>
 		</div>
 	);
+}
+
+function renderWidgetModal(widgetType: DashboardWidgetType) {
+	switch (widgetType) {
+		case 'Budget':
+			return <BudgetModal />;
+		case 'Document':
+			return <DocumentModal />;
+		case 'Gallery':
+			return <GalleryModal />;
+		case 'Itineraries':
+			return <ItinerariesModal />;
+		case 'Map':
+			return <MapModal />;
+		default:
+			return <></>;
+	}
 }

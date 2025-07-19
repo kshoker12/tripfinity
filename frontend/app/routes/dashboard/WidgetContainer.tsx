@@ -8,15 +8,16 @@ import GalleryWidget from "~/components/widgets/GalleryWidget";
 import ItinerariesWidget from "~/components/widgets/ItinerariesWidget";
 import MapWidget from "~/components/widgets/MapWidget";
 import { DashboardContext } from "./DashboardContext";
-import type { Optional } from "~/utils/types";
+import type { Optional, ReactSetter } from "~/utils/types";
 
 type WidgetContainerProps = {
     type: DashboardWidgetType;
     config: DashboardWidgetInfo;
-    resizingWidget: Optional<DashboardWidgetType>;
+    resizingWidget?: Optional<DashboardWidgetType>;
+    setSelectedWidget?: ReactSetter<Optional<DashboardWidgetType>>;
 };
 
-export default memo(function WidgetContainer({ type, config, resizingWidget }: WidgetContainerProps) {
+export default memo(function WidgetContainer(props: WidgetContainerProps) {
     // this is kept for Tailwind CSS to resolve dynamic class names
     const sizeClasses = [
         "col-span-2 col-span-4 col-span-6",
@@ -24,7 +25,7 @@ export default memo(function WidgetContainer({ type, config, resizingWidget }: W
         "order-1 order-2 order-3 order-4 order-5 order-6"
     ];
 
-    const { setSelectedWidget } = useContext(DashboardContext)!;
+    const { type, config, resizingWidget, setSelectedWidget } = props;
 
     function renderWidget() {
         switch (type) {
@@ -47,7 +48,7 @@ export default memo(function WidgetContainer({ type, config, resizingWidget }: W
         <motion.div className="grid-stack-item-content
             cursor-pointer overflow-hidden
             control-shadow rounded-2xl"
-            onClick={() => setSelectedWidget(type)}
+            onClick={() => setSelectedWidget?.(type)}
             layout='position'
         >
             {resizingWidget === type ? <TransientGradientView type={type} /> : renderWidget()}
