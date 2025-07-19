@@ -102,6 +102,7 @@ const itinerariesSlice = createSlice({
 		builder
 			.addCase(fetchItineraryDays.fulfilled, (state, action: PayloadAction<ItineraryDay[]>) => {
 				state.days = action.payload;
+				state.currentDay = 0;
 				state.days.forEach((day, index) => {
 					if (isToday(day.date)) state.currentDay = index;
 				});
