@@ -54,8 +54,6 @@ TripFinity is a comprehensive collaborative trip planning platform that eliminat
 
 ### XSS Security Assessment
 
-#### Inputs Tested
-
 TripFinity, by its nature, contains numerous text input vectors across the platform, ranging from the chatbox to document codes to user profile information. The most notable of these are trip names, as they are currently displayed without user interaction, meaning any vulnerability could lead to zero-click exploits. However, this does not diminish the importance of other XSS attack vectors, including potentially dangerous usernames.
 
 ##### Testing Methodology
@@ -170,9 +168,9 @@ Enhanced Authentication Architecture: To protect against XSS attacks on client a
 
 ##### Security & Authentication Enhancements
 
-* Refresh Token Architecture: More secure authentication that is not as vulnerable to XSS that uses http-only cookie to refresh short-lived access tokens  
-* Enhanced Input Validation: Stricter server-side validation for user credentials and all input fields  
-* XSS Protection: Thorough security testing with vulnerability identification and mitigation strategies implemented
+* Refresh Token Architecture: More secure authentication that is not as vulnerable to XSS by using http-only cookie to refresh short-lived access tokens  
+* Enhanced Input Validation: Stricter server-side validation for user credentials  
+* XSS Protection: Performed thorough security testing, leading to vulnerability identification and mitigation systems implemented
 
 
 ### Running the App:
