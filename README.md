@@ -7,106 +7,183 @@
 
 ---
 
-## Description
+## Milestone 4 (M4)
 
-TripFinity is a group-focused trip planning app built to take the stress out of organizing travel. Whether you’re heading out with close friends or putting together a big group adventure, TripFinity keeps everything in one place. You can create trips, add activities, upload travel docs, chat with your group, and manage shared expenses - all from a simple, easy-to-use dashboard.
-The modular widget design in the dashboard is what makes TripFinity unique and provides users with a central application for all their trip planning needs. Each feature such as itineraries, chat, gallery, budget, and more is its own building block on the dashboard. You can toggle them on or off depending on what your trip needs, keeping things clean and customizable.
-Looking ahead, we’re planning some exciting additions. These include smart AI tools to suggest future trips, a public trip feed for exploring shared experiences, and a helpful chatbot that can guide you through planning just by chatting with you.
+### App Summary
 
+TripFinity is a comprehensive collaborative trip planning platform that eliminates the stress and fragmentation of organizing group travel via an innovative widget-based dashboard. The platform consolidates essential travel tools, including a real-time chat with polling, sophisticated expense splitting, detailed itinerary planning, document management with PDF preview, photo galleries, Google Maps integration, and AI-powered assistance into a single intuitive interface. All features synchronize in real-time between collaborators, enabling seamless group coordination from initial planning through trip completion.
 
+### Standard Goals
 
-## Milestone 1 (M1)
+* **\[Completed\]** Users can quickly invite other users to their trip by searching for their username.  
+  * This feature was modified from “building a friend list and inviting people from the friends list”. Since the application is a collaborative productivity tool and not a social media platform, we changed this requirement to inviting someone via username since we decided the application made more sense to not have a “friends list” (similar to google docs). We spoke with both Chris and Ansh about this and they both approved this change.  
+* **\[Completed\]** Users can create and participate in polls to help decide destinations, activities, or meal plans. Results are displayed in real-time to help groups reach consensus faster.  
+* **\[Completed\]** A real-time chat widget allows group members to communicate in real time about trip planning. Messages are organized per trip and retained after trip completion for future reference.  
+* **\[Completed\]** Users can upload and view trip photos via the gallery widget, with all photos stored in the database and accessible to all trip collaborators.  
+  * This feature initially entailed integration with Google Drive/Google Photos, but since people may not have google drive accounts it makes more sense for the prototype to simply store these photos in the database. Chris agreed with this change and Ansh approved as well.  
+* **\[Completed\]** Users have access to an interactive map powered by Google Maps API to explore amenities, plan routes, and discover activities.  
+* **\[Completed\]** All collaborators in a trip can make edits in the dashboard widgets, edit trip details, and add/remove members. This feature follows a similar workflow to other collaborative productivity applications like Google Docs and Canva.  
+  * This requirement initially entailed one trip creator who could edit the permissions of the different users in the trip, but after further developing the user experience, we decided it made more sense for all collaborators to have the same access level to reduce unnecessary complexity for the user. Both Chris and Ansh approved this change.
 
-### Focus: UI Structure and Feature Prototyping
+### Stretch Goals
 
-For our first milestone, we laid the groundwork for TripFinity. Our focus was on setting up the visual structure and user interface, getting the dashboard and main features in place so the app is ready for deeper functionality later.
+* **\[In-testing\]** Users can use an AI chatbot to ask questions and get suggestions for each trip. This chatbot responds in a controlled and focused manner to users' questions by being concise and informative. It also has the context of the user's trip, so users don't need to explicitly mention trip details. The chatbot also remembers previous chats, allowing users to have threaded conversations.  
+* **\[Not started\]** Users can get recommendations based on popular travel destinations and if they have pre-existing active or previous trips, the recommendation will take this information into account. Users are able to access this feature on the “Your Trips” page when adding a new trip.  
+* **\[Not started\]** Users can press "Get Recommendations" in the itinerary widget and receive focused suggestions based on the activities they are currently planning for the trip. They can then press the "Add Activity" button, choose a time, and add the suggested activity to their itinerary.  
+* **\[In-development\]** Users can drag to rearrange and resize widgets according to their preferences to create a more customized layout. They can also hide widgets they don't need and add hidden widgets back from the widget drawer. Finally, the custom layout is persisted across sessions.  
+* **\[Dropped\]** Users can publish their trips to a public feed where others can browse and get inspiration for their own trips. We are uncertain if we will implement this feature and have discussed with Chris and Ansh that we will likely drop this stretch goal.  
+  * Replacement: **\[Not started\]** Connect widgets together for a more integrated and cohesive experience. This would entail creating a log of the different events that occur throughout the application as well as other integrations between widgets (e.g. Activities in Itineraries can have a cost associated with it).
 
-### Here’s what we’ve built so far:
+### Non-Trivial Elements
 
-- Initialized the project with React Router and Vite
-- Set up a clean folder structure for components, routes, redux store, and modals.
-- Designed a flexible, widget-based dashboard layout
-- Created and styled key widgets:
-  - **Chat** - for trip-related messaginga
-  - **Budget** - for splitting shared costs fairly
-  - **Document** - for uploading and accessing travel docs
-  - **Gallery** - for sharing and viewing trip photos
-  - **Interactive Map** - For planning routes and find nearby activities to do during trip.
-- Used Tailwind CSS for responsive design
-- Integrated Redux for managing app state
+| Feature | Description | Status |
+| :---- | :---- | :---- |
+| **AI Chatbot** | This feature takes into account the context of the trip and was technically challenging as we are streaming the chatbot's response, which mimics the behavior of real chatbots. We also have to correctly parse the input into a suitable markdown format to display as properly formatted markdown content. | In-Testing |
+| **Socket Server** | We implemented a socket server that allows our application to handle real-time updates, which is important for a collaborative application. This requires managing socket rooms for each trip and programmatically making users join and leave socket rooms based on the trip they are viewing in the dashboard. This required careful management and a scalable architecture. | Completed |
+| **Cost-Split budget feature** | Equal and custom unequal expense splits, complex debt calculation between individuals, and comprehensive transaction history tracking with real-time balance updates. | Completed |
+| **Itineraries** | The itinerary feature allows users to add activities to their trip and plan out each day. This feature was challenging since it requires managing state for each day and is integrated with the socket server to obtain real-time updates so each group member stays synchronized and sees the same activities with live updates when changes occur. | Completed |
+| **Real-time chat** | Real-time chat feature allows users to send messages, react to messages, pin messages, and create polls for group voting. This feature has complex background logic and is highly interactive, integrated with the socket server for real-time updates. | Completed |
+| **Document Drawer** | Supports various file types (PDF, images) with thumbnail generation, preview capabilities, and improved UI layout. | Completed |
+| **Interactive Map** | Google Maps API integration with place search, route planning, waypoint support, static map generation, and location saving. | Completed |
+| **Gallery** | Image upload/storage, autoplay carousel previews, real-time photo sharing. | Completed |
+| **Secure Authentication System** | JWT-based authentication with refresh tokens, password hashing (bcrypt.js), session management, and secure API endpoints. | Completed |
+| **Widget Drawer \+ Dashboard Customization** | Widget resizing, drag-and-drop rearrangement, widget drawer system, and persistent layout settings across user sessions. | In-development |
+| **Trip Recommendations** | Users can get recommendations based on popular travel destinations and if they have pre-existing active or previous trips, the recommendation will take this information into account. Users are able to access this feature on the “Your Trips” page when adding a new trip. | Not started |
+| **Activity recommendations** | Users can press "Get Recommendations" in the itinerary widget and receive focused suggestions based on the activities they are currently planning for the trip. They can then press the "Add Activity" button, choose a time, and add the suggested activity to their itinerary. | Not started  |
+| **Integrated widgets** | Connect widgets together for a more integrated and cohesive experience. This would entail creating a log of the different events that occur throughout the application as well as other integrations between widgets (e.g. Activities in Itineraries can have a cost associated with it). | Not started |
 
-By the end of M1, TripFinity has a complete front-end foundation for its trip dashboard which is the core functionality of TripFinity and is ready to connect to back-end features and real-time functionality.
+### XSS Security Assessment
 
+#### Inputs Tested
 
-## Milestone 2 (M2)
+TripFinity, by its nature, contains numerous text input vectors across the platform, ranging from the chatbox to document codes to user profile information. The most notable of these are trip names, as they are currently displayed without user interaction, meaning any vulnerability could lead to zero-click exploits. However, this does not diminish the importance of other XSS attack vectors, including potentially dangerous usernames.
 
-### Focus: State Management & Implementing Functionality
+##### Testing Methodology
 
-For Milestone 2, we shifted our focus to building out the logic behind the UI. We connected our widgets to Redux, created meaningful default data, and added actions to allow user interaction. This milestone laid the foundation for making TripFinity not just functional, but dynamic and state-driven.
+Two methods were used to test each input:
 
-### Modal-Specific Changes:
+* HTML Injection Testing: Attempted to embed HTML iframe objects into components by submitting them to the server  
+* JavaScript Execution Testing: Submitted JavaScript code to determine if it would execute when loaded by another user  
+* Packet Manipulation: Manual packet editing to test server response to malformed data (e.g editing the start date of the "add trip" packet to contain JavaScript code)
 
-- Chat:
-  - No new functionality. Already fully functional using redux for saving messages.
+#### Inputs Tested
 
-- Budget: 
-  - Stored all data in a redux slice for easy access throughout the modal.
-    - All balances between group members are stored (how much is owed to who).
-    - All transactions between group members are stored.
-    - All group expenses are stored.
+Authentication System:
 
-  - Optimized budget modal to create a cleaner user experience by creating three distinct tabs: balance, expenses, and history.
-    - Balance: The balance tab outlines who the user owes and how much they owe. Aggregated values for “you owe” and “owes you” are displayed at the button of the modal. A “log payment” button is added to the modal, bringing users to a form which then automatically updates the amount they owe accordingly.
-    - Expenses: The expenses tab shows a history of the previous group expenses that anyone made in the group. An add group expense button is now present in the expenses tab, bringing users to a form enabling them to input the price and description of an expense they made (in addition to the date which is automatically added). Submitting a group expense automatically splits the expense amount amongst the different group members.
-    - History: The history tab shows a history of the different payments made between different individuals in the group. The list of payments is filtered so that it only includes payments from or to the active user.
+* Usernames  
+* First and Last Names  
+* Email, Password
 
-- Document Drawer:
-  - It’s now functional! Redux slices store the shared drawer for the trip as well as the individual drawer for the personal vault.
-    - The personal vault works on a per-user basis. Files and codes added to this are not visible to other users.
-    - The shared vault is universal to everyone on this trip.
-  - You can now upload and delete documents
-  - You can now add and remove codes
-  - Visual overhaul to be more consistent with other components
+Trip Management Dashboard:
 
-- Gallery:
-  - Upload and delete image work as expected
-  - Uploaded image previews are fixed and no part of the image is cut off
-  - Improvement to the design by changing the number of images shown each row
-  - Removed the extra close button when an image is expanded
+* Trip names and descriptions  
+* Trip dates and added users
 
-- Interactive Map
-  - You can now search for places and view details. You can also save them to your list which updates the Redux store.
-  - You can now plan routes from one place to another, the map will render the routes. You can also save to your list which also updates the Redux store.
-  - Modified the data structure for Redux store.
-  - Added mock objects for debugging Google Places API without having to trigger unnecessary API requests.
+Document Management System:
 
-- Itinerary:
-  - New widget added to enable users to plan their trips by inputting their desired destination, start date, end date, and an optional trip description
-  - Allows user to add activities for each day of the trip to do in multiple categories such as attractions, food & drinks, and shopping. User can also choose a time for the activity.
-  - This allows users to access a shared calendar to view upcoming events for the trip.
-  - Redux-powered component to allow optimized re-rendering and optimized performance.
-    
+* Code names and values  
+* Document names and filenames
 
-### Actions to Manipulate Redux Store:
-  - Chat
-    - addMessage, deleteMessage, sendMessage, votePoll, reactToMessage
-  - Budget
-    - setCalculatedPaymentsOwed, setGroupPurchases, setTransactions, addTransaction, addGroupPurchase
-  - Document Drawer
-    - addSharedDocument, removeSharedDocument, addPersonalDocument, removePersonalDocument, addPersonalCode, removePersonalCode, addSharedCode, removeSharedCode
-  - Interactive Map
-    - savePlace, unsavePlace, updatePlace, saveRoute
-  - Gallery
-    - setImage, addImage, removeImage
-  - Itinerary
-    - initItineraryDays, setItineraryMode, addActivity, setCurrentDay
+Interactive Map Features:
+
+* Route names and descriptions  
+* Starting points, waypoints, and endpoints
+
+Itinerary:
+
+* Activity Title & Notes
+
+Chat:
+
+* Messages, Polls, Poll options
+
+Gallery:
+
+* Image Filename  
+* Non-image filename
+
+Budget Management:
+
+* Payment logs  
+* Group expense entries
+
+#### **Security Assessment Results**
+
+##### XSS Protection Success
+
+Results showed that no JavaScript was executed and no HTML elements were embedded on either the attacker's or victim's side. This is likely due to React's automatic escaping of variables present in the JSX. As such, we can conclude that there is no immediately obvious way to attack other users from within the application.
+
+##### Server-Side Validation Concerns
+
+However, there was a notable issue: the server did not block many of the malicious attempts, even though some input fields have no legitimate reason to allow the types of input being provided. One key example is in the trip duration fields where illegal data could be injected without server-side blocking. Another issue that arose from this was that the itinerary became completely broken, as it did not have a valid range of dates to use.
+
+##### Recommended Security Improvements
+
+Moving forward, proper user input validation needs to be implemented on all server endpoints, both socket and API-based. This would provide a first line of defense against XSS attacks that might affect users if a feature ever becomes compromised and vulnerable.
+
+##### Security Enhancements Implemented
+
+Enhanced Authentication Architecture: To protect against XSS attacks on client access tokens, the authentication system has been redesigned to use shorter-lived access tokens and HTTP-only cookies containing refresh tokens to obtain new access tokens. This provides strong resistance against account theft via XSS attacks.
+
+##### Key Security Improvements
+
+* Refresh token system with HTTP-only cookies  
+* Shorter-lived access tokens to reduce vulnerability windows  
+* Enhanced protection against session hijacking  
+* Improved resistance to XSS-based account compromise
+
+### **M4 highlights**
+
+##### Dashboard Customization
+
+* We now support comprehensive dashboard customization with an intuitive widget drawer system for hiding and re-adding widgets. This represents a significant evolution from M3's toggle button approach. While M3 featured widgets in fixed locations, users can now drag to resize and rearrange components to create fully personalized layouts that suit their workflow preferences.
+
+##### Improved Document Management
+
+* PDF Upload Support: Full PDF document upload with thumbnail generation  
+* Document Previews: Previews for all supported file types  
+* Improved Organization: Better file UI layout by making all all the documents fixed size
+
+##### Widget Preview
+
+* We also added previews for each widget instead of having the gradient with the widget name. The previews now give user insights into each widget,   
+* We have replaced generic gradient placeholders with previews for each widget. These previews provide users with meaningful insights into each widget's current state. For example:  
+  * Budget Preview: Displays current debt amounts and payment status at a glance  
+  * Itinerary Preview: Shows activities for the current day of the trip with upcoming events  
+  * Gallery Preview: Features an automatic photo carousel that smoothly cycles through user-uploaded images
+
+##### AI-Powered Assistant
+
+* We now feature an intelligent AI chatbot with complete trip context awareness. Users can directly engage with the assistant and ask questions about their specific trip without needing to provide background information. The chatbot maintains chat history for continuous, threaded conversations. Currently, chat history is session-based and clears when exiting the chatbot interface.
+
+##### Itinerary Enhancements
+
+* More intuitive user interface with proper end date support and improved activity management
+
+##### Custom Cost Splitting
+
+* Users can now specify unequal expense distributions with precise control over individual amounts
+
+##### Trip Organization
+
+* Automatic organization into "Active," "Previous," and "All" trips based on current dates relative to trip dates
+
+##### Security & Authentication Enhancements
+
+* Refresh Token Architecture: More secure authentication that is not as vulnerable to XSS that uses http-only cookie to refresh short-lived access tokens  
+* Enhanced Input Validation: Stricter server-side validation for user credentials and all input fields  
+* XSS Protection: Thorough security testing with vulnerability identification and mitigation strategies implemented
+
 
 ### Running the App:
 
-Build and run the TripFinity application from the `~/team23` directory using Docker Compose:
+Build and run the TripFinity application from the `~/team23` directory using Docker Compose via the following commands:
 ```bash
+docker-compose build --no-cache
 docker-compose up
 ```
+
+Then visit [TripFinity](http://localhost:3000/) to access the app
 
 ### Troubleshooting:
 If you see the following error...
@@ -122,6 +199,7 @@ Then once again run:
 ```bash
 docker-compose up
 ```
+
 
 ## Milestone 3 (M3)
 
@@ -209,27 +287,6 @@ Our testing approach includes:
 - Mocked dependencies for isolated testing
 - In-memory MongoDB for database operation tests
 
-#### Running the Test Suite
-Open the project in your command line. Use `cd` to navigate to `./backend`
-```bash
-cd ./backend
-```
-To make sure you have all the necessary dependencies to run the test suite, install all the npm dependencies we use:
-```bash
-npm i
-```
-The command to run the tests and get a browser window with a HTML document showing results is:
-To see the test results, run the following command:
-```bash
-npm run test-report
-```
-This will generate an HTML document with the test results at `./backend/test_results/tests/index.html` along with a coverage report at `./backend/test_results/coverage/index.html`. By default, this command will attempt to open the test results in your default browser.
-
-If you wish to simply run the tests without opening the browser, you can run one of the following:
-```bash
-npm run test	# no coverage report
-npm run cover	# with coverage report
-```
 ### Running the App:
 
 Build and run the TripFinity application from the `~/team23` directory using Docker Compose via the following commands:
@@ -254,3 +311,134 @@ Then once again run:
 ```bash
 docker-compose up
 ```
+
+#### Running the Test Suite
+Open the project in your command line. Use `cd` to navigate to `./backend`
+```bash
+cd ./backend
+```
+To make sure you have all the necessary dependencies to run the test suite, install all the npm dependencies we use:
+```bash
+npm i
+```
+The command to run the tests and get a browser window with a HTML document showing results is:
+To see the test results, run the following command:
+```bash
+npm run test-report
+```
+This will generate an HTML document with the test results at `./backend/test_results/tests/index.html` along with a coverage report at `./backend/test_results/coverage/index.html`. By default, this command will attempt to open the test results in your default browser.
+
+If you wish to simply run the tests without opening the browser, you can run one of the following:
+```bash
+npm run test	# no coverage report
+npm run cover	# with coverage report
+```
+
+
+## Milestone 2 (M2)
+
+### Focus: State Management & Implementing Functionality
+
+For Milestone 2, we shifted our focus to building out the logic behind the UI. We connected our widgets to Redux, created meaningful default data, and added actions to allow user interaction. This milestone laid the foundation for making TripFinity not just functional, but dynamic and state-driven.
+
+### Modal-Specific Changes:
+
+- Chat:
+  - No new functionality. Already fully functional using redux for saving messages.
+
+- Budget: 
+  - Stored all data in a redux slice for easy access throughout the modal.
+    - All balances between group members are stored (how much is owed to who).
+    - All transactions between group members are stored.
+    - All group expenses are stored.
+
+  - Optimized budget modal to create a cleaner user experience by creating three distinct tabs: balance, expenses, and history.
+    - Balance: The balance tab outlines who the user owes and how much they owe. Aggregated values for “you owe” and “owes you” are displayed at the button of the modal. A “log payment” button is added to the modal, bringing users to a form which then automatically updates the amount they owe accordingly.
+    - Expenses: The expenses tab shows a history of the previous group expenses that anyone made in the group. An add group expense button is now present in the expenses tab, bringing users to a form enabling them to input the price and description of an expense they made (in addition to the date which is automatically added). Submitting a group expense automatically splits the expense amount amongst the different group members.
+    - History: The history tab shows a history of the different payments made between different individuals in the group. The list of payments is filtered so that it only includes payments from or to the active user.
+
+- Document Drawer:
+  - It’s now functional! Redux slices store the shared drawer for the trip as well as the individual drawer for the personal vault.
+    - The personal vault works on a per-user basis. Files and codes added to this are not visible to other users.
+    - The shared vault is universal to everyone on this trip.
+  - You can now upload and delete documents
+  - You can now add and remove codes
+  - Visual overhaul to be more consistent with other components
+
+- Gallery:
+  - Upload and delete image work as expected
+  - Uploaded image previews are fixed and no part of the image is cut off
+  - Improvement to the design by changing the number of images shown each row
+  - Removed the extra close button when an image is expanded
+
+- Interactive Map
+  - You can now search for places and view details. You can also save them to your list which updates the Redux store.
+  - You can now plan routes from one place to another, the map will render the routes. You can also save to your list which also updates the Redux store.
+  - Modified the data structure for Redux store.
+  - Added mock objects for debugging Google Places API without having to trigger unnecessary API requests.
+
+- Itinerary:
+  - New widget added to enable users to plan their trips by inputting their desired destination, start date, end date, and an optional trip description
+  - Allows user to add activities for each day of the trip to do in multiple categories such as attractions, food & drinks, and shopping. User can also choose a time for the activity.
+  - This allows users to access a shared calendar to view upcoming events for the trip.
+  - Redux-powered component to allow optimized re-rendering and optimized performance.
+    
+
+### Actions to Manipulate Redux Store:
+  - Chat
+    - addMessage, deleteMessage, sendMessage, votePoll, reactToMessage
+  - Budget
+    - setCalculatedPaymentsOwed, setGroupPurchases, setTransactions, addTransaction, addGroupPurchase
+  - Document Drawer
+    - addSharedDocument, removeSharedDocument, addPersonalDocument, removePersonalDocument, addPersonalCode, removePersonalCode, addSharedCode, removeSharedCode
+  - Interactive Map
+    - savePlace, unsavePlace, updatePlace, saveRoute
+  - Gallery
+    - setImage, addImage, removeImage
+  - Itinerary
+    - initItineraryDays, setItineraryMode, addActivity, setCurrentDay
+
+### Running the App:
+
+Build and run the TripFinity application from the `~/team23` directory using Docker Compose:
+```bash
+docker-compose up
+```
+
+### Troubleshooting:
+If you see the following error...
+```
+ERROR: Network "team23_default" needs to be recreated - option "com.docker.network.enable_ipv6" has changed
+```
+You most likely you ran `docker-compose up` from the incorrect directory. However, you cannot simply just try again from the correct one.
+First, make sure you are in the `~/team23` directory and run:
+```bash
+docker-compose down
+```
+Then once again run:
+```bash
+docker-compose up
+```
+
+
+## Milestone 1 (M1)
+
+### Focus: UI Structure and Feature Prototyping
+
+For our first milestone, we laid the groundwork for TripFinity. Our focus was on setting up the visual structure and user interface, getting the dashboard and main features in place so the app is ready for deeper functionality later.
+
+### Here’s what we’ve built so far:
+
+- Initialized the project with React Router and Vite
+- Set up a clean folder structure for components, routes, redux store, and modals.
+- Designed a flexible, widget-based dashboard layout
+- Created and styled key widgets:
+  - **Chat** - for trip-related messaginga
+  - **Budget** - for splitting shared costs fairly
+  - **Document** - for uploading and accessing travel docs
+  - **Gallery** - for sharing and viewing trip photos
+  - **Interactive Map** - For planning routes and find nearby activities to do during trip.
+- Used Tailwind CSS for responsive design
+- Integrated Redux for managing app state
+
+By the end of M1, TripFinity has a complete front-end foundation for its trip dashboard which is the core functionality of TripFinity and is ready to connect to back-end features and real-time functionality.
