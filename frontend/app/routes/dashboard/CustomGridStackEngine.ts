@@ -1,14 +1,5 @@
-import {
-	GridStackEngine,
-	type GridStackNode,
-	type GridStackMoveOpts,
-	type GridItemHTMLElement
-} from 'gridstack';
-import {
-	type DashboardWidgetType,
-	supportedWidgetSizes,
-	dashboardWidgetDimensions,
-} from './shared';
+import { GridStackEngine, type GridStackNode, type GridStackMoveOpts, type GridItemHTMLElement } from 'gridstack';
+import { type DashboardWidgetType, supportedWidgetSizes, dashboardWidgetDimensions } from './shared';
 import { debugLog } from '~/utils/helpers';
 
 export class CustomGridStackEngine extends GridStackEngine {
@@ -27,15 +18,15 @@ export class CustomGridStackEngine extends GridStackEngine {
 			return super.swap(a, b);
 		}
 
-		return super.swap(a, b);
-		
 		// FIXME: the swapping is a tiny bit janky
 		// debugLog(`swap called on ${a.id} and ${b.id} from (${a.x},${a.y}), to (${b.x},${b.y})`);
 
 		// return super.swap(a, b);
 		const targetRect = {
-			x: b.x!, y: b.y!,
-			w: a.w!, h: a.h!,
+			x: b.x!,
+			y: b.y!,
+			w: a.w!,
+			h: a.h!,
 		};
 		let swappable =
 			targetRect.x + targetRect.w <= a.grid!.getColumn() && targetRect.y + targetRect.h <= a.grid!.getRow();
@@ -97,12 +88,57 @@ export class CustomGridStackEngine extends GridStackEngine {
 			}
 		}
 
-		if (swappable) {
+		attemptSwap: {
+			if (!swappable) {
+				break attemptSwap;
+			}
+
 			debugLog(
 				`Swapping ${a.id} at (${a.x},${a.y}) to (${b.x},${b.y}) with nodes ${nodesInBound
 					.map((node) => `${node.id!}@(${node.x},${node.y})`)
 					.join(', ')}`
 			);
+
+			// also check if the target rect has been filled completely
+			const targetGrid: number[][] = [];
+			for (const node of nodesInBound) {
+				// use coordinates relative to the targetRect
+				const baseX = node.x! - targetRect.x;
+				const baseY = node.y! - targetRect.y;
+				for (let row = baseY; row < baseY + node.h!; row++) {
+					let rowGrid = targetGrid[row];
+					if (!rowGrid) {
+						rowGrid = [];
+						targetGrid[row] = rowGrid;
+					}
+					for (let col = baseX; col < baseX + node.w!; col++) {
+						rowGrid[col] = 1;
+					}
+				}
+			}
+			// ensuring that all rows are of the same width as targetRect
+			if (targetGrid.some((row) => row.length !== targetRect.w)) {
+				swappable = false;
+				break attemptSwap;
+			}
+			// check if there are unfilled slots in targetGrid, not swappable if found
+			Array.from(targetGrid, (row) => {
+				if (!row) {
+					swappable = false;
+					return [];
+				}
+				return Array.from(row, (element) => {
+					if (!element) {
+						swappable = false;
+						return 0;
+					}
+					return element;
+				});
+			});
+
+			if (!swappable) {
+				break attemptSwap;
+			}
 
 			for (const node of nodesInBound) {
 				node.x = a.x! + (node.x! - targetRect.x!);
@@ -114,8 +150,6 @@ export class CustomGridStackEngine extends GridStackEngine {
 			a._dirty = true;
 
 			return true;
-		} else {
-
 		}
 		return super.swap(a, b);
 	}

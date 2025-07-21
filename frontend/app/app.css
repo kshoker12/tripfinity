@@ -183,8 +183,12 @@ button {
 
 /* Gridstack style overrides */
 
+.grid-stack > .grid-stack-placeholder {
+	@apply transition-all! duration-300;
+}
+
 .grid-stack > .grid-stack-placeholder > .placeholder-content {
-	@apply absolute rounded-2xl bg-sage/10 transition-all;
+	@apply absolute rounded-2xl bg-sage/20;
 }
 
 .grid-stack-item .ui-resizable-handle {

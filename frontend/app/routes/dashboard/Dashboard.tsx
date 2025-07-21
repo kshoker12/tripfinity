@@ -28,6 +28,8 @@ import { ChatIconButton } from '~/components/modals/chatbot/ChatIconButton';
 import ChatBot from '~/components/modals/chatbot/ChatBot';
 import WidgetsDrawer from './WidgetsDrawer';
 import MaterialIcon from '~/components/shared/MaterialIcon';
+import { debugLog } from '~/utils/helpers';
+import { layoutToString, type GridStackNodeElement } from './GridStackHelpers';
 
 export type DashboardWidgetProps = {
 	config: DashboardWidgetInfo;
@@ -137,6 +139,7 @@ type DashboardContentProps = {
 
 function DashboardContent({ userProfile, trip }: DashboardContentProps) {
 	const {
+		config, gridStack,
 		isWidgetsDrawerOpen,
 		selectedWidget, setSelectedWidget
 	} = useContext(DashboardContext)!;
@@ -185,7 +188,7 @@ function DashboardContent({ userProfile, trip }: DashboardContentProps) {
 				)}
 			</AnimatePresence>
 
-			<motion.div className="relative mb-5 px-4 pt-4 overflow-y-auto" layout>
+			<motion.div className="relative size-full mb-5 px-4 pt-4 overflow-y-auto" layout>
 				<WidgetsView />
 			</motion.div>
 
@@ -217,6 +220,18 @@ function DashboardContent({ userProfile, trip }: DashboardContentProps) {
 				<TripSetupModal close={() => setTripDetailsModalOpen(false)} />
 			</DashboardModal>
 		</div>
+
+		{import.meta.env.DEV && (
+			<motion.div className="fixed bottom-5 left-5 self-start h-[2.6em]" layout='position'>
+				<PrimaryTextButton text='Inspect React and GridStack' onClick={() => {
+					debugLog(`Layout state in React:\n\n${layoutToString(config.widgets)}`);
+					// debugLog(`Layout state in GridStack (serialized):\n\n${layoutToString(gridStack.current!.save(false) as GridStackNodeElement[])}`);
+					debugLog(`Layout state in GridStack (DOM):\n\n${layoutToString(gridStack.current!.getGridItems().map((item) => item.gridstackNode!) as GridStackNodeElement[])}`);
+					// debugLog(`Layout state in React after sync:\n\n${layoutToString(widgetsConfig)}`);
+					// debugLog(`Layout state in GridStack after sync:\n\n${layoutToString(gridStack.current!.save(false) as GridStackNodeElement[])}`);
+				}} fullSize />
+			</motion.div>
+		)}
 	</>);
 }
 

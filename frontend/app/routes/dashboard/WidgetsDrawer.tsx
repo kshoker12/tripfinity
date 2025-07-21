@@ -6,6 +6,7 @@ import { DashboardContext } from "./DashboardContext";
 import { type DashboardWidgetType, supportedWidgetSizes, dashboardWidgetDimensions, makeDefaultDashboardConfig, makeDefaultDashboardWidgetConfigs } from "./shared";
 import WidgetContainer from "./WidgetContainer";
 import type { Optional } from "~/utils/types";
+import { compareLayout } from "./GridStackHelpers";
 
 const WIDGETS_DRAWER_DODGE_OFFSET = '47vh';
 
@@ -36,7 +37,7 @@ export default function WidgetsDrawer(props: WidgetsDrawerProps) {
         );
     }, [isWidgetsDrawerOpen, isDraggingWidget]);
 
-    const hasModifiedWidgetsLayout = JSON.stringify(widgetsConfig) === JSON.stringify(makeDefaultDashboardWidgetConfigs());
+    const hasModifiedWidgetsLayout = compareLayout(widgetsConfig, makeDefaultDashboardWidgetConfigs());
 
     return (<>
         <AnimatePresence mode='popLayout'>

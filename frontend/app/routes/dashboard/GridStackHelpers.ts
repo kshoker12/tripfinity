@@ -27,7 +27,7 @@ const widgetDebugSymbols: Record<DashboardWidgetType, string> = {
 	Map: '🗺️',
 };
 
-export function layoutToString(layout: GridStackNodeElement[] | DashboardWidgetsConfig) {
+export function layoutToString(layout: GridStackNodeElement[] | DashboardWidgetsConfig): string {
 	const layoutGrid: string[][] = [];
 	const overlaps: { row: number; col: number; i1: string; i2: string }[] = [];
 
@@ -77,7 +77,7 @@ export function layoutToString(layout: GridStackNodeElement[] | DashboardWidgets
 	);
 }
 
-export function isLayoutValid(layout: GridStackNodeElement[] | DashboardWidgetsConfig) {
+export function isLayoutValid(layout: GridStackNodeElement[] | DashboardWidgetsConfig): boolean {
 	// it suffices to simply check if the layout has overlapping widgets
 
 	const layoutGrid: number[][] = [];
@@ -108,6 +108,30 @@ export function isLayoutValid(layout: GridStackNodeElement[] | DashboardWidgetsC
 				}
 				layoutGrid[row][col] = 1;
 			}
+		}
+	}
+	return true;
+}
+
+export function compareLayout(layout1: DashboardWidgetsConfig, layout2: DashboardWidgetsConfig): boolean {
+	if (Object.keys(layout1).length !== Object.keys(layout2).length) {
+		return false;
+	}
+	for (const [widgetTypeKey, widgetConfig1] of Object.entries(layout1)) {
+		const widgetType = widgetTypeKey as DashboardWidgetType;
+		const widgetConfig2 = layout2[widgetType];
+		if (widgetConfig1 && widgetConfig2) {
+			// both are not null
+			const { x: x1, y: y1 } = widgetConfig1.position;
+			const { x: x2, y: y2 } = widgetConfig2.position;
+			if (x1 !== x2 || y1 !== y2 || widgetConfig1.sizeLabel !== widgetConfig2.sizeLabel) {
+				return false;
+			}
+		} else if (!widgetConfig1 && !widgetConfig2) {
+			continue;
+		} else {
+			// only one is null
+			return false;
 		}
 	}
 	return true;

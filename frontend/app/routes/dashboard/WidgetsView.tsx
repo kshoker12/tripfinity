@@ -1,4 +1,4 @@
-import { GridStack, type GridItemHTMLElement, type GridStackNode } from "gridstack";
+import { GridStack, type GridItemHTMLElement, type GridStackNode, type GridStackOptions } from "gridstack";
 import { useContext, useLayoutEffect, useState } from "react";
 import WidgetContainer from "./WidgetContainer";
 import { DashboardContext } from "./DashboardContext";
@@ -8,9 +8,18 @@ import type { Optional } from "~/utils/types";
 import { debugLog } from "~/utils/helpers";
 import { motion } from "motion/react";
 import { shouldAcceptWidgets } from "./WidgetsDrawer";
-import { isLayoutValid, layoutToString } from "./GridStackHelpers";
+import { isLayoutValid, layoutToString, type GridStackNodeElement } from "./GridStackHelpers";
+import PrimaryTextButton from "~/components/shared/PrimaryTextButton";
 
 type TestWidgetsViewProps = {};
+
+const widgetsViewResponsiveBreakpoints = [
+    { w: 512, c: 2 },
+    { w: 800, c: 4 },
+    { w: 1400, c: 6 },
+    { w: 2160, c: 8 },
+    { w: Infinity, c: 12 }
+];
 
 export default function WidgetsView(props: TestWidgetsViewProps) {
     const {
@@ -25,22 +34,21 @@ export default function WidgetsView(props: TestWidgetsViewProps) {
 
     const [resizingWidget, setResizingWidget] = useState<Optional<DashboardWidgetType>>(null);
 
-    function initializeGridStack() {
+    function initializeGridStack(gridStackOptions: GridStackOptions = {}) {
         gridStack.current = GridStack.init({
-            column: 6,
-            row: 3,
+            minRow: 3,
             margin: 8,
             resizable: { handles: 'se,s,e' },
             acceptWidgets: (element) => shouldAcceptWidgets(element, gridStack),
             removable: '.grid-stack-trash',
             engineClass: CustomGridStackEngine,
-            // columnOpts: {
-            //     breakpointForWindow: true,
-            //     breakpoints: [{ w: 512, c: 2 }, { w: 800, c: 4 }, { w: 1400, c: 6 }, { w: 2160, c: 8 }, { w: Infinity, c: 12 }],
-            //     layout: 'compact',
-            // },
+            columnOpts: {
+                breakpointForWindow: true,
+                breakpoints: widgetsViewResponsiveBreakpoints,
+                layout: 'list'
+            },
+            ...gridStackOptions
         });
-        // TODO: save widgets config to localStorage for restoration after reload
     }
 
     function registerGridStackEventListeners() {
@@ -203,49 +211,35 @@ export default function WidgetsView(props: TestWidgetsViewProps) {
     syncGridStack(widgetsConfig);
 
     return (
-        <>
-            <motion.div className="grid-stack overflow-y-hidden" layout='position'>
-                {Object.entries(widgetsConfig).flatMap(([widgetTypeKey, widgetConfig]) => {
-                    if (!widgetConfig) return [];
+        <motion.div className="grid-stack h-full!" layout='position'>
+            {Object.entries(widgetsConfig).flatMap(([widgetTypeKey, widgetConfig]) => {
+                if (!widgetConfig) return [];
 
-                    const widgetType = widgetTypeKey as DashboardWidgetType;
-                    const { sizeLabel, position } = widgetConfig;
-                    const { w, h } = dashboardWidgetDimensions[sizeLabel];
+                const widgetType = widgetTypeKey as DashboardWidgetType;
+                const { sizeLabel, position } = widgetConfig;
+                const { w, h } = dashboardWidgetDimensions[sizeLabel];
 
-                    return (
-                        <MotionGridItemDiv key={widgetTypeKey} id={widgetTypeKey}
-                            className="grid-stack-item relative group"
-                            gs-id={widgetTypeKey}
-                            gs-x={position?.x} gs-y={position?.y}
-                            gs-w={w} gs-h={h}
-                            initial={{ opacity: 0, scale: 0 }}
-                            animate={{ opacity: 1, scale: 1 }}
-                            whileHover={{ scale: 1.02 }}
-                            whileTap={{ scale: 0.98 }}
-                            exit={{ opacity: 0, scale: 0 }}
-                        >
-                            <WidgetContainer key={widgetTypeKey} type={widgetType}
-                                config={widgetConfig}
-                                resizingWidget={resizingWidget}
-                                /* FIXME: a general/scalable solution is preferred */
-                                setSelectedWidget={widgetType === 'Chat' ? undefined : setSelectedWidget}
-                            />
-                        </MotionGridItemDiv>
-                    );
-                })}
-            </motion.div>
-            {/* {import.meta.env.DEV && (
-                <div className="fixed bottom-0 my-10 self-start h-[2.6em]">
-                    <PrimaryTextButton text='Sync React and GridStack' onClick={() => {
-                        debugLog(`Layout state in React:\n\n${layoutToString(widgetsConfig)}`);
-                        // debugLog(`Layout state in GridStack (serialized):\n\n${layoutToString(gridStack.current!.save(false) as GridStackNodeElement[])}`);
-                        debugLog(`Layout state in GridStack (DOM):\n\n${layoutToString(gridStack.current!.getGridItems().map((item) => item.gridstackNode!) as GridStackNodeElement[])}`);
-                        syncGridStack(widgetsConfig);
-                        // debugLog(`Layout state in React after sync:\n\n${layoutToString(widgetsConfig)}`);
-                        // debugLog(`Layout state in GridStack after sync:\n\n${layoutToString(gridStack.current!.save(false) as GridStackNodeElement[])}`);
-                    }} fullSize />
-                </div>
-            )} */}
-        </>
+                return (
+                    <MotionGridItemDiv key={widgetTypeKey} id={widgetTypeKey}
+                        className="grid-stack-item relative group"
+                        gs-id={widgetTypeKey}
+                        gs-x={position?.x} gs-y={position?.y}
+                        gs-w={w} gs-h={h}
+                        initial={{ opacity: 0, scale: 0 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        whileHover={{ scale: 1.02 }}
+                        whileTap={{ scale: 0.98 }}
+                        exit={{ opacity: 0, scale: 0 }}
+                    >
+                        <WidgetContainer key={widgetTypeKey} type={widgetType}
+                            config={widgetConfig}
+                            resizingWidget={resizingWidget}
+                            /* FIXME: a general/scalable solution is preferred */
+                            setSelectedWidget={widgetType === 'Chat' ? undefined : setSelectedWidget}
+                        />
+                    </MotionGridItemDiv>
+                );
+            })}
+        </motion.div>
     );
 }

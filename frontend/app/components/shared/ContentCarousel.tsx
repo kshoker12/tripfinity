@@ -1,5 +1,5 @@
 import { type JSX, useState, useEffect, useRef } from 'react';
-import { AnimatePresence, motion, useAnimate } from 'motion/react';
+import { AnimatePresence, motion, MotionConfig, useAnimate } from 'motion/react';
 import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import { cubicBezier, type Transition } from 'motion';
@@ -18,24 +18,25 @@ flex items-center justify-center size-11 rounded-full
 disabled:text-white/60 disabled:bg-transparent disabled:cursor-default hover:bg-white/30 transition-colors
 `;
 
-export default function ContentCarousel({ 
-	children, 
-	initialIndex, 
-	autoAdvance = false, 
+export default function ContentCarousel({
+	children,
+	initialIndex = 0,
+	autoAdvance = false,
 	autoAdvanceInterval = 4000,
 	pauseOnHover = true,
 	onContentClick
 }: ContentCarouselProps) {
-	let initialSelectedIndex = initialIndex ?? 0;
-	if (initialSelectedIndex < 0 || initialSelectedIndex >= children.length) {
-		initialSelectedIndex = 0;
-	}
 	const [{ selectedIndex, directionUnit }, setState] = useState({
-		selectedIndex: initialSelectedIndex,
+		selectedIndex: (() => {
+			if (initialIndex >= 0 && initialIndex < children.length) {
+				return initialIndex;
+			}
+			return 0;
+		})(),
 		directionUnit: 1 as -1 | 1,
 	});
-	const [isPaused, setIsPaused] = useState(false);
-	const carouselRef = useRef<HTMLDivElement>(null);
+
+	const isPaused = useRef(false);
 
 	function navigateTo(index: number) {
 		if (index === selectedIndex) return;
@@ -45,49 +46,27 @@ export default function ContentCarousel({
 		});
 	}
 
-	const transition: Transition = {
-		ease: cubicBezier(0.8, 0, 0.2, 1),
-		duration: 0.75,
-	};
-	
 	// Auto-advance slides
 	useEffect(() => {
-		if (!autoAdvance || isPaused || children.length <= 1) return;
-		
+		if (!autoAdvance || children.length <= 1) return;
+
 		const interval = setInterval(() => {
+			if (isPaused.current) return;
 			// Advance to next slide or cycle back to first slide
-			const nextIndex = selectedIndex === children.length - 1 ? 0 : selectedIndex + 1;
+			const nextIndex = (selectedIndex + 1) % children.length;
 			navigateTo(nextIndex);
 		}, autoAdvanceInterval);
-		
+
 		return () => clearInterval(interval); // Cleanup on unmount
-	}, [autoAdvance, autoAdvanceInterval, selectedIndex, isPaused, children.length]);
-	
-	// Handle hover state for pausing
-	useEffect(() => {
-		if (!autoAdvance || !pauseOnHover || !carouselRef.current) return;
-		
-		const element = carouselRef.current;
-		
-		const handleMouseEnter = () => setIsPaused(true);
-		const handleMouseLeave = () => setIsPaused(false);
-		
-		element.addEventListener('mouseenter', handleMouseEnter);
-		element.addEventListener('mouseleave', handleMouseLeave);
-		
-		return () => {
-			element.removeEventListener('mouseenter', handleMouseEnter);
-			element.removeEventListener('mouseleave', handleMouseLeave);
-		};
-	}, [autoAdvance, pauseOnHover]);
+	}, [autoAdvance, autoAdvanceInterval, selectedIndex, children.length]);
 
 	const ChevronButtons = () => (
 		<div
 			className="absolute flex justify-between size-full px-5
-                text-4xl text-white pointer-events-none"
+				text-4xl text-white pointer-events-none"
 		>
 			<div className="flex-column justify-center pointer-events-auto">
-				<button 
+				<button
 					className={`${navigationButtonStyles}`}
 					onClick={(e) => {
 						e.stopPropagation(); // Prevent click from opening the modal
@@ -100,7 +79,7 @@ export default function ContentCarousel({
 				</button>
 			</div>
 			<div className="flex-column justify-center pointer-events-auto">
-				<button 
+				<button
 					className={`${navigationButtonStyles}`}
 					onClick={(e) => {
 						e.stopPropagation(); // Prevent click from opening the modal
@@ -116,44 +95,49 @@ export default function ContentCarousel({
 	);
 
 	return (
-		<div ref={carouselRef} className="relative flex size-full w-full h-full overflow-hidden">
-			<AnimatePresence mode="popLayout">
-				<motion.div 
-					className="size-full w-full h-full cursor-pointer" 
-					key={selectedIndex} 
-					initial={{ opacity: 0, x: directionUnit * 20 }} 
-					animate={{ opacity: 1, x: 0 }} 
-					exit={{ opacity: 0 }} 
-					transition={transition}
-					onClick={onContentClick}
-				>
-					{children[selectedIndex]}
-				</motion.div>
-			</AnimatePresence>
+		<MotionConfig transition={{
+			ease: cubicBezier(0.8, 0, 0.2, 1),
+			duration: 0.75,
+		}}>
+			<div className="relative flex size-full overflow-hidden"
+				onMouseEnter={() => isPaused.current = pauseOnHover && true}
+				onMouseLeave={() => isPaused.current = false}>
+				<AnimatePresence mode="popLayout">
+					<motion.div
+						className="size-full cursor-pointer"
+						key={selectedIndex}
+						initial={{ opacity: 0, x: directionUnit * 20 }}
+						animate={{ opacity: 1, x: 0 }}
+						exit={{ opacity: 0 }}
+						onClick={onContentClick}
+					>
+						{children[selectedIndex]}
+					</motion.div>
+				</AnimatePresence>
 
-			{/* Buttons don't propagate clicks, but image content will */}
-			<ChevronButtons />
+				{/* Buttons don't propagate clicks, but image content will */}
+				<ChevronButtons />
 
-			<div className="absolute bottom-0 flex justify-center w-full py-3 text-white pointer-events-none">
-				<div className="flex gap-2 pointer-events-auto">
-					{Array(children.length)
-						.fill(0)
-						.map((_, index) => (
-							<motion.div
-								key={`ellipsis-${index}`}
-								onClick={(e) => {
-									e.stopPropagation(); // Prevent click from opening the modal
-									navigateTo(index);
-								}}
-								className={`${index === selectedIndex ? 'w-6 h-2 bg-white' : 'size-2 bg-white/80'}
-                                        cursor-pointer control-shadow transition-colors`}
-								style={{ borderRadius: '10px' }}
-								layout
-								transition={transition}
-							/>
-						))}
+				<div className="absolute bottom-0 flex justify-center w-full py-3 text-white pointer-events-none">
+					<div className="flex gap-2 pointer-events-auto">
+						{Array(children.length)
+							.fill(0)
+							.map((_, index) => (
+								<motion.div
+									key={`ellipsis-${index}`}
+									onClick={(e) => {
+										e.stopPropagation(); // Prevent click from opening the modal
+										navigateTo(index);
+									}}
+									className={`${index === selectedIndex ? 'w-6 h-2 bg-white' : 'size-2 bg-white/80'}
+										cursor-pointer control-shadow transition-colors`}
+									style={{ borderRadius: '10px' }}
+									layout
+								/>
+							))}
+					</div>
 				</div>
 			</div>
-		</div>
+		</MotionConfig>
 	);
 }
