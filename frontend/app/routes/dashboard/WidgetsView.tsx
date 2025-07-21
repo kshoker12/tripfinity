@@ -8,8 +8,7 @@ import type { Optional } from "~/utils/types";
 import { debugLog } from "~/utils/helpers";
 import { motion } from "motion/react";
 import { shouldAcceptWidgets } from "./WidgetsDrawer";
-import { isLayoutValid, layoutToString, type GridStackNodeElement } from "./GridStackHelpers";
-import PrimaryTextButton from "~/components/shared/PrimaryTextButton";
+import { isLayoutValid, layoutToString } from "./GridStackHelpers";
 
 type TestWidgetsViewProps = {};
 

@@ -1,5 +1,5 @@
 import { createContext, type RefObject } from "react";
-import type { DashboardConfig, DashboardWidgetsConfig, DashboardWidgetType } from './shared';
+import type { DashboardConfig, DashboardWidgetType } from './shared';
 import type { Optional, ReactSetter } from "~/utils/types";
 import type { GridStack } from "gridstack";
 
