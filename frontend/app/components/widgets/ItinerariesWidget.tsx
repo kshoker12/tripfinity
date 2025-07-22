@@ -1,6 +1,6 @@
 import { motion } from 'motion/react';
-import type { DashboardWidgetProps } from '~/routes/dashboard/Dashboard';
-import type { DashboardWidgetSize } from '~/routes/dashboard/shared';
+import type { DashboardWidgetProps } from '~/routes/Dashboard';
+import type { DashboardWidgetSize } from '~/components/dashboard/shared';
 import { ItineraryPreviewLarge } from '../modals/itineraries/previews/ItineraryPreviewLarge';
 import { ItineraryPreviewMedium } from '../modals/itineraries/previews/ItineraryPreviewMedium';
 import { ItineraryPreviewSmall } from '../modals/itineraries/previews/ItineraryPreviewSmall';

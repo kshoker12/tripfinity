@@ -1,5 +1,5 @@
 import { GridStack, type GridStackElement, type GridStackNode } from 'gridstack';
-import { dashboardWidgetDimensions, type DashboardWidgetsConfig, type DashboardWidgetType } from './shared';
+import { dashboardWidgetDimensions, type DashboardWidgetsConfig, type DashboardWidgetType } from '../shared';
 
 declare module 'gridstack' {
 	interface GridStackNode {

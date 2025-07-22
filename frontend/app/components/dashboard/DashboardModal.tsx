@@ -1,13 +1,13 @@
-import { useRef, type ReactNode } from 'react';
+import { type ReactNode } from 'react';
 import CloseIcon from '@mui/icons-material/Close';
 
-type DialogProps = {
+type DashboardModalProps = {
 	isOpen: boolean;
 	close: () => void;
 	children: ReactNode;
 };
 
-export default function DashboardModal({ isOpen, close, children }: DialogProps) {
+export default function DashboardModal({ isOpen, close, children }: DashboardModalProps) {
 	return (
 		<div className={`${!isOpen ? 'hidden' : 'fixed'} top-20 inset-x-0 bottom-0 z-[100] bg-white animate-fadeUp`}>
 			<button

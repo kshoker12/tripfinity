@@ -1,11 +1,11 @@
 import { motion } from 'motion/react';
 import { useEffect, useContext, useState } from 'react';
-import type { DashboardWidgetProps } from '~/routes/dashboard/Dashboard';
-import type { DashboardWidgetSize } from '~/routes/dashboard/shared';
+import type { DashboardWidgetProps } from '~/routes/Dashboard';
+import type { DashboardWidgetSize } from '~/components/dashboard/shared';
 import { useAppDispatch, useAppSelector } from '~/store/hooks';
 import { selectDocuments, selectDocumentState } from '~/store/selectors/documentSelectors';
 import { fetchDocumentDrawerData } from '~/store/slices/documentSlice';
-import { DashboardContext } from "~/routes/dashboard/DashboardContext";
+import { DashboardContentContext } from "~/components/dashboard/contexts/DashboardContentContext";
 import type { VaultDocument } from '~/types/documentTypes';
 import { FileText } from 'lucide-react';
 import { generatePdfThumbnail, DEFAULT_PDF_ICON } from '~/utils/pdfUtils';
@@ -26,7 +26,7 @@ export default function DocumentWidget({ config }: DashboardWidgetProps) {
 	const documents = useAppSelector(selectDocuments);
 	const documentState = useAppSelector(selectDocumentState);
 	const [isLoading, setIsLoading] = useState(true);
-	const { setSelectedWidget } = useContext(DashboardContext)!;
+	const { setSelectedWidget } = useContext(DashboardContentContext)!;
 	
 	// Opens the full document vault modal
 	const openDocumentModal = () => {

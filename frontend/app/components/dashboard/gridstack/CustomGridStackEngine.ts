@@ -1,5 +1,5 @@
 import { GridStackEngine, type GridStackNode, type GridStackMoveOpts, type GridItemHTMLElement } from 'gridstack';
-import { type DashboardWidgetType, supportedWidgetSizes, dashboardWidgetDimensions } from './shared';
+import { type DashboardWidgetType, supportedWidgetSizes, dashboardWidgetDimensions } from '../shared';
 import { debugLog } from '~/utils/helpers';
 
 export class CustomGridStackEngine extends GridStackEngine {

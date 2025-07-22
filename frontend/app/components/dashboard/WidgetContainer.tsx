@@ -1,4 +1,4 @@
-import { memo, useContext } from "react";
+import { memo } from "react";
 import { motion } from "motion/react";
 import { type DashboardWidgetInfo, type DashboardWidgetType } from './shared';
 import BudgetWidget from "~/components/widgets/BudgetWidget";
@@ -7,7 +7,6 @@ import DocumentWidget from "~/components/widgets/DocumentWidget";
 import GalleryWidget from "~/components/widgets/GalleryWidget";
 import ItinerariesWidget from "~/components/widgets/ItinerariesWidget";
 import MapWidget from "~/components/widgets/MapWidget";
-import { DashboardContext } from "./DashboardContext";
 import type { Optional, ReactSetter } from "~/utils/types";
 
 type WidgetContainerProps = {
@@ -48,6 +47,8 @@ export default memo(function WidgetContainer(props: WidgetContainerProps) {
 		<motion.div className="grid-stack-item-content
 			cursor-pointer overflow-hidden control-shadow rounded-2xl"
 			onClick={() => setSelectedWidget?.(type)}
+			// drag
+			// dragSnapToOrigin
 			layout
 		>
 			{resizingWidget === type ? <TransientGradientView type={type} /> : renderWidget()}

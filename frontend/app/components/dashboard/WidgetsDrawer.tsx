@@ -2,12 +2,13 @@ import { GridStack, type DDUIData } from "gridstack";
 import { AnimatePresence, motion, MotionConfig, useMotionValue, type Transition } from "motion/react";
 import { useContext, useEffect, type RefObject } from "react";
 import MaterialIcon from "~/components/shared/MaterialIcon";
-import { DashboardContext } from "./DashboardContext";
+import { DashboardContentContext } from "./contexts/DashboardContentContext";
 import { type DashboardWidgetType, supportedWidgetSizes, dashboardWidgetDimensions, makeDefaultDashboardConfig, makeDefaultDashboardWidgetConfigs } from "./shared";
 import WidgetContainer from "./WidgetContainer";
 import type { Optional } from "~/utils/types";
-import { compareLayout } from "./GridStackHelpers";
+import { compareLayout } from "./gridstack/GridStackHelpers";
 import { animate } from "motion";
+import { DashboardConfigContext } from "./contexts/DashboardConfigContext";
 
 const WIDGETS_DRAWER_ENTRY_HEIGHT = '40vh';
 const WIDGETS_DRAWER_HEIGHT = '60vh';
@@ -16,20 +17,17 @@ const WIDGETS_DRAWER_DODGE_HEIGHT = '15vh';
 type WidgetsDrawerProps = {};
 
 export default function WidgetsDrawer(props: WidgetsDrawerProps) {
-	const {
-		config: dashboardConfig, setConfig: setDashboardConfig,
-		isDraggingWidget,
-		isWidgetsDrawerOpen, setIsWidgetsDrawerOpen
-	} = useContext(DashboardContext)!;
-
+	const { dashboardConfig, setDashboardConfig } = useContext(DashboardConfigContext)!;
 	const widgetsConfig = dashboardConfig.widgets;
-
-	const hasHiddenWidgets = Object.values(widgetsConfig).some((widgetConfig) => !widgetConfig);
+	const {
+		widgetInDrag, widgetInResize,
+		isWidgetsDrawerOpen, setIsWidgetsDrawerOpen
+	} = useContext(DashboardContentContext)!;
 
 	const drawerHeight = useMotionValue(WIDGETS_DRAWER_HEIGHT);
 
 	useEffect(() => {
-		if (!isWidgetsDrawerOpen && isDraggingWidget) return;
+		if (!isWidgetsDrawerOpen && widgetInDrag) return;
 		// the drag-n-drop should be set up every time widgets drawer opens
 		const transition: Transition = {
 			type: 'spring',
@@ -40,14 +38,17 @@ export default function WidgetsDrawer(props: WidgetsDrawerProps) {
 			() => { },
 			() => animate(drawerHeight, WIDGETS_DRAWER_HEIGHT, transition),
 		);
-	}, [isWidgetsDrawerOpen, isDraggingWidget]);
+	}, [isWidgetsDrawerOpen, widgetInDrag]);
 
+	const hasHiddenWidgets = Object.values(widgetsConfig).some((widgetConfig) => !widgetConfig);
 	const hasModifiedWidgetsLayout = compareLayout(widgetsConfig, makeDefaultDashboardWidgetConfigs());
+	const shouldShowDrawer = hasHiddenWidgets && isWidgetsDrawerOpen && !widgetInDrag && !widgetInResize;
+	const shouldShowDrawerButtons = !isWidgetsDrawerOpen && !widgetInDrag && !widgetInResize;
 
 	return (<>
 		<AnimatePresence mode='popLayout'>
 			{/* FIXME: spring effect should ideally not overshoot and expose the bottom edge */}
-			{(hasHiddenWidgets && isWidgetsDrawerOpen && !isDraggingWidget) && (
+			{shouldShowDrawer && (
 				<motion.div id='dashboard-widgets-drawer'
 					className="fixed bottom-0 self-center
 						flex-column w-fit min-w-[50vw] z-50 px-5 pt-5
@@ -117,7 +118,7 @@ export default function WidgetsDrawer(props: WidgetsDrawerProps) {
 		</AnimatePresence>
 		<MotionConfig transition={{ type: 'spring', duration: 0.7 }}>
 			<AnimatePresence mode='popLayout'>
-				{(!isWidgetsDrawerOpen && !isDraggingWidget) && (
+				{shouldShowDrawerButtons && (
 					<motion.div className="fixed bottom-5 self-center w-fit flex-row-center gap-5"
 						initial={{ opacity: 0, y: 20 }}
 						animate={{ opacity: 1, y: 0 }}

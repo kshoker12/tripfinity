@@ -184,7 +184,7 @@ button {
 /* Gridstack style overrides */
 
 .grid-stack > .grid-stack-placeholder {
-	@apply transition-all! duration-300;
+	@apply transition-all!;
 }
 
 .grid-stack > .grid-stack-placeholder > .placeholder-content {

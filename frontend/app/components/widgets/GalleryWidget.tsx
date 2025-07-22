@@ -1,13 +1,13 @@
 import { motion } from 'motion/react';
 import { useEffect, useContext } from 'react';
-import type { DashboardWidgetProps } from '~/routes/dashboard/Dashboard';
-import type { DashboardWidgetSize } from '~/routes/dashboard/shared';
+import type { DashboardWidgetProps } from '~/routes/Dashboard';
+import type { DashboardWidgetSize } from '~/components/dashboard/shared';
 import { useAppDispatch, useAppSelector } from '~/store/hooks';
 import { selectAllImages, selectGalleryLoading } from '~/store/selectors/gallerySelectors';
 import { fetchGalleryImages } from '~/store/slices/gallerySlice';
 import ContentCarousel from '~/components/shared/ContentCarousel';
 import type { GalleryImage } from '~/types/galleryTypes';
-import { DashboardContext } from "~/routes/dashboard/DashboardContext";
+import { DashboardContentContext } from "~/components/dashboard/contexts/DashboardContentContext";
 
 export const galleryPreviewSizes: DashboardWidgetSize[] = ['small', 'medium', 'large'];
 
@@ -15,7 +15,7 @@ export default function GalleryWidget({ config }: DashboardWidgetProps) {
 	const dispatch = useAppDispatch();
 	const images = useAppSelector(selectAllImages);
 	const isLoading = useAppSelector(selectGalleryLoading);
-	const { setSelectedWidget } = useContext(DashboardContext)!;
+	const { setSelectedWidget } = useContext(DashboardContentContext)!;
 	
 	// Function to open the Gallery modal
 	const openGalleryModal = () => {

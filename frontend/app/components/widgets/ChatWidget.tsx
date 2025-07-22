@@ -1,8 +1,8 @@
 import ChatBanner from '../modals/chat/ChatBanner';
 import ChatMessages from '../modals/chat/ChatMessages';
 import ChatControls from '../modals/chat/ChatControls';
-import type { DashboardWidgetProps } from '~/routes/dashboard/Dashboard';
-import type { DashboardWidgetSize } from '~/routes/dashboard/shared';
+import type { DashboardWidgetProps } from '~/routes/Dashboard';
+import type { DashboardWidgetSize } from '~/components/dashboard/shared';
 
 export const chatPreviewSizes: DashboardWidgetSize[] = ['large', 'huge'];
 

@@ -1,8 +1,8 @@
 import { useMapsLibrary } from '@vis.gl/react-google-maps';
 import { motion } from 'motion/react';
 import { memo, useLayoutEffect, useRef, useState } from 'react';
-import type { DashboardWidgetProps } from '~/routes/dashboard/Dashboard';
-import { type DashboardWidgetSize } from '~/routes/dashboard/shared';
+import type { DashboardWidgetProps } from '~/routes/Dashboard';
+import { type DashboardWidgetSize } from '~/components/dashboard/shared';
 import { useAppSelector } from '~/store/hooks';
 import { selectRoutes, selectSavedPlaces } from '~/store/selectors/mapSelectors';
 import type { MapPlace, MapRoute } from '~/types/mapTypes';
