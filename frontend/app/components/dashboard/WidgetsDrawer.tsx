@@ -10,8 +10,8 @@ import { compareLayout } from "./gridstack/GridStackHelpers";
 import { animate } from "motion";
 import { DashboardConfigContext } from "./contexts/DashboardConfigContext";
 
+export const WIDGETS_DRAWER_HEIGHT = '60vh';
 const WIDGETS_DRAWER_ENTRY_HEIGHT = '40vh';
-const WIDGETS_DRAWER_HEIGHT = '60vh';
 const WIDGETS_DRAWER_DODGE_HEIGHT = '15vh';
 
 type WidgetsDrawerProps = {};
@@ -84,7 +84,8 @@ export default function WidgetsDrawer(props: WidgetsDrawerProps) {
 											return (
 												<div key={`${widgetTypeKey}WidgetTemplate-${sizeLabel}`}
 													className="flex-col-center gap-3
-																										[&_.grid-stack-item,&_.grid-stack-item-content]:h-full">
+														[&_.grid-stack-item,&_.grid-stack-item-content]:h-full"
+												>
 													<motion.div style={{
 														width: `calc(${w} * 12vw)`,
 														height: `calc(${h} * 12vw)`,

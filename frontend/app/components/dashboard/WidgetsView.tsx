@@ -1,12 +1,12 @@
 import { GridStack, type GridItemHTMLElement, type GridStackNode, type GridStackOptions } from "gridstack";
-import { useContext, useLayoutEffect, useState } from "react";
+import { useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import WidgetContainer from "./WidgetContainer";
 import { DashboardContentContext } from "./contexts/DashboardContentContext";
 import { dashboardWidgetDimensions, MotionGridItemDiv, supportedWidgetSizes, type DashboardWidgetsConfig, type DashboardWidgetType } from "./shared";
 import { CustomGridStackEngine } from "./gridstack/CustomGridStackEngine";
 import type { Optional } from "~/utils/types";
 import { debugLog } from "~/utils/helpers";
-import { LayoutGroup, motion } from "motion/react";
+import { DragControls, LayoutGroup, motion, useDragControls } from "motion/react";
 import { shouldAcceptWidgets } from "./WidgetsDrawer";
 import { isLayoutValid, layoutToString } from "./gridstack/GridStackHelpers";
 import { DashboardConfigContext } from "./contexts/DashboardConfigContext";
@@ -59,6 +59,7 @@ export default function WidgetsView(props: TestWidgetsViewProps) {
         gridStack.current!.on('dropped', () => setIsWidgetsDrawerOpen(false));
 
         gridStack.current!.on('dragstart', beginDrag);
+        gridStack.current!.on('drag', onDrag);
         gridStack.current!.on('dragstop', endDrag);
 
         gridStack.current!.on('resizestart', beginResize);
@@ -172,13 +173,22 @@ export default function WidgetsView(props: TestWidgetsViewProps) {
 
     function beginDrag(event: Event, item: GridItemHTMLElement) {
         const node = item.gridstackNode!;
-        setWidgetInDrag(node.id as DashboardWidgetType);
+        const widgetType = node.id as DashboardWidgetType;
+        
+        setWidgetInDrag(widgetType);
 
         const customEngine = gridStack.current!.engine as CustomGridStackEngine;
         customEngine.beginDragging(event, item);
     }
 
+    function onDrag(event: Event, item: GridItemHTMLElement) {
+
+    }
+
     function endDrag(event: Event, item: GridItemHTMLElement) {
+        const node = item.gridstackNode!;
+        const widgetType = node.id as DashboardWidgetType;
+        
         setWidgetInDrag(null);
         
         const customEngine = gridStack.current!.engine as CustomGridStackEngine;
@@ -240,7 +250,7 @@ export default function WidgetsView(props: TestWidgetsViewProps) {
                         >
                             <WidgetContainer key={widgetTypeKey} type={widgetType}
                                 config={widgetConfig}
-                                resizingWidget={widgetInResize}
+                                widgetInResize={widgetInResize}
                                 /* FIXME: a general/scalable solution is preferred */
                                 setSelectedWidget={widgetType === 'Chat' ? undefined : setSelectedWidget}
                             />

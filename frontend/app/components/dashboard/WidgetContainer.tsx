@@ -1,5 +1,5 @@
-import { memo } from "react";
-import { motion } from "motion/react";
+import { memo, useEffect } from "react";
+import { DragControls, motion, useDragControls } from "motion/react";
 import { type DashboardWidgetInfo, type DashboardWidgetType } from './shared';
 import BudgetWidget from "~/components/widgets/BudgetWidget";
 import ChatWidget from "~/components/widgets/ChatWidget";
@@ -12,7 +12,7 @@ import type { Optional, ReactSetter } from "~/utils/types";
 type WidgetContainerProps = {
 	type: DashboardWidgetType;
 	config: DashboardWidgetInfo;
-	resizingWidget?: Optional<DashboardWidgetType>;
+	widgetInResize?: Optional<DashboardWidgetType>;
 	setSelectedWidget?: ReactSetter<Optional<DashboardWidgetType>>;
 };
 
@@ -24,7 +24,7 @@ export default memo(function WidgetContainer(props: WidgetContainerProps) {
 		"order-1 order-2 order-3 order-4 order-5 order-6"
 	];
 
-	const { type, config, resizingWidget, setSelectedWidget } = props;
+	const { type, config, widgetInResize, setSelectedWidget } = props;
 
 	function renderWidget() {
 		switch (type) {
@@ -47,11 +47,9 @@ export default memo(function WidgetContainer(props: WidgetContainerProps) {
 		<motion.div className="grid-stack-item-content
 			cursor-pointer overflow-hidden control-shadow rounded-2xl"
 			onClick={() => setSelectedWidget?.(type)}
-			// drag
-			// dragSnapToOrigin
 			layout
 		>
-			{resizingWidget === type ? <TransientGradientView type={type} /> : renderWidget()}
+			{widgetInResize === type ? <TransientGradientView type={type} /> : renderWidget()}
 			<SEResizeHandle />
 		</motion.div>
 	);

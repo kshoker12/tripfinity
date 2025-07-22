@@ -22,7 +22,7 @@ import { DashboardContentContext } from "./contexts/DashboardContentContext";
 import DashboardModal from "./DashboardModal";
 import { layoutToString, type GridStackNodeElement } from "./gridstack/GridStackHelpers";
 import { dashboardWidgetTypes, type DashboardWidgetType } from "./shared";
-import WidgetsDrawer from "./WidgetsDrawer";
+import WidgetsDrawer, { WIDGETS_DRAWER_HEIGHT } from "./WidgetsDrawer";
 import WidgetsView from "./WidgetsView";
 
 type DashboardContentProps = {
@@ -94,8 +94,12 @@ export default function DashboardContent({ userProfile, trip }: DashboardContent
 						)}
 					</AnimatePresence>
 
-					<motion.div className="relative size-full mb-5 px-4 pt-4 overflow-y-auto" layout>
+					<motion.div className="relative size-full px-4 pt-4 overflow-y-auto" layout>
 						<WidgetsView />
+
+						{isWidgetsDrawerOpen && (
+							<motion.div style={{ height: WIDGETS_DRAWER_HEIGHT }} layout />
+						)}
 					</motion.div>
 
 				</motion.div>
