@@ -61,36 +61,27 @@ export default function ContentCarousel({
 	}, [autoAdvance, autoAdvanceInterval, selectedIndex, children.length]);
 
 	const ChevronButtons = () => (
-		<div
-			className="absolute flex justify-between size-full px-5
-				text-4xl text-white pointer-events-none"
-		>
-			<div className="flex-column justify-center pointer-events-auto">
-				<button
-					className={`${navigationButtonStyles}`}
-					onClick={(e) => {
-						e.stopPropagation(); // Prevent click from opening the modal
-						// Loop around to the last image when at the first image
-						const prevIndex = selectedIndex === 0 ? children.length - 1 : selectedIndex - 1;
-						navigateTo(prevIndex);
-					}}
-				>
-					<ChevronLeftIcon fontSize="inherit" />
-				</button>
-			</div>
-			<div className="flex-column justify-center pointer-events-auto">
-				<button
-					className={`${navigationButtonStyles}`}
-					onClick={(e) => {
-						e.stopPropagation(); // Prevent click from opening the modal
-						// Loop around to the first image when at the last image
-						const nextIndex = selectedIndex === children.length - 1 ? 0 : selectedIndex + 1;
-						navigateTo(nextIndex);
-					}}
-				>
-					<ChevronRightIcon fontSize="inherit" />
-				</button>
-			</div>
+		<div className="absolute size-full flex justify-between items-center px-[3%] text-4xl text-white">
+			<button className={`${navigationButtonStyles}`}
+				onClick={(e) => {
+					e.stopPropagation(); // Prevent click from opening the modal
+					// Loop around to the last image when at the first image
+					const prevIndex = selectedIndex === 0 ? children.length - 1 : selectedIndex - 1;
+					navigateTo(prevIndex);
+				}}
+			>
+				<ChevronLeftIcon fontSize="inherit" />
+			</button>
+			<button className={`${navigationButtonStyles}`}
+				onClick={(e) => {
+					e.stopPropagation(); // Prevent click from opening the modal
+					// Loop around to the first image when at the last image
+					const nextIndex = (selectedIndex + 1) % children.length;
+					navigateTo(nextIndex);
+				}}
+			>
+				<ChevronRightIcon fontSize="inherit" />
+			</button>
 		</div>
 	);
 

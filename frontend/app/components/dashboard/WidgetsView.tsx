@@ -1,12 +1,11 @@
 import { GridStack, type GridItemHTMLElement, type GridStackNode, type GridStackOptions } from "gridstack";
-import { useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useContext, useEffect, useLayoutEffect } from "react";
 import WidgetContainer from "./WidgetContainer";
 import { DashboardContentContext } from "./contexts/DashboardContentContext";
 import { dashboardWidgetDimensions, MotionGridItemDiv, supportedWidgetSizes, type DashboardWidgetsConfig, type DashboardWidgetType } from "./shared";
 import { CustomGridStackEngine } from "./gridstack/CustomGridStackEngine";
-import type { Optional } from "~/utils/types";
 import { debugLog } from "~/utils/helpers";
-import { DragControls, LayoutGroup, motion, useDragControls } from "motion/react";
+import { LayoutGroup } from "motion/react";
 import { shouldAcceptWidgets } from "./WidgetsDrawer";
 import { isLayoutValid, layoutToString } from "./gridstack/GridStackHelpers";
 import { DashboardConfigContext } from "./contexts/DashboardConfigContext";
@@ -53,8 +52,8 @@ export default function WidgetsView(props: TestWidgetsViewProps) {
     function registerGridStackEventListeners() {
         gridStack.current!.offAll();
 
-        gridStack.current!.on('change removed', updateWidgetsConfig);
         gridStack.current!.on('added', (event, nodes) => updateWidgetsConfig(event, nodes, true));
+        gridStack.current!.on('removed', (event, nodes) => updateWidgetsConfig(event, nodes));
         // when a widget is being dropped, always attempt to close the widgets drawer
         gridStack.current!.on('dropped', () => setIsWidgetsDrawerOpen(false));
 
@@ -186,13 +185,17 @@ export default function WidgetsView(props: TestWidgetsViewProps) {
     }
 
     function endDrag(event: Event, item: GridItemHTMLElement) {
-        const node = item.gridstackNode!;
-        const widgetType = node.id as DashboardWidgetType;
-        
         setWidgetInDrag(null);
         
         const customEngine = gridStack.current!.engine as CustomGridStackEngine;
         customEngine.endDragging();
+
+        const isLayoutDirty = customEngine.nodes.some((node) => node._dirty);
+        if (isLayoutDirty) {
+            // nodes is left empty since updateWidgetsConfig ignores it unless added is set to true
+            // event is also ignored, so it doesn't matter what gets passed in
+            updateWidgetsConfig(event, []);
+        }
     }
 
     function beginResize(event: Event, item: GridItemHTMLElement) {
@@ -203,6 +206,11 @@ export default function WidgetsView(props: TestWidgetsViewProps) {
 
     function endResize(event: Event, item: GridItemHTMLElement) {
         setWidgetInResize(null);
+
+        const isLayoutDirty = gridStack.current!.engine.nodes.some((node) => node._dirty);
+        if (isLayoutDirty) {
+            updateWidgetsConfig(event, []);
+        }
     }
 
     useLayoutEffect(() => {
@@ -215,12 +223,13 @@ export default function WidgetsView(props: TestWidgetsViewProps) {
         };
     }, []);
 
-    useLayoutEffect(() => {
+    useEffect(() => {
         syncGridStack(widgetsConfig);
     }, [widgetsConfig]);
 
     debugLog(`Rerendering widgets view with layout:\n\n${layoutToString(widgetsConfig)}`);
 
+    // sync the widgets config upon re-render
     // FIXME: This is NOT ideal even though this gets the job done
     if (!widgetInDrag) {
         syncGridStack(widgetsConfig);
@@ -229,6 +238,7 @@ export default function WidgetsView(props: TestWidgetsViewProps) {
     return (
         <div className="grid-stack h-full!">
             <LayoutGroup>
+                {/* Rendering should always be done with the config state and not the local config reference */}
                 {Object.entries(widgetsConfig).flatMap(([widgetTypeKey, widgetConfig]) => {
                     if (!widgetConfig) return [];
 
