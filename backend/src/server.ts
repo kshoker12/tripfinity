@@ -51,6 +51,7 @@ export default class Server {
 					origin: frontendOrigin,
 					credentials: true,
 				},
+				maxHttpBufferSize: 100 * 1024 * 1024,
 			});
 
 			// set up socket user authentication middleware

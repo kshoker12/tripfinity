@@ -60,6 +60,7 @@ export default function GalleryModal() {
 			url: imageRep
 		}));
 		dispatch(initGalleryImages(imagesDataWithReps));
+		fileInputRef.current!.value = '';
 	};
 
 	const handleSelectToggle = () => {
