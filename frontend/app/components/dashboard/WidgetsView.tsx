@@ -250,6 +250,7 @@ export default function WidgetsView(props: TestWidgetsViewProps) {
 						widgetType='Chat'
 						widgetConfig={chatWidgetConfig}
 						widgetInResize={widgetInResize}
+						noAnimationOnInteract
 					/>
 				)}
 				{Object.entries(modalWidgetsConfig).flatMap(([widgetTypeKey, widgetConfig]) => {
@@ -275,13 +276,17 @@ type GridStackWidgetItemProps = {
 	widgetConfig: NonNullable<DashboardWidgetsConfig[DashboardWidgetType]>;
 	widgetInResize: Optional<DashboardWidgetType>;
 	setSelectedWidget?: ReactSetter<Optional<DashboardWidgetType>>;
+	noAnimationOnInteract?: boolean;
 };
 
 function GridStackWidgetItem(props: GridStackWidgetItemProps) {
-	const { widgetType, widgetConfig, widgetInResize, setSelectedWidget } = props;
+	const { widgetType, widgetConfig, widgetInResize, setSelectedWidget, ...options } = props;
+
 	const { position, sizeLabel } = widgetConfig;
 	const { w, h } = dashboardWidgetDimensions[sizeLabel];
 	const { x, y } = position;
+
+	const { noAnimationOnInteract } = options;
 
 	return (
 		<MotionGridItemDiv id={widgetType}
@@ -291,9 +296,8 @@ function GridStackWidgetItem(props: GridStackWidgetItemProps) {
 			initial={{ opacity: 0, scale: 0 }}
 			animate={{ opacity: 1, scale: 1 }}
 			exit={{ opacity: 0, scale: 0 }}
-			whileHover={{ scale: 1.02 }}
-			whileTap={{ scale: 0.98 }}
-			
+			whileHover={!noAnimationOnInteract ? { scale: 1.02 } : {}}
+			whileTap={!noAnimationOnInteract ? { scale: 0.98 } : {}}
 		>
 			<WidgetContainer type={widgetType}
 				config={widgetConfig}
