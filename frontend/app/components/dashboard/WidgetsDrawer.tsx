@@ -1,14 +1,14 @@
 import { GridStack, type DDUIData } from "gridstack";
-import { AnimatePresence, motion, MotionConfig, useMotionValue, type Transition } from "motion/react";
-import { useContext, useEffect, type RefObject } from "react";
-import MaterialIcon from "~/components/shared/MaterialIcon";
-import { DashboardContentContext } from "./contexts/DashboardContentContext";
-import { type DashboardWidgetType, supportedWidgetSizes, dashboardWidgetDimensions, makeDefaultDashboardConfig, makeDefaultDashboardWidgetConfigs } from "./shared";
-import WidgetContainer from "./WidgetContainer";
-import type { Optional } from "~/utils/types";
-import { compareLayout } from "./gridstack/GridStackHelpers";
 import { animate } from "motion";
+import { AnimatePresence, motion, MotionConfig, useMotionValue, type Transition } from "motion/react";
+import { useContext, useEffect, type MouseEvent, type RefObject } from "react";
+import MaterialIcon from "~/components/shared/MaterialIcon";
+import type { Optional } from "~/utils/types";
 import { DashboardConfigContext } from "./contexts/DashboardConfigContext";
+import { DashboardContentContext } from "./contexts/DashboardContentContext";
+import { compareLayout, type GridStackNodeElement } from "./gridstack/GridStackHelpers";
+import { dashboardWidgetDimensions, makeDefaultDashboardConfig, makeDefaultDashboardWidgetConfigs, supportedWidgetSizes, type DashboardWidgetSize, type DashboardWidgetType } from "./shared";
+import WidgetContainer from "./WidgetContainer";
 
 export const WIDGETS_DRAWER_HEIGHT = '60vh';
 const WIDGETS_DRAWER_ENTRY_HEIGHT = '40vh';
@@ -20,6 +20,7 @@ export default function WidgetsDrawer(props: WidgetsDrawerProps) {
 	const { dashboardConfig, setDashboardConfig } = useContext(DashboardConfigContext)!;
 	const widgetsConfig = dashboardConfig.widgets;
 	const {
+		gridStack,
 		widgetInDrag, widgetInResize,
 		isWidgetsDrawerOpen, setIsWidgetsDrawerOpen
 	} = useContext(DashboardContentContext)!;
@@ -40,6 +41,31 @@ export default function WidgetsDrawer(props: WidgetsDrawerProps) {
 		);
 	}, [isWidgetsDrawerOpen, widgetInDrag]);
 
+	function handleClickToAdd(
+		event: MouseEvent<HTMLDivElement>,
+		{ widgetType, sizeLabel, ...newWidgetNode }: {
+			widgetType: DashboardWidgetType,
+			sizeLabel: DashboardWidgetSize,
+		} & Omit<GridStackNodeElement, 'id'>
+	) {
+		// prevent the widget modal from opening
+		event.stopPropagation();
+
+		// get the next available position to place the widget without actually adding the wiget
+		const canFindNewPosition = gridStack.current!.engine.findEmptyPosition(newWidgetNode);
+		// dispatch state change to update widgets config to include the new widget
+		const { x, y } = newWidgetNode;
+		if (canFindNewPosition && x !== undefined && y !== undefined) {
+			setDashboardConfig({
+				...dashboardConfig, widgets: {
+					...dashboardConfig.widgets,
+					[widgetType]: { sizeLabel, position: { x, y } }
+				}
+			});
+			setIsWidgetsDrawerOpen(false);
+		}
+	}
+
 	const hasHiddenWidgets = Object.values(widgetsConfig).some((widgetConfig) => !widgetConfig);
 	const hasModifiedWidgetsLayout = compareLayout(widgetsConfig, makeDefaultDashboardWidgetConfigs());
 	const shouldShowDrawer = hasHiddenWidgets && isWidgetsDrawerOpen && !widgetInDrag && !widgetInResize;
@@ -47,7 +73,6 @@ export default function WidgetsDrawer(props: WidgetsDrawerProps) {
 
 	return (<>
 		<AnimatePresence mode='popLayout'>
-			{/* FIXME: spring effect should ideally not overshoot and expose the bottom edge */}
 			{shouldShowDrawer && (
 				<motion.div id='dashboard-widgets-drawer'
 					className="fixed bottom-0 self-center
@@ -94,7 +119,9 @@ export default function WidgetsDrawer(props: WidgetsDrawerProps) {
 														animate={{ opacity: 1, y: 0 }}
 														whileHover={{ scale: 1.05 }}
 														whileTap={{ scale: 0.95 }}
-														onClickCapture={(event) => event.stopPropagation()}
+														onClick={(event) => handleClickToAdd(event, {
+															widgetType, sizeLabel, w, h
+														})}
 													>
 														<div className="grid-stack-item relative group"
 															gs-id={widgetTypeKey} gs-w={w} gs-h={h}
