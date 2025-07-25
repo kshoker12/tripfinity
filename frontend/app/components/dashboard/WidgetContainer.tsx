@@ -1,6 +1,5 @@
-import { memo, useEffect } from "react";
-import { DragControls, motion, useDragControls } from "motion/react";
-import { type DashboardWidgetInfo, type DashboardWidgetType } from './shared';
+import { motion } from "motion/react";
+import { memo } from "react";
 import BudgetWidget from "~/components/widgets/BudgetWidget";
 import ChatWidget from "~/components/widgets/ChatWidget";
 import DocumentWidget from "~/components/widgets/DocumentWidget";
@@ -8,6 +7,7 @@ import GalleryWidget from "~/components/widgets/GalleryWidget";
 import ItinerariesWidget from "~/components/widgets/ItinerariesWidget";
 import MapWidget from "~/components/widgets/MapWidget";
 import type { Optional, ReactSetter } from "~/utils/types";
+import { type DashboardWidgetInfo, type DashboardWidgetType } from './shared';
 
 type WidgetContainerProps = {
 	type: DashboardWidgetType;
@@ -43,10 +43,12 @@ export default memo(function WidgetContainer(props: WidgetContainerProps) {
 		}
 	}
 
+	// FIXME: inappropriate z-index for layout animation on exit
 	return (
 		<motion.div className="grid-stack-item-content
 			cursor-pointer overflow-hidden control-shadow rounded-2xl"
 			onClick={() => setSelectedWidget?.(type)}
+			layoutId={`${type}WidgetModal`}
 			layout
 		>
 			{widgetInResize === type ? <TransientGradientView type={type} /> : renderWidget()}

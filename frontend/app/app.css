@@ -139,15 +139,11 @@ button {
 	@apply cursor-pointer;
 }
 
-.animate-fadeUp {
-	animation: fadeUp 0.3s ease-in-out forwards;
-}
-
-.control-shadow {
+@utility control-shadow {
 	box-shadow: 0 1px 6px 0 rgba(0, 0, 0, 0.25);
 }
 
-.panel-shadow {
+@utility panel-shadow {
 	box-shadow: 0 0 12px 0 rgba(0, 0, 0, 0.25);
 }
 
@@ -173,21 +169,25 @@ button {
 }
 
 @keyframes typing {
-	0%, 60%, 100% {
-	  transform: translateY(0);
+
+	0%,
+	60%,
+	100% {
+		transform: translateY(0);
 	}
+
 	30% {
-	  transform: translateY(-4px);
+		transform: translateY(-4px);
 	}
 }
 
 /* Gridstack style overrides */
 
-.grid-stack > .grid-stack-placeholder {
+.grid-stack>.grid-stack-placeholder {
 	@apply transition-all!;
 }
 
-.grid-stack > .grid-stack-placeholder > .placeholder-content {
+.grid-stack>.grid-stack-placeholder>.placeholder-content {
 	@apply absolute rounded-2xl bg-sage/20;
 }
 

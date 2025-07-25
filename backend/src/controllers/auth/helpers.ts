@@ -83,7 +83,7 @@ export const respondToUserLogin = async (response: Response, userDBEntry: any, s
 
 	//Send JWT's to user
 	//TODO figure out age thing with the cookie vs the jwt
-	response.cookie('refresh', refreshToken, defaultCookieOptions);
+	response.cookie('refresh', refreshToken, defaultCookieOptions); /* secure=false to work on Safari */
 	response.status(status || StatusCodes.OK).json({
 		message: msg || 'Login successful',
 		user: userDBEntry.username as string,

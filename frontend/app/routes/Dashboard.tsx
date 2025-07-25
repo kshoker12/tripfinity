@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, type Dispatch, type SetStateAction } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import socketManager from '~/lib/socket';
 import { useAppDispatch, useAppSelector } from '~/store/hooks';
@@ -12,6 +12,7 @@ import { makeDefaultDashboardConfig, type DashboardConfig, type DashboardWidgetI
 import { AnimatePresence, motion } from 'motion/react';
 import { DashboardConfigContext } from '~/components/dashboard/contexts/DashboardConfigContext';
 import DashboardContent from '~/components/dashboard/DashboardContent';
+import { APIProvider as GoogleAPIProvider } from "@vis.gl/react-google-maps";
 
 export type DashboardWidgetProps = {
 	config: DashboardWidgetInfo;
@@ -27,7 +28,7 @@ export default function Dashboard() {
 	const { name: userAuthStatus } = useAppSelector(selectAuthStatus);
 	const { tripId } = useParams();
 
-	const [dashboardConfig, setDashboardConfig] = useState<DashboardConfig>(makeDefaultDashboardConfig());
+	const [dashboardConfig, setDashboardConfig] = useState(makeDefaultDashboardConfig());
 
 	useEffect(() => {
 		initialization: {
@@ -56,15 +57,22 @@ export default function Dashboard() {
 		}
 	}, [socketManager.connected]);
 
-	const updateDashboardConfig = useCallback((newDashboardConfig: DashboardConfig) => {
-		setDashboardConfig(newDashboardConfig);
-		if (!tripId) return;
-		try {
-			const configString = JSON.stringify(newDashboardConfig);
-			localStorage.setItem(`dashboard-${tripId}`, configString);
-		} catch (error) {
-			console.error("Failed to persist dashboard config:", error);
-		}
+	const updateDashboardConfig = useCallback((action: SetStateAction<DashboardConfig>) => {
+		setDashboardConfig((oldDashboardConfig) => {
+			let newDashboardConfig = action;
+			if (typeof action === 'function') {
+				newDashboardConfig = action(oldDashboardConfig);
+			}
+			if (tripId) {
+				try {
+					const configString = JSON.stringify(newDashboardConfig);
+					localStorage.setItem(`dashboard-${tripId}`, configString);
+				} catch (error) {
+					console.error("Failed to persist dashboard config:", error);
+				}
+			}
+			return newDashboardConfig as DashboardConfig;
+		});
 	}, []);
 
 	return (
@@ -90,11 +98,13 @@ export default function Dashboard() {
 			)}
 			<AnimatePresence mode='popLayout'>
 				{(tripLoadStatus.name === TripLoadStatus.initialized) && trip && userProfile && (
-					<DashboardConfigContext value={{
-						dashboardConfig, setDashboardConfig: updateDashboardConfig
-					}}>
-						<DashboardContent userProfile={userProfile} trip={trip} />
-					</DashboardConfigContext>
+					<GoogleAPIProvider apiKey={import.meta.env.VITE_GOOGLE_MAPS_API_KEY}>
+						<DashboardConfigContext value={{
+							dashboardConfig, setDashboardConfig: updateDashboardConfig
+						}}>
+							<DashboardContent userProfile={userProfile} trip={trip} />
+						</DashboardConfigContext>
+					</GoogleAPIProvider>
 				)}
 			</AnimatePresence>
 		</>

@@ -14,7 +14,6 @@ import { createNewPlace, type MapGooglePlace } from '~/components/modals/map/uti
 import { selectSavedPlaces, selectSelectedRoute, selectSidePanelMode } from '~/store/selectors/mapSelectors';
 import { PlacesAutocompleteContext, usePlacesAutocompleteSuggestions } from '~/components/modals/map/utilities/Autocomplete';
 import type { Optional } from '~/utils/types';
-import { selectTrip } from '~/store/selectors/appSelectors';
 
 export enum SidePanelMode {
 	Overview = 'Overview',

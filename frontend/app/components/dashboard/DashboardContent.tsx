@@ -1,4 +1,3 @@
-import { APIProvider as GoogleAPIProvider } from "@vis.gl/react-google-maps";
 import type { GridStack } from "gridstack";
 import { AnimatePresence, motion } from "motion/react";
 import { useContext, useRef, useState } from "react";
@@ -52,91 +51,90 @@ export default function DashboardContent({ userProfile, trip }: DashboardContent
 	};
 
 	return (<>
-		<GoogleAPIProvider apiKey={import.meta.env.VITE_GOOGLE_MAPS_API_KEY}>
-			<DashboardContentContext value={dashboardContentContextValue}>
-				<motion.div className="relative flex-column flex-1 px-2 pt-3 min-w-[400px]"
-					initial={{ opacity: 0, y: -10 }}
-					animate={{ opacity: 1, y: 0 }}
-					exit={{ opacity: 0, y: -10 }}
-					transition={{ delay: 0.3 }}
-				>
-					<AnimatePresence mode='popLayout'>
-						{!isWidgetsDrawerOpen && (
-							<motion.div className="shrink-0 px-4 pt-2"
-								initial={{ opacity: 0, y: -20 }}
-								animate={{ opacity: 1, y: 0, transition: { delay: 0.2 } }}
-								exit={{ opacity: 0, y: -20 }}
-								layout
-							>
-								<div className="flex p-4 justify-between control-shadow rounded-3xl">
-									<div className="flex-column justify-center gap-1.5">
-										<span className="font-bold text-xl">{trip.name}</span>
-										<span className="w-4/5 paragraph-clamp-2 text-[0.9rem]/[1.25em] text-gray-600">{trip.description}</span>
-									</div>
-									<div className="flex-column gap-2 justify-between items-end">
-										<div className="flex justify-end gap-1">
-											{trip.members.map((user) => (
-												<TextAvatar key={user._id}
-													text={`${user.firstName.charAt(0)}${user.lastName.charAt(0)}`}
-													color={userProfile._id === user._id ? 'bg-blue-200' : 'bg-none'}
-													additionalStyle="scale-85"
-												/>
-											))}
-										</div>
-										<div className="flex h-[1.8em]">
-											<PrimaryTextButton text='Edit Trip Details'
-												onClick={() => setTripDetailsModalOpen(true)}
+		<DashboardContentContext value={dashboardContentContextValue}>
+			<motion.div className="relative flex-column flex-1 px-2 pt-3 min-w-[400px]"
+				initial={{ opacity: 0, y: -10 }}
+				animate={{ opacity: 1, y: 0 }}
+				exit={{ opacity: 0, y: -10 }}
+				transition={{ delay: 0.3 }}
+			>
+				<AnimatePresence mode='popLayout'>
+					{!isWidgetsDrawerOpen && (
+						<motion.div className="shrink-0 px-4 pt-2"
+							initial={{ opacity: 0, y: -20 }}
+							animate={{ opacity: 1, y: 0, transition: { delay: 0.2 } }}
+							exit={{ opacity: 0, y: -20 }}
+							layout
+						>
+							<div className="flex p-4 justify-between control-shadow rounded-3xl">
+								<div className="flex-column justify-center gap-1.5">
+									<span className="font-bold text-xl">{trip.name}</span>
+									<span className="w-4/5 paragraph-clamp-2 text-[0.9rem]/[1.25em] text-gray-600">{trip.description}</span>
+								</div>
+								<div className="flex-column gap-2 justify-between items-end">
+									<div className="flex justify-end gap-1">
+										{trip.members.map((user) => (
+											<TextAvatar key={user._id}
+												text={`${user.firstName.charAt(0)}${user.lastName.charAt(0)}`}
+												color={userProfile._id === user._id ? 'bg-blue-200' : 'bg-none'}
+												additionalStyle="scale-85"
 											/>
-										</div>
+										))}
+									</div>
+									<div className="flex h-[1.8em]">
+										<PrimaryTextButton text='Edit Trip Details'
+											onClick={() => setTripDetailsModalOpen(true)}
+										/>
 									</div>
 								</div>
-							</motion.div>
-						)}
-					</AnimatePresence>
+							</div>
+						</motion.div>
+					)}
+				</AnimatePresence>
 
-					<motion.div className="relative size-full px-4 pt-4 overflow-y-auto" layout>
-						<WidgetsView />
+				<motion.div className="relative size-full px-4 pt-4 overflow-y-auto" layout>
+					<WidgetsView />
 
-						{isWidgetsDrawerOpen && (
-							<motion.div style={{ height: WIDGETS_DRAWER_HEIGHT }} layout />
-						)}
-					</motion.div>
-
+					{isWidgetsDrawerOpen && (
+						<motion.div style={{ height: WIDGETS_DRAWER_HEIGHT }} layout />
+					)}
 				</motion.div>
 
-				<WidgetsDrawer />
+			</motion.div>
 
-				<DropWidgetsToHideArea />
+			<WidgetsDrawer />
 
-			</DashboardContentContext>
+			<DropWidgetsToHideArea />
 
-			<div className="fixed bottom-0 right-0 m-4 z-50">
-				<ChatIconButton onClick={() => setChatBotOpen(true)} />
-			</div>
+		</DashboardContentContext>
 
-			<div className="absolute z-[100]">
-				{dashboardWidgetTypes.map((widgetType) => (
-					<DashboardModal key={widgetType}
-						isOpen={widgetType === selectedWidget}
-						close={() => setSelectedWidget(null)}
-					>
-						{renderWidgetModal(widgetType)}
-					</DashboardModal>
-				))}
-				<ChatBot
-					key='ChatBot'
-					isOpen={chatBotOpen}
-					close={() => setChatBotOpen(false)}
-				/>
-				<DashboardModal isOpen={tripDetailsModalOpen}
-					close={() => setTripDetailsModalOpen(false)}>
+		<div className="fixed bottom-0 right-0 m-4 z-50">
+			<ChatIconButton onClick={() => setChatBotOpen(true)} />
+		</div>
+
+		{selectedWidget && (
+			<DashboardModal layoutId={`${selectedWidget}WidgetModal`} close={() => setSelectedWidget(null)}>
+				{renderWidgetModal(selectedWidget)}
+			</DashboardModal>
+		)}
+
+		<ChatBot
+			key='ChatBot'
+			isOpen={chatBotOpen}
+			close={() => setChatBotOpen(false)}
+		/>
+
+		<AnimatePresence mode='popLayout'>
+			{tripDetailsModalOpen && (
+				<DashboardModal close={() => setTripDetailsModalOpen(false)} transition>
 					<TripSetupModal close={() => setTripDetailsModalOpen(false)} />
 				</DashboardModal>
-			</div>
-		</GoogleAPIProvider>
+			)}
+		</AnimatePresence>
 
+		{/* Debugging controls that render only in development mode */}
 		{import.meta.env.DEV && (
-			<motion.div className="fixed bottom-5 left-5 self-start h-[2.6em]" layout='position'>
+			<motion.div className="fixed bottom-5 left-5 self-start h-[2.6em] z-[1000]" layout='position'>
 				<PrimaryTextButton text='Inspect React and GridStack' onClick={() => {
 					debugLog(`Layout state in React:\n\n${layoutToString(dashboardConfig.widgets)}`);
 					// debugLog(`Layout state in GridStack (serialized):\n\n${layoutToString(gridStack.current!.save(false) as GridStackNodeElement[])}`);

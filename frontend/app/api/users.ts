@@ -1,4 +1,4 @@
-import type { User } from '~/types/appTypes';
+import type { User } from "~/types/userTypes";
 import api from "~/api/axios";
 
 export async function createUser(user: any) {

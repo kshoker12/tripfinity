@@ -6,6 +6,7 @@ import { selectSavedPlaces, selectSelectedPlace, selectSelectedRoute } from '~/s
 import type { Optional } from '~/utils/types';
 import type { MapGooglePlace } from '~/components/modals/map/utilities/Places';
 import { MapAPIContext } from './Contexts';
+import { LayoutGroup, motion } from 'motion/react';
 
 const defaultMapCenter: google.maps.LatLngLiteral = {
 	lat: 49.26541558534649,
@@ -33,7 +34,10 @@ export default function MapModal() {
 	}, [routesLibrary, map]);
 
 	return (
-		<div className="relative size-full">
+		<motion.div className="relative size-full"
+			initial={{ opacity: 0 }}
+			animate={{ opacity: 1 }}
+		>
 			<GoogleMap
 				mapId={import.meta.env.VITE_GOOGLE_MAPS_MAP_ID}
 				className="absolute inset-0"
@@ -63,20 +67,15 @@ export default function MapModal() {
 				)}
 			</GoogleMap>
 
-			<MapAPIContext.Provider
-				value={{
-					map,
-					routesLibrary,
-					placesLibrary,
-					directionsService,
-					setDirectionsService,
-					directionsRenderer,
-					setDirectionsRenderer,
-				}}
-			>
+			<MapAPIContext value={{
+				map,
+				routesLibrary, placesLibrary,
+				directionsService, setDirectionsService,
+				directionsRenderer, setDirectionsRenderer,
+			}}>
 				<SidePanel selectedGooglePlace={selectedGooglePlace}
 					setSelectedGooglePlace={setSelectedGooglePlace} />
-			</MapAPIContext.Provider>
-		</div>
+			</MapAPIContext>
+		</motion.div>
 	);
 }

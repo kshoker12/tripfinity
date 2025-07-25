@@ -1,12 +1,11 @@
 import { useMapsLibrary } from '@vis.gl/react-google-maps';
 import { motion } from 'motion/react';
-import { memo, useLayoutEffect, useRef, useState } from 'react';
+import { memo, useEffect, useLayoutEffect, useState } from 'react';
 import type { DashboardWidgetProps } from '~/routes/Dashboard';
 import { type DashboardWidgetSize } from '~/components/dashboard/shared';
 import { useAppSelector } from '~/store/hooks';
 import { selectRoutes, selectSavedPlaces } from '~/store/selectors/mapSelectors';
 import type { MapPlace, MapRoute } from '~/types/mapTypes';
-import { debugLog } from '~/utils/helpers';
 import type { Optional } from '~/utils/types';
 
 export const mapPreviewSizes: DashboardWidgetSize[] = ['small', 'medium', 'large'];
@@ -49,7 +48,7 @@ const MapLocationsWidget = memo(function ({ /* config, */ savedPlaces }: MapLoca
 
 	const [mapsEmbedUrl, setMapsEmbedUrl] = useState<Optional<string>>(null);
 
-	useLayoutEffect(() => {
+	useEffect(() => {
 		// debugLog("Mounting location widget preview with new saved places");
 		if (!coreLibrary) return;
 

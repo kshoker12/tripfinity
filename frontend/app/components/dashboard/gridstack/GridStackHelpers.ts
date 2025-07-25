@@ -113,6 +113,10 @@ export function isLayoutValid(layout: GridStackNodeElement[] | DashboardWidgetsC
 	return true;
 }
 
+// export function compareNodes(nodes1: GridStackNodeElement[], nodes2: GridStackNodeElement[]): boolean {
+
+// }
+
 export function compareLayout(layout1: DashboardWidgetsConfig, layout2: DashboardWidgetsConfig): boolean {
 	if (Object.keys(layout1).length !== Object.keys(layout2).length) {
 		return false;
