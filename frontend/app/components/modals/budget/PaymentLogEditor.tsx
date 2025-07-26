@@ -85,14 +85,14 @@ function PaymentLogEditor({ onClose }: PaymentLogEditorProps) {
 
 	return (
 		<div className="flex-column justify-between h-full">
-			<div className="flex-column gap-4 text-lg whitespace-nowrap">
+			<div className="flex-column gap-3 sm:gap-4 text-sm sm:text-base lg:text-lg">
 				<div className="flex-column gap-1">
-					<h1 className="font-bold text-2xl">Log Payment</h1>
+					<h1 className="font-bold text-lg sm:text-xl lg:text-2xl">Log Payment</h1>
 					<p>Log a payment made to another group member.</p>
 				</div>
-				<div className="flex-column gap-1.5">
+				<div className="flex-column gap-1 sm:gap-1.5">
 					<p>Select who you paid:</p>
-					<div className="flex-column gap-5 h-10">
+					<div className="flex-column gap-3 sm:gap-5 h-8 sm:h-10">
 						<ButtonGroup titles={people}
 							singleSelection
 							selectedItems={[personPaid]}
@@ -100,9 +100,9 @@ function PaymentLogEditor({ onClose }: PaymentLogEditorProps) {
 						/>
 					</div>
 				</div>
-				<div className="flex-column gap-1.5">
+				<div className="flex-column gap-1 sm:gap-1.5">
 					<p>Select method of payment used:</p>
-					<div className="flex-column gap-5 h-10">
+					<div className="flex-column gap-3 sm:gap-5 h-8 sm:h-10">
 						<ButtonGroup titles={PaymentMethod}
 							singleSelection
 							selectedItems={[paymentMethod]}
@@ -110,14 +110,14 @@ function PaymentLogEditor({ onClose }: PaymentLogEditorProps) {
 						/>
 					</div>
 				</div>
-				<div className="flex-column gap-1.5">
+				<div className="flex-column gap-1 sm:gap-1.5">
 					<p>Enter an amount:</p>
 					<div
-						className={`flex gap-2.5 items-center
-                            size-full px-3 py-2
-                            bg-white rounded-4xl control-shadow`}
+						className={`flex gap-2 sm:gap-2.5 items-center
+                            size-full px-2 sm:px-3 py-2
+                            bg-white rounded-2xl sm:rounded-4xl control-shadow`}
 					>
-						<AttachMoneyIcon color="inherit" />
+						<AttachMoneyIcon color="inherit" className="text-lg sm:text-xl" />
 						<InputBase
 							placeholder="0.00"
 							value={amount}
@@ -130,7 +130,10 @@ function PaymentLogEditor({ onClose }: PaymentLogEditorProps) {
 							}}
 							sx={{
 								width: '100%',
-								fontSize: '1rem',
+								fontSize: '0.875rem',
+								'@media (min-width: 640px)': {
+									fontSize: '1rem',
+								},
 								[`& .${inputBaseClasses.input}`]: {
 									paddingBottom: 0.4,
 								},
@@ -138,11 +141,11 @@ function PaymentLogEditor({ onClose }: PaymentLogEditorProps) {
 						/>
 					</div>
 					{error && (
-						<p className="text-red-500">{error}</p>
+						<p className="text-red-500 text-xs sm:text-sm">{error}</p>
 					)}
 				</div>
 			</div>
-			<div className="flex h-12">
+			<div className="flex h-10 sm:h-12">
 				<PrimaryTextButton text="Submit Record of Payment"
 					onClick={handleSubmit} />
 			</div>

@@ -26,22 +26,22 @@ export default function History() {
 	}, [transactions, activeUserId]);
 
 	return (
-		<div className="grow px-10 py-7 rounded-3xl panel-shadow text-xl">
-			<div className="flex-column gap-7 h-full overflow-y-scroll p-4">
-				{personalTransactions.length === 0 && <div className="flex justify-center items-center text-gray-600 py-4">No payments logged.</div>}
+		<div className="grow px-4 sm:px-6 lg:px-10 py-4 sm:py-7 rounded-2xl sm:rounded-3xl panel-shadow text-base sm:text-lg lg:text-xl">
+			<div className="flex-column gap-4 sm:gap-7 h-full overflow-y-scroll p-2 sm:p-4">
+				{personalTransactions.length === 0 && <div className="flex justify-center items-center text-gray-600 py-4 text-sm sm:text-base">No payments logged.</div>}
 				{[...personalTransactions].reverse().map((pt: Transaction) => (
-					<div className="flex rounded-4xl control-shadow">
-						<div className="flex-column w-1/3 items-center justify-center text-lg overflow-hidden">
-							<p>{format(new Date(pt.date), 'MMMM d, yyyy')}</p>
+					<div key={pt._id} className="flex flex-col sm:flex-row rounded-2xl sm:rounded-4xl control-shadow">
+						<div className="flex-column w-full sm:w-1/3 items-center justify-center text-sm sm:text-lg overflow-hidden p-2 sm:p-0">
+							<p className="text-center">{format(new Date(pt.date), 'MMMM d, yyyy')}</p>
 						</div>
-						<div className="flex-column gap-1 w-full px-6 pt-4 pb-5 bg-light-sage/60 rounded-r-4xl">
+						<div className="flex-column gap-1 w-full px-3 sm:px-6 pt-2 sm:pt-4 pb-3 sm:pb-5 bg-light-sage/60 rounded-b-2xl sm:rounded-r-4xl sm:rounded-bl-none">
 							{pt.receiver_id === activeUserId && (
-								<p>
+								<p className="text-sm sm:text-base break-words">
 									{getUsersNameFromId(pt.sender_id)} paid {getUsersNameFromId(activeUserId)} ${pt.amount} via {pt.method}
 								</p>
 							)}
 							{pt.receiver_id !== activeUserId && (
-								<p>
+								<p className="text-sm sm:text-base break-words">
 									{getUsersNameFromId(activeUserId)} paid {getUsersNameFromId(pt.receiver_id)} ${pt.amount} via {pt.method}
 								</p>
 							)}

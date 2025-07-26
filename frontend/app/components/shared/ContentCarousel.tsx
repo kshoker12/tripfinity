@@ -14,7 +14,7 @@ export type ContentCarouselProps = {
 };
 
 const navigationButtonStyles = `
-flex items-center justify-center size-11 rounded-full
+flex items-center justify-center size-8 sm:size-10 lg:size-11 rounded-full
 disabled:text-white/60 disabled:bg-transparent disabled:cursor-default hover:bg-white/30 transition-colors
 `;
 
@@ -61,7 +61,7 @@ export default function ContentCarousel({
 	}, [autoAdvance, autoAdvanceInterval, selectedIndex, children.length]);
 
 	const ChevronButtons = () => (
-		<div className="absolute size-full flex justify-between items-center px-[3%] text-4xl text-white">
+		<div className="absolute size-full flex justify-between items-center px-[2%] sm:px-[3%] text-2xl sm:text-3xl lg:text-4xl text-white">
 			<button className={`${navigationButtonStyles}`}
 				onClick={(e) => {
 					e.stopPropagation(); // Prevent click from opening the modal
@@ -109,8 +109,8 @@ export default function ContentCarousel({
 				{/* Buttons don't propagate clicks, but image content will */}
 				<ChevronButtons />
 
-				<div className="absolute bottom-0 flex justify-center w-full py-3 text-white pointer-events-none">
-					<div className="flex gap-2 pointer-events-auto">
+				<div className="absolute bottom-0 flex justify-center w-full py-2 sm:py-3 text-white pointer-events-none">
+					<div className="flex gap-1 sm:gap-2 pointer-events-auto">
 						{Array(children.length)
 							.fill(0)
 							.map((_, index) => (
@@ -120,7 +120,7 @@ export default function ContentCarousel({
 										e.stopPropagation(); // Prevent click from opening the modal
 										navigateTo(index);
 									}}
-									className={`${index === selectedIndex ? 'w-6 h-2 bg-white' : 'size-2 bg-white/80'}
+									className={`${index === selectedIndex ? 'w-4 sm:w-5 lg:w-6 h-1.5 sm:h-2 bg-white' : 'size-1.5 sm:size-2 bg-white/80'}
 										cursor-pointer control-shadow transition-colors`}
 									style={{ borderRadius: '10px' }}
 									layout

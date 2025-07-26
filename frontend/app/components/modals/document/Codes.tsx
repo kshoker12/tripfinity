@@ -45,9 +45,9 @@ function Codes({ view }: CodesViewProps) {
 
 	return (
 		<>
-			<h1 className="font-sans font-bold">Codes</h1>
-			<div className="flex-column panel-shadow w-full h-full rounded-xl p-4 relative">
-				<div className="overflow-y-auto flex-1 pr-2 mb-16 space-y-2">
+			<h1 className="font-sans font-bold text-base sm:text-lg lg:text-xl mb-2 sm:mb-3 lg:mb-4">Codes</h1>
+			<div className="flex-column panel-shadow w-full h-full rounded-lg sm:rounded-xl p-2 sm:p-3 lg:p-4 relative">
+				<div className="overflow-y-auto flex-1 pr-1 sm:pr-2 mb-12 sm:mb-14 lg:mb-16 space-y-1 sm:space-y-2">
 					{codes.map(
 						(code, index) =>
 							((view === code.type && code.type === ViewType.Personal && activeUserId === code.user_id) || (code.type === ViewType.Shared && view === code.type)) && (
@@ -59,8 +59,8 @@ function Codes({ view }: CodesViewProps) {
 					)}
 				</div>
 
-				<div className="absolute bottom-4 left-4 right-4">
-					<button className="bg-sage/80 hover:bg-sage w-full rounded-xl font-bold text-white text-3xl p-3 transition-colors" onClick={addCode}>
+				<div className="absolute bottom-2 sm:bottom-3 lg:bottom-4 left-2 sm:left-3 lg:left-4 right-2 sm:right-3 lg:right-4">
+					<button className="bg-sage/80 hover:bg-sage w-full rounded-lg sm:rounded-xl font-bold text-white text-xl sm:text-2xl lg:text-3xl p-2 sm:p-3 transition-colors" onClick={addCode}>
 						+
 					</button>
 				</div>
@@ -79,10 +79,10 @@ interface CodeProps {
 /** Individual code for AirBnB etc. **/
 function Code({ code, view }: CodeProps) {
 	return (
-		<div className="relative group flex-column w-full h-[50px] justify-between">
+		<div className="relative group flex-column w-full h-[40px] sm:h-[45px] lg:h-[50px] justify-between p-1 sm:p-2">
 			<DeleteButton view={view} codeID={code._id} />
-			<span className=" text-sm">{code.name}</span>
-			<h2 className="font-bold text-2xl ">{code.value}</h2>
+			<span className="text-xs sm:text-sm lg:text-base">{code.name}</span>
+			<h2 className="font-bold text-lg sm:text-xl lg:text-2xl">{code.value}</h2>
 			{/*<button className="bg-[#121212] text-white rounded-xl p-2 text-sm">Add/Remove People</button>*/}
 		</div>
 	);
@@ -110,11 +110,11 @@ function DeleteButton({ view, codeID }: DeleteButtonProps) {
 		<>
 			<button
 				onClick={handleDelete}
-				className="absolute top-0 right-0 w-6 h-6 rounded-full bg-transparent opacity-0
+				className="absolute top-0 right-0 w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-transparent opacity-0
                          group-hover:opacity-100 transition-opacity duration-200 ease-in-out
                          flex items-center justify-center hover:bg-gray-300 z-10"
 			>
-				<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="red" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+				<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="red" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="sm:w-[14px] sm:h-[14px]">
 					<line x1="18" y1="6" x2="6" y2="18"></line>
 					<line x1="6" y1="6" x2="18" y2="18"></line>
 				</svg>

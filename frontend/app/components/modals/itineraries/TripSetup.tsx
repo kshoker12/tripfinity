@@ -104,11 +104,11 @@ export default function TripSetupModal({ close }: { close: () => void }) {
                     } flex-column h-full bg-white`}
             >
                 {/* Header */}
-                <div className="bg-white border-b border-gray-100 p-6">
-                    <h2 className="text-2xl font-semibold text-gray-900">
+                <div className="bg-white border-b border-gray-100 p-4 sm:p-6">
+                    <h2 className="text-xl sm:text-2xl font-semibold text-gray-900">
                         Plan Your Trip
                     </h2>
-                    <p className="text-sm text-gray-500 mt-1">
+                    <p className="text-xs sm:text-sm text-gray-500 mt-1">
                         Set up your travel details
                     </p>
                 </div>
@@ -118,7 +118,7 @@ export default function TripSetupModal({ close }: { close: () => void }) {
                     onSubmit={(e) => e.preventDefault()}
                     className="flex-1 overflow-y-auto"
                 >
-                    <div className="p-6 space-y-6">
+                    <div className="p-4 sm:p-6 space-y-4 sm:space-y-6">
                         {/* location */}
                         <div className="space-y-2">
                             <label
@@ -132,13 +132,13 @@ export default function TripSetupModal({ close }: { close: () => void }) {
                                 placeholder="e.g., Tokyo, Japan"
                                 value={name}
                                 onChange={(e) => setName(e.target.value)}
-                                className="w-full px-4 py-2 rounded-lg border border-gray-200 text-gray-900 placeholder-gray-400 focus:outline-none focus:border-[#5a8f7b] focus:ring-2 focus:ring-[#c3e2c2] transition-colors"
+                                className="w-full px-3 sm:px-4 py-2 rounded-lg border border-gray-200 text-gray-900 placeholder-gray-400 focus:outline-none focus:border-[#5a8f7b] focus:ring-2 focus:ring-[#c3e2c2] transition-colors text-sm sm:text-base"
                             />
                         </div>
 
                         {/* dates */}
                         <LocalizationProvider dateAdapter={AdapterDateFns}>
-                            <div className="grid grid-cols-2 gap-4">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                                 <div className="space-y-2">
                                     <label
                                         htmlFor="startDate"
@@ -240,14 +240,14 @@ export default function TripSetupModal({ close }: { close: () => void }) {
                                 placeholder="Add some notes about your trip..."
                                 value={description}
                                 onChange={(e) => setDescription(e.target.value)}
-                                className="w-full px-4 py-2 rounded-lg border border-gray-200 placeholder-gray-400 focus:outline-none focus:border-sage focus:ring-2 focus:ring-light-sage transition-colors"
+                                className="w-full px-3 sm:px-4 py-2 rounded-lg border border-gray-200 placeholder-gray-400 focus:outline-none focus:border-sage focus:ring-2 focus:ring-light-sage transition-colors text-sm sm:text-base"
                             />
                         </div>
 
                         {/* members list */}
                         {membersObj.length > 0 && (
                             <div className="space-y-2">
-                                <div className="flex items-center justify-between">
+                                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                                     <label className="block text-sm font-medium text-gray-700">
                                         Trip Members
                                     </label>
@@ -257,14 +257,14 @@ export default function TripSetupModal({ close }: { close: () => void }) {
                                                 <button
                                                     type="button"
                                                     onClick={() => setShowAddModal(true)}
-                                                    className="px-3 py-1 text-sm rounded-2xl bg-[#c3e2c2] text-[#2f4f4f] hover:bg-[#b2d8b2] transition"
+                                                    className="px-2 sm:px-3 py-1 text-xs sm:text-sm rounded-2xl bg-[#c3e2c2] text-[#2f4f4f] hover:bg-[#b2d8b2] transition"
                                                 >
                                                     Add Member
                                                 </button>
                                                 <button
                                                     type="button"
                                                     onClick={() => setDeleteMode(true)}
-                                                    className="px-3 py-1 text-sm rounded-2xl bg-red-100 text-red-700 hover:bg-red-200 transition"
+                                                    className="px-2 sm:px-3 py-1 text-xs sm:text-sm rounded-2xl bg-red-100 text-red-700 hover:bg-red-200 transition"
                                                 >
                                                     Delete Member
                                                 </button>
@@ -274,7 +274,7 @@ export default function TripSetupModal({ close }: { close: () => void }) {
                                                 <button
                                                     type="button"
                                                     onClick={handleDeleteConfirm}
-                                                    className="px-3 py-1 text-sm rounded-2xl bg-red-100 text-red-700 hover:bg-red-200 transition"
+                                                    className="px-2 sm:px-3 py-1 text-xs sm:text-sm rounded-2xl bg-red-100 text-red-700 hover:bg-red-200 transition"
                                                 >
                                                     Confirm Delete
                                                 </button>
@@ -284,7 +284,7 @@ export default function TripSetupModal({ close }: { close: () => void }) {
                                                         setDeleteMode(false);
                                                         setSelectedForDelete([]);
                                                     }}
-                                                    className="px-3 py-1 text-sm rounded-2xl bg-gray-200 text-gray-700 hover:bg-gray-300 transition"
+                                                    className="px-2 sm:px-3 py-1 text-xs sm:text-sm rounded-2xl bg-gray-200 text-gray-700 hover:bg-gray-300 transition"
                                                 >
                                                     Cancel
                                                 </button>
@@ -296,11 +296,11 @@ export default function TripSetupModal({ close }: { close: () => void }) {
                                     {membersObj.map((m) => (
                                         <li
                                             key={m._id}
-                                            className="flex justify-between items-center px-3 py-1 border rounded bg-gray-50 text-gray-800"
+                                            className="flex justify-between items-center px-3 py-2 border rounded bg-gray-50 text-gray-800"
                                         >
-                                            <span>
+                                            <span className="text-sm sm:text-base break-words">
                                                 {m.firstName} {m.lastName}{' '}
-                                                <span className="text-sm text-gray-500">
+                                                <span className="text-xs sm:text-sm text-gray-500">
                                                     (@{m.username})
                                                 </span>
                                             </span>
@@ -309,6 +309,7 @@ export default function TripSetupModal({ close }: { close: () => void }) {
                                                     type="checkbox"
                                                     checked={selectedForDelete.includes(m._id)}
                                                     onChange={() => handleCheckboxChange(m._id)}
+                                                    className="ml-2 flex-shrink-0"
                                                 />
                                             )}
                                         </li>
@@ -320,12 +321,12 @@ export default function TripSetupModal({ close }: { close: () => void }) {
                 </form>
 
                 {/* submit */}
-                <div className="border-t border-gray-100 p-6">
+                <div className="border-t border-gray-100 p-4 sm:p-6">
                     <button
                         type="button"
                         disabled={isDisabled}
                         onClick={handleSubmit}
-                        className="w-full disabled:bg-light-sage bg-[#5a8f7b] hover:bg-[#4a7b69] text-white py-3 px-4 rounded-full transition-colors duration-200"
+                        className="w-full disabled:bg-light-sage bg-[#5a8f7b] hover:bg-[#4a7b69] text-white py-2.5 sm:py-3 px-3 sm:px-4 rounded-full transition-colors duration-200 text-sm sm:text-base"
                     >
                         {trip ? 'Save' : 'Create Trip'}
                     </button>
@@ -334,10 +335,10 @@ export default function TripSetupModal({ close }: { close: () => void }) {
 
             {/* Add Member Modal */}
             {showAddModal && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center">
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
                     <div className="absolute inset-0 bg-white bg-opacity-40 backdrop-blur-sm" />
-                    <div className="relative bg-white p-6 rounded-xl shadow-lg w-full max-w-md z-60">
-                        <h3 className="text-lg font-semibold mb-4">Add Member</h3>
+                    <div className="relative bg-white p-4 sm:p-6 rounded-xl shadow-lg w-full max-w-md z-60">
+                        <h3 className="text-base sm:text-lg font-semibold mb-4">Add Member</h3>
 
                         {/* filter input */}
                         <input
@@ -345,7 +346,7 @@ export default function TripSetupModal({ close }: { close: () => void }) {
                             placeholder="Type a username…"
                             value={addFilter}
                             onChange={(e) => setAddFilter(e.target.value)}
-                            className="w-full border rounded-md p-2 mb-4"
+                            className="w-full border rounded-md p-2 mb-4 text-sm sm:text-base"
                         />
 
                         <ul className="space-y-2 max-h-60 overflow-y-auto">
@@ -354,11 +355,11 @@ export default function TripSetupModal({ close }: { close: () => void }) {
                                 .map((user) => (
                                     <li
                                         key={user._id}
-                                        className="flex justify-between items-center px-4 py-2 border rounded hover:bg-gray-100 cursor-pointer"
+                                        className="flex justify-between items-center px-3 sm:px-4 py-2 border rounded hover:bg-gray-100 cursor-pointer"
                                     >
-                                        <span>
+                                        <span className="text-sm sm:text-base break-words">
                                             {user.firstName} {user.lastName}{' '}
-                                            <span className="text-sm text-gray-500">
+                                            <span className="text-xs sm:text-sm text-gray-500">
                                                 (@{user.username})
                                             </span>
                                         </span>
@@ -368,7 +369,7 @@ export default function TripSetupModal({ close }: { close: () => void }) {
                                                 setShowAddModal(false);
                                                 setAddFilter('');
                                             }}
-                                            className="text-green-600 hover:underline text-sm"
+                                            className="text-green-600 hover:underline text-xs sm:text-sm ml-2 flex-shrink-0"
                                         >
                                             Add
                                         </button>
@@ -381,7 +382,7 @@ export default function TripSetupModal({ close }: { close: () => void }) {
                                 setShowAddModal(false);
                                 setAddFilter('');
                             }}
-                            className="mt-4 w-full bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl py-2 transition"
+                            className="mt-4 w-full bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl py-2 transition text-sm sm:text-base"
                         >
                             Cancel
                         </button>

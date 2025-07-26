@@ -49,21 +49,21 @@ export default function AddActivity() {
 	}, [time, endTime])
 
 	return (
-		<div className="bg-white w-full border-l border-gray-200 overflow-y-auto">
-			<div className="flex justify-between items-center p-6 border-b border-gray-100 w-full">
-				<h2 className="text-xl font-semibold text-gray-900">Add Activity</h2>
+		<div className="bg-white w-full h-full border-l border-gray-200 overflow-y-auto">
+			<div className="flex justify-between items-center p-4 sm:p-6 border-b border-gray-100 w-full">
+				<h2 className="text-lg sm:text-xl font-semibold text-gray-900">Add Activity</h2>
 			</div>
-			<div className="p-6 space-y-6 w-full">
+			<div className="p-4 sm:p-6 space-y-4 sm:space-y-6 w-full">
 				<div className="space-y-2">
-					<div className="grid grid-cols-3 md:grid-cols-2 xl:grid-cols-3 gap-3">
+					<div className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-3">
 						{[ActivityType.accommodation, ActivityType.attraction, ActivityType.excursion, ActivityType.food, ActivityType.shopping, ActivityType.transportation].map((activity, index) => (
 							<label
 								key={index + 'value'}
-								className={`relative flex-column items-center gap-2 p-3 rounded-lg border  cursor-pointer ${type === activity ? 'border-sage bg-light-sage/60' : 'border-gray-200 hover:border-[#5a8f7b] hover:bg-[#c3e2c2]/10 '} transition-colors`}
+								className={`relative flex-column items-center gap-1 sm:gap-2 p-2 sm:p-3 rounded-lg border cursor-pointer ${type === activity ? 'border-sage bg-light-sage/60' : 'border-gray-200 hover:border-[#5a8f7b] hover:bg-[#c3e2c2]/10 '} transition-colors`}
 							>
 								<input checked={type === activity} onChange={() => setType(activity)} type="radio" name="activityType" value={activity} className="absolute inset-0 opacity-0 cursor-pointer" />
-								{Icon(activity, 24, 'text-sage')}
-								<span className="block md:hidden lg:block text-xs text-gray-600 text-center">{activity}</span>
+								{Icon(activity, 20, 'text-sage')}
+								<span className="md:hidden lg:block block text-xs text-gray-600 text-center leading-tight">{activity}</span>
 							</label>
 						))}
 					</div>
@@ -78,21 +78,21 @@ export default function AddActivity() {
 						onChange={(e) => setTitle(e.target.value)}
 						id="title"
 						placeholder="e.g., Visit Tokyo Tower"
-						className="w-full px-4 py-2 text-sm focus:outline-none rounded-lg border border-gray-200 focus:border-[#5a8f7b] focus:ring-2 focus:ring-[#c3e2c2] transition-colors"
+						className="w-full px-3 sm:px-4 py-2 text-sm focus:outline-none rounded-lg border border-gray-200 focus:border-[#5a8f7b] focus:ring-2 focus:ring-[#c3e2c2] transition-colors"
 					/>
 				</div>
-				<div className="flex flex-row md:flex-col lg:flex-row justify-between items-center md:items-start lg:items-center gap-4 lg:gap-2 xl:gap-4 relative">
-					<div className=" flex-1 space-y-2">
-						<label htmlFor="time" className="block text-xs xl:text-sm font-medium text-gray-700">
+				<div className="flex flex-col sm:flex-row justify-between items-start gap-4 relative">
+					<div className="flex-1 space-y-2 w-full">
+						<label htmlFor="time" className="block text-sm font-medium text-gray-700">
 							Start Time
 						</label>
-						<input value={time} onChange={(e) => setTime(e.target.value)} type="time" id="time" className="w-full text-sm px-4 py-2 rounded-lg border border-gray-200 focus:border-[#5a8f7b] focus:ring-2 focus:ring-[#c3e2c2] transition-colors" />
+						<input value={time} onChange={(e) => setTime(e.target.value)} type="time" id="time" className="w-full text-sm px-3 sm:px-4 py-2 rounded-lg border border-gray-200 focus:border-[#5a8f7b] focus:ring-2 focus:ring-[#c3e2c2] transition-colors" />
 					</div>
-					<div className="flex-1 space-y-2">
-						<label htmlFor="time" className="block text-xs xl:text-sm font-medium text-gray-700">
+					<div className="flex-1 space-y-2 w-full">
+						<label htmlFor="time" className="block text-sm font-medium text-gray-700">
 							End Time (Optional)
 						</label>
-						<input value={endTime} onChange={(e) => setEndTime(e.target.value)} type="time" id="end-time" className="w-full text-sm px-4 py-2 rounded-lg border border-gray-200 focus:border-[#5a8f7b] focus:ring-2 focus:ring-[#c3e2c2] transition-colors" />
+						<input value={endTime} onChange={(e) => setEndTime(e.target.value)} type="time" id="end-time" className="w-full text-sm px-3 sm:px-4 py-2 rounded-lg border border-gray-200 focus:border-[#5a8f7b] focus:ring-2 focus:ring-[#c3e2c2] transition-colors" />
 					</div>
 					<div className={`${error ? 'absolute' : 'hidden'} -bottom-5 left-0 text-red-500 text-xs`}>
 						<span>{error ?? ''}</span>
@@ -108,7 +108,7 @@ export default function AddActivity() {
 						onChange={(e) => setNotes(e.target.value)}
 						rows={3}
 						placeholder="Add any additional details..."
-						className="w-full px-4 py-2 text-sm rounded-lg border border-gray-200 focus:border-[#5a8f7b] focus:ring-2 focus:ring-[#c3e2c2] transition-colors"
+						className="w-full px-3 sm:px-4 py-2 text-sm rounded-lg border border-gray-200 focus:border-[#5a8f7b] focus:ring-2 focus:ring-[#c3e2c2] transition-colors"
 					/>
 				</div>
 				<div className="">
@@ -127,7 +127,7 @@ export default function AddActivity() {
 							dispatch(initActivity(activity));
 						}}
 						disabled={[title.length, time.length].includes(0) || error !== null}
-						className="w-full bg-[#5a8f7b] hover:bg-[#4a7b69] disabled:bg-light-sage text-white py-3 px-4 rounded-full transition-colors duration-200"
+						className="w-full bg-[#5a8f7b] hover:bg-[#4a7b69] disabled:bg-light-sage text-white py-2.5 sm:py-3 px-3 sm:px-4 rounded-full transition-colors duration-200 text-sm sm:text-base"
 					>
 						Add Activity
 					</button>

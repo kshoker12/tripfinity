@@ -15,9 +15,9 @@ export const documentPreviewSizes: DashboardWidgetSize[] = ['small', 'medium', '
 
 // Simple spinner while loading
 const DocumentLoadingState = () => (
-	<div className="flex flex-col items-center justify-center size-full">
-		<div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-blue-500 mb-2"></div>
-		<p className="text-sm text-gray-500">Loading documents...</p>
+	<div className="flex flex-col items-center justify-center size-full p-2 sm:p-4">
+		<div className="animate-spin rounded-full h-6 w-6 sm:h-8 sm:w-8 lg:h-10 lg:w-10 border-t-2 border-b-2 border-blue-500 mb-1 sm:mb-2"></div>
+		<p className="text-xs sm:text-sm lg:text-base text-gray-500">Loading documents...</p>
 	</div>
 );
 
@@ -87,9 +87,9 @@ type DocumentWidgetSizeProps = {
 
 // Shown when no documents exist
 const EmptyDocumentState = () => (
-	<div className="flex flex-col items-center justify-center size-full text-gray-500">
-		<FileText className="w-8 h-8 mb-2" />
-		<p>No documents</p>
+	<div className="flex flex-col items-center justify-center size-full text-gray-500 p-2 sm:p-4">
+		<FileText className="w-6 h-6 sm:w-8 sm:h-8 lg:w-10 lg:h-10 mb-1 sm:mb-2" />
+		<p className="text-xs sm:text-sm lg:text-base">No documents</p>
 	</div>
 );
 
@@ -168,12 +168,12 @@ function DocumentPreviewItem({ document, isListItem = false, iconOnly = false }:
 	// List view with icon and metadata
 	if (isListItem) {
 		return (
-			<div className="w-full flex items-center p-3 mb-2 rounded-lg bg-white border border-gray-200">
-				<div className={`w-9 h-9 rounded-md ${color} flex items-center justify-center mr-3 flex-shrink-0`}>
+			<div className="w-full flex items-center p-2 sm:p-3 mb-1 sm:mb-2 rounded-lg bg-white border border-gray-200">
+				<div className={`w-7 h-7 sm:w-8 sm:h-8 lg:w-9 lg:h-9 rounded-md ${color} flex items-center justify-center mr-2 sm:mr-3 flex-shrink-0`}>
 					{icon}
 				</div>
 				<div className="flex-grow min-w-0">
-					<p className="text-sm font-medium text-gray-900 truncate">{document.name}</p>
+					<p className="text-xs sm:text-sm lg:text-base font-medium text-gray-900 truncate">{document.name}</p>
 					<p className="text-xs text-gray-500 truncate">{location}</p>
 				</div>
 			</div>
@@ -183,7 +183,7 @@ function DocumentPreviewItem({ document, isListItem = false, iconOnly = false }:
 	// Just the icon for compact views
 	if (iconOnly) {
 		return (
-			<div className={`w-10 h-10 rounded-md ${color} flex items-center justify-center`}>
+			<div className={`w-8 h-8 sm:w-10 sm:h-10 lg:w-12 lg:h-12 rounded-md ${color} flex items-center justify-center`}>
 				{icon}
 			</div>
 		);
@@ -192,8 +192,8 @@ function DocumentPreviewItem({ document, isListItem = false, iconOnly = false }:
 	// Images get an actual thumbnail
 	if (document.type.startsWith('image/')) {
 		return (
-			<div className="flex items-center p-3 mb-2 rounded-lg bg-white border border-gray-200">
-				<div className="w-9 h-9 rounded-md overflow-hidden mr-3 flex-shrink-0">
+			<div className="flex items-center p-2 sm:p-3 mb-1 sm:mb-2 rounded-lg bg-white border border-gray-200">
+				<div className="w-7 h-7 sm:w-8 sm:h-8 lg:w-9 lg:h-9 rounded-md overflow-hidden mr-2 sm:mr-3 flex-shrink-0">
 					<img 
 						src={document.url} 
 						alt={document.name} 
@@ -201,7 +201,7 @@ function DocumentPreviewItem({ document, isListItem = false, iconOnly = false }:
 					/>
 				</div>
 				<div className="flex-grow min-w-0">
-					<p className="text-sm font-medium text-gray-900 truncate">{document.name}</p>
+					<p className="text-xs sm:text-sm lg:text-base font-medium text-gray-900 truncate">{document.name}</p>
 					<p className="text-xs text-gray-500 truncate">{location}</p>
 				</div>
 			</div>
@@ -211,8 +211,8 @@ function DocumentPreviewItem({ document, isListItem = false, iconOnly = false }:
 	// PDFs with generated thumbnails
 	if (document.type === 'application/pdf' && pdfThumbnail) {
 		return (
-			<div className="flex items-center p-3 mb-2 rounded-lg bg-white border border-gray-200">
-				<div className="w-9 h-9 rounded-md overflow-hidden mr-3 flex-shrink-0">
+			<div className="flex items-center p-2 sm:p-3 mb-1 sm:mb-2 rounded-lg bg-white border border-gray-200">
+				<div className="w-7 h-7 sm:w-8 sm:h-8 lg:w-9 lg:h-9 rounded-md overflow-hidden mr-2 sm:mr-3 flex-shrink-0">
 					<img 
 						src={pdfThumbnail} 
 						alt={`${document.name} preview`} 
@@ -220,7 +220,7 @@ function DocumentPreviewItem({ document, isListItem = false, iconOnly = false }:
 					/>
 				</div>
 				<div className="flex-grow min-w-0">
-					<p className="text-sm font-medium text-gray-900 truncate">{document.name}</p>
+					<p className="text-xs sm:text-sm lg:text-base font-medium text-gray-900 truncate">{document.name}</p>
 					<p className="text-xs text-gray-500 truncate">PDF Document</p>
 				</div>
 			</div>
@@ -229,12 +229,12 @@ function DocumentPreviewItem({ document, isListItem = false, iconOnly = false }:
 	
 	// Fallback for other files
 	return (
-		<div className="flex items-center p-3 mb-2 rounded-lg bg-white border border-gray-200">
-			<div className={`w-9 h-9 rounded-md ${color} flex items-center justify-center mr-3 flex-shrink-0`}>
+		<div className="flex items-center p-2 sm:p-3 mb-1 sm:mb-2 rounded-lg bg-white border border-gray-200">
+			<div className={`w-7 h-7 sm:w-8 sm:h-8 lg:w-9 lg:h-9 rounded-md ${color} flex items-center justify-center mr-2 sm:mr-3 flex-shrink-0`}>
 				{icon}
 			</div>
 			<div className="flex-grow min-w-0">
-				<p className="text-sm font-medium text-gray-900 truncate">{document.name}</p>
+				<p className="text-xs sm:text-sm lg:text-base font-medium text-gray-900 truncate">{document.name}</p>
 				<p className="text-xs text-gray-500 truncate">{location}</p>
 			</div>
 		</div>
@@ -247,11 +247,11 @@ function DocumentSmallWidget({ documents, openModal }: DocumentWidgetSizeProps) 
 	// Compact widget with most recent docs
 	return (
 		<div 
-			className="size-full flex flex-col overflow-hidden rounded-xl shadow-sm bg-white p-3 pr-2 cursor-pointer hover:shadow-md transition-shadow"
+			className="size-full flex flex-col overflow-hidden rounded-lg sm:rounded-xl shadow-sm bg-white p-2 sm:p-3 pr-1 sm:pr-2 cursor-pointer hover:shadow-md transition-shadow"
 			onClick={openModal}
 		>
-			<div className="flex items-center justify-between mb-3">
-				<h3 className="text-sm font-semibold text-gray-800">Documents</h3>
+			<div className="flex items-center justify-between mb-2 sm:mb-3">
+				<h3 className="text-xs sm:text-sm lg:text-base font-semibold text-gray-800">Documents</h3>
 				<button 
 					className="text-xs text-blue-500 hover:text-blue-600 font-medium transition-colors"
 					onClick={(e) => {
@@ -286,9 +286,9 @@ function DocumentMediumWidget({ documents, openModal }: DocumentWidgetSizeProps)
 	
 	// Mid-sized widget with more document slots
 	return (
-		<div className="size-full flex flex-col p-4 pr-2 bg-white rounded-xl shadow-sm cursor-pointer hover:shadow-md transition-shadow" onClick={openModal}>
-			<div className="flex items-center justify-between mb-3 flex-shrink-0">
-				<h3 className="text-lg font-semibold text-gray-800">Documents</h3>
+		<div className="size-full flex flex-col p-3 sm:p-4 pr-1 sm:pr-2 bg-white rounded-lg sm:rounded-xl shadow-sm cursor-pointer hover:shadow-md transition-shadow" onClick={openModal}>
+			<div className="flex items-center justify-between mb-2 sm:mb-3 flex-shrink-0">
+				<h3 className="text-sm sm:text-base lg:text-lg font-semibold text-gray-800">Documents</h3>
 				<button 
 					onClick={(e) => {
 						e.stopPropagation(); // Prevent double click event
@@ -301,7 +301,7 @@ function DocumentMediumWidget({ documents, openModal }: DocumentWidgetSizeProps)
 			</div>
 			
 			{/* Document list */}
-			<div className="flex-1 overflow-y-auto scrollbar-thin pr-1.5 h-[calc(100%-2.5rem)] max-h-full">
+			<div className="flex-1 overflow-y-auto scrollbar-thin pr-1 sm:pr-1.5 h-[calc(100%-2.5rem)] max-h-full">
 				{documents.map(doc => (
 					<div key={doc._id}>
 						<DocumentPreviewItem document={doc} isListItem={true} />
@@ -317,9 +317,9 @@ function DocumentLargeWidget({ documents, openModal }: DocumentWidgetSizeProps) 
 	
 	// Full-size widget showing document vault
 	return (
-		<div className="size-full flex flex-col p-5 pr-3 bg-white rounded-xl shadow-sm cursor-pointer hover:shadow-md transition-shadow" onClick={openModal}>
-			<div className="flex items-center justify-between mb-4 flex-shrink-0">
-				<h3 className="text-xl font-semibold text-gray-800">Document Vault</h3>
+		<div className="size-full flex flex-col p-4 sm:p-5 pr-2 sm:pr-3 bg-white rounded-lg sm:rounded-xl shadow-sm cursor-pointer hover:shadow-md transition-shadow" onClick={openModal}>
+			<div className="flex items-center justify-between mb-3 sm:mb-4 flex-shrink-0">
+				<h3 className="text-base sm:text-lg lg:text-xl font-semibold text-gray-800">Document Vault</h3>
 				<button 
 					onClick={(e) => {
 						e.stopPropagation(); // Prevent double click event
@@ -331,7 +331,7 @@ function DocumentLargeWidget({ documents, openModal }: DocumentWidgetSizeProps) 
 				</button>
 			</div>
 			
-			<div className="flex-1 overflow-y-auto scrollbar-thin pr-1.5 h-[calc(100%-3rem)] max-h-full">
+			<div className="flex-1 overflow-y-auto scrollbar-thin pr-1 sm:pr-1.5 h-[calc(100%-3rem)] max-h-full">
 				{/* All docs in one list */}
 				{documents.map(doc => (
 					<div key={doc._id}>
@@ -346,7 +346,7 @@ function DocumentLargeWidget({ documents, openModal }: DocumentWidgetSizeProps) 
 								e.stopPropagation(); // Prevent double click event
 								openModal();
 							}}
-							className="text-sm text-blue-500 hover:text-blue-600 font-medium px-3 py-1 bg-blue-50 rounded-md transition-colors"
+							className="text-xs sm:text-sm text-blue-500 hover:text-blue-600 font-medium px-2 sm:px-3 py-1 bg-blue-50 rounded-md transition-colors"
 						>
 						</button>
 					</div>

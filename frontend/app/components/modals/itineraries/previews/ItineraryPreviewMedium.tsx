@@ -19,19 +19,19 @@ const getActivityIcon = (type: string) => {
     const commonClasses = 'text-sage';
     switch (type) {
         case 'accommodation':
-            return <BedIcon size={14} className={commonClasses} />;
+            return <BedIcon size={12} className="sm:w-[14px] sm:h-[14px] text-sage" />;
         case 'food':
-            return <UtensilsIcon size={14} className={commonClasses} />;
+            return <UtensilsIcon size={12} className="sm:w-[14px] sm:h-[14px] text-sage" />;
         case 'attraction':
-            return <LandmarkIcon size={14} className={commonClasses} />;
+            return <LandmarkIcon size={12} className="sm:w-[14px] sm:h-[14px] text-sage" />;
         case 'shopping':
-            return <ShoppingBagIcon size={14} className={commonClasses} />;
+            return <ShoppingBagIcon size={12} className="sm:w-[14px] sm:h-[14px] text-sage" />;
         case 'transportation':
-            return <CarIcon size={14} className={commonClasses} />;
+            return <CarIcon size={12} className="sm:w-[14px] sm:h-[14px] text-sage" />;
         case 'excursion':
-            return <MapIcon size={14} className={commonClasses} />;
+            return <MapIcon size={12} className="sm:w-[14px] sm:h-[14px] text-sage" />;
         default:
-            return <LandmarkIcon size={14} className={commonClasses} />;
+            return <LandmarkIcon size={12} className="sm:w-[14px] sm:h-[14px] text-sage" />;
     }
 };
 
@@ -55,11 +55,11 @@ export const ItineraryPreviewMedium = () => {
             <div className="bg-white border-b border-gray-100 p-1">
                 <div className="flex justify-between items-center">
                     <div className=''>
-                        <h3 className="text-sm font-medium text-gray-900">
+                        <h3 className="text-xs sm:text-sm font-medium text-gray-900 break-words">
                             {formatDate(new Date(day.date + 'T00:00:00'))}
                         </h3>
-                        <p className="text-xs text-gray-500 mt-0.5 flex items-center">
-                            <CalendarIcon size={14} className="mr-1" />
+                        <p className="text-[10px] sm:text-xs text-gray-500 mt-0.5 flex items-center">
+                            <CalendarIcon size={12} className="sm:w-[14px] sm:h-[14px] mr-1" />
                             {day.activities.length} activities
                         </p>
                     </div>
@@ -68,8 +68,8 @@ export const ItineraryPreviewMedium = () => {
             {/* Activities List */}
             <div className="flex-1 overflow-y-auto hide-scrollbar p-1 space-y-1">
                 {day.activities.length === 0 ? (
-                    <div className="flex-column items-center justify-center h-full text-gray-400 border-2 border-dashed border-gray-200 rounded-xl bg-gray-50">
-                        <ClipboardIcon size={32} strokeWidth={1} className="text-gray-300" />
+                    <div className="flex-column items-center justify-center h-full text-gray-400 border-2 border-dashed border-gray-200 rounded-xl bg-gray-50 p-2">
+                        <ClipboardIcon size={24} className="sm:w-8 sm:h-8 text-gray-300" strokeWidth={1} />
                         <p className="mt-2 text-center text-gray-600 font-medium text-xs">No activities planned for this day</p>
                     </div>
                 ) : [...day.activities].sort((a,b)=>sortTime(a.time, b.time)).map((activity) => (
@@ -77,14 +77,14 @@ export const ItineraryPreviewMedium = () => {
                         key={activity._id}
                         className="flex items-start p-1 bg-white rounded-lg border border-gray-200 transition-all duration-200"
                     >
-                        <div className="p-1 bg-green-50 rounded-lg mr-3">
+                        <div className="p-1 bg-green-50 rounded-lg mr-2 sm:mr-3 flex-shrink-0">
                             {getActivityIcon(activity.type)}
                         </div>
-                        <div className="flex flex-col items-start justify-center w-full">
-                            <h4 className="font-medium text-gray-900 text-sm">{activity.title}</h4>
-                            <p className="text-xs text-gray-500 mt-0.5 flex items-center">
-                                 <ClockIcon size={12} className="mr-1" />
-                                {`${toAmPm(activity.time)}${activity.endTime ? ' - ' + toAmPm(activity.endTime) : ''}`}
+                        <div className="flex-1 min-w-0">
+                            <h4 className="font-medium text-gray-900 text-xs sm:text-sm break-words">{activity.title}</h4>
+                            <p className="text-[10px] sm:text-xs text-gray-500 mt-0.5 flex items-center">
+                                 <ClockIcon size={8} className="sm:w-2 sm:h-2 mr-1 flex-shrink-0" />
+                                <span className="truncate">{`${toAmPm(activity.time)}${activity.endTime ? ' - ' + toAmPm(activity.endTime) : ''}`}</span>
                             </p>
                         </div>
                     </div>

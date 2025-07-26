@@ -34,10 +34,9 @@ function Documents({ view }: DocumentsViewProps) {
 	const documents = useAppSelector(selectDocuments);
 
 	return (
-		<div className="p-2 h-full flex flex-col">
-			<h1 className="font-sans font-bold text-2xl mb-4">Documents</h1>
-			<div className="grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 auto-rows-auto gap-y-4 gap-x-1 place-items-center w-full flex-1 panel-shadow rounded-xl px-1 py-3 overflow-y-auto">
-				{/* Document grid layout */}
+		<div className="p-2 sm:p-3 lg:p-4 h-full flex flex-col lg:mt-0 mt-4">
+			<h1 className="font-sans font-bold text-lg sm:text-xl lg:text-2xl mb-2 sm:mb-3 lg:mb-4">Documents</h1>
+			<div className="grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 auto-rows-auto gap-y-2 sm:gap-y-3 lg:gap-y-4 gap-x-1 sm:gap-x-2 lg:gap-x-3 place-items-center w-full flex-1 panel-shadow rounded-lg sm:rounded-xl px-1 sm:px-2 lg:px-3 py-2 sm:py-3 lg:py-4 overflow-y-auto">
 				{documents.map(
 					(document) => ((view === document.kind && document.kind === ViewType.Personal && activeUserId === document.user_id) || (document.kind === ViewType.Shared && view === document.kind)) && (
 						<div key={document._id} className="flex justify-center p-0 w-full">
@@ -46,19 +45,18 @@ function Documents({ view }: DocumentsViewProps) {
 					)
 				)}
 
-				{/* "Add Document" button */}
 				<div className="flex justify-center p-0 w-full">
 					<button
 						onClick={() => setIsAddDialogOpen(true)}
-						className="flex items-center justify-center bg-sage/80 rounded-xl hover:bg-sage hover:shadow-xl transition-all cursor-pointer w-[180px] sm:w-[190px] md:w-[200px]"
+						className="flex items-center justify-center bg-sage/80 rounded-lg sm:rounded-xl hover:bg-sage hover:shadow-xl transition-all cursor-pointer w-[140px] sm:w-[160px] md:w-[180px] lg:w-[200px]"
 						style={{ aspectRatio: '1/1.15', margin: '0', padding: '0' }}
 					>
 						<div className="flex flex-col items-center justify-center">
-							<svg xmlns="http://www.w3.org/2000/svg" width="72" height="72" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white">
+							<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white sm:w-[60px] sm:h-[60px] lg:w-[72px] lg:h-[72px]">
 								<line x1="12" y1="5" x2="12" y2="19"></line>
 								<line x1="5" y1="12" x2="19" y2="12"></line>
 							</svg>
-							<p className="text-white text-sm mt-2 font-medium">Add Document</p>
+							<p className="text-white text-xs sm:text-sm lg:text-base mt-1 sm:mt-2 font-medium">Add Document</p>
 						</div>
 					</button>
 				</div>
@@ -215,7 +213,7 @@ function DocumentPreview({ view, document }: DocumentPreviewProps) {
 	return (
 		<>				<div
 				ref={containerRef}
-				className="relative group flex-column bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-xl transform hover:-translate-y-1 transition-all duration-200 cursor-pointer w-[180px] sm:w-[190px] md:w-[200px]"
+				className="relative group flex-column bg-white rounded-lg sm:rounded-xl shadow-lg overflow-hidden hover:shadow-xl transform hover:-translate-y-1 transition-all duration-200 cursor-pointer w-[140px] sm:w-[160px] md:w-[180px] lg:w-[200px]"
 				style={{
 					aspectRatio: `1/${cardAspectRatio}`,
 					margin: '0', 
@@ -238,14 +236,14 @@ function DocumentPreview({ view, document }: DocumentPreviewProps) {
 				</div>
 
 				{/* Document name */}
-				<div className="px-4 py-2 bg-sage/80 hover:bg-sage flex items-center">
-					<p className="text-sm text-white truncate font-medium" title={document.name}>
+				<div className="px-2 sm:px-3 lg:px-4 py-1 sm:py-2 bg-sage/80 hover:bg-sage flex items-center">
+					<p className="text-xs sm:text-sm lg:text-base text-white truncate font-medium" title={document.name}>
 						{document.name}
 					</p>
 				</div>
 
 				{/* Border overlay */}
-				<div className="absolute inset-0 border border-gray-200 rounded-xl pointer-events-none"></div>
+				<div className="absolute inset-0 border border-gray-200 rounded-lg sm:rounded-xl pointer-events-none"></div>
 			</div>
 
 			{isLightboxOpen && <DocumentLightbox document={document} onClose={() => setIsLightboxOpen(false)} />}
@@ -275,12 +273,12 @@ function DeleteButton({ view, docID }: DeleteButtonProps) {
 		<>
 			<button
 				onClick={handleDelete}
-				className="absolute top-3 right-3 w-8 h-8 rounded-full bg-white opacity-0
+				className="absolute top-1 sm:top-2 lg:top-3 right-1 sm:right-2 lg:right-3 w-6 h-6 sm:w-7 sm:h-7 lg:w-8 lg:h-8 rounded-full bg-white opacity-0
 								 group-hover:opacity-100 transition-all duration-200 ease-in-out
 								 flex items-center justify-center shadow-md hover:bg-red-50 z-10"
 				aria-label="Delete document"
 			>
-				<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#E53E3E" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+				<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#E53E3E" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="sm:w-[14px] sm:h-[14px] lg:w-[16px] lg:h-[16px]">
 					<line x1="18" y1="6" x2="6" y2="18"></line>
 					<line x1="6" y1="6" x2="18" y2="18"></line>
 				</svg>

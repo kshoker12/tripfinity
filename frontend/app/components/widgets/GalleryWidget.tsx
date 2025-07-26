@@ -58,16 +58,16 @@ type GalleryWidgetSizeProps = {
 
 // Default placeholder when no images are available
 const EmptyGalleryState = () => (
-	<div className="flex flex-col items-center justify-center size-full text-gray-500">
-		<span className="material-icons text-4xl mb-2">photo_library</span>
-		<p>No images</p>
+	<div className="flex flex-col items-center justify-center size-full text-gray-500 p-2 sm:p-4">
+		<span className="material-icons text-2xl sm:text-3xl lg:text-4xl mb-1 sm:mb-2">photo_library</span>
+		<p className="text-xs sm:text-sm lg:text-base">No images</p>
 	</div>
 );
 
 // Loading placeholder
 const LoadingGalleryState = () => (
-	<div className="flex items-center justify-center size-full">
-		<div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary"></div>
+	<div className="flex items-center justify-center size-full p-2 sm:p-4">
+		<div className="animate-spin rounded-full h-8 w-8 sm:h-10 sm:w-10 lg:h-12 lg:w-12 border-t-2 border-b-2 border-primary"></div>
 	</div>
 );
 
@@ -77,7 +77,7 @@ function GallerySmallWidget({ images, isLoading, openModal }: GalleryWidgetSizeP
 	
 	// Simple image elements without click handlers
 	const imageElements = images.map(image => (
-		<div key={image._id} className="flex items-center justify-center size-full bg-gray-200 overflow-hidden">
+		<div key={image._id} className="flex items-center justify-center size-full bg-gray-200 overflow-hidden rounded-lg sm:rounded-xl">
 			<img 
 				src={image.url} 
 				alt={image.title || "Gallery image"} 
@@ -87,7 +87,7 @@ function GallerySmallWidget({ images, isLoading, openModal }: GalleryWidgetSizeP
 	));
 	
 	return (
-		<div className="size-full overflow-hidden">
+		<div className="size-full overflow-hidden rounded-lg sm:rounded-xl">
 			{/* The carousel with onContentClick to open modal */}
 			<ContentCarousel 
 				autoAdvance={true} 
@@ -107,7 +107,7 @@ function GalleryMediumWidget({ images, isLoading, openModal }: GalleryWidgetSize
 	
 	// Simple image elements without click handlers
 	const imageElements = images.map(image => (
-		<div key={image._id} className="flex items-center justify-center size-full bg-gray-200 overflow-hidden">
+		<div key={image._id} className="flex items-center justify-center size-full bg-gray-200 overflow-hidden rounded-lg sm:rounded-xl">
 			<img 
 				src={image.url} 
 				alt={image.title || "Gallery image"} 
@@ -117,7 +117,7 @@ function GalleryMediumWidget({ images, isLoading, openModal }: GalleryWidgetSize
 	));
 	
 	return (
-		<div className="size-full overflow-hidden">
+		<div className="size-full overflow-hidden rounded-lg sm:rounded-xl">
 			{/* The carousel with onContentClick to open modal */}
 			<ContentCarousel 
 				autoAdvance={true} 
@@ -137,7 +137,7 @@ function GalleryLargeWidget({ images, isLoading, openModal }: GalleryWidgetSizeP
 	
 	// Simple image elements without click handlers
 	const imageElements = images.map(image => (
-		<div key={image._id} className="flex items-center justify-center size-full bg-gray-200 overflow-hidden">
+		<div key={image._id} className="flex items-center justify-center size-full bg-gray-200 overflow-hidden rounded-lg sm:rounded-xl">
 			<img 
 				src={image.url} 
 				alt={image.title || "Gallery image"} 
@@ -147,7 +147,7 @@ function GalleryLargeWidget({ images, isLoading, openModal }: GalleryWidgetSizeP
 	));
 	
 	return (
-		<div className="size-full overflow-hidden">
+		<div className="size-full overflow-hidden rounded-lg sm:rounded-xl">
 			{/* The carousel with onContentClick to open modal */}
 			<ContentCarousel 
 				autoAdvance={true} 

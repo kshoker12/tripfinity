@@ -61,7 +61,7 @@ export default function Navigation() {
 					</div>
 				</nav>
 			</header>
-			<main className="relative flex-column flex-1 overflow-y-auto">
+			<main className={`relative flex-column flex-1 ${location.pathname.includes('/dashboard') ? 'overflow-y-hidden' : 'overflow-y-auto'}`}>
 				<Outlet />
 			</main>
 		</body>
