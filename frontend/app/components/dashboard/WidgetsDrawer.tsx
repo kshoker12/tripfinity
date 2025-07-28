@@ -27,20 +27,6 @@ export default function WidgetsDrawer(props: WidgetsDrawerProps) {
 
 	const drawerHeight = useMotionValue(WIDGETS_DRAWER_HEIGHT);
 
-	useEffect(() => {
-		if (!isWidgetsDrawerOpen && widgetInDrag) return;
-		// the drag-n-drop should be set up every time widgets drawer opens
-		const transition: Transition = {
-			type: 'spring',
-			duration: 0.7
-		};
-		setupWidgetsDragIn(
-			() => animate(drawerHeight, WIDGETS_DRAWER_DODGE_HEIGHT, transition),
-			() => { },
-			() => animate(drawerHeight, WIDGETS_DRAWER_HEIGHT, transition),
-		);
-	}, [isWidgetsDrawerOpen, widgetInDrag]);
-
 	function handleClickToAdd(
 		event: MouseEvent<HTMLDivElement>,
 		{ widgetType, sizeLabel, ...newWidgetNode }: {
@@ -68,15 +54,29 @@ export default function WidgetsDrawer(props: WidgetsDrawerProps) {
 
 	const hasHiddenWidgets = Object.values(widgetsConfig).some((widgetConfig) => !widgetConfig);
 	const hasModifiedWidgetsLayout = compareLayout(widgetsConfig, makeDefaultDashboardWidgetConfigs());
-	const shouldShowDrawer = hasHiddenWidgets && isWidgetsDrawerOpen && !widgetInDrag && !widgetInResize;
+	const shouldShowDrawer = hasHiddenWidgets && isWidgetsDrawerOpen && !widgetInDrag;
 	const shouldShowDrawerButtons = !isWidgetsDrawerOpen && !widgetInDrag && !widgetInResize;
+
+	useEffect(() => {
+		if (!shouldShowDrawer) return;
+		// the drag-n-drop should be set up every time widgets drawer opens
+		const transition: Transition = {
+			type: 'spring',
+			duration: 0.7
+		};
+		setupWidgetsDragIn(
+			() => animate(drawerHeight, WIDGETS_DRAWER_DODGE_HEIGHT, transition),
+			() => { },
+			() => animate(drawerHeight, WIDGETS_DRAWER_HEIGHT, transition),
+		);
+	}, [shouldShowDrawer]);
 
 	return (<>
 		<AnimatePresence mode='popLayout'>
 			{shouldShowDrawer && (
 				<motion.div id='dashboard-widgets-drawer'
 					className="fixed bottom-0 self-center
-						flex-column w-fit min-w-[50vw] z-50 px-5 pt-5
+						flex-column w-fit min-w-[50vw] z-[300] px-5 pt-5
 						bg-white rounded-t-4xl panel-shadow select-none"
 					style={{ height: drawerHeight }}
 					initial={{ opacity: 0, height: WIDGETS_DRAWER_ENTRY_HEIGHT }}
@@ -102,13 +102,13 @@ export default function WidgetsDrawer(props: WidgetsDrawerProps) {
 							return (
 								<div key={`${widgetTypeKey}WidgetTemplateGroup`}
 									className="flex-column">
-									<div className="sticky top-0 z-[90] py-3 bg-white font-medium">{widgetTypeKey}</div>
+									<div className="sticky top-0 z-[320] py-3 bg-white font-medium">{widgetTypeKey}</div>
 									<div className="flex gap-10 px-10 py-3">
 										{sizeLabels.map((sizeLabel) => {
 											const { w, h } = dashboardWidgetDimensions[sizeLabel];
 											return (
 												<div key={`${widgetTypeKey}WidgetTemplate-${sizeLabel}`}
-													className="flex-col-center gap-3
+													className="flex-col-center gap-3 z-[310]
 														[&_.grid-stack-item,&_.grid-stack-item-content]:h-full"
 												>
 													<motion.div style={{

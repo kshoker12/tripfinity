@@ -1,5 +1,5 @@
 import { GridStack, type GridItemHTMLElement, type GridStackNode, type GridStackOptions } from "gridstack";
-import { LayoutGroup, motion } from "motion/react";
+import { LayoutGroup } from "motion/react";
 import { useContext, useEffect, useLayoutEffect } from "react";
 import { debugLog } from "~/utils/helpers";
 import type { Optional, ReactSetter } from "~/utils/types";
@@ -280,7 +280,12 @@ type GridStackWidgetItemProps = {
 };
 
 function GridStackWidgetItem(props: GridStackWidgetItemProps) {
-	const { widgetType, widgetConfig, widgetInResize, setSelectedWidget, ...options } = props;
+	const {
+		widgetType, widgetConfig,
+		widgetInResize,
+		setSelectedWidget,
+		...options
+	} = props;
 
 	const { position, sizeLabel } = widgetConfig;
 	const { w, h } = dashboardWidgetDimensions[sizeLabel];
@@ -302,7 +307,7 @@ function GridStackWidgetItem(props: GridStackWidgetItemProps) {
 			<WidgetContainer type={widgetType}
 				config={widgetConfig}
 				widgetInResize={widgetInResize}
-				setSelectedWidget={setSelectedWidget}
+				selectWidget={setSelectedWidget}
 			/>
 		</MotionGridItemDiv>
 	);

@@ -141,7 +141,7 @@ export default function BudgetWidget({ config }: DashboardWidgetProps) {
 	}
 
 	return (
-		<motion.div className="flex-row-center space-x-4 size-full p-2"
+		<motion.div className="flex-row-center space-x-4 size-full p-2 bg-white"
 			initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}

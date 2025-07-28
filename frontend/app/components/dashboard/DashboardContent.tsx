@@ -1,5 +1,5 @@
 import type { GridStack } from "gridstack";
-import { AnimatePresence, LayoutGroup, motion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import { useContext, useRef, useState } from "react";
 import type { Trip } from "~/types/appTypes";
 import type { UserProfile } from "~/types/userTypes";
@@ -20,7 +20,7 @@ import { DashboardConfigContext } from "./contexts/DashboardConfigContext";
 import { DashboardContentContext } from "./contexts/DashboardContentContext";
 import DashboardModal from "./DashboardModal";
 import { layoutToString, type GridStackNodeElement } from "./gridstack/GridStackHelpers";
-import { dashboardWidgetTypes, type DashboardWidgetType } from "./shared";
+import { type DashboardWidgetType } from "./shared";
 import WidgetsDrawer, { WIDGETS_DRAWER_HEIGHT } from "./WidgetsDrawer";
 import WidgetsView from "./WidgetsView";
 
@@ -136,7 +136,7 @@ export default function DashboardContent({ userProfile, trip }: DashboardContent
 
 		{/* Debugging controls that render only in development mode */}
 		{false && import.meta.env.DEV && (
-			<motion.div className="fixed bottom-5 left-5 self-start h-[2.6em] z-[1000]" layout='position'>
+			<motion.div className="fixed bottom-5 left-5 self-start h-[2.6em]" layout='position'>
 				<PrimaryTextButton text='Inspect React and GridStack' onClick={() => {
 					debugLog(`Layout state in React:\n\n${layoutToString(dashboardConfig.widgets)}`);
 					// debugLog(`Layout state in GridStack (serialized):\n\n${layoutToString(gridStack.current!.save(false) as GridStackNodeElement[])}`);

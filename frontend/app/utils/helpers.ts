@@ -1,5 +1,5 @@
-import { useEffect, type RefObject } from 'react';
-import type { Optional } from './types';
+import { useEffect, type RefObject, type SetStateAction } from 'react';
+import type { Optional, ReactSetter } from './types';
 
 export function debugLog(message?: any, ...args: any[]) {
 	if (import.meta.env.DEV) {
@@ -22,6 +22,22 @@ String.prototype.toTitleCase = function () {
 		.map((word) => (word ? word.at(0)!.toUpperCase().concat(word.substring(1)) : word))
 		.join(' ');
 };
+
+export function wrapReactSetter<T>(
+	setValue: ReactSetter<T>,
+	callback: (newValue: T, oldValue: T) => boolean | void
+) {
+	return (action: SetStateAction<T>) => {
+		setValue((oldValue: T) => {
+			let newValue = action as T;
+			if (typeof action === 'function') {
+				newValue = (<(value: T) => T>action)(oldValue);
+			}
+			const abort = callback(newValue, oldValue);
+			return abort ? oldValue : newValue;
+		});
+	};
+}
 
 /**
  * @description Handles and tracks outside clicks of a ref

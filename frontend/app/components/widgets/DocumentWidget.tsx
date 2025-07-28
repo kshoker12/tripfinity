@@ -1,15 +1,14 @@
+import { FileText } from 'lucide-react';
 import { motion } from 'motion/react';
-import { useEffect, useContext, useState } from 'react';
-import type { DashboardWidgetProps } from '~/routes/Dashboard';
+import { useContext, useEffect, useState } from 'react';
+import { DashboardContentContext } from "~/components/dashboard/contexts/DashboardContentContext";
 import type { DashboardWidgetSize } from '~/components/dashboard/shared';
+import type { DashboardWidgetProps } from '~/routes/Dashboard';
 import { useAppDispatch, useAppSelector } from '~/store/hooks';
 import { selectDocuments, selectDocumentState } from '~/store/selectors/documentSelectors';
 import { fetchDocumentDrawerData } from '~/store/slices/documentSlice';
-import { DashboardContentContext } from "~/components/dashboard/contexts/DashboardContentContext";
 import type { VaultDocument } from '~/types/documentTypes';
-import { FileText } from 'lucide-react';
-import { generatePdfThumbnail, DEFAULT_PDF_ICON } from '~/utils/pdfUtils';
-import ContentCarousel from '~/components/shared/ContentCarousel';
+import { DEFAULT_PDF_ICON, generatePdfThumbnail } from '~/utils/pdfUtils';
 
 export const documentPreviewSizes: DashboardWidgetSize[] = ['small', 'medium', 'large'];
 
@@ -69,10 +68,10 @@ export default function DocumentWidget({ config }: DashboardWidgetProps) {
 	}
 
 	return (
-		<motion.div className="flex-row-center size-full"
+		<motion.div className="flex-row-center size-full bg-white"
 			initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
+			animate={{ opacity: 1 }}
+			exit={{ opacity: 0 }}
 		>
 			{renderPreview()}
 		</motion.div>

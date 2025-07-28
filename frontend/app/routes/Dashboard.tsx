@@ -13,6 +13,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { DashboardConfigContext } from '~/components/dashboard/contexts/DashboardConfigContext';
 import DashboardContent from '~/components/dashboard/DashboardContent';
 import { APIProvider as GoogleAPIProvider } from "@vis.gl/react-google-maps";
+import { wrapReactSetter } from '~/utils/helpers';
 
 export type DashboardWidgetProps = {
 	config: DashboardWidgetInfo;
@@ -57,23 +58,17 @@ export default function Dashboard() {
 		}
 	}, [socketManager.connected]);
 
-	const updateDashboardConfig = useCallback((action: SetStateAction<DashboardConfig>) => {
-		setDashboardConfig((oldDashboardConfig) => {
-			let newDashboardConfig = action;
-			if (typeof action === 'function') {
-				newDashboardConfig = action(oldDashboardConfig);
+
+	const updateDashboardConfig = useCallback(wrapReactSetter(setDashboardConfig, (newDashboardConfig) => {
+		if (tripId) {
+			try {
+				const configString = JSON.stringify(newDashboardConfig);
+				localStorage.setItem(`dashboard-${tripId}`, configString);
+			} catch (error) {
+				console.error("Failed to persist dashboard config:", error);
 			}
-			if (tripId) {
-				try {
-					const configString = JSON.stringify(newDashboardConfig);
-					localStorage.setItem(`dashboard-${tripId}`, configString);
-				} catch (error) {
-					console.error("Failed to persist dashboard config:", error);
-				}
-			}
-			return newDashboardConfig as DashboardConfig;
-		});
-	}, []);
+		}
+	}), [setDashboardConfig, tripId]);
 
 	return (
 		<>

@@ -1,4 +1,4 @@
-import { motion } from "motion/react";
+import { motion, useMotionValue } from "motion/react";
 import { memo } from "react";
 import BudgetWidget from "~/components/widgets/BudgetWidget";
 import ChatWidget from "~/components/widgets/ChatWidget";
@@ -13,18 +13,11 @@ type WidgetContainerProps = {
 	type: DashboardWidgetType;
 	config: DashboardWidgetInfo;
 	widgetInResize?: Optional<DashboardWidgetType>;
-	setSelectedWidget?: ReactSetter<Optional<DashboardWidgetType>>;
+	selectWidget?: ReactSetter<Optional<DashboardWidgetType>>;
 };
 
 export default function WidgetContainer(props: WidgetContainerProps) {
-	// this is kept for Tailwind CSS to resolve dynamic class names
-	const sizeClasses = [
-		"col-span-2 col-span-4 col-span-6",
-		"row-span-2 row-span-4 row-span-6",
-		"order-1 order-2 order-3 order-4 order-5 order-6"
-	];
-
-	const { type, config, widgetInResize, setSelectedWidget } = props;
+	const { type, config, widgetInResize, selectWidget } = props;
 
 	function renderWidget() {
 		switch (type) {
@@ -43,13 +36,17 @@ export default function WidgetContainer(props: WidgetContainerProps) {
 		}
 	}
 
-	// FIXME: inappropriate z-index for layout animation on exit
+	const zIndex = useMotionValue(100);
+
 	return (
 		<motion.div className="grid-stack-item-content
 			cursor-pointer overflow-hidden control-shadow rounded-2xl"
-			onClick={() => setSelectedWidget?.(type)}
+			onClick={() => selectWidget?.(type)}
+			style={{ zIndex }}
 			layoutId={`${type}WidgetModal`}
 			layout
+			onLayoutAnimationStart={() => zIndex.set(200)}
+			onLayoutAnimationComplete={() => zIndex.set(100)}
 		>
 			{widgetInResize === type ? <TransientGradientView type={type} /> : renderWidget()}
 			<SEResizeHandle />
