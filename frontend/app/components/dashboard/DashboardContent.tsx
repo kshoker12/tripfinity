@@ -1,5 +1,5 @@
 import type { GridStack } from "gridstack";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 import { useContext, useRef, useState } from "react";
 import type { Trip } from "~/types/appTypes";
 import type { UserProfile } from "~/types/userTypes";
@@ -112,11 +112,13 @@ export default function DashboardContent({ userProfile, trip }: DashboardContent
 			<ChatIconButton onClick={() => setChatBotOpen(true)} />
 		</div>
 
-		{selectedWidget && (
-			<DashboardModal layoutId={`${selectedWidget}WidgetModal`} close={() => setSelectedWidget(null)}>
-				{renderWidgetModal(selectedWidget)}
-			</DashboardModal>
-		)}
+		<AnimatePresence mode='popLayout'>
+			{selectedWidget && (
+				<DashboardModal layoutId={`${selectedWidget}WidgetModal`} close={() => setSelectedWidget(null)}>
+					{renderWidgetModal(selectedWidget)}
+				</DashboardModal>
+			)}
+		</AnimatePresence>
 
 		<ChatBot
 			key='ChatBot'
@@ -133,7 +135,7 @@ export default function DashboardContent({ userProfile, trip }: DashboardContent
 		</AnimatePresence>
 
 		{/* Debugging controls that render only in development mode */}
-		{import.meta.env.DEV && (
+		{false && import.meta.env.DEV && (
 			<motion.div className="fixed bottom-5 left-5 self-start h-[2.6em] z-[1000]" layout='position'>
 				<PrimaryTextButton text='Inspect React and GridStack' onClick={() => {
 					debugLog(`Layout state in React:\n\n${layoutToString(dashboardConfig.widgets)}`);

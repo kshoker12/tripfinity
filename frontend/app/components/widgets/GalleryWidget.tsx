@@ -1,13 +1,14 @@
 import { motion } from 'motion/react';
-import { useEffect, useContext } from 'react';
-import type { DashboardWidgetProps } from '~/routes/Dashboard';
+import { useContext, useEffect } from 'react';
+import { DashboardContentContext } from "~/components/dashboard/contexts/DashboardContentContext";
 import type { DashboardWidgetSize } from '~/components/dashboard/shared';
+import ContentCarousel from '~/components/shared/ContentCarousel';
+import type { DashboardWidgetProps } from '~/routes/Dashboard';
 import { useAppDispatch, useAppSelector } from '~/store/hooks';
 import { selectAllImages, selectGalleryLoading } from '~/store/selectors/gallerySelectors';
 import { fetchGalleryImages } from '~/store/slices/gallerySlice';
-import ContentCarousel from '~/components/shared/ContentCarousel';
 import type { GalleryImage } from '~/types/galleryTypes';
-import { DashboardContentContext } from "~/components/dashboard/contexts/DashboardContentContext";
+import MaterialIcon from '../shared/MaterialIcon';
 
 export const galleryPreviewSizes: DashboardWidgetSize[] = ['small', 'medium', 'large'];
 
@@ -41,8 +42,8 @@ export default function GalleryWidget({ config }: DashboardWidgetProps) {
 	return (
 		<motion.div className="flex-row-center size-full"
 			initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
+			animate={{ opacity: 1 }}
+			exit={{ opacity: 0 }}
 		>
 			{renderPreview()}
 		</motion.div>
@@ -58,8 +59,8 @@ type GalleryWidgetSizeProps = {
 
 // Default placeholder when no images are available
 const EmptyGalleryState = () => (
-	<div className="flex flex-col items-center justify-center size-full text-gray-500 p-2 sm:p-4">
-		<span className="material-icons text-2xl sm:text-3xl lg:text-4xl mb-1 sm:mb-2">photo_library</span>
+	<div className="flex-column gap-1 items-center justify-center size-full text-gray-500 p-2 sm:p-4">
+		<MaterialIcon id='photo_library' extraStyles='text-2xl sm:text-3xl lg:text-4xl mb-1 sm:mb-2' />
 		<p className="text-xs sm:text-sm lg:text-base">No images</p>
 	</div>
 );

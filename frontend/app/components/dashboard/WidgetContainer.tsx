@@ -16,7 +16,7 @@ type WidgetContainerProps = {
 	setSelectedWidget?: ReactSetter<Optional<DashboardWidgetType>>;
 };
 
-export default memo(function WidgetContainer(props: WidgetContainerProps) {
+export default function WidgetContainer(props: WidgetContainerProps) {
 	// this is kept for Tailwind CSS to resolve dynamic class names
 	const sizeClasses = [
 		"col-span-2 col-span-4 col-span-6",
@@ -55,7 +55,7 @@ export default memo(function WidgetContainer(props: WidgetContainerProps) {
 			<SEResizeHandle />
 		</motion.div>
 	);
-});
+}
 
 type TransientGradientViewProps = {
 	type: DashboardWidgetType;

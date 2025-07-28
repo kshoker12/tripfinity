@@ -1,5 +1,5 @@
 import { GridStack, type GridItemHTMLElement, type GridStackNode, type GridStackOptions } from "gridstack";
-import { LayoutGroup } from "motion/react";
+import { LayoutGroup, motion } from "motion/react";
 import { useContext, useEffect, useLayoutEffect } from "react";
 import { debugLog } from "~/utils/helpers";
 import type { Optional, ReactSetter } from "~/utils/types";
@@ -64,7 +64,7 @@ export default function WidgetsView(props: TestWidgetsViewProps) {
 
 		gridStack.current!.on('resizestart', beginResize);
 		gridStack.current!.on('resizestop', endResize);
-		
+
 		gridStack.current!.on('resizecontent', onResizeContent);
 	}
 

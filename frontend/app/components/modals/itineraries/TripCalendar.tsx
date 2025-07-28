@@ -1,12 +1,12 @@
 import { ChevronLeftIcon, ChevronRightIcon, PlusIcon } from 'lucide-react';
-import { DayCard } from './DayCard';
-import { formatDate } from '~/utils/helpers';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { useAppDispatch, useAppSelector } from '~/store/hooks';
 import { selectTrip } from '~/store/selectors/appSelectors';
 import { selectCurrentDay, selectDays, selectItineraryMode } from '~/store/selectors/itinerariesSelectors';
-import { ItineraryMode } from '~/types/itinerariesTypes';
 import { setCurrentDay, setItineraryMode } from '~/store/slices/itinerariesSlice';
+import { ItineraryMode } from '~/types/itinerariesTypes';
+import { formatDate } from '~/utils/helpers';
+import { DayCard } from './DayCard';
 
 export default function TripCalendar() {
 	const dispatch = useAppDispatch();
@@ -40,9 +40,9 @@ export default function TripCalendar() {
 	}, [trip, currentDay, days]);
 
 	return (
-		<div className="flex-column h-full bg-white">
+		<div className="flex-column size-full bg-white">
 			<div className="bg-white border-b border-gray-100 p-3 sm:p-4 lg:p-6">
-				<h2 className="text-lg sm:text-xl lg:text-2xl font-bold text-gray-900 break-words">{trip?.name}</h2>
+				<h2 className="text-lg sm:text-xl lg:text-2xl font-bold text-gray-900 break-words">{trip.name}</h2>
 				<p className="text-xs sm:text-sm text-gray-500 mt-1">
 					{startDate} - {endDate}
 				</p>
@@ -68,7 +68,7 @@ export default function TripCalendar() {
 				{days.length > 0 && <DayCard day={days[currentDay]} />}
 			</div>
 			<div className="border-t border-gray-100 px-3 sm:px-4 lg:px-6 py-3 sm:py-4 overflow-x-auto">
-				<div className="flex space-x-1 sm:space-x-2 min-w-max">
+				<div className="flex gap-2 sm:gap-1 min-w-max">
 					{days.map((day, index) => {
 						const date = new Date(day.date + 'T00:00:00').getDate();
 						return (
@@ -91,7 +91,7 @@ export default function TripCalendar() {
 				<button
 					disabled = {mode === ItineraryMode.IDLE}
 					onClick={() => {
-						dispatch(setItineraryMode( ItineraryMode.IDLE));
+						dispatch(setItineraryMode(ItineraryMode.IDLE));
 					}}
 					className="disabled:hidden rounded-full w-full bg-red-300 hover:bg-red-400 text-white py-2.5 sm:py-3 px-3 sm:px-4 flex items-center justify-center transition-colors duration-200 text-sm sm:text-base"
 				>
@@ -100,7 +100,7 @@ export default function TripCalendar() {
 				<button
 					disabled = {mode === ItineraryMode.ADD}
 					onClick={() => {
-						dispatch(setItineraryMode( ItineraryMode.ADD));
+						dispatch(setItineraryMode(ItineraryMode.ADD));
 					}}
 					className="disabled:hidden rounded-full w-full bg-sage hover:bg-[#4c7867] text-white py-2.5 sm:py-3 px-3 sm:px-4 flex items-center justify-center transition-colors duration-200 text-sm sm:text-base"
 				>
