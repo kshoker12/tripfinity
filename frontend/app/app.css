@@ -107,32 +107,11 @@
 	/* or “break-all” if you need more aggressive breaking */
 }
 
-@keyframes fadeUp {
-	from {
-		opacity: 0;
-		transform: translateY(2rem);
-	}
-
-	to {
-		opacity: 1;
-		transform: translateY(0);
-	}
-}
-
-@keyframes rotateModalCloseButton {
-	from {
-		transform: rotate(0deg);
-	}
-
-	to {
-		transform: rotate(90deg);
-	}
-}
-
 /* A Tailwind‐friendly utility class */
 html,
 body {
 	color-scheme: light only;
+	overflow: hidden;
 }
 
 button {
@@ -151,7 +130,7 @@ button {
 	@apply hover:opacity-50 ease-in-out duration-300;
 }
 
-.button-primary {
+@utility button-primary {
 	@apply text-white bg-sage hover:bg-sage/80 transition-all;
 }
 
