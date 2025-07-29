@@ -51,9 +51,9 @@ export default function BudgetModal() {
 					<div className="w-full sm:w-2/5 sm:max-w-[500px] sm:min-w-[300px] pt-0.5">
 						<SegmentedControl
 							titles={{
-								Balance: TabType.Balance,
-								Expenses: TabType.Expenses,
-								History: TabType.History,
+								"Balance": TabType.Balance,
+								"Group Expenses": TabType.Expenses,
+								"Payment History": TabType.History,
 							}}
 							selectedItem={selectedButton}
 							setSelectedItem={setSelectedButton}
@@ -67,7 +67,12 @@ export default function BudgetModal() {
 					className={`flex-column gap-5 py-10 rounded-3xl panel-shadow text-xl overflow-hidden
                     ${selectedEditor ? 'lg:ml-5 px-4 sm:px-6 lg:px-10' : 'lg:ml-0 px-0'}
                     transition-all duration-700 ease-in-out`}
-					style={{ width: selectedEditor ? '100%' : '0px', opacity: selectedButton ? 1 : 0 }}
+					style={{ 
+						width: selectedEditor ? '100%' : '0px', 
+						opacity: selectedButton ? 1 : 0,
+						maskImage: 'linear-gradient(to bottom, black 0%, black 85%, transparent 100%)',
+						WebkitMaskImage: 'linear-gradient(to bottom, black 0%, black 85%, transparent 100%)'
+					}}
 				>
 					{renderEditor()}
 				</div>

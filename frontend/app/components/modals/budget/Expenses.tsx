@@ -43,14 +43,20 @@ export default function Expenses() {
 	return (
 		<div className="grow flex-column gap-4 sm:gap-7 px-4 sm:px-6 lg:px-10 py-4 sm:py-7 rounded-2xl sm:rounded-3xl panel-shadow text-base sm:text-lg lg:text-xl">
 			{showEditor ? (
-					<div className="flex justify-end">
+				<div className="flex flex-col h-full">
+					<div className="flex justify-end flex-shrink-0">
 						<div className="w-fit rounded-full border-sage border-[2px] control-shadow bg-sage text-white transition-all">
 							<button onClick={cancelAddGroupExpense} className="px-3 sm:px-3.5 py-1 font-medium text-sm sm:text-base">
 								<span className="whitespace-nowrap">Cancel</span>
 							</button>
 						</div>
 					</div>
-				) : (
+					<div className="flex-1 min-h-0">
+						<ExpenseEditor onClose={() => setShowEditor(false)} />
+					</div>
+				</div>
+			) : (
+				<>
 					<div className="flex justify-end">
 						<div className="w-fit rounded-full border-sage border-[2px] control-shadow bg-sage text-white transition-all">
 							<button onClick={handleAddGroupExpense} className="px-3 sm:px-3.5 py-1 font-medium text-sm sm:text-base">
@@ -58,27 +64,24 @@ export default function Expenses() {
 							</button>
 						</div>
 					</div>
-				)}
-			{showEditor ? (
-				<ExpenseEditor onClose={() => setShowEditor(false)} />
-			) : (
-				<div className="flex-1 overflow-y-auto">
-					<div className="flex-column gap-3 sm:gap-5 p-2">
-						{groupPurchases.length === 0 && <div className="flex justify-center items-center text-gray-600 py-4 text-sm sm:text-base">No group expenses for trip.</div>}
-						{[...groupPurchases].reverse().map((purchase) => (
-							<div key={purchase._id} className="flex flex-col sm:flex-row rounded-2xl sm:rounded-4xl control-shadow">
-								<div className="flex-column w-full sm:w-1/3 items-center justify-center text-sm sm:text-lg overflow-hidden p-2 sm:p-0">
-									<p className="text-center">{format(new Date(purchase.date), 'MMMM d, yyyy')}</p>
+					<div className="flex-1 overflow-y-auto">
+						<div className="flex-column gap-3 sm:gap-5 p-2">
+							{groupPurchases.length === 0 && <div className="flex justify-center items-center text-gray-600 py-4 text-sm sm:text-base">No group expenses for trip.</div>}
+							{[...groupPurchases].reverse().map((purchase) => (
+								<div key={purchase._id} className="flex flex-col sm:flex-row rounded-2xl sm:rounded-4xl control-shadow">
+									<div className="flex-column w-full sm:w-1/3 items-center justify-center text-sm sm:text-lg overflow-hidden p-2 sm:p-0">
+										<p className="text-center">{format(new Date(purchase.date), 'MMMM d, yyyy')}</p>
+									</div>
+									<div className="flex-column flex-1 px-3 sm:px-6 pt-2 sm:pt-4 pb-3 sm:pb-5 bg-light-sage/60 rounded-b-2xl sm:rounded-r-4xl sm:rounded-bl-none">
+										<p className="text-sm sm:text-base break-words">
+											{getUsersNameFromId(purchase.purchase_id)} paid ${purchase.cost} for {purchase.description}
+										</p>
+									</div>
 								</div>
-								<div className="flex-column flex-1 px-3 sm:px-6 pt-2 sm:pt-4 pb-3 sm:pb-5 bg-light-sage/60 rounded-b-2xl sm:rounded-r-4xl sm:rounded-bl-none">
-									<p className="text-sm sm:text-base break-words">
-										{getUsersNameFromId(purchase.purchase_id)} paid ${formatNumber(purchase.cost)} for {purchase.description}
-									</p>
-								</div>
-							</div>
-						))}
+							))}
+						</div>
 					</div>
-				</div>
+				</>
 			)}
 		</div>
 	);

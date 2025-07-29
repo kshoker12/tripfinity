@@ -125,9 +125,9 @@ export default function ExpenseEditor({ onClose }: ExpenseEditorProps) {
 	};
 
 	return (
-		<Box display="flex" flexDirection="column">
+		<Box display="flex" flexDirection="column" height="100%" minHeight="0">
 			{/* Header: Title stays fixed */}
-			<Box px={2} py={1}>
+			<Box px={2} pb={1} flexShrink={0}>
 				<h1 className="font-bold text-2xl">Add Group Expense</h1>
 			</Box>
 
@@ -137,12 +137,11 @@ export default function ExpenseEditor({ onClose }: ExpenseEditorProps) {
 				overflow="auto"
 				px={2}
 				py={1}
+				pb={8}
 				className="flex-column gap-4 text-lg"
-				sx={{
-					minHeight: 0,
-					height: '100%',
+				sx={{ 
+					minHeight: 0
 				}}
-				className="flex-column gap-4 text-lg whitespace-nowrap"
 			>
 				<p>Enter amount to be split amongst group members.</p>
 
@@ -150,7 +149,7 @@ export default function ExpenseEditor({ onClose }: ExpenseEditorProps) {
 					display="flex"
 					alignItems="center"
 					gap={2.5}
-					className="size-full px-3 py-2 bg-white rounded-4xl control-shadow"
+					className="px-3 py-2 bg-white rounded-4xl control-shadow"
 				>
 					<AttachMoneyIcon />
 					<InputBase
@@ -202,7 +201,7 @@ export default function ExpenseEditor({ onClose }: ExpenseEditorProps) {
 										textOverflow: 'ellipsis',
 										whiteSpace: 'nowrap'
 									}}
-									title={member.firstName} // Show full name on hover
+									title={member.firstName}
 								>
 									{member.firstName}
 								</div>
@@ -242,25 +241,27 @@ export default function ExpenseEditor({ onClose }: ExpenseEditorProps) {
 						placeholder="Enter a description"
 						value={description}
 						onChange={e => setDescription(e.target.value)}
-						className="h-30 min-h-30 p-3 mb-10 placeholder:text-gray-400 rounded-3xl control-shadow"
+						className="h-30 min-h-30 p-3 placeholder:text-gray-400 rounded-3xl control-shadow"
 					/>
 				</Box>
-			</Box>
 
-			{/* Error message renders only after submit if mismatch or missing fields */}
-			{error && (
-				<Box px={2} pb={1}>
-					<p className="text-red-500 text-sm">{error}</p>
+				{/* Error message */}
+				{error && (
+					<Box mb={2}>
+						<p className="text-red-500 text-sm">{error}</p>
+					</Box>
+				)}
+
+				{/* Submit button */}
+				<Box mb={2}>
+					<div className="flex h-12">
+						<PrimaryTextButton
+							onClick={handleSubmit}
+							text="Submit Expense"
+						/>
+					</div>
 				</Box>
-			)}
-
-			{/* Fixed Footer: Submit button floats */}
-			<div className="flex h-12">
-				<PrimaryTextButton
-					onClick={handleSubmit}
-					text="Submit Expense"
-				/>
-			</div>
+			</Box>
 		</Box>
 	);
 }
