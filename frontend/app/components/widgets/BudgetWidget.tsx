@@ -11,6 +11,10 @@ import type { CalculatedPaymentOwed } from '~/types/budgetTypes';
 
 export const budgetPreviewSizes: DashboardWidgetSize[] = ['small', 'medium', 'large'];
 
+const formatNumber = (num: number): string => {
+	return num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+};
+
 interface BudgetSmallWidgetProps {
   totalOwedToYou: number;
   totalYouOwe: number;
@@ -157,13 +161,13 @@ function BudgetSmallWidget({ totalOwedToYou, totalYouOwe }: BudgetSmallWidgetPro
       <div className="mb-4">
         <div className="font-semibold text-gray-700 text-[1vw]">Owed to you:</div>
         <div className="text-green-600 text-[1.5vw] font-bold">
-          ${totalOwedToYou.toFixed(2)}
+          ${formatNumber(totalOwedToYou)}
         </div>
       </div>
       <div>
         <div className="font-semibold text-gray-700 text-[1vw]">You owe:</div>
         <div className="text-red-600 text-[1.5vw] font-bold">
-          ${totalYouOwe.toFixed(2)}
+          ${formatNumber(totalYouOwe)}
         </div>
       </div>
     </div>
@@ -176,13 +180,13 @@ function BudgetMediumWidget({totalOwedToYou, totalYouOwe}: BudgetSmallWidgetProp
 		<div className="flex flex-col">
 			<span className="text-[1vw] font-medium text-gray-500">Owed to you</span>
 			<span className="text-[1.75vw] font-semibold text-green-600">
-			${totalOwedToYou.toFixed(2)}
+			${formatNumber(totalOwedToYou)}
 			</span>
 		</div>
 		<div className="flex flex-col">
 			<span className="text-[1vw] font-medium text-gray-500">You owe</span>
 			<span className="text-[1.75vw] font-semibold text-red-600">
-			${totalYouOwe.toFixed(2)}
+			${formatNumber(totalYouOwe)}
 			</span>
 		</div>
 	</div>
@@ -217,7 +221,7 @@ function BudgetLargeWidget({
                 className="font-bold text-green-600 leading-none
                            text-[clamp(1rem,2vw,1.7rem)]"
               >
-                ${entry.amount.toFixed(2)}
+                ${formatNumber(entry.amount)}
               </span>
             </div>
           ))
@@ -246,7 +250,7 @@ function BudgetLargeWidget({
                 className="font-bold text-red-600 leading-none
                            text-[clamp(1rem,2vw,1.7rem)]"
               >
-                ${entry.amount.toFixed(2)}
+                ${formatNumber(entry.amount)}
               </span>
             </div>
           ))

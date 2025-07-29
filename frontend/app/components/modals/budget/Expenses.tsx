@@ -8,6 +8,10 @@ import { format } from 'date-fns';
 import type { Transaction } from '~/types/budgetTypes';
 import { selectUserProfile } from '~/store/selectors/userSelector';
 
+const formatNumber = (num: number): string => {
+	return num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+};
+
 export default function Expenses() {
 	const { members: users } = useAppSelector(selectTrip)!;
 	const activeUserId = useAppSelector(selectUserProfile)!._id;
@@ -68,7 +72,7 @@ export default function Expenses() {
 								</div>
 								<div className="flex-column flex-1 px-3 sm:px-6 pt-2 sm:pt-4 pb-3 sm:pb-5 bg-light-sage/60 rounded-b-2xl sm:rounded-r-4xl sm:rounded-bl-none">
 									<p className="text-sm sm:text-base break-words">
-										{getUsersNameFromId(purchase.purchase_id)} paid ${purchase.cost} for {purchase.description}
+										{getUsersNameFromId(purchase.purchase_id)} paid ${formatNumber(purchase.cost)} for {purchase.description}
 									</p>
 								</div>
 							</div>

@@ -6,6 +6,10 @@ import type { CalculatedPaymentOwed, Transaction } from '~/types/budgetTypes';
 import { format } from 'date-fns';
 import { selectUserProfile } from '~/store/selectors/userSelector';
 
+const formatNumber = (num: number): string => {
+	return num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+};
+
 export default function History() {
 	const { members: users } = useAppSelector(selectTrip)!;
 	const activeUserId = useAppSelector(selectUserProfile)!._id;
@@ -37,12 +41,12 @@ export default function History() {
 						<div className="flex-column gap-1 w-full px-3 sm:px-6 pt-2 sm:pt-4 pb-3 sm:pb-5 bg-light-sage/60 rounded-b-2xl sm:rounded-r-4xl sm:rounded-bl-none">
 							{pt.receiver_id === activeUserId && (
 								<p className="text-sm sm:text-base break-words">
-									{getUsersNameFromId(pt.sender_id)} paid {getUsersNameFromId(activeUserId)} ${pt.amount} via {pt.method}
+									{getUsersNameFromId(pt.sender_id)} paid {getUsersNameFromId(activeUserId)} ${formatNumber(pt.amount)} via {pt.method}
 								</p>
 							)}
 							{pt.receiver_id !== activeUserId && (
 								<p className="text-sm sm:text-base break-words">
-									{getUsersNameFromId(activeUserId)} paid {getUsersNameFromId(pt.receiver_id)} ${pt.amount} via {pt.method}
+									{getUsersNameFromId(activeUserId)} paid {getUsersNameFromId(pt.receiver_id)} ${formatNumber(pt.amount)} via {pt.method}
 								</p>
 							)}
 						</div>

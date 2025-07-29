@@ -8,6 +8,14 @@ import { useAppDispatch, useAppSelector } from '~/store/hooks';
 import { selectUserProfile } from '~/store/selectors/userSelector';
 import { selectTrip } from '~/store/selectors/appSelectors';
 
+const formatNumber = (num: number): string => {
+	return num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+};
+
+const removeCommas = (val: string): string => {
+	return val.replace(/,/g, '');
+};
+
 enum SplitType {
 	Equal = 'Equal',
 	Custom = 'Custom',
@@ -23,24 +31,45 @@ export default function ExpenseEditor({ onClose }: ExpenseEditorProps) {
 	const activeUser = useAppSelector(selectUserProfile)!._id;
 
 	const [amount, setAmount] = useState('');
+	const [displayAmount, setDisplayAmount] = useState('');
 	const [description, setDescription] = useState('');
 	const [splitType, setSplitType] = useState<SplitType>(SplitType.Equal);
 	const memberIds = trip.members.map(m => m._id);
 	const [customAmounts, setCustomAmounts] = useState<Record<string, string>>(
 		() => memberIds.reduce((acc, id) => ({ ...acc, [id]: '' }), {})
 	);
+	const [displayCustomAmounts, setDisplayCustomAmounts] = useState<Record<string, string>>(
+		() => memberIds.reduce((acc, id) => ({ ...acc, [id]: '' }), {})
+	);
 
 	const [error, setError] = useState<string | null>(null);
 
 	const handleAmountChange = (val: string) => {
-		if (val === '' || /^\d*\.?\d{0,2}$/.test(val)) {
-			setAmount(val);
+		const cleanVal = removeCommas(val);
+		if (cleanVal === '' || /^\d*\.?\d{0,2}$/.test(cleanVal)) {
+			setAmount(cleanVal);
+			setDisplayAmount(val);
+		}
+	};
+
+	const handleAmountBlur = () => {
+		if (amount && !isNaN(parseFloat(amount))) {
+			setDisplayAmount(formatNumber(parseFloat(amount)));
 		}
 	};
 
 	const handleCustomChange = (id: string, val: string) => {
-		if (val === '' || /^\d*\.?\d{0,2}$/.test(val)) {
-			setCustomAmounts(prev => ({ ...prev, [id]: val }));
+		const cleanVal = removeCommas(val);
+		if (cleanVal === '' || /^\d*\.?\d{0,2}$/.test(cleanVal)) {
+			setCustomAmounts(prev => ({ ...prev, [id]: cleanVal }));
+			setDisplayCustomAmounts(prev => ({ ...prev, [id]: val }));
+		}
+	};
+
+	const handleCustomBlur = (id: string) => {
+		const amount = customAmounts[id];
+		if (amount && !isNaN(parseFloat(amount))) {
+			setDisplayCustomAmounts(prev => ({ ...prev, [id]: formatNumber(parseFloat(amount)) }));
 		}
 	};
 
@@ -64,7 +93,7 @@ export default function ExpenseEditor({ onClose }: ExpenseEditorProps) {
 				0
 			);
 			if (Math.abs(totalCustom - cost) > 0.001) {
-				setError('Custom splits must equal total cost');
+				setError(`Custom splits ($${formatNumber(totalCustom)}) must equal total cost ($${formatNumber(cost)})`);
 				return;
 			}
 		}
@@ -87,7 +116,10 @@ export default function ExpenseEditor({ onClose }: ExpenseEditorProps) {
 		};
 		dispatch(initGroupExpense(newGroupExpense));
 		setAmount('');
+		setDisplayAmount('');
 		setDescription('');
+		setCustomAmounts(memberIds.reduce((acc, id) => ({ ...acc, [id]: '' }), {}));
+		setDisplayCustomAmounts(memberIds.reduce((acc, id) => ({ ...acc, [id]: '' }), {}));
 		setError(null);
 		onClose();
 	};
@@ -105,6 +137,11 @@ export default function ExpenseEditor({ onClose }: ExpenseEditorProps) {
 				overflow="auto"
 				px={2}
 				py={1}
+				className="flex-column gap-4 text-lg"
+				sx={{
+					minHeight: 0,
+					height: '100%',
+				}}
 				className="flex-column gap-4 text-lg whitespace-nowrap"
 			>
 				<p>Enter amount to be split amongst group members.</p>
@@ -118,11 +155,12 @@ export default function ExpenseEditor({ onClose }: ExpenseEditorProps) {
 					<AttachMoneyIcon />
 					<InputBase
 						placeholder="0.00"
-						value={amount}
+						value={displayAmount}
 						onChange={e => handleAmountChange(e.target.value)}
+						onBlur={handleAmountBlur}
 						inputProps={{
 							inputMode: 'decimal',
-							pattern: '^\\d*\\.?\\d{0,2}$',
+							pattern: '^[\\d,]*\\.?\\d{0,2}$',
 						}}
 						sx={{
 							width: '100%',
@@ -171,13 +209,14 @@ export default function ExpenseEditor({ onClose }: ExpenseEditorProps) {
 								<TextField
 									size="small"
 									placeholder="0.00"
-									value={customAmounts[member._id]}
+									value={displayCustomAmounts[member._id]}
 									onChange={e =>
 										handleCustomChange(member._id, e.target.value)
 									}
+									onBlur={() => handleCustomBlur(member._id)}
 									inputProps={{
 										inputMode: 'decimal',
-										pattern: '^\\d*\\.?\\d{0,2}$',
+										pattern: '^[\\d,]*\\.?\\d{0,2}$',
 									}}
 									InputProps={{
 										startAdornment: (

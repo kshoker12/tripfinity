@@ -10,6 +10,14 @@ import { addTransaction, initTransaction, setCalculatedPaymentsOwed } from '~/st
 import type { Transaction } from '~/types/budgetTypes';
 import { selectUserProfile } from '~/store/selectors/userSelector';
 
+const formatNumber = (num: number): string => {
+	return num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+};
+
+const removeCommas = (val: string): string => {
+	return val.replace(/,/g, '');
+};
+
 interface PaymentLogEditorProps {
 	onClose: () => void;
 }
@@ -39,6 +47,22 @@ function PaymentLogEditor({ onClose }: PaymentLogEditorProps) {
 	const [personPaid, setPersonPaid] = useState(othersInGroup.length ? people[othersInGroup[0].firstName] : '');
 	const [paymentMethod, setPaymentMethod] = useState(PaymentMethod.Venmo);
 	const [amount, setAmount] = useState<string>('');
+	const [displayAmount, setDisplayAmount] = useState<string>('');
+
+	const handleAmountChange = (value: string) => {
+		const cleanValue = removeCommas(value);
+		if (cleanValue === '' || /^\d*\.?\d{0,2}$/.test(cleanValue)) {
+			if (error !== null) setError(null);
+			setAmount(cleanValue);
+			setDisplayAmount(value);
+		}
+	};
+
+	const handleAmountBlur = () => {
+		if (amount && !isNaN(parseFloat(amount))) {
+			setDisplayAmount(formatNumber(parseFloat(amount)));
+		}
+	};
 
 	const handleSubmit = () => {
 		const parsedAmount = parseFloat(amount);
@@ -80,6 +104,7 @@ function PaymentLogEditor({ onClose }: PaymentLogEditorProps) {
 		setPersonPaid(othersInGroup.length ? people[othersInGroup[0].firstName] : '');
 		setPaymentMethod(PaymentMethod.Venmo);
 		setAmount('');
+		setDisplayAmount('');
 		onClose();
 	};
 
@@ -120,13 +145,12 @@ function PaymentLogEditor({ onClose }: PaymentLogEditorProps) {
 						<AttachMoneyIcon color="inherit" className="text-lg sm:text-xl" />
 						<InputBase
 							placeholder="0.00"
-							value={amount}
-							onChange={(event) => {
-								const value = event.target.value;
-								if (value === '' || /^\d*\.?\d{0,2}$/.test(value)) {
-									if (error !== null) setError(null);
-									setAmount(value);
-								}
+							value={displayAmount}
+							onChange={(event) => handleAmountChange(event.target.value)}
+							onBlur={handleAmountBlur}
+							inputProps={{
+								inputMode: 'decimal',
+								pattern: '^[\\d,]*\\.?\\d{0,2}$',
 							}}
 							sx={{
 								width: '100%',

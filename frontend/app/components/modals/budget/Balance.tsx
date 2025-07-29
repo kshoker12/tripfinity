@@ -11,6 +11,10 @@ import { setCalculatedPaymentsOwed } from '~/store/slices/budgetSlice';
 import type { CalculatedPaymentOwed } from '~/types/budgetTypes';
 import { selectUserProfile } from '~/store/selectors/userSelector';
 
+const formatNumber = (num: number): string => {
+	return num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+};
+
 function calculateNetDebts(rawDebts: CalculatedPaymentOwed[], activeUserId: string) {
 	const balances = new Map<string, number>();
 
@@ -164,7 +168,7 @@ export default function Balance() {
 									<div key={`owesYou-${o.user_id}`} className="flex gap-3 sm:gap-5 items-center">
 										<TextAvatar text={getInitialsFromId(o.user_id)} color="lightcyan" />
 										<div className="px-3 sm:px-4 py-2 rounded-xl sm:rounded-2xl control-shadow text-sm sm:text-base">
-											{getUsersNameFromId(o.user_id)} Owes you ${o.amount.toFixed(2)}
+											{getUsersNameFromId(o.user_id)} Owes you ${formatNumber(o.amount)}
 										</div>
 									</div>
 							  ))
@@ -172,7 +176,7 @@ export default function Balance() {
 									<div key={`youOwe-${o.user_id}`} className="flex gap-3 sm:gap-5 items-center">
 										<TextAvatar text={getInitialsFromId(o.user_id)} color="lightcyan" />
 										<div className="px-3 sm:px-4 py-2 rounded-xl sm:rounded-2xl control-shadow text-sm sm:text-base">
-											You owe {getUsersNameFromId(o.user_id)} ${o.amount.toFixed(2)}
+											You owe {getUsersNameFromId(o.user_id)} ${formatNumber(o.amount)}
 										</div>
 									</div>
 							  ))}
@@ -181,13 +185,13 @@ export default function Balance() {
 						<div className="w-full sm:w-fit px-3 sm:px-5 py-2 sm:py-3 rounded-xl sm:rounded-2xl control-shadow border border-slate-200 bg-white flex gap-3 sm:gap-6 items-center">
 							<div className="text-sm sm:text-base">
 								<span className="font-semibold">Owed to you: </span>
-								<span className="text-green-600">${totalOwedToYou.toFixed(2)}</span>
+								<span className="text-green-600">${formatNumber(totalOwedToYou)}</span>
 							</div>
 						</div>
 						<div className="w-full sm:w-fit px-3 sm:px-5 py-2 sm:py-3 rounded-xl sm:rounded-2xl control-shadow border border-slate-200 bg-white flex gap-3 sm:gap-6 items-center">
 							<div className="text-sm sm:text-base">
 								<span className="font-semibold">You owe: </span>
-								<span className="text-red-600">${totalYouOwe.toFixed(2)}</span>
+								<span className="text-red-600">${formatNumber(totalYouOwe)}</span>
 							</div>
 						</div>
 					</div>
