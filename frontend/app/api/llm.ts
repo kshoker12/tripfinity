@@ -65,3 +65,28 @@ export async function sendLLMStreamRequest(
       console.error('Streaming error:', err);
     }
   }
+
+  export async function getTripRecommendation(preferences: {
+    maxPricePerPerson?: string;
+    startingLocations?: string[];
+    numberOfPeople?: string;
+    numberOfRecommendations?: string;
+    startDate?: string;
+    endDate?: string;
+    flexibleDates?: boolean;
+    customPreferences?: string;
+    tripHistory?: Array<{
+        name: string;
+        startDate: string;
+        endDate: string;
+        numberOfPeople: number;
+    }>;
+}) {
+    try {
+        const resp = await api.post(`${BASE_URI}/llm/trip-recommendation`, preferences);
+        return resp.data;
+    } catch (error) {
+        console.error('Error getting trip recommendation:', error);
+        throw error;
+    }
+}

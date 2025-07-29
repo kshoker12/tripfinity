@@ -20,6 +20,9 @@ export default class LLMRouter extends Router {
 
         // Streaming route (used for chatbot)
         this.post('/stream', this.streamChatResponse);
+
+        // Trip recommendation route
+        this.post('/trip-recommendation', this.getTripRecommendation);
 	}
 
     /**
@@ -59,6 +62,136 @@ export default class LLMRouter extends Router {
         response.end();
         }
     }
+
+    /**
+     * @description Get trip recommendations based on user preferences and travel history
+     * @param request Body includes user preferences, budget, dates, etc.
+     * @param response Trip recommendations from OpenAI
+     */
+    private async getTripRecommendation(request: Request, response: Response) {
+        try {        const { 
+            maxPricePerPerson, 
+            startingLocations, 
+            numberOfPeople, 
+            numberOfRecommendations,
+            startDate, 
+            endDate, 
+            customPreferences, 
+            tripHistory,
+            maxWordsPerRecommendation
+        } = request.body;
+
+            // Build trip history string if provided
+            let historyString = '';
+            if (tripHistory && tripHistory.length > 0) {
+                historyString = tripHistory.map((trip: any) => 
+                    `${trip.name} (${trip.startDate} to ${trip.endDate}, ${trip.numberOfPeople} people)`
+                ).join(', ');
+            }
+
+            // Build starting locations string
+            const locationsString = startingLocations && startingLocations.length > 0 
+                ? startingLocations.join(', ') 
+                : 'Flexible starting location';
+
+            // Build date string
+            const dateString = (startDate && endDate) 
+                ? `${startDate} to ${endDate}` 
+                : 'Select the dates (optional)';
+
+            // Create a detailed prompt for trip recommendations
+            const numRecommendations = numberOfRecommendations && numberOfRecommendations.trim() !== '' 
+                ? parseInt(numberOfRecommendations) 
+                : 3; // Default to 3 recommendations
+            
+            // Validate number of recommendations is within allowed range
+            if (isNaN(numRecommendations) || numRecommendations < 1 || numRecommendations > 10) {
+                return response
+                    .status(StatusCodes.BAD_REQUEST)
+                    .json({ error: 'Number of recommendations must be a valid number between 1 and 10.' });
+            }
+            
+            // Validate date range if both start and end dates are provided
+            if (startDate && endDate) {
+                const startDateObj = new Date(startDate);
+                const endDateObj = new Date(endDate);
+                
+                if (startDateObj > endDateObj) {
+                    return response
+                        .status(StatusCodes.BAD_REQUEST)
+                        .json({ error: 'Start date cannot be after end date.' });
+                }
+            }
+            
+            const wordLimit = maxWordsPerRecommendation || 150; // Default to 150 words per recommendation
+            
+            const prompt = `You are a travel expert providing personalized trip recommendations. Based on the following information, suggest exactly ${numRecommendations} specific travel destinations with concise details:
+
+Budget per person: ${maxPricePerPerson ? `$${maxPricePerPerson}` : 'Budget flexible'}
+Starting location(s): ${locationsString}
+Travel dates: ${dateString}
+Number of people: ${numberOfPeople || 'Not specified'}
+Custom preferences: ${customPreferences || 'No specific preferences provided'}
+Previous travel history: ${historyString || 'No previous travel history provided'}
+
+IMPORTANT: Keep each recommendation to approximately ${wordLimit} words or less for consistent formatting.
+
+Please provide recommendations in this EXACT markdown format for each destination:
+
+## **[Trip Name]**
+
+**📍 Destination:** [City, Country]
+
+**✈️ Description:** [2-3 sentences about what makes this destination special]
+
+**🎯 Why chosen:** [1-2 sentences explaining why this fits their preferences and budget]
+
+**💰 Estimated cost:** $[amount] per person
+
+---
+
+Keep each recommendation concise but compelling (max ${wordLimit} words each). Focus on practical information and clear reasons for the recommendation. Use proper markdown formatting with headers, bold text, and separators.`;
+
+            const completion = await this.client.chat.completions.create({
+                model: this.model,
+                messages: [
+                    {
+                        role: 'system',
+                        content: `You are a knowledgeable travel advisor. Provide exactly the number of recommendations requested in the specified format. Be concise but informative. Keep each recommendation to approximately ${wordLimit} words or less for consistent card formatting.`
+                    },
+                    {
+                        role: 'user',
+                        content: prompt
+                    }
+                ],
+                temperature: 0.7,
+                max_tokens: 1500
+            });
+
+            const recommendations = completion.choices[0]?.message?.content || 'No recommendations available';
+
+            response
+                .status(StatusCodes.OK)
+                .json({ 
+                    recommendations,
+                    inputData: {
+                        maxPricePerPerson,
+                        startingLocations,
+                        numberOfPeople,
+                        dateString,
+                        customPreferences,
+                        tripHistoryCount: tripHistory?.length || 0
+                    }
+                });
+
+        } catch (err: unknown) {
+            console.error('Error generating trip recommendation:', err);
+            response
+                .status(StatusCodes.INTERNAL_SERVER_ERROR)
+                .json({ error: (err as Error).message });
+        }
+    }
+
 
 
     /**

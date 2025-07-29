@@ -93,7 +93,15 @@ export function AddTripModal({
 					exit={{ scale: 0.95, opacity: 0 }}
 					transition={{ type: 'spring', duration: 0.4 }}
 				>
-					<h2 className="text-2xl font-bold mb-4">Add a New Trip</h2>
+					<div className="flex justify-between items-center mb-4">
+						<h2 className="text-2xl font-bold">Add a New Trip</h2>
+						<button 
+							onClick={onClose}
+							className="text-gray-500 hover:text-gray-700 text-2xl"
+						>
+							×
+						</button>
+					</div>
 					<div className="flex flex-col gap-4">
 						<input type="text" placeholder="Trip Name" value={newTrip.name}
 							onChange={(e) => {
@@ -169,12 +177,7 @@ export function AddTripModal({
 						<p className="text-red-500 text-sm mt-2">{errors.dates}</p>
 					)}
 
-					<div className="flex justify-end gap-3 mt-6">
-						<button className="px-4 py-2 rounded-2xl bg-gray-200 text-gray-800 hover:bg-gray-300 transition"
-							onClick={onClose}
-						>
-							Cancel
-						</button>
+					<div className="flex justify-end mt-6">
 						<button className="px-4 py-2 rounded-2xl bg-green-100 text-green-800 hover:bg-green-200 transition"
 							onClick={handleSubmit}
 						>
