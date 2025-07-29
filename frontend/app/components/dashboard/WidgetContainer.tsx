@@ -1,5 +1,4 @@
 import { motion, useMotionValue } from "motion/react";
-import { memo } from "react";
 import BudgetWidget from "~/components/widgets/BudgetWidget";
 import ChatWidget from "~/components/widgets/ChatWidget";
 import DocumentWidget from "~/components/widgets/DocumentWidget";
@@ -8,6 +7,7 @@ import ItinerariesWidget from "~/components/widgets/ItinerariesWidget";
 import MapWidget from "~/components/widgets/MapWidget";
 import type { Optional, ReactSetter } from "~/utils/types";
 import { type DashboardWidgetInfo, type DashboardWidgetType } from './shared';
+import { useState } from "react";
 
 type WidgetContainerProps = {
 	type: DashboardWidgetType;
@@ -39,8 +39,8 @@ export default function WidgetContainer(props: WidgetContainerProps) {
 	const zIndex = useMotionValue(100);
 
 	return (
-		<motion.div className="grid-stack-item-content
-			cursor-pointer overflow-hidden control-shadow rounded-2xl"
+		<motion.div className={`grid-stack-item-content
+			cursor-pointer overflow-hidden control-shadow rounded-2xl`}
 			onClick={() => selectWidget?.(type)}
 			style={{ zIndex }}
 			layoutId={`${type}WidgetModal`}

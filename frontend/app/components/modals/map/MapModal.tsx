@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { memo, useEffect, useState } from 'react';
 import { AdvancedMarker, Map as GoogleMap, Pin, useMap, useMapsLibrary } from '@vis.gl/react-google-maps';
 import SidePanel from '~/components/modals/map/SidePanel';
 import { useAppSelector } from '~/store/hooks';
@@ -34,11 +34,8 @@ export default function MapModal() {
 	}, [routesLibrary, map]);
 
 	return (
-		<motion.div className="relative size-full"
-			initial={{ opacity: 0 }}
-			animate={{ opacity: 1 }}
-		>
-			<GoogleMap
+		<motion.div className="relative size-full">
+			<GoogleMap id="googleMapsComponent"
 				mapId={import.meta.env.VITE_GOOGLE_MAPS_MAP_ID}
 				className="absolute inset-0"
 				defaultZoom={14.5}
@@ -79,3 +76,7 @@ export default function MapModal() {
 		</motion.div>
 	);
 }
+
+// const BaseGoogleMap = memo(function({ children }: {}) {
+
+// });

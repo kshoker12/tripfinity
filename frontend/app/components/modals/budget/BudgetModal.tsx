@@ -43,7 +43,7 @@ export default function BudgetModal() {
 
 	return (
 		<div className="flex-column mt-4 h-full overflow-y-auto">
-			<div className="sticky z-500 top-0 flex-column px-4 sm:px-8 md:px-12 lg:px-16 xl:px-20 bg-white">
+			<div className="sticky top-0 flex-column px-4 sm:px-8 md:px-12 lg:px-16 xl:px-20 bg-white">
 				<div className="flex flex-col sm:flex-row h-auto sm:h-[3em] sm:min-h-[3em] justify-between gap-4 sm:gap-0">
 					<div className="flex items-center justify-center sm:justify-start">
 						<h1 className="font-bold text-2xl sm:text-3xl md:text-4xl text-center sm:text-left">Smart Split</h1>

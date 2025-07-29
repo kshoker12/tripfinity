@@ -147,7 +147,7 @@ export default function WidgetsDrawer(props: WidgetsDrawerProps) {
 		<MotionConfig transition={{ type: 'spring', duration: 0.7 }}>
 			<AnimatePresence mode='popLayout'>
 				{shouldShowDrawerButtons && (
-					<motion.div className="fixed bottom-5 self-center w-fit flex-row-center gap-5"
+					<motion.div className="fixed bottom-5 self-center w-fit flex-row-center gap-5 z-[201]"
 						initial={{ opacity: 0, y: 20 }}
 						animate={{ opacity: 1, y: 0 }}
 						exit={{ opacity: 0, y: 20 }}
