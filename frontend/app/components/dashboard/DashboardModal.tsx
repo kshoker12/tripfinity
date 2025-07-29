@@ -6,12 +6,18 @@ type DashboardModalProps = {
 	close: () => void;
 	layoutId?: string;
 	transition?: boolean;
-	extraStyles?: string;
+	containerStyles?: string;
+	contentStyles?: string;
+	buttonStyles?: string;
 	children: ReactNode;
 };
 
 export default function DashboardModal(props: DashboardModalProps) {
-	const { close, layoutId, transition, extraStyles, children } = props;
+	const {
+		close, layoutId, transition,
+		containerStyles, contentStyles, buttonStyles,
+		children
+	} = props;
 
 	// modal content transition configs
 	const contentInitial = transition && { opacity: 0, y: 30 };
@@ -20,18 +26,18 @@ export default function DashboardModal(props: DashboardModalProps) {
 
 	return (
 		<motion.div className={`absolute size-full p-10 z-[400]
-			backdrop-blur-xl ${extraStyles ?? ''}`}
+			backdrop-blur-xl ${containerStyles ?? ''}`}
 			exit={{ opacity: 0 }}
 		>
-			<motion.div className="relative size-full z-[400]
+			<motion.div className={`relative size-full z-[400]
 				overflow-x-hidden overflow-y-auto
-				bg-white rounded-3xl panel-shadow"
+				bg-white rounded-3xl panel-shadow ${contentStyles ?? ''}`}
 				layoutId={layoutId}
 				initial={contentInitial}
 				animate={contentAnimate}
 				exit={contentExit}
 			>
-				<CloseButton close={close} />
+				<CloseButton close={close} styles={buttonStyles} />
 				{children}
 			</motion.div>
 		</motion.div>
@@ -51,7 +57,7 @@ export function MemoDashboardModal(props: MemoDashboardModalProps) {
 
 	const contentOpacity = useMotionValue(0);
 	const contentVisibility = useMotionValue('hidden');
-	
+
 	const showModal = useCallback(() => {
 		const transition: Transition = { delay: 0.4, duration: 0.3 };
 		animate(contentOpacity, 1, transition);
@@ -98,13 +104,20 @@ export function MemoDashboardModal(props: MemoDashboardModalProps) {
 	);
 }
 
-const CloseButton = ({ close }: Pick<DashboardModalProps, 'close'>) => (
-	<motion.button
-		className="absolute top-5 right-5 z-[700] flex text-4xl text-gray-700"
-		onClick={close}
-		whileHover={{ rotate: 90 }}
-		transition={{ type: 'spring', damping: 8, duration: 1 }}
-	>
-		<CloseIcon fontSize="inherit" />
-	</motion.button>
-);
+type CloseButtonProps = {
+	close: DashboardModalProps['close'];
+	styles?: string;
+}
+
+function CloseButton({ close, styles }: CloseButtonProps) {
+	return (
+		<motion.button
+			className={`absolute top-5 right-5 z-[700] flex text-4xl text-gray-700 ${styles ?? ''}`}
+			onClick={close}
+			whileHover={{ rotate: 90 }}
+			transition={{ type: 'spring', damping: 8, duration: 1 }}
+		>
+			<CloseIcon fontSize="inherit" />
+		</motion.button>
+	);
+}

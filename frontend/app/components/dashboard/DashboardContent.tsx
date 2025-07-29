@@ -1,13 +1,13 @@
 import type { GridStack } from "gridstack";
 import { AnimatePresence, motion, MotionConfig } from "motion/react";
-import { Fragment, useContext, useRef, useState } from "react";
+import { useContext, useRef, useState } from "react";
 import type { Trip } from "~/types/appTypes";
 import type { UserProfile } from "~/types/userTypes";
 import { debugLog } from "~/utils/helpers";
 import type { Optional } from "~/utils/types";
 import BudgetModal from "../modals/budget/BudgetModal";
-import ChatBot from "../modals/chatbot/ChatBot";
 import { ChatIconButton } from "../modals/chatbot/ChatIconButton";
+import { ChatInterface } from "../modals/chatbot/ChatInterface";
 import DocumentModal from "../modals/document/DocumentModal";
 import GalleryModal from "../modals/GalleryModal";
 import ItinerariesModal from "../modals/itineraries/ItinerariesModal";
@@ -111,15 +111,21 @@ export default function DashboardContent({ userProfile, trip }: DashboardContent
 
 			</DashboardContentContext>
 
-			<div className="fixed bottom-0 right-0 m-4 z-[200]">
+			<div className="fixed bottom-5 right-5 z-[200]">
 				<ChatIconButton onClick={() => setChatBotOpen(true)} />
 			</div>
 
-			<ChatBot
-				key='ChatBot'
-				isOpen={chatBotOpen}
-				close={() => setChatBotOpen(false)}
-			/>
+			<AnimatePresence>
+				{chatBotOpen && (
+					<DashboardModal close={() => setChatBotOpen(false)} transition
+						containerStyles="flex-row-center"
+						contentStyles="w-fit md:w-[400px]"
+						buttonStyles="text-xl"
+					>
+						<ChatInterface />
+					</DashboardModal>
+				)}
+			</AnimatePresence>
 
 			<AnimatePresence>
 				{tripDetailsModalOpen && (
