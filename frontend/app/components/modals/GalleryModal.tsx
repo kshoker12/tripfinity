@@ -1,10 +1,120 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
+import ReactDOM from 'react-dom';
 import { useAppDispatch, useAppSelector } from '~/store/hooks';
+
+// Add CSS for animations
+const styles = `
+@keyframes fadeIn {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+`;
 import { selectTrip } from '~/store/selectors/appSelectors';
 import { selectAllImages, selectGalleryLoading, selectGalleryError } from '~/store/selectors/gallerySelectors';
 import { selectUserProfile } from '~/store/selectors/userSelector';
 import { deleteGalleryImages, initGalleryImages } from '~/store/slices/gallerySlice';
 import type { GalleryImage } from '~/types/galleryTypes';
+
+// Delete confirmation modal component with overlay that preserves context
+function DeleteConfirmationModal({ 
+  show, 
+  onCancel, 
+  onConfirm, 
+  imageToDelete,
+  currentImage,
+  allImages
+}: { 
+  show: boolean; 
+  onCancel: () => void; 
+  onConfirm: () => void; 
+  imageToDelete: string | string[];
+  currentImage?: string;
+  allImages: GalleryImage[];
+}) {
+  // Early return if not showing
+  if (!show) return null;
+
+  // Get images for multiple deletion preview
+  const imagesToDelete = Array.isArray(imageToDelete) 
+    ? allImages.filter(img => imageToDelete.includes(img._id))
+    : [];
+
+  // Simpler approach - show a semi-transparent overlay with the confirmation dialog
+  return (
+    <div 
+      className="fixed inset-0 z-[9999]"
+      onClick={onCancel}
+    >
+      <style dangerouslySetInnerHTML={{ __html: styles }} />
+      {/* Transparent background to allow seeing the gallery */}
+      
+      <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+        <div 
+          className="bg-white/95 shadow-2xl rounded-lg p-6 pointer-events-auto relative border border-gray-200 backdrop-blur-md transform transition-all duration-200 ease-in-out"
+          style={{ 
+            maxWidth: Array.isArray(imageToDelete) && imagesToDelete.length > 1 ? '500px' : '350px',
+            animation: 'fadeIn 0.2s ease-out'
+          }}
+          onClick={(e) => e.stopPropagation()}
+        >
+          {/* Show preview of image being deleted for single image deletion */}
+          {!Array.isArray(imageToDelete) && currentImage && (
+            <div className="flex justify-center mb-4">
+              <img 
+                src={currentImage} 
+                alt="Image to delete" 
+                className="h-40 max-w-full object-contain rounded-md border border-gray-100"
+              />
+            </div>
+          )}
+          
+          {/* Show previews of multiple images for bulk deletion */}
+          {Array.isArray(imageToDelete) && imagesToDelete.length > 0 && (
+            <div className="mb-4">
+              <div className="grid grid-cols-3 gap-2 max-h-40 overflow-y-auto p-1">
+                {imagesToDelete.map((img) => (
+                  <div key={img._id} className="relative rounded overflow-hidden">
+                    <img 
+                      src={img.url} 
+                      alt={img.title || 'Image'} 
+                      className="w-full h-20 object-cover rounded border border-gray-100"
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+          
+          <h3 className="text-lg font-semibold text-gray-900 mb-3">
+            Confirm Delete
+          </h3>
+          
+          <p className="text-gray-600 mb-6">
+            {Array.isArray(imageToDelete) && imageToDelete.length > 0
+              ? `Are you sure you want to delete ${imageToDelete.length} image${imageToDelete.length > 1 ? 's' : ''}? This action cannot be undone.`
+              : 'Are you sure you want to delete this image? This action cannot be undone.'
+            }
+          </p>
+          
+          <div className="flex gap-3 justify-end">
+            <button
+              onClick={onCancel}
+              className="px-4 py-2 text-gray-600 bg-gray-100 rounded-md hover:bg-gray-200 transition-colors font-medium"
+            >
+              Cancel
+            </button>
+            <button
+              onClick={onConfirm}
+              className="px-4 py-2 text-white bg-red-600 rounded-md hover:bg-red-700 transition-colors font-medium shadow-sm"
+            >
+              Delete
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export default function GalleryModal() {
 	const dispatch = useAppDispatch();
@@ -19,8 +129,27 @@ export default function GalleryModal() {
 
 	const [lightboxOpen, setLightboxOpen] = useState(false);
 	const [currentIndex, setCurrentIndex] = useState(0);
+	
+	// Confirmation modal state
+	const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+	const [imageToDelete, setImageToDelete] = useState<string | string[]>([]);
+	const [currentImageUrl, setCurrentImageUrl] = useState<string | undefined>(undefined);
 	const userId = useAppSelector(selectUserProfile)!._id;
 	const tripId = useAppSelector(selectTrip)!._id;
+	
+	// Handle escape key to close modal
+	useEffect(() => {
+		if (!showDeleteConfirm) return;
+		
+		const handleEscape = (e: KeyboardEvent) => {
+			if (e.key === 'Escape') {
+				setShowDeleteConfirm(false);
+			}
+		};
+		
+		window.addEventListener('keydown', handleEscape);
+		return () => window.removeEventListener('keydown', handleEscape);
+	}, [showDeleteConfirm]);
 
 	function readFileAsText(file: File): Promise<string> {
 		return new Promise((resolve, reject) => {
@@ -83,9 +212,37 @@ export default function GalleryModal() {
 		if (!isSelecting) return;
 		setSelectedIds((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
 	};
+	
+	// Delete confirmation functions
+	const handleDeleteRequest = (imageIds: string | string[], imageUrl?: string) => {
+		setImageToDelete(imageIds);
+		setCurrentImageUrl(imageUrl);
+		setShowDeleteConfirm(true);
+	};
+	
+	const confirmDelete = () => {
+		if (Array.isArray(imageToDelete)) {
+			dispatch(deleteGalleryImages(imageToDelete));
+			setSelectedIds([]);
+			// Exit selection mode after deletion
+			setIsSelecting(false);
+		} else {
+			dispatch(deleteGalleryImages([imageToDelete]));
+		}
+		setShowDeleteConfirm(false);
+		setImageToDelete([]);
+		setCurrentImageUrl(undefined);
+	};
+	
+	const cancelDelete = () => {
+		setShowDeleteConfirm(false);
+		setImageToDelete([]);
+		setCurrentImageUrl(undefined);
+	};
+	
 	const handleBulkDelete = () => {
-		dispatch(deleteGalleryImages(selectedIds));
-		setSelectedIds([]);
+		handleDeleteRequest(selectedIds);
+		// No need to manually exit selection mode here as confirmDelete will handle it
 	};
 
 	const openLightbox = (idx: number) => {
@@ -121,6 +278,7 @@ export default function GalleryModal() {
 					Upload
 				</button>
 
+
 				{isSelecting && selectedIds.length > 0 && (
 					<>
 						<div className="h-5 mx-1 border-r border-gray-300"></div>
@@ -143,7 +301,13 @@ export default function GalleryModal() {
 						</button>
 						
 						<button 
-							onClick={handleBulkDelete} 
+							onClick={() => {
+								// Make sure we have selected IDs before showing confirmation
+								if (selectedIds.length > 0) {
+									// For bulk delete, we don't need a specific image URL since we'll show thumbnails of all selected
+									handleDeleteRequest(selectedIds);
+								}
+							}} 
 							className="h-9 px-4 rounded-md flex items-center justify-center bg-white text-red-600 shadow-sm hover:bg-red-50 transition-all text-sm"
 						>
 							Delete
@@ -201,7 +365,7 @@ export default function GalleryModal() {
 									<button
 										onClick={(e) => {
 											e.stopPropagation();
-											dispatch(deleteGalleryImages([img._id]));
+											handleDeleteRequest(img._id, img.url);
 										}}
 										className="absolute top-1 right-1 rounded-full bg-white/80 p-1 shadow-sm opacity-0 group-hover:opacity-100 transition-opacity text-xs"
 										title="Delete image"
@@ -214,9 +378,10 @@ export default function GalleryModal() {
 					})}
 				</div>
 			)}
+		</div>
 
-			{/* ——— Improved Lightbox with Download Button ——— */}
-			{lightboxOpen && images.length > 0 && (
+		{/* ——— Improved Lightbox with Download Button ——— */}
+		{lightboxOpen && images.length > 0 && (
 				<div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-90" onClick={closeLightbox}>
 					{/* Close button */}
 					<button
@@ -284,7 +449,16 @@ export default function GalleryModal() {
 					</button>
 				</div>
 			)}
+
+			{/* Delete Confirmation Modal - Now using an overlay approach */}
+			<DeleteConfirmationModal 
+				show={showDeleteConfirm}
+				onCancel={cancelDelete}
+				onConfirm={confirmDelete}
+				imageToDelete={imageToDelete}
+				currentImage={currentImageUrl}
+				allImages={images}
+			/>
 		</div>
-	</div>
 	);
 }
