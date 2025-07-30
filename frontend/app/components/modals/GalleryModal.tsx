@@ -32,6 +32,18 @@ export default function GalleryModal() {
 	}
 
 	const handleUploadClick = () => fileInputRef.current?.click();
+	
+	// Function to handle image downloads
+	const handleDownload = (img: GalleryImage) => {
+		// Create a temporary anchor element
+		const anchor = document.createElement('a');
+		anchor.href = img.url;
+		anchor.download = img.title || `tripfinity-image-${Date.now()}.jpg`;
+		document.body.appendChild(anchor);
+		anchor.click();
+		document.body.removeChild(anchor);
+	};
+	
 	const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
 		const files = e.target.files;
 		console.log("handle file upload triggered", files);
@@ -85,47 +97,82 @@ export default function GalleryModal() {
 	const showNext = () => setCurrentIndex((ci) => (ci + 1) % images.length);
 
 	return (
-		<div className="space-y-4 sm:space-y-6 lg:space-y-8 p-4 sm:p-6 lg:p-8 min-w-0 sm:min-w-[30rem] lg:min-w-[50rem] min-h-[20rem] sm:min-h-[25rem] lg:min-h-[35rem]">
-			{/* ——— Title ——— */}
-			<h2 className="text-xl sm:text-2xl lg:text-3xl font-extrabold">My Trip Gallery</h2>
+		<div className="flex flex-col min-w-[90vw] sm:min-w-[80vw] md:min-w-[70vw] lg:min-w-[80vw] max-w-[95vw] min-h-[85vh] max-h-[95vh] overflow-hidden">
+			{/* Fixed header section */}
+			<div className="bg-white p-4 sm:p-5 pb-3 flex-shrink-0">
+				{/* ——— Title ——— */}
+				<h2 className="text-xl sm:text-2xl font-extrabold mb-3">My Trip Gallery</h2>
 
-			{/* ——— Action Buttons ——— */}
-			<div className="flex flex-wrap gap-2 sm:gap-3 lg:gap-4">
-				<button
-					onClick={handleSelectToggle}
-					className={`h-8 sm:h-10 lg:h-12 px-3 sm:px-4 lg:px-6 rounded-full flex items-center justify-center font-medium transition-shadow text-xs sm:text-sm lg:text-base
-            ${isSelecting ? 'bg-gray-100 text-gray-800 shadow-inner' : 'bg-white text-blue-600 control-shadow hover:opacity-60 ease-in-out duration-300'}`}
-				>
-					{isSelecting ? 'Cancel Select' : 'Select'}
-				</button>
+				{/* ——— Action Buttons ——— */}
+				<div className="flex flex-wrap items-center gap-2 sm:gap-3">
+					<button
+						onClick={handleSelectToggle}
+						className={`h-9 px-4 rounded-md flex items-center justify-center font-medium transition-all text-sm
+            ${isSelecting ? 'bg-gray-100 text-gray-800 shadow-inner' : 'bg-white text-blue-600 shadow-sm hover:bg-blue-50'}`}
+					>
+						{isSelecting ? 'Cancel' : 'Select'}
+					</button>
 
 				<button
 					onClick={handleUploadClick}
 					disabled={isLoading}
-					className="h-8 sm:h-10 lg:h-12 px-3 sm:px-4 lg:px-6 rounded-full flex items-center justify-center bg-white text-green-600 control-shadow hover:opacity-60 ease-in-out duration-300 disabled:opacity-50 transition-shadow text-xs sm:text-sm lg:text-base"
+					className="h-9 px-4 rounded-md flex items-center justify-center bg-white text-green-600 shadow-sm hover:bg-green-50 disabled:opacity-50 transition-all text-sm"
 				>
 					Upload
 				</button>
 
 				{isSelecting && selectedIds.length > 0 && (
-					<button onClick={handleBulkDelete} className="h-8 sm:h-10 lg:h-12 px-3 sm:px-4 lg:px-6 rounded-full flex items-center justify-center bg-white text-red-600 shadow-lg hover:shadow-xl transition-shadow text-xs sm:text-sm lg:text-base">
-						Delete ({selectedIds.length})
-					</button>
+					<>
+						<div className="h-5 mx-1 border-r border-gray-300"></div>
+						
+						<span className="text-sm text-gray-500">
+							{selectedIds.length} selected
+						</span>
+						
+						<button 
+							onClick={() => {
+								// Download all selected images
+								selectedIds.forEach(id => {
+									const img = images.find(img => img._id === id);
+									if (img) handleDownload(img);
+								});
+							}} 
+							className="h-9 px-4 rounded-md flex items-center justify-center bg-white text-blue-600 shadow-sm hover:bg-blue-50 transition-all text-sm"
+						>
+							Download
+						</button>
+						
+						<button 
+							onClick={handleBulkDelete} 
+							className="h-9 px-4 rounded-md flex items-center justify-center bg-white text-red-600 shadow-sm hover:bg-red-50 transition-all text-sm"
+						>
+							Delete
+						</button>
+					</>
 				)}
 			</div>
 
 			<input type="file" accept="image/*" multiple ref={fileInputRef} onChange={handleFileUpload} className="hidden" />
 
-			{/* ——— Error / Empty / Loading States ——— */}
-			{error && <div className="rounded-lg bg-red-50 px-3 sm:px-4 py-2 text-red-600 text-xs sm:text-sm lg:text-base">{error}</div>}
-
-			{isLoading && images.length === 0 ? (
-				<p className="text-center text-gray-500 text-sm sm:text-base lg:text-lg">Loading images…</p>
+				{/* ——— Error State ——— */}
+				{error && <div className="rounded-lg bg-red-50 px-3 sm:px-4 py-2 text-red-600 text-xs sm:text-sm lg:text-base mt-2">{error}</div>}
+			</div>
+			
+			{/* Content area */}
+			<div className="flex-1 p-4 sm:p-5 pt-3 overflow-y-auto">
+				{/* ——— Loading / Empty States ——— */}
+				{isLoading && images.length === 0 ? (
+				<div className="flex-1 flex items-center justify-center">
+					<p className="text-center text-gray-500 text-sm sm:text-base lg:text-lg">Loading images…</p>
+				</div>
 			) : images.length === 0 ? (
-				<p className="text-center text-gray-500 text-sm sm:text-base lg:text-lg">No images yet.</p>
+				<div className="flex-1 flex items-center justify-center">
+					<p className="text-center text-gray-500 text-sm sm:text-base lg:text-lg">No images yet.</p>
+				</div>
 			) : (
-				/* ——— Image Grid ——— */
-				<div className="grid max-h-[600px] sm:max-h-[700px] lg:max-h-[800px] xl:max-h-[900px] gap-2 sm:gap-3 lg:gap-4 overflow-y-auto hide-scrollbar grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+				/* ——— Image Grid with Improved Layout ——— */
+				<div className="grid gap-2 sm:gap-3 grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
+				
 					{images.map((img, idx) => {
 						const isSelected = selectedIds.includes(img._id);
 						return (
@@ -133,67 +180,111 @@ export default function GalleryModal() {
 								key={img._id}
 								onClick={() => (isSelecting ? toggleSelectImage(img._id) : openLightbox(idx))}
 								className={`relative group rounded-lg overflow-hidden transform transition-all
-                  ${isSelected ? 'ring-2 sm:ring-3 lg:ring-4 ring-blue-500 shadow-inner' : 'shadow-lg hover:scale-105'}`}
+                  ${isSelected ? 'ring-2 ring-blue-500 shadow-inner' : 'shadow-md hover:shadow-lg'}`}
 							>
-								<img src={img.url} alt={img.title} className="w-full aspect-square object-cover rounded-lg transition-transform duration-200 transform hover:scale-105" />
+								<img 
+									src={img.url} 
+									alt={img.title} 
+									className="w-full aspect-square object-cover rounded-lg transition-opacity duration-200" 
+									loading="lazy"
+								/>
+								
+								{/* Image title tooltip on hover */}
+								{img.title && (
+									<div className="absolute bottom-0 left-0 right-0 bg-black bg-opacity-50 text-white text-xs p-1 opacity-0 group-hover:opacity-100 transition-opacity truncate">
+										{img.title}
+									</div>
+								)}
 
-								<button
-									onClick={(e) => {
-										e.stopPropagation();
-										dispatch(deleteGalleryImages([img._id]));
-										if (isSelected) {
-											setSelectedIds((p) => p.filter((x) => x !== img._id));
-										}
-									}}
-									className="absolute top-1 sm:top-2 right-1 sm:right-2 rounded-full bg-white p-1 shadow opacity-0 group-hover:opacity-100 transition-opacity text-xs sm:text-sm"
-								>
-									❌
-								</button>
+								{/* Only show delete button on hover when not in selection mode */}
+								{!isSelecting && (
+									<button
+										onClick={(e) => {
+											e.stopPropagation();
+											dispatch(deleteGalleryImages([img._id]));
+										}}
+										className="absolute top-1 right-1 rounded-full bg-white/80 p-1 shadow-sm opacity-0 group-hover:opacity-100 transition-opacity text-xs"
+										title="Delete image"
+									>
+										❌
+									</button>
+								)}
 							</div>
 						);
 					})}
 				</div>
 			)}
 
-			{/* ——— Lightbox (unchanged) ——— */}
+			{/* ——— Improved Lightbox with Download Button ——— */}
 			{lightboxOpen && images.length > 0 && (
-				<div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-80 p-2 sm:p-4" onClick={closeLightbox}>
-					{/* <button
+				<div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-90" onClick={closeLightbox}>
+					{/* Close button */}
+					<button
 						onClick={(e) => {
 							e.stopPropagation();
 							closeLightbox();
 						}}
-						className="absolute top-4 right-4 text-white text-3xl"
+						className="absolute top-4 right-4 text-white hover:text-gray-300 text-2xl z-20 bg-black/30 rounded-full w-10 h-10 flex items-center justify-center transition-colors"
 					>
 						✖
-					</button> */}
+					</button>
 
+					{/* Image counter */}
+					<div className="absolute top-4 left-4 text-white bg-black/40 px-3 py-1 rounded-full text-sm">
+						{currentIndex + 1} / {images.length}
+					</div>
+
+					{/* Previous button */}
 					<button
 						onClick={(e) => {
 							e.stopPropagation();
 							showPrev();
 						}}
-						className="absolute left-2 sm:left-4 text-white text-2xl sm:text-3xl lg:text-4xl"
+						className="absolute left-2 sm:left-6 text-white hover:text-gray-300 text-4xl sm:text-5xl z-20 bg-black/20 rounded-full w-12 h-12 flex items-center justify-center transition-colors"
 					>
 						‹
 					</button>
 
-					<div className="max-w-full max-h-full px-2 sm:px-4">
-						<img src={images[currentIndex].url} alt={images[currentIndex].title || ''} className="max-h-[60vh] sm:max-h-[70vh] lg:max-h-[80vh] rounded-lg mx-auto" />
-						{images[currentIndex].title && <p className="text-white text-center mt-2 text-xs sm:text-sm lg:text-base">{images[currentIndex].title}</p>}
+					{/* Image container */}
+					<div className="max-w-[90vw] max-h-[85vh] px-4">
+						<img 
+							src={images[currentIndex].url} 
+							alt={images[currentIndex].title || ''} 
+							className="max-h-[75vh] rounded-lg mx-auto object-contain shadow-2xl" 
+						/>
+						
+						{/* Image info and actions */}
+						<div className="flex justify-between items-center mt-4 bg-black/30 rounded-lg p-3 backdrop-blur-sm">
+							<div className="text-white text-sm sm:text-base truncate max-w-[50%]">
+								{images[currentIndex].title || 'Untitled Image'}
+							</div>
+							
+							<button
+								onClick={(e) => {
+									e.stopPropagation();
+									handleDownload(images[currentIndex]);
+								}}
+								className="bg-white/90 text-blue-600 rounded-md px-4 py-2 hover:bg-white transition-colors duration-200 flex items-center gap-2 text-sm font-medium"
+								title="Download image"
+							>
+								Download
+							</button>
+						</div>
 					</div>
 
+					{/* Next button */}
 					<button
 						onClick={(e) => {
 							e.stopPropagation();
 							showNext();
 						}}
-						className="absolute right-2 sm:right-4 text-white text-2xl sm:text-3xl lg:text-4xl"
+						className="absolute right-2 sm:right-6 text-white hover:text-gray-300 text-4xl sm:text-5xl z-20 bg-black/20 rounded-full w-12 h-12 flex items-center justify-center transition-colors"
 					>
 						›
 					</button>
 				</div>
 			)}
+			</div>
 		</div>
 	);
 }

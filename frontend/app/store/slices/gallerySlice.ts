@@ -24,13 +24,13 @@ export const deleteGalleryImages = createAsyncThunk<
 	string,
 	string[]
 >('gallery/deleteGalleryImages', async (imageIds) => {
-	return await socketManager.emitWithCallback('gallery:images:delete', 15, imageIds);
+	return await socketManager.emitWithCallback('gallery:images:delete', 60, imageIds);
 });
 
 export const fetchGalleryImages = createAsyncThunk<
 	GalleryImage[]
 >('gallery/fetchGalleryImages', async () => {
-	return await socketManager.emitWithCallback('gallery:images:get', 15);
+	return await socketManager.emitWithCallback('gallery:images:get', 120);
 });
 
 // gallery slice

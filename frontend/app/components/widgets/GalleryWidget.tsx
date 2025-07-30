@@ -76,9 +76,9 @@ function GallerySmallWidget({ images, isLoading, openModal }: GalleryWidgetSizeP
 	if (isLoading) return <LoadingGalleryState />;
 	if (!images.length) return <EmptyGalleryState />;
 	
-	// Simple image elements without click handlers
+	// Simple image elements without download button
 	const imageElements = images.map(image => (
-		<div key={image._id} className="flex items-center justify-center size-full bg-gray-200 overflow-hidden rounded-lg sm:rounded-xl">
+		<div key={image._id} className="relative group flex items-center justify-center size-full bg-gray-200 overflow-hidden rounded-lg sm:rounded-xl">
 			<img 
 				src={image.url} 
 				alt={image.title || "Gallery image"} 
@@ -106,9 +106,9 @@ function GalleryMediumWidget({ images, isLoading, openModal }: GalleryWidgetSize
 	if (isLoading) return <LoadingGalleryState />;
 	if (!images.length) return <EmptyGalleryState />;
 	
-	// Simple image elements without click handlers
+	// Simple image elements without download button
 	const imageElements = images.map(image => (
-		<div key={image._id} className="flex items-center justify-center size-full bg-gray-200 overflow-hidden rounded-lg sm:rounded-xl">
+		<div key={image._id} className="relative group flex items-center justify-center size-full bg-gray-200 overflow-hidden rounded-lg sm:rounded-xl">
 			<img 
 				src={image.url} 
 				alt={image.title || "Gallery image"} 
@@ -136,9 +136,9 @@ function GalleryLargeWidget({ images, isLoading, openModal }: GalleryWidgetSizeP
 	if (isLoading) return <LoadingGalleryState />;
 	if (!images.length) return <EmptyGalleryState />;
 	
-	// Simple image elements without click handlers
+	// Simple image elements without download button
 	const imageElements = images.map(image => (
-		<div key={image._id} className="flex items-center justify-center size-full bg-gray-200 overflow-hidden rounded-lg sm:rounded-xl">
+		<div key={image._id} className="relative group flex items-center justify-center size-full bg-gray-200 overflow-hidden rounded-lg sm:rounded-xl">
 			<img 
 				src={image.url} 
 				alt={image.title || "Gallery image"} 
