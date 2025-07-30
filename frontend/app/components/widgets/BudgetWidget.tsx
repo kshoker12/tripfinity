@@ -178,14 +178,14 @@ function BudgetMediumWidget({totalOwedToYou, totalYouOwe}: BudgetSmallWidgetProp
   return (
 	<div className="flex flex-row justify-start space-x-6">
 		<div className="flex flex-col">
-			<span className="text-[1vw] font-medium text-gray-500">Owed to you</span>
-			<span className="text-[1.75vw] font-semibold text-green-600">
+			<span className="text-xs sm:text-sm md:text-base lg:text-lg xl:text-xl font-medium text-gray-500">Owed to you</span>
+			<span className="text-base sm:text-lg md:text-xl lg:text-2xl xl:text-3xl font-semibold text-green-600">
 			${formatNumber(totalOwedToYou)}
 			</span>
 		</div>
 		<div className="flex flex-col">
-			<span className="text-[1vw] font-medium text-gray-500">You owe</span>
-			<span className="text-[1.75vw] font-semibold text-red-600">
+			<span className="text-xs sm:text-sm md:text-base lg:text-lg xl:text-xl font-medium text-gray-500">You owe</span>
+			<span className="text-base sm:text-lg md:text-xl lg:text-2xl xl:text-3xl font-semibold text-red-600">
 			${formatNumber(totalYouOwe)}
 			</span>
 		</div>
