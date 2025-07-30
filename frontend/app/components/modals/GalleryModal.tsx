@@ -97,9 +97,9 @@ export default function GalleryModal() {
 	const showNext = () => setCurrentIndex((ci) => (ci + 1) % images.length);
 
 	return (
-		<div className="flex flex-col min-w-[90vw] sm:min-w-[80vw] md:min-w-[70vw] lg:min-w-[80vw] max-w-[95vw] min-h-[85vh] max-h-[95vh] overflow-hidden">
+		<div className="flex flex-col min-w-[90vw] sm:min-w-[80vw] md:min-w-[70vw] lg:min-w-[80vw] max-w-[95vw] h-[85vh] max-h-[95vh] overflow-hidden">
 			{/* Fixed header section */}
-			<div className="bg-white p-4 sm:p-5 pb-3 flex-shrink-0">
+			<div className="bg-white p-4 sm:p-5 pb-3 flex-shrink-0 sticky top-0 z-10">
 				{/* ——— Title ——— */}
 				<h2 className="text-xl sm:text-2xl font-extrabold mb-3">My Trip Gallery</h2>
 
@@ -162,16 +162,16 @@ export default function GalleryModal() {
 			<div className="flex-1 p-4 sm:p-5 pt-3 overflow-y-auto">
 				{/* ——— Loading / Empty States ——— */}
 				{isLoading && images.length === 0 ? (
-				<div className="flex-1 flex items-center justify-center">
+				<div className="flex items-center justify-center h-full">
 					<p className="text-center text-gray-500 text-sm sm:text-base lg:text-lg">Loading images…</p>
 				</div>
 			) : images.length === 0 ? (
-				<div className="flex-1 flex items-center justify-center">
+				<div className="flex items-center justify-center h-full">
 					<p className="text-center text-gray-500 text-sm sm:text-base lg:text-lg">No images yet.</p>
 				</div>
 			) : (
 				/* ——— Image Grid with Improved Layout ——— */
-				<div className="grid gap-2 sm:gap-3 grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
+				<div className="grid gap-2 sm:gap-3 grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 pb-4">
 				
 					{images.map((img, idx) => {
 						const isSelected = selectedIds.includes(img._id);
@@ -284,7 +284,7 @@ export default function GalleryModal() {
 					</button>
 				</div>
 			)}
-			</div>
 		</div>
+	</div>
 	);
 }
