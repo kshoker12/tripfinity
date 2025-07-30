@@ -30,20 +30,21 @@ export default function Message({ message, index }: { message: Sendable; index: 
 	return (
 		<>
 			<MessageDialog open={openOptions} setOpen={setOpenOptions}>
-				<div className=" mx-auto w-80 space-y-6 bg-white bg-opacity-80 backdrop-blur-sm rounded-2xl shadow-xl p-6">
+				<div className="mx-auto w-80 space-y-6 bg-white/95 backdrop-blur-sm rounded-2xl shadow-2xl p-6 border border-gray-100">
 					<div
 						className={`
-              w-full px-4 py-2
-              ${isMine ? 'bg-blue-600 text-white' : 'bg-white text-gray-800'}
-              bg-opacity-90 backdrop-blur-sm
-              rounded-2xl control-shadow
-            `}
+							w-full px-4 py-3
+							${isMine ? 'bg-gradient-to-r from-blue-600 to-blue-700 text-white' : 'bg-gray-50 text-gray-800'}
+							rounded-2xl shadow-sm
+						`}
 					>
-						<span className="whitespace-pre-wrap break-words">{message.text}</span>
-						<div className={`text-xs mt-1 ${isMine ? 'text-blue-200' : 'text-gray-400'}`}>{formatMessageTimestamp(message.time)}</div>
+						<span className="whitespace-pre-wrap break-words text-sm">{message.text}</span>
+						<div className={`text-xs mt-2 ${isMine ? 'text-blue-100' : 'text-gray-500'}`}>
+							{formatMessageTimestamp(message.time)}
+						</div>
 					</div>
 
-					<div className="flex justify-center gap-4">
+					<div className="flex justify-center gap-3">
 						{[Reactions.LIKE, Reactions.LOVE, Reactions.DISLIKE].map((r) => {
 							const isActive = message.reactions.find((rx) => rx.user_id === activeUserId)?.reaction === r;
 							return (
@@ -54,27 +55,33 @@ export default function Message({ message, index }: { message: Sendable; index: 
 										setOpenOptions(false);
 									}}
 									className={`
-                    flex items-center justify-center
-                    w-12 h-12 rounded-full transition control-shadow
-                    ${isActive ? 'bg-blue-600 text-white ' : 'bg-gray-100 text-gray-700 hover:bg-blue-600 hover:text-white'}
-                  `}
+										flex items-center justify-center
+										w-12 h-12 rounded-full transition-all duration-200 shadow-sm
+										${isActive 
+											? 'bg-gradient-to-r from-blue-600 to-purple-600 text-white shadow-lg' 
+											: 'bg-gray-100 text-gray-600 hover:bg-gray-200 hover:shadow-md'
+										}
+									`}
 								>
-									<i className={`fas ${r} text-xl`} />
+									<i className={`fas ${r} text-lg`} />
 								</button>
 							);
 						})}
 					</div>
 
-					<div className="flex-column gap-3">
+					<div className="space-y-3">
 						<button
 							onClick={() => {
 								dispatch(togglePinnedMessage(message._id));
 								setOpenOptions(false);
 							}}
 							className={`
-                w-full py-2 rounded-full transition
-                ${message.pinned ? 'bg-blue-600 text-white shadow-lg' : 'bg-white text-blue-600 border border-blue-600 hover:bg-blue-600 hover:text-white'}
-              `}
+								w-full py-3 rounded-xl transition-all duration-200 font-medium
+								${message.pinned 
+									? 'bg-gradient-to-r from-blue-600 to-purple-600 text-white shadow-lg' 
+									: 'bg-gray-100 text-gray-700 hover:bg-gray-200 border border-gray-200'
+								}
+							`}
 						>
 							{message.pinned ? 'Unpin Message' : 'Pin Message'}
 						</button>
@@ -84,7 +91,7 @@ export default function Message({ message, index }: { message: Sendable; index: 
 									dispatch(deleteMessage(message._id));
 									setOpenOptions(false);
 								}}
-								className="w-full py-2 rounded-full bg-red-600 text-white shadow-lg hover:bg-red-700 transition"
+								className="w-full py-3 rounded-xl bg-gradient-to-r from-red-500 to-red-600 text-white shadow-lg hover:shadow-xl transition-all duration-200 font-medium"
 							>
 								Delete Message
 							</button>
@@ -94,32 +101,53 @@ export default function Message({ message, index }: { message: Sendable; index: 
 			</MessageDialog>
 
 			<div className={`flex items-start ${isMine ? 'self-end flex-row-reverse space-x-reverse' : 'self-start'} space-x-3`}>
-				<TextAvatar text={avatarText} color="bg-blue-100" />
-				<div className="flex flex-col">
+				<div className="relative avatar-tooltip-group">
+					<TextAvatar 
+						text={avatarText} 
+						color={isMine ? "bg-gradient-to-r from-blue-300 to-blue-400" : "bg-gradient-to-r from-gray-300 to-gray-400"}
+						additionalStyle="w-8 h-8 text-xs text-white font-medium"
+					/>
+					{/* Tooltip */}
+					<div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 bg-gray-900 text-white text-xs rounded-md opacity-0 avatar-tooltip-group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-10">
+						{messageUser?.firstName} {messageUser?.lastName}
+						<div className="absolute top-full left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-4 border-r-4 border-t-4 border-transparent border-t-gray-900"></div>
+					</div>
+				</div>
+				<div className="flex flex-col max-w-[70%]">
 					<button
 						onClick={() => setOpenOptions(true)}
 						className={`
-						relative
-						w-full px-4 py-2
-						${isMine ? 'bg-blue-600 text-white' : 'bg-white text-gray-800'}
-						bg-opacity-90 backdrop-blur-sm
-						rounded-2xl control-shadow
-						ease-in-out duration-300
-						text-left
-						chat-message
-						max-w-64 flex-column justify-center items-start
+							relative
+							w-full px-4 py-3
+							${isMine 
+								? 'bg-gradient-to-r from-blue-600 to-purple-600 text-white shadow-lg' 
+								: 'bg-white text-gray-800 shadow-sm border border-gray-100'
+							}
+							rounded-2xl
+							ease-in-out duration-200
+							text-left
+							chat-message
+							flex-column justify-center items-start
+							hover:shadow-md transition-all duration-200
+							group
 						`}
 					>
-						{message.pinned && <i className="fas fa-map-pin absolute top-0 right-1"></i>}
-						<span className="whitespace-pre-wrap">{message.text}</span>
-						<div className={`text-xs mt-1 ${isMine ? 'text-blue-200' : 'text-gray-400'}`}>{formatMessageTimestamp(message.time)}</div>
+						{message.pinned && (
+							<div className="absolute -top-1 -right-1 w-5 h-5 bg-yellow-400 rounded-full flex items-center justify-center shadow-sm">
+								<i className="fas fa-map-pin text-xs text-white" />
+							</div>
+						)}
+						<span className="whitespace-pre-wrap text-sm leading-relaxed">{message.text}</span>
+						<div className={`text-xs mt-2 ${isMine ? 'text-blue-100' : 'text-gray-500'}`}>
+							{formatMessageTimestamp(message.time)}
+						</div>
 					</button>
 					{Object.entries(reactionCounts).length > 0 && (
-						<div className={`${alignSelf} flex items-center space-x-1 mt-1`}>
+						<div className={`${alignSelf} flex items-center space-x-1 mt-2`}>
 							{Object.entries(reactionCounts).map(([reaction, count]) => (
-								<div key={reaction} className="flex items-center justify-center bg-gray-200 rounded-full px-1.5 py-0.5">
-									<i className={`fas ${reaction} text-xs text-gray-700`} />
-									{count > 1 && <span className="ml-1 text-xs text-gray-700">{count}</span>}
+								<div key={reaction} className="flex items-center justify-center bg-white/80 backdrop-blur-sm rounded-full px-2 py-1 shadow-sm border border-gray-100">
+									<i className={`fas ${reaction} text-xs text-gray-600`} />
+									{count > 1 && <span className="ml-1 text-xs text-gray-600 font-medium">{count}</span>}
 								</div>
 							))}
 						</div>

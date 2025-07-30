@@ -1,12 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { useAppDispatch, useAppSelector } from '~/store/hooks';
 import { selectTrip } from '~/store/selectors/appSelectors';
-import { selectCurrentDay, selectDays, selectItineraryMode } from '~/store/selectors/itinerariesSelectors';
-import { initActivity } from '~/store/slices/itinerariesSlice';
-import { ItineraryMode, ActivityType } from '~/types/itinerariesTypes';
-import { BedIcon, UtensilsIcon, LandmarkIcon, ShoppingBagIcon, CarIcon, MapIcon } from 'lucide-react';
+import { selectCurrentDay, selectDays, selectItineraryMode, selectEditingActivity } from '~/store/selectors/itinerariesSelectors';
+import { initActivity, updateActivity, clearEditingActivity } from '~/store/slices/itinerariesSlice';
+import { ItineraryMode, ActivityType, type Activity } from '~/types/itinerariesTypes';
+import { BedIcon, UtensilsIcon, LandmarkIcon, ShoppingBagIcon, CarIcon, MapIcon, XIcon } from 'lucide-react';
 import ActivityRecommendations, { type ActivityRecommendation } from './ActivityRecommendations';
 import { getActivityRecommendations } from '~/api/llm';
+import socketManager from '~/lib/socket';
 
 const Icon = (type: ActivityType, size: number, color: string) => {
 	switch (type) {
@@ -27,22 +28,68 @@ const Icon = (type: ActivityType, size: number, color: string) => {
 	}
 };
 
-export default function AddActivity() {
-	const [type, setType] = useState<ActivityType>(ActivityType.attraction);
-	const [title, setTitle] = useState('');
-	const [time, setTime] = useState('');
-	const [endTime, setEndTime] = useState('');
-	const [notes, setNotes] = useState('');
+interface AddActivityProps {
+	onCancelEdit?: () => void;
+}
+
+export default function AddActivity({ onCancelEdit }: AddActivityProps) {
+	const editingActivity = useAppSelector(selectEditingActivity);
+	const mode = useAppSelector(selectItineraryMode);
+	
+	const [type, setType] = useState<ActivityType>(editingActivity ? (editingActivity.type as ActivityType) : ActivityType.attraction);
+	const [title, setTitle] = useState(editingActivity?.title || '');
+	const [time, setTime] = useState(editingActivity?.time || '');
+	const [endTime, setEndTime] = useState(editingActivity?.endTime || '');
+	const [notes, setNotes] = useState(editingActivity?.notes || '');
 	const [error, setError] = useState<string | null>(null);
 	const [showRecommendations, setShowRecommendations] = useState(false);
 	const [recommendations, setRecommendations] = useState<ActivityRecommendation[]>([]);
 	const [isLoadingRecommendations, setIsLoadingRecommendations] = useState(false);
 	const [selectedRecommendation, setSelectedRecommendation] = useState<ActivityRecommendation | null>(null);
+	const [isSubmitting, setIsSubmitting] = useState(false);
 
 	const dispatch = useAppDispatch();
 	const trip = useAppSelector(selectTrip)!;
 	const currentDay = useAppSelector(selectCurrentDay);
 	const days = useAppSelector(selectDays);
+
+	// Update form when editingActivity changes or mode changes
+	useEffect(() => {
+		if (editingActivity && mode === ItineraryMode.EDIT) {
+			setType(editingActivity.type as ActivityType);
+			setTitle(editingActivity.title);
+			setTime(editingActivity.time);
+			setEndTime(editingActivity.endTime || '');
+			setNotes(editingActivity.notes || '');
+			setError(null);
+			setShowRecommendations(false);
+		} else if (mode === ItineraryMode.ADD) {
+			// Reset form when in ADD mode
+			setType(ActivityType.attraction);
+			setTitle('');
+			setTime('');
+			setEndTime('');
+			setNotes('');
+			setError(null);
+			setShowRecommendations(false);
+		}
+	}, [editingActivity, mode]);
+
+	// Validate time inputs
+	useEffect(() => {
+		if (time.length > 0 && endTime.length > 0) {
+			const [startHour, startMinute] = time.split(':').map(Number);
+			const [endHour, endMinute] = endTime.split(':').map(Number);
+
+			if (startHour > endHour || (startHour === endHour && startMinute >= endMinute)) {
+				setError('End time must be after start time.');
+			} else {
+				setError(null);
+			}
+		} else {
+			setError(null);
+		}
+	}, [time, endTime]);
 
 	// Mock recommendations data - this would come from AI in the future
 	const mockRecommendations: ActivityRecommendation[] = [
@@ -103,7 +150,6 @@ export default function AddActivity() {
 		}
 	];
 
-	// handleGetRecommendations now fetches and displays in this component
 	const handleGetRecommendations = async () => {
 		setIsLoadingRecommendations(true);
 		
@@ -175,41 +221,106 @@ export default function AddActivity() {
 		setSelectedRecommendation(null);
 	};
 
-	useEffect(() => {
-		if (time.length > 0 && endTime.length > 0) {
-			const [startHour, startMinute] = time.split(':').map(Number);
-			const [endHour, endMinute] = endTime.split(':').map(Number);
-
-			if (startHour > endHour || (startHour === endHour && startMinute >= endMinute)) {
-				setError('End time must be after start time.');
-			} else {
-				setError(null);
-			}
-		} else {
-			setError(null);
+	const handleSubmit = async (e: React.FormEvent) => {
+		e.preventDefault();
+		
+		if (!title.trim()) {
+			setError('Activity title is required.');
+			return;
 		}
-	}, [time, endTime])
+
+		if (!time) {
+			setError('Start time is required.');
+			return;
+		}
+
+		if (error) {
+			return;
+		}
+
+		setIsSubmitting(true);
+
+		try {
+			if (editingActivity && mode === ItineraryMode.EDIT) {
+				// Update existing activity
+				const updatedActivity: Activity = {
+					...editingActivity,
+					title: title.trim(),
+					type: type,
+					time: time,
+					endTime: endTime || undefined,
+					notes: notes.trim() || undefined,
+				};
+
+				// Call the backend to update the activity
+				await socketManager.emitWithCallback('itinerary:activity:update', 15, {
+					dayId: days[currentDay]._id,
+					activityId: editingActivity._id,
+					updatedActivity,
+				});
+
+				// Update local state
+				dispatch(updateActivity({
+					dayId: days[currentDay]._id,
+					activity: updatedActivity,
+				}));
+
+				// Clear editing state and switch to ADD mode
+				dispatch(clearEditingActivity());
+				if (onCancelEdit) {
+					onCancelEdit();
+				}
+			} else {
+				// Add new activity
+				const newActivity = {
+					trip_id: trip._id,
+					itinerary_id: days[currentDay]._id,
+					title: title.trim(),
+					time: time,
+					endTime: endTime || undefined,
+					type: type,
+					notes: notes.trim() || undefined,
+				};
+
+				await dispatch(initActivity(newActivity));
+			}
+		} catch (error) {
+			console.error('Error saving activity:', error);
+			setError(editingActivity && mode === ItineraryMode.EDIT ? 'Failed to update activity. Please try again.' : 'Failed to add activity. Please try again.');
+		} finally {
+			setIsSubmitting(false);
+		}
+	};
 
 	return (
-		<div className={`bg-white w-full border-l border-gray-200 h-full ${showRecommendations ? 'overflow-hidden' : 'overflow-y-auto'}`}>
+		<div className="bg-white w-full border-l border-gray-200 h-full overflow-hidden">
 			<div className="flex justify-between items-center p-4 sm:p-6 border-b border-gray-100 w-full flex-shrink">
 				<h2 className="text-lg sm:text-xl font-semibold text-gray-900">
-					{showRecommendations ? 'Recommendations' : 'Add Activity'}
+					{showRecommendations ? 'Recommendations' : (mode === ItineraryMode.EDIT ? 'Edit Activity' : 'Add Activity')}
 				</h2>
-				{showRecommendations && (
-					<button
-						onClick={handleBackToForm}
-						className="px-3 py-2 text-sm text-gray-600 hover:text-gray-800 hover:bg-gray-100 rounded-lg transition-colors flex items-center space-x-2"
-					>
-						<i className="fas fa-arrow-left"/>
-						<span>Back to Form</span>
-					</button>
-				)}
+				<div className="flex items-center space-x-2">
+					{mode === ItineraryMode.EDIT && !showRecommendations && (
+						<button
+							onClick={onCancelEdit}
+							className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-full transition-colors"
+						>
+							<XIcon size={20} />
+						</button>
+					)}
+					{showRecommendations && (
+						<button
+							onClick={handleBackToForm}
+							className="px-3 py-1.5 text-sm text-sage hover:bg-light-sage/20 rounded-lg transition-colors"
+						>
+							Back to Form
+						</button>
+					)}
+				</div>
 			</div>
 			
 			<div className={`p-4 sm:p-6 space-y-4 sm:space-y-6 w-full ${showRecommendations ? 'h-full overflow-hidden' : 'flex-grow'}`}>
-				{/* Get Recommendations Button - only show when not viewing recommendations */}
-				{!showRecommendations && (
+				{/* Get Recommendations Button - only show when not viewing recommendations and in ADD mode */}
+				{!showRecommendations && mode === ItineraryMode.ADD && (
 					<div className="mb-6 flex-shrink">
 						<button
 							onClick={handleGetRecommendations}
@@ -248,7 +359,7 @@ export default function AddActivity() {
 										key={index + 'value'}
 										className={`relative flex-column items-center gap-1 sm:gap-2 p-2 sm:p-3 rounded-lg border cursor-pointer ${type === activity ? 'border-sage bg-light-sage/60' : 'border-gray-200 hover:border-[#5a8f7b] hover:bg-[#c3e2c2]/10 '} transition-colors`}
 									>
-										<input checked={type === activity} onChange={() => setType(activity)} type="radio" name="activityType" value={activity} className="absolute inset-0 opacity-0 cursor-pointer" />
+										<input checked={type === activity} onClick ={() => setType(activity)} type="radio" name="activityType" value={activity} className="absolute inset-0 opacity-0 cursor-pointer" />
 										{Icon(activity, 20, 'text-sage')}
 										<span className="md:hidden lg:block block text-xs text-gray-600 text-center leading-tight">{activity}</span>
 									</label>
@@ -300,23 +411,18 @@ export default function AddActivity() {
 						</div>
 						<div className="">
 							<button
-								onClick={() => {
-									const activity = {
-										trip_id: trip?._id,
-										title,
-										time: time.length > 0 ? time : '12:00',
-										type,
-										notes,
-									};
-									if (endTime.length > 0) {
-										activity['endTime'] = endTime;
-									}
-									dispatch(initActivity(activity));
-								}}
-								disabled={[title.length, time.length].includes(0) || error !== null}
+								onClick={handleSubmit}
+								disabled={[title.length, time.length].includes(0) || error !== null || isSubmitting}
 								className="w-full bg-[#5a8f7b] hover:bg-[#4a7b69] disabled:bg-light-sage text-white py-2.5 sm:py-3 px-3 sm:px-4 rounded-full transition-colors duration-200 text-sm sm:text-base"
 							>
-								Add Activity
+								{isSubmitting ? (
+									<div className="flex items-center space-x-2">
+										<div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+										<span>Saving...</span>
+									</div>
+								) : (
+									<span>{mode === ItineraryMode.EDIT ? 'Update Activity' : 'Add Activity'}</span>
+								)}
 							</button>
 						</div>
 					</>

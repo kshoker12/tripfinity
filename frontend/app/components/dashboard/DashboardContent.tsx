@@ -8,6 +8,7 @@ import type { SnackbarItem } from "~/types/snackbarTypes";
 import type { UserProfile } from "~/types/userTypes";
 import { debugLog } from "~/utils/helpers";
 import type { Optional } from "~/utils/types";
+import AuditModal from "../dashboard/AuditModal";
 import BudgetModal from "../modals/budget/BudgetModal";
 import { ChatIconButton } from "../modals/chatbot/ChatIconButton";
 import { ChatInterface } from "../modals/chatbot/ChatInterface";
@@ -49,6 +50,7 @@ export default function DashboardContent({ userProfile, trip }: DashboardContent
 	const [tripDetailsModalOpen, setTripDetailsModalOpen] = useState(false);
 	const [selectedWidget, setSelectedWidget] = useState<Optional<DashboardWidgetType>>(null);
 	const [chatBotOpen, setChatBotOpen] = useState(false);
+	const [auditModalOpen, setAuditModalOpen] = useState(false);
 
 	const dashboardContentContextValue = {
 		gridStack,
@@ -77,20 +79,45 @@ export default function DashboardContent({ userProfile, trip }: DashboardContent
 							>
 								<div className="flex p-4 justify-between control-shadow rounded-3xl">
 									<div className="flex-column justify-center gap-1.5 w-full">
-										<span className="font-bold text-xl">{trip.name}</span>
+										<div className="flex items-center gap-3">
+											<div className="w-8 h-8 bg-gradient-to-r from-blue-500 to-purple-600 rounded-lg flex items-center justify-center">
+												<MaterialIcon id="flight" extraStyles="text-white text-sm" />
+											</div>
+											<div>
+												<h1 className="text-xl font-bold text-gray-900">{trip.name}</h1>
+												<div className="flex items-center gap-2 text-xs text-gray-500">
+													<MaterialIcon id="group" extraStyles="text-xs" />
+													<span>{trip.members.length} member{trip.members.length !== 1 ? 's' : ''}</span>
+												</div>
+											</div>
+										</div>
 										<span className="w-4/5 paragraph-clamp-2 text-[0.9rem]/[1.25em] text-gray-600">{trip.description}</span>
 									</div>
 									<div className="flex-column gap-2 justify-between items-end">
 										<div className="flex justify-end gap-1">
 											{trip.members.map((user) => (
-												<TextAvatar key={user._id}
-													text={`${user.firstName.charAt(0)}${user.lastName.charAt(0)}`}
-													color={userProfile._id === user._id ? 'bg-blue-200' : 'bg-none'}
-													additionalStyle="scale-85"
-												/>
+												<div key={user._id} className="relative group">
+													<TextAvatar 
+														text={`${user.firstName.charAt(0)}${user.lastName.charAt(0)}`}
+														color={userProfile._id === user._id ? 'bg-blue-200' : 'bg-none'}
+														additionalStyle="scale-85"
+													/>
+													{/* Tooltip */}
+													<div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 bg-gray-900 text-white text-xs rounded-md opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-10">
+														{user.firstName} {user.lastName}
+														<div className="absolute top-full left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-4 border-r-4 border-t-4 border-transparent border-t-gray-900"></div>
+													</div>
+												</div>
 											))}
 										</div>
-										<div className="flex h-[1.8em]">
+										<div className="flex h-[1.8em] gap-2">
+											<button
+												onClick={() => setAuditModalOpen(true)}
+												className="px-4 py-1.5 bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white font-medium text-sm rounded-full control-shadow select-none transition-all duration-200 flex items-center gap-2"
+											>
+												<MaterialIcon id="history" extraStyles="text-sm" />
+												History
+											</button>
 											<PrimaryTextButton text='Edit Trip Details'
 												onClick={() => setTripDetailsModalOpen(true)}
 											/>
@@ -125,6 +152,14 @@ export default function DashboardContent({ userProfile, trip }: DashboardContent
 			key='ChatBot'
 			isOpen={chatBotOpen}
 			close={() => setChatBotOpen(false)}
+		/>
+
+		<AuditModal
+			key='AuditModal'
+			isOpen={auditModalOpen}
+			onClose={() => {
+				setAuditModalOpen(false);
+			}}
 		/>
 
 			<AnimatePresence>

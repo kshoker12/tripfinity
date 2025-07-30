@@ -11,12 +11,17 @@ export default function ChatBanner() {
 
 	return (
 		<button
-			className={`rounded-full ${pinnedChat ? 'bg-blue-700' : 'bg-gray-200'} w-10 h-10 self-end mx-4 mb-1 mt-2 hover:bg-gray-300 ease-in-out duration-300 transition-all`}
+			className={`flex items-center justify-center w-8 h-8 rounded-full transition-all duration-200 ease-in-out ${
+				pinnedChat 
+					? 'bg-white/20 text-white shadow-lg hover:bg-white/30' 
+					: 'bg-white/10 text-white/80 hover:bg-white/20 hover:text-white'
+			}`}
 			onClick={() => {
 				dispatch(togglePinnedChat());
 			}}
+			title={pinnedChat ? "Show all messages" : "Show pinned messages only"}
 		>
-			<i className={`fas fa-map-pin ${pinnedChat ? 'text-white' : 'text-gray-400'} font-bold text-2xl transition-all ease-in-out duration-300`} />
+			<i className={`fas fa-map-pin text-sm transition-all duration-200 ${pinnedChat ? 'animate-pulse' : ''}`} />
 		</button>
 	);
 }

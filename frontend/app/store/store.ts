@@ -2,6 +2,7 @@ import { configureStore } from '@reduxjs/toolkit';
 import { enableMapSet } from 'immer';
 import { listenerMiddleware } from './listenerMiddleware';
 import app from './slices/appSlice';
+import audit from './slices/auditSlice';
 import budget from './slices/budgetSlice';
 import chat from './slices/chatSlice';
 import document from './slices/documentSlice';
@@ -18,6 +19,7 @@ export const store = configureStore({
 	reducer: {
 		user,
 		app,
+		audit,
 		snackbar,
 		chat,
 		budget,

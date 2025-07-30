@@ -1,16 +1,17 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { BedIcon, UtensilsIcon, LandmarkIcon, ShoppingBagIcon, CarIcon, MapIcon, MoreVerticalIcon, ClockIcon, TrashIcon, XIcon } from 'lucide-react';
+import { BedIcon, UtensilsIcon, LandmarkIcon, ShoppingBagIcon, CarIcon, MapIcon, MoreVerticalIcon, ClockIcon, TrashIcon, XIcon, EditIcon } from 'lucide-react';
 import { formatMessageTimestamp, toAmPm } from '~/utils/helpers';
-import type { Activity } from '~/types/itinerariesTypes';
+import { ActivityType, type Activity } from '~/types/itinerariesTypes';
 import { useAppDispatch, useAppSelector } from '~/store/hooks';
 import { deleteActivity, removeActivity } from '~/store/slices/itinerariesSlice';
 import { selectCurrentDay } from '~/store/selectors/itinerariesSelectors';
 
 export interface ActivityItemProps {
 	activity: Activity;
+	onEditActivity?: (activity: Activity) => void;
 }
 
-export const ActivityItem = ({ activity }: ActivityItemProps) => {
+export const ActivityItem = ({ activity, onEditActivity }: ActivityItemProps) => {
 	const [menuOpen, setMenuOpen] = useState(false);
 	const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 	const menuRef = useRef<HTMLDivElement>(null);
@@ -33,6 +34,13 @@ export const ActivityItem = ({ activity }: ActivityItemProps) => {
 		setMenuOpen(false);
 	};
 
+	const handleEditClick = () => {
+		if (onEditActivity) {
+			onEditActivity(activity);
+		}
+		setMenuOpen(false);
+	};
+
 	const handleConfirmDelete = () => {
 		dispatch(deleteActivity(activity._id));
 		setShowDeleteConfirm(false);
@@ -43,19 +51,18 @@ export const ActivityItem = ({ activity }: ActivityItemProps) => {
 	};
 
 	const getActivityIcon = (type: string) => {
-		const commonClasses = 'text-sage';
 		switch (type) {
-			case 'accommodation':
+			case ActivityType.accommodation:
 				return <BedIcon size={16} className="sm:w-[18px] sm:h-[18px] text-sage" />;
-			case 'food':
+			case ActivityType.food:
 				return <UtensilsIcon size={16} className="sm:w-[18px] sm:h-[18px] text-sage" />;
-			case 'attraction':
+			case ActivityType.attraction:
 				return <LandmarkIcon size={16} className="sm:w-[18px] sm:h-[18px] text-sage" />;
-			case 'shopping':
+			case ActivityType.shopping:
 				return <ShoppingBagIcon size={16} className="sm:w-[18px] sm:h-[18px] text-sage" />;
-			case 'transportation':
+			case ActivityType.transportation:
 				return <CarIcon size={16} className="sm:w-[18px] sm:h-[18px] text-sage" />;
-			case 'excursion':
+			case ActivityType.excursion:
 				return <MapIcon size={16} className="sm:w-[18px] sm:h-[18px] text-sage" />;
 			default:
 				return <LandmarkIcon size={16} className="sm:w-[18px] sm:h-[18px] text-sage" />;
@@ -70,7 +77,10 @@ export const ActivityItem = ({ activity }: ActivityItemProps) => {
 		}`}>
 			<div className="p-3 sm:p-4">
 				<div className="flex justify-between items-start">
-					<div className="flex items-start space-x-3 sm:space-x-4 flex-1 min-w-0">
+					<div 
+						className="flex items-start space-x-3 sm:space-x-4 flex-1 min-w-0 cursor-pointer"
+						onClick={handleEditClick}
+					>
 						<div className={`p-1.5 sm:p-2 rounded-lg transition-colors duration-200 flex-shrink-0 ${
 							showDeleteConfirm 
 								? 'bg-red-200' 
@@ -111,23 +121,34 @@ export const ActivityItem = ({ activity }: ActivityItemProps) => {
 						) : (
 							<>
 								<button 
-									onClick={() => setMenuOpen((o) => !o)} 
+									onClick={(e) => {
+										e.stopPropagation();
+										setMenuOpen((o) => !o);
+									}} 
 									className="p-1 sm:p-1.5 rounded-full text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors"
 								>
 									<MoreVerticalIcon size={14} className="sm:w-4 sm:h-4" />
 								</button>
 								{menuOpen && (
 									<div className="absolute right-0 mt-2 w-28 sm:w-32 bg-white border border-gray-200 rounded-md shadow-lg z-10">
-										{/* <button
-											onClick={handleEdit}
-											className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
-										>
-											Edit
-										</button> */}
 										<button
-											onClick={handleDeleteClick}
-											className="block w-full text-left px-3 sm:px-4 py-2 text-xs sm:text-sm text-red-600 hover:bg-red-50"
+											onClick={(e) => {
+												e.stopPropagation();
+												handleEditClick();
+											}}
+											className="flex items-center w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 transition-colors"
 										>
+											<EditIcon size={14} className="mr-2" />
+											Edit
+										</button>
+										<button
+											onClick={(e) => {
+												e.stopPropagation();
+												handleDeleteClick();
+											}}
+											className="flex items-center w-full px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors"
+										>
+											<TrashIcon size={14} className="mr-2" />
 											Delete
 										</button>
 									</div>

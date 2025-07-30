@@ -41,30 +41,29 @@ export default function ChatControls() {
 	};
 	
 	return (
-		<div  className="flex shrink-0 w-full items-end bg-white bg-opacity-80 backdrop-blur-sm p-4 rounded-b-2xl control-shadow  space-x-3 z-30">
-			{/* paperclip */}
-			{/* <button className="p-2 bg-gray-100 rounded-full control-shadow hover:bg-gray-200 transition">
-				<i className="fas fa-paperclip text-lg text-gray-600 -rotate-45" />
-			</button> */}
-
+		<div className="flex shrink-0 w-full items-end bg-white/80 backdrop-blur-sm p-4 border-t border-gray-100 space-x-3">
 			{/* message input */}
-			<div className="grow flex items-end justify-center">
+			<div className="grow flex items-end">
 				<ReactTextareaAutosize
-					placeholder="Write a message..."
+					placeholder="Type a message..."
 					value={message}
 					minRows={1}
 					maxRows={4}
 					onChange={(e) => setMessage(e.target.value)}
 					onKeyDown={handleKeyDown}
 					className="
-					    w-full
-                        bg-gray-100
-                        rounded-2xl
-                        control-shadow
-                        py-2 px-4
-                        resize-none
-                        focus:outline-none focus:ring-0
-                        hide-scrollbar"
+						w-full
+						bg-gray-50
+						border border-gray-200
+						rounded-2xl
+						py-3 px-4
+						resize-none
+						focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent
+						hide-scrollbar
+						text-sm
+						placeholder-gray-400
+						transition-all duration-200
+					"
 				/>
 			</div>
 
@@ -73,20 +72,34 @@ export default function ChatControls() {
 				onClick={handleSend}
 				disabled={!message.trim()}
 				className="
-          p-2
-          bg-blue-600 text-white
-          rounded-full control-shadow hover:bg-blue-700
-          disabled:opacity-50 disabled:cursor-not-allowed
-          transition
-        "
+					flex items-center justify-center
+					w-10 h-10
+					bg-gradient-to-r from-blue-600 to-purple-600 text-white
+					rounded-full shadow-lg hover:shadow-xl
+					disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-lg
+					transition-all duration-200 ease-in-out
+					transform hover:scale-105 disabled:transform-none
+				"
 			>
-				<img src="/send.svg" alt="Send" className="w-6 h-6 rotate-90" />
+				<i className="fas fa-paper-plane text-sm" />
 			</button>
 
 			{/* poll menu */}
 			<div className="relative">
-				<button onClick={() => setOpenPoll(true)} className="p-2 bg-gray-100 rounded-full shadow hover:bg-gray-200 transition">
-					<i className="fas fa-ellipsis text-xl text-gray-600 -rotate-90" />
+				<button 
+					onClick={() => setOpenPoll(true)} 
+					className="
+						flex items-center justify-center
+						w-10 h-10
+						bg-gray-100 text-gray-600
+						rounded-full shadow-sm hover:shadow-md
+						hover:bg-gray-200 hover:text-gray-700
+						transition-all duration-200 ease-in-out
+						transform hover:scale-105
+					"
+					title="Create a poll"
+				>
+					<i className="fas fa-poll text-sm" />
 				</button>
 				<PollDialog open={openPoll} setOpen={setOpenPoll} />
 			</div>

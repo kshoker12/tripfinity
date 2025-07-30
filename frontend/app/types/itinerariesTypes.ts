@@ -39,6 +39,7 @@ export interface ItineraryDay {
 export enum ItineraryMode {
 	IDLE = 'IDLE',
 	ADD = 'ADD',
+	EDIT = 'EDIT',
 	RECOMMENDATIONS = 'RECOMMENDATIONS',
 }
 
@@ -46,4 +47,5 @@ export interface ItinerariesState {
 	days: ItineraryDay[];
 	mode: ItineraryMode;
 	currentDay: number;
+	editingActivity: Activity | null;
 }

@@ -11,6 +11,7 @@ const initialState: ItinerariesState = {
 	days: [],
 	mode: ItineraryMode.IDLE,
 	currentDay: 0,
+	editingActivity: null,
 };
 
 export const fetchItineraryDays = createAsyncThunk<
@@ -54,6 +55,12 @@ const itinerariesSlice = createSlice({
 		},
 		setItineraryMode(state, action: PayloadAction<ItineraryMode>) {
 			state.mode = action.payload;
+		},
+		setEditingActivity(state, action: PayloadAction<Activity | null>) {
+			state.editingActivity = action.payload;
+		},
+		clearEditingActivity(state) {
+			state.editingActivity = null;
 		},
 		addActivity: (
 			state,
@@ -125,6 +132,6 @@ const itinerariesSlice = createSlice({
 	},
 });
 
-export const { setItineraryDays, addActivity, updateActivity, removeActivity, setItineraryMode, setCurrentDay } = itinerariesSlice.actions;
+export const { setItineraryDays, addActivity, updateActivity, removeActivity, setItineraryMode, setCurrentDay, setEditingActivity, clearEditingActivity } = itinerariesSlice.actions;
 
 export default itinerariesSlice.reducer;

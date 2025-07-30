@@ -25,22 +25,32 @@ export default function ChatMessages() {
 		<div
 			ref={containerRef}
 			className="
-			w-full
-			overflow-y-auto
-			hide-scrollbar
-			bg-white 
-			flex-1
-			min-h-0
-			p-6
-			space-y-6
-	"
+				w-full
+				overflow-y-auto
+				hide-scrollbar
+				flex-1
+				min-h-0
+				p-4
+				space-y-3
+				bg-gradient-to-b from-gray-50/50 to-white/50
+			"
 		>
-				{toRender.map((message, idx) => {
+			{toRender.length === 0 ? (
+				<div className="flex flex-col items-center justify-center h-full text-gray-400 space-y-2">
+					<i className="fas fa-comments text-3xl opacity-50" />
+					<p className="text-sm font-medium">No messages yet</p>
+					<p className="text-xs">Start the conversation!</p>
+				</div>
+			) : (
+				toRender.map((message, idx) => {
 					if (!message.active) {
 						return <DeletedMessage key={idx} message={message} index={idx} />;
 					}
-					return message.type === SendableTypes.MESSAGE ? <Message key={idx} message={message} index={idx} /> : <PollMessage key={idx} message={message} index={idx} />;
-				})}
+					return message.type === SendableTypes.MESSAGE ? 
+						<Message key={idx} message={message} index={idx} /> : 
+						<PollMessage key={idx} message={message} index={idx} />;
+				})
+			)}
 		</div>	
 	);
 }

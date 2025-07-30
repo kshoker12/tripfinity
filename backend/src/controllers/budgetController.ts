@@ -2,6 +2,7 @@ import GroupPurchase from '../models/Budget/GroupPurchase';
 import Transaction from '../models/Budget/Transaction';
 import type { SocketController } from './controllers';
 import { Server as SocketIOServer, Socket } from 'socket.io';
+import { logActivityAdd } from '../utils/auditHelper';
 
 const budgetController: SocketController = {
 	general: {},
@@ -43,6 +44,16 @@ const budgetController: SocketController = {
 					date: transactionData.date,
 				});
 				await transaction.save();
+
+				// Create audit log
+				await logActivityAdd(
+					sessionInfo.tripId,
+					sessionInfo.userId,
+					'budget',
+					`transaction of $${transactionData.amount}`,
+					{ transactionId: transaction._id, method: transactionData.method }
+				);
+
 				io.to(`trip-${sessionInfo.tripId}`).emit('budget:transactions:added', transaction);
 				callback!({ data: 'success' });
 			} catch (err) {
@@ -78,6 +89,16 @@ const budgetController: SocketController = {
 					})),
 				});
 				await groupPurchase.save();
+
+				// Create audit log
+				await logActivityAdd(
+					sessionInfo.tripId,
+					sessionInfo.userId,
+					'budget',
+					`group expense "${groupExpense.description}" for $${groupExpense.cost}`,
+					{ purchaseId: groupPurchase._id, splitType: groupExpense.split_type }
+				);
+
 				io.to(`trip-${sessionInfo.tripId}`).emit('budget:group:added', groupPurchase);
 				callback!({ data: groupPurchase });
 			} catch (err) {

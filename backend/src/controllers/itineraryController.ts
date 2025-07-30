@@ -1,6 +1,7 @@
 import ItineraryDay from '../models/Itinerary/ItineraryDay';
 import type { SocketController } from './controllers';
 import { Server as SocketIOServer, Socket } from 'socket.io';
+import { logActivityAdd, logActivityEdit, logActivityDelete } from '../utils/auditHelper';
 
 const itineraryController: SocketController = {
 	general: {},
@@ -60,6 +61,15 @@ const itineraryController: SocketController = {
 				day.activities.push(activity);
 				await day.save();
 
+				// Create audit log
+				await logActivityAdd(
+					sessionInfo.tripId,
+					sessionInfo.userId,
+					'itinerary',
+					`activity "${activity.title}"`,
+					{ activityId: day.activities[day.activities.length - 1]._id, dayId }
+				);
+
 				io.to(`trip-${sessionInfo.tripId}`).emit('itinerary:activity:added', {
 					dayId: day._id,
 					activity: day.activities[day.activities.length - 1],
@@ -78,6 +88,11 @@ const itineraryController: SocketController = {
 			{ activityId, dayId }
 		) => {
 			try {
+				// Get activity details before deletion for audit log
+				const day = await ItineraryDay.findById(dayId);
+				const activity = day?.activities.find(a => a._id.toString() === activityId);
+				const activityTitle = activity?.title || 'Unknown activity';
+
 				const updated = await ItineraryDay.findByIdAndUpdate(
 					dayId,
 					{
@@ -91,6 +106,15 @@ const itineraryController: SocketController = {
 						message: 'Itinerary day not found',
 					});
 				}
+
+				// Create audit log
+				await logActivityDelete(
+					sessionInfo.tripId,
+					sessionInfo.userId,
+					'itinerary',
+					`activity "${activityTitle}"`,
+					{ activityId, dayId }
+				);
 
 				io.to(`trip-${sessionInfo.tripId}`).emit('itinerary:activity:deleted', {
 					dayId,
@@ -127,10 +151,25 @@ const itineraryController: SocketController = {
 					{ new: true }
 				);
 
-				if (!updated) throw new Error(`Activity not found`);
+				if (!updated) {
+					throw new Error('Activity not found');
+				}
 
 				const updatedAct = updated.activities.find(
 					(act) => act._id.toString() === activityId
+				);
+
+				if (!updatedAct) {
+					throw new Error('Updated activity not found in response');
+				}
+
+				// Create audit log
+				await logActivityEdit(
+					sessionInfo.tripId,
+					sessionInfo.userId,
+					'itinerary',
+					`activity "${updatedActivity.title}"`,
+					{ activityId, dayId, changes: updatedActivity }
 				);
 
 				// Emit to room

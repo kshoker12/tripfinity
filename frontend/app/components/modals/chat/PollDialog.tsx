@@ -34,7 +34,7 @@ export default function PollDialog({ open, setOpen }: { open: boolean; setOpen: 
 		}
 	};
 
-	// Update the option’s text
+	// Update the option's text
 	const updateOptionText = (idx: number, text: string) => {
 		setOptions((prev) => prev.map((opt, i) => (i === idx ? { ...opt, name: text } : opt)));
 	};
@@ -77,35 +77,35 @@ export default function PollDialog({ open, setOpen }: { open: boolean; setOpen: 
 	if (!open) return null;
 
 	return (
-		<div
-			className="
-        absolute
-        bottom-full mb-2
-        right-0
-        bg-white rounded-lg shadow-lg z-50
-        p-4 w-80
-      "
-		>
-			<h3 className="text-lg font-semibold mb-3">Create a Poll</h3>
+		<div className="absolute bottom-full mb-3 right-0 bg-white/95 backdrop-blur-sm rounded-2xl shadow-2xl border border-gray-100 p-6 w-80 z-50">
+			{/* Header */}
+			<div className="flex items-center space-x-3 mb-4">
+				<div className="w-8 h-8 bg-gradient-to-r from-blue-600 to-purple-600 rounded-full flex items-center justify-center">
+					<i className="fas fa-poll text-white text-sm" />
+				</div>
+				<h3 className="text-lg font-semibold text-gray-900">Create a Poll</h3>
+			</div>
 
 			{/* Question Input */}
-			<div className="flex-column mb-4">
-				<label className="text-sm font-medium mb-1">Question</label>
+			<div className="space-y-2 mb-4">
+				<label className="text-sm font-medium text-gray-700">Question</label>
 				<input
 					type="text"
 					value={question}
 					onChange={(e) => setQuestion(e.target.value)}
 					className="
-            border border-gray-300 rounded-lg px-3 py-2
-            focus:outline-none focus:ring-2 focus:ring-blue-300
-          "
+						w-full border border-gray-200 rounded-xl px-4 py-3
+						focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent
+						placeholder-gray-400 text-sm
+						transition-all duration-200
+					"
 					placeholder="Enter your poll question"
 				/>
 			</div>
 
 			{/* Options List */}
-			<div className="flex-column space-y-2 mb-4">
-				<label className="text-sm font-medium">Options</label>
+			<div className="space-y-3 mb-4">
+				<label className="text-sm font-medium text-gray-700">Options</label>
 				{options.map((opt, idx) => (
 					<div key={idx} className="flex items-center space-x-2">
 						<input
@@ -113,53 +113,72 @@ export default function PollDialog({ open, setOpen }: { open: boolean; setOpen: 
 							value={opt.name}
 							onChange={(e) => updateOptionText(idx, e.target.value)}
 							className="
-                flex-1 border border-gray-300 rounded-lg px-3 py-2
-                focus:outline-none focus:ring-2 focus:ring-blue-300
-              "
+								flex-1 border border-gray-200 rounded-xl px-4 py-2
+								focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent
+								placeholder-gray-400 text-sm
+								transition-all duration-200
+							"
 							placeholder={`Option ${idx + 1}`}
 						/>
 						{options.length > 2 && (
-							<button onClick={() => removeOption(idx)} className="text-red-500 hover:text-red-700 focus:outline-none" aria-label="Remove option">
-								<i className="fas fa-trash-alt" />
+							<button 
+								onClick={() => removeOption(idx)} 
+								className="
+									w-8 h-8 flex items-center justify-center
+									text-red-500 hover:text-red-700 hover:bg-red-50
+									rounded-full transition-all duration-200
+									focus:outline-none
+								" 
+								aria-label="Remove option"
+							>
+								<i className="fas fa-times text-sm" />
 							</button>
 						)}
 					</div>
 				))}
 
 				{/* Add Option Button */}
-				<button
-					onClick={addOption}
-					className="
-            flex items-center justify-center
-            text-blue-600 hover:text-blue-800
-            text-sm font-medium
-            focus:outline-none
-          "
-				>
-					<i className="fas fa-plus mr-1"></i> Add Option
-				</button>
+				{options.length < 5 && (
+					<button
+						onClick={addOption}
+						className="
+							flex items-center justify-center w-full
+							text-blue-600 hover:text-blue-700 hover:bg-blue-50
+							text-sm font-medium py-2 rounded-xl
+							transition-all duration-200
+							focus:outline-none
+						"
+					>
+						<i className="fas fa-plus mr-2"></i> Add Option
+					</button>
+				)}
 			</div>
 
 			{/* Action Buttons */}
-			<div className="flex justify-end space-x-2">
+			<div className="flex justify-end space-x-3">
 				<button
 					onClick={cancel}
 					className="
-            px-3 py-1.5 rounded-lg
-            border border-gray-300 text-gray-600
-            hover:bg-gray-100 focus:outline-none
-          "
+						px-4 py-2 rounded-xl
+						border border-gray-200 text-gray-600
+						hover:bg-gray-50 hover:border-gray-300
+						transition-all duration-200
+						focus:outline-none text-sm font-medium
+					"
 				>
 					Cancel
 				</button>
 				<button
 					onClick={createPoll}
 					className="
-            px-3 py-1.5 rounded-lg
-            bg-blue-600 text-white
-            hover:bg-blue-700 focus:outline-none
-            disabled:bg-blue-300 disabled:cursor-not-allowed
-          "
+						px-4 py-2 rounded-xl
+						bg-gradient-to-r from-blue-600 to-purple-600 text-white
+						hover:shadow-lg hover:scale-105
+						transition-all duration-200
+						focus:outline-none
+						disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none
+						text-sm font-medium
+					"
 					disabled={question.trim() === '' || options.filter((o) => o.name.trim() !== '').length < 2}
 				>
 					Create Poll

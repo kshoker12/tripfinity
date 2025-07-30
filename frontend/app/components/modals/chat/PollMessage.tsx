@@ -25,7 +25,7 @@ export default function PollMessage({ message, index }: PollMessageProps) {
 	const messageUser = useMemo(() => users.find((u) => u._id === poll.user_id), [users, poll.user_id]);
 	const isMine = poll.user_id === activeUserId;
 	const avatarText = `${messageUser?.firstName.charAt(0) || ''}${messageUser?.lastName.charAt(0) || ''}`;
-	const timestampColor = isMine ? 'text-gray-200' : 'text-gray-400';
+	const timestampColor = isMine ? 'text-blue-100' : 'text-gray-500';
 	const alignSelf = isMine ? 'self-end' : 'self-start';
 
 	const bubbleRef = useRef<HTMLDivElement>(null);
@@ -41,56 +41,105 @@ export default function PollMessage({ message, index }: PollMessageProps) {
 		return poll.options.map((opt) => opt.votes.length);
 	}, [poll.options]);
 
+	const totalVotes = optionVoteCounts.reduce((sum, count) => sum + count, 0);
+
 	const handleVote = (optionIdx: number) => {
 		dispatch(votePoll({ pollId: poll._id, userId: activeUserId, optionIndex: optionIdx }));
 	};
 
 	return (
 		<div className={`flex items-start ${isMine ? 'self-end flex-row-reverse space-x-reverse' : 'self-start'} space-x-3`}>
-			<TextAvatar text={avatarText} color="bg-blue-100" />
+			<div className="relative avatar-tooltip-group">
+				<TextAvatar 
+					text={avatarText} 
+					color={isMine ? "bg-gradient-to-r from-blue-300 to-blue-400" : "bg-gradient-to-r from-gray-300 to-gray-400"}
+					additionalStyle="w-8 h-8 text-xs text-white font-medium"
+				/>
+				{/* Tooltip */}
+				<div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 bg-gray-900 text-white text-xs rounded-md opacity-0 avatar-tooltip-group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-10">
+					{messageUser?.firstName} {messageUser?.lastName}
+					<div className="absolute top-full left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-4 border-r-4 border-t-4 border-transparent border-t-gray-900"></div>
+				</div>
+			</div>
 
-			<div className="flex flex-col">
+			<div className="flex flex-col max-w-[70%]">
 				<div
 					ref={bubbleRef}
 					style={fixedWidth ? { width: fixedWidth } : undefined}
 					className={`
 						relative
-						w-full px-4 py-2
-						${isMine ? 'bg-blue-600 text-white' : 'bg-white text-gray-800'}
-						bg-opacity-90 backdrop-blur-sm
-						rounded-2xl control-shadow
-						ease-in-out duration-300
+						w-full px-4 py-3
+						${isMine 
+							? 'bg-gradient-to-r from-blue-600 to-purple-600 text-white shadow-lg' 
+							: 'bg-white text-gray-800 shadow-sm border border-gray-100'
+						}
+						rounded-2xl
+						ease-in-out duration-200
 						text-left
 						chat-message
-						min-w-40
-						max-w-64 flex-column justify-center items-start
-						`}
+						min-w-48
+						flex-column justify-center items-start
+						hover:shadow-md transition-all duration-200
+					`}
 				>
-					<div className="text-base font-medium">{poll.text}</div>
+					<div className="text-sm font-semibold mb-3">{poll.text}</div>
 
-					<div className="flex-column space-y-2 w-full">
+					<div className="space-y-2 w-full">
 						{poll.options.map((opt: PollOption, idx: number) => {
 							const votedHere = opt.votes.includes(activeUserId);
+							const voteCount = optionVoteCounts[idx];
+							const percentage = totalVotes > 0 ? Math.round((voteCount / totalVotes) * 100) : 0;
+							
 							return (
 								<button
 									key={idx}
 									onClick={() => handleVote(idx)}
 									className={`
-                    flex items-center justify-between
-                    w-full
-                    px-3 py-2
-                    rounded-lg
-                    ${votedHere ? 'bg-blue-700 text-white border-blue-700' : 'bg-white text-gray-800 border-gray-300 hover:bg-gray-100'}
-                    ease-in-out duration-200
-                  `}
+										relative
+										flex items-center justify-between
+										w-full
+										px-3 py-2
+										rounded-xl
+										transition-all duration-200
+										${votedHere 
+											? isMine 
+												? 'bg-white/20 text-white border border-white/30' 
+												: 'bg-blue-100 text-blue-800 border border-blue-200'
+											: isMine
+												? 'bg-white/10 text-white border border-white/20 hover:bg-white/20'
+												: 'bg-gray-50 text-gray-700 border border-gray-200 hover:bg-gray-100'
+										}
+									`}
 								>
-									<span className="whitespace-pre-wrap chat-message">{opt.name}</span>
-									<span className="ml-2 text-sm font-semibold w-10">{optionVoteCounts[idx]}</span>
+									<span className="whitespace-pre-wrap text-sm font-medium">{opt.name}</span>
+									<div className="flex items-center space-x-2">
+										{votedHere && (
+											<i className="fas fa-check text-xs" />
+										)}
+										<span className="text-sm font-semibold min-w-[2rem] text-right">
+											{voteCount}
+										</span>
+									</div>
+									{/* Progress bar */}
+									<div className="absolute bottom-0 left-0 h-1 bg-white/20 rounded-b-xl overflow-hidden">
+										<div 
+											className={`h-full transition-all duration-500 ${
+												isMine ? 'bg-white/40' : 'bg-blue-200'
+											}`}
+											style={{ width: `${percentage}%` }}
+										/>
+									</div>
 								</button>
 							);
 						})}
 					</div>
-					<div className={`text-xs mt-1 ${isMine ? 'text-blue-200' : 'text-gray-400'}`}>{formatMessageTimestamp(message.time)}</div>
+					
+					<div className={`text-xs mt-3 ${timestampColor}`}>
+						{formatMessageTimestamp(message.time)}
+						{totalVotes > 0 && (
+							<span className="ml-2">• {totalVotes} vote{totalVotes !== 1 ? 's' : ''}</span>
+						)}
+					</div>
 				</div>
 			</div>
 		</div>

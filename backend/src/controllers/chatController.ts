@@ -5,6 +5,7 @@ import Sendable from '../models/Chat/Sendable';
 import type { SocketController } from './controllers';
 import { Server as SocketIOServer, Socket } from 'socket.io';
 import { Poll as PollType, PollOption } from '../types/chatTypes';
+import { logActivityAdd } from '../utils/auditHelper';
 
 const chatController: SocketController = {
 	general: {},
@@ -36,6 +37,16 @@ const chatController: SocketController = {
 				} else {
 					throw new Error('Invalid kind. must be Message or Poll');
 				}
+
+				// Create audit log
+				const itemName = data.type === 'message' ? 'message' : 'poll';
+				await logActivityAdd(
+					sessionInfo.tripId,
+					sessionInfo.userId,
+					'chat',
+					`${itemName}`,
+					{ sendableId: created._id, type: data.type }
+				);
 
 				io.to(`trip-${data.trip_id}`).emit('chat:sendable:created', created);
 				callback!({ data: 'success' });

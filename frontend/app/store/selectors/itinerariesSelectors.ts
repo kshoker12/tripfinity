@@ -9,4 +9,6 @@ export const selectItineraryMode = createSelector(selectItinerariesState, (appSt
 
 export const selectCurrentDay = createSelector(selectItinerariesState, (appState) => appState.currentDay);
 
+export const selectEditingActivity = createSelector(selectItinerariesState, (appState) => appState.editingActivity);
+
 /** export const selectVar = createSelector(selectItinerariesState, (appState) => appState.var); */

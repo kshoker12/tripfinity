@@ -4,11 +4,15 @@ import { useAppDispatch, useAppSelector } from '~/store/hooks';
 import { selectTrip } from '~/store/selectors/appSelectors';
 import { selectCurrentDay, selectDays, selectItineraryMode } from '~/store/selectors/itinerariesSelectors';
 import { setCurrentDay, setItineraryMode } from '~/store/slices/itinerariesSlice';
-import { ItineraryMode } from '~/types/itinerariesTypes';
+import { ItineraryMode, type Activity } from '~/types/itinerariesTypes';
 import { formatDate } from '~/utils/helpers';
 import { DayCard } from './DayCard';
 
-export default function TripCalendar() {
+interface TripCalendarProps {
+	onEditActivity?: (activity: Activity) => void;
+}
+
+export default function TripCalendar({ onEditActivity }: TripCalendarProps) {
 	const dispatch = useAppDispatch();
 	const trip = useAppSelector(selectTrip)!;
 	const mode = useAppSelector(selectItineraryMode);
@@ -65,7 +69,7 @@ export default function TripCalendar() {
 				</button>
 			</div>
 			<div className="flex-1 overflow-y-auto px-3 sm:px-4 lg:px-6 py-3 sm:py-4">
-				{days.length > 0 && <DayCard day={days[currentDay]} />}
+				{days.length > 0 && <DayCard day={days[currentDay]} onEditActivity={onEditActivity}/>}
 			</div>
 			<div className="border-t border-gray-100 px-3 sm:px-4 lg:px-6 py-3 sm:py-4 overflow-x-auto">
 				<div className="flex gap-2 sm:gap-1 min-w-max">
@@ -98,7 +102,7 @@ export default function TripCalendar() {
 					Cancel
 				</button>
 				<button
-					disabled = {mode === ItineraryMode.ADD}
+					disabled = {mode !== ItineraryMode.IDLE}
 					onClick={() => {
 						dispatch(setItineraryMode(ItineraryMode.ADD));
 					}}

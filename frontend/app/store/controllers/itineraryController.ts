@@ -5,7 +5,7 @@ import type { SocketController } from "./controllers";
 export default {
     initializations: [
         async (trip, socket, { dispatch }) => {
-            dispatch(fetchItineraryDays(trip._id));
+            dispatch(fetchItineraryDays());
         }
     ],
     listeners: {

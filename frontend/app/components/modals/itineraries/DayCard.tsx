@@ -1,9 +1,14 @@
 import { ActivityItem } from './ActivityItem';
 import { ClipboardIcon } from 'lucide-react';
-import type { ItineraryDay } from '~/types/itinerariesTypes';
+import type { ItineraryDay, Activity } from '~/types/itinerariesTypes';
 import { sortTime } from '~/utils/helpers';
 
-export const DayCard = ({ day }: { day: ItineraryDay }) => {
+interface DayCardProps {
+	day: ItineraryDay;
+	onEditActivity?: (activity: Activity) => void;
+}
+
+export const DayCard = ({ day, onEditActivity }: DayCardProps) => {
 	return (
 		<>
 			{day.activities.length === 0 ? (
@@ -14,7 +19,13 @@ export const DayCard = ({ day }: { day: ItineraryDay }) => {
 				</div>
 			) : (
 				<div className="space-y-3 sm:space-y-4">
-					{[...day.activities].sort((a,b) => sortTime(a.time, b.time)).map((activity) => <ActivityItem key={activity._id} activity={activity} />)}
+					{[...day.activities].sort((a,b) => sortTime(a.time, b.time)).map((activity) => (
+						<ActivityItem 
+							key={activity._id} 
+							activity={activity} 
+							onEditActivity={onEditActivity}
+						/>
+					))}
 				</div>
 			)}
 		</>

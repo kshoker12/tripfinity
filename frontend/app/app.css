@@ -227,3 +227,8 @@ button {
 .grid-stack-item .ui-resizable-handle {
 	@apply opacity-0;
 }
+
+/* Avatar tooltip styles */
+.avatar-tooltip-group:hover .avatar-tooltip-group-hover\:opacity-100 {
+	opacity: 1;
+}

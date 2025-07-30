@@ -7,6 +7,7 @@ import itineraryController from './itineraryController';
 import mapController from './mapController';
 import tripController from './tripController';
 import userController from './userController';
+import { auditSocketController } from './auditController';
 import { UserTripRoomSessionInfo } from '../session';
 
 export type SocketAcknowledgementResponse<T> = {
@@ -43,4 +44,5 @@ export const allSocketControllers = [
 	galleryController,
 	itineraryController,
 	mapController,
+	auditSocketController,
 ];
