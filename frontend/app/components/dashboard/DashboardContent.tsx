@@ -13,7 +13,7 @@ import BudgetModal from "../modals/budget/BudgetModal";
 import { ChatIconButton } from "../modals/chatbot/ChatIconButton";
 import { ChatInterface } from "../modals/chatbot/ChatInterface";
 import DocumentModal from "../modals/document/DocumentModal";
-import GalleryModal from "../modals/GalleryModal";
+import GalleryModal from "../modals/gallery/GalleryModal";
 import ItinerariesModal from "../modals/itineraries/ItinerariesModal";
 import TripSetupModal from "../modals/itineraries/TripSetup";
 import MapModal from "../modals/map/MapModal";
