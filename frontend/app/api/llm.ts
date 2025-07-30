@@ -90,3 +90,28 @@ export async function sendLLMStreamRequest(
         throw error;
     }
 }
+
+export async function getActivityRecommendations(params: {
+    tripName: string;
+    tripDescription?: string;
+    startDate?: string;
+    endDate?: string;
+    destination: string;
+    currentActivities?: Array<{
+        title: string;
+        type: string;
+        time?: string;
+        notes?: string;
+    }>;
+    numberOfPeople?: number;
+    preferences?: string;
+    budget?: string;
+}) {
+    try {
+        const resp = await api.post(`${BASE_URI}/llm/activity-recommendations`, params);
+        return resp.data;
+    } catch (error) {
+        console.error('Error getting activity recommendations:', error);
+        throw error;
+    }
+}

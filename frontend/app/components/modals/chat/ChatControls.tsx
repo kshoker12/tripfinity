@@ -32,6 +32,13 @@ export default function ChatControls() {
 		);
 		setMessage('');
 	};
+
+	const handleKeyDown = (e: React.KeyboardEvent) => {
+		if (e.key === 'Enter' && !e.shiftKey) {
+			e.preventDefault();
+			handleSend();
+		}
+	};
 	
 	return (
 		<div  className="flex shrink-0 w-full items-end bg-white bg-opacity-80 backdrop-blur-sm p-4 rounded-b-2xl control-shadow  space-x-3 z-30">
@@ -48,6 +55,7 @@ export default function ChatControls() {
 					minRows={1}
 					maxRows={4}
 					onChange={(e) => setMessage(e.target.value)}
+					onKeyDown={handleKeyDown}
 					className="
 					    w-full
                         bg-gray-100

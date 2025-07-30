@@ -20,13 +20,14 @@ export const ChatIconButton: React.FC<ChatIconButtonProps> = ({
     type="button"
     onClick={onClick}
     aria-label="Open chat"
-    className="relative inline-flex items-center size-12 justify-center p-2 panel-shadow cursor-pointer hover:scale-110 ease-in-out duration-300 active:scale-90 bg-white rounded-full border border-gray-200 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-sage"
+    className="relative inline-flex items-center size-14 justify-center p-3 shadow-lg cursor-pointer hover:scale-105 ease-in-out duration-300 active:scale-95 bg-gradient-to-br from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 rounded-full border-0 focus:outline-none focus:ring-4 focus:ring-blue-500/30 transition-all"
   >
-    <MessageSquareIcon size={size} className="text-sage" />
+    <MessageSquareIcon size={size} className="text-white" />
     {badgeCount > 0 && (
-      <span className="absolute top-0 right-0 flex items-center justify-center h-4 w-4 text-xs font-semibold text-white bg-red-500 rounded-full transform translate-x-1/2 -translate-y-1/2">
-        {badgeCount}
+      <span className="absolute -top-1 -right-1 flex items-center justify-center h-6 w-6 text-xs font-bold text-white bg-red-500 rounded-full border-2 border-white shadow-sm animate-pulse">
+        {badgeCount > 99 ? '99+' : badgeCount}
       </span>
     )}
+    <div className="absolute inset-0 bg-white/20 rounded-full opacity-0 hover:opacity-100 transition-opacity duration-200" />
   </button>
 )

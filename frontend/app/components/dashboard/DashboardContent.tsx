@@ -23,6 +23,7 @@ import { layoutToString, type GridStackNodeElement } from "./gridstack/GridStack
 import { type DashboardWidgetType } from "./shared";
 import WidgetsDrawer, { WIDGETS_DRAWER_HEIGHT } from "./WidgetsDrawer";
 import WidgetsView from "./WidgetsView";
+import ChatBot from "../modals/chatbot/ChatBot";
 
 const memoizedWidgetModals: DashboardWidgetType[] = ['Map', 'Document'] as const;
 
@@ -111,21 +112,15 @@ export default function DashboardContent({ userProfile, trip }: DashboardContent
 
 			</DashboardContentContext>
 
-			<div className="fixed bottom-5 right-5 z-[200]">
-				<ChatIconButton onClick={() => setChatBotOpen(true)} />
-			</div>
+		<div className={` m-4 bottom-0 z-50 transition-all duration-300 right-0 ${chatBotOpen ? 'hidden' : 'fixed '}`}>
+			<ChatIconButton onClick={() => setChatBotOpen(true)} />
+		</div>
 
-			<AnimatePresence>
-				{chatBotOpen && (
-					<DashboardModal close={() => setChatBotOpen(false)} transition
-						containerStyles="flex-row-center"
-						contentStyles="w-fit md:w-[400px]"
-						buttonStyles="text-xl"
-					>
-						<ChatInterface />
-					</DashboardModal>
-				)}
-			</AnimatePresence>
+		<ChatBot
+			key='ChatBot'
+			isOpen={chatBotOpen}
+			close={() => setChatBotOpen(false)}
+		/>
 
 			<AnimatePresence>
 				{tripDetailsModalOpen && (

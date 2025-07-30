@@ -23,6 +23,9 @@ export default class LLMRouter extends Router {
 
         // Trip recommendation route
         this.post('/trip-recommendation', this.getTripRecommendation);
+
+        // Activity recommendations route
+        this.post('/activity-recommendations', this.getActivityRecommendations);
 	}
 
     /**
@@ -60,6 +63,156 @@ export default class LLMRouter extends Router {
         console.error('Streaming error:', err);
         response.write(`event: error\ndata: ${(err as Error).message}\n\n`);
         response.end();
+        }
+    }
+
+    /**
+     * @description Get activity recommendations based on trip context and current activities
+     * @param request Body includes trip details, current activities, and preferences
+     * @param response Activity recommendations from OpenAI
+     */
+    private async getActivityRecommendations(request: Request, response: Response) {
+        try {
+            const { 
+                tripName,
+                tripDescription,
+                startDate,
+                endDate,
+                destination,
+                currentActivities,
+                numberOfPeople,
+                preferences,
+                budget
+            } = request.body;
+
+            // Validate required fields
+            if (!tripName || !destination) {
+                return response
+                    .status(StatusCodes.BAD_REQUEST)
+                    .json({ error: 'Trip name and destination are required.' });
+            }
+
+            // Build current activities string
+            let currentActivitiesString = 'No activities planned yet.';
+            if (currentActivities && Array.isArray(currentActivities) && currentActivities.length > 0) {
+                currentActivitiesString = currentActivities.map((activity: any) => 
+                    `- ${activity.title} (${activity.type})${activity.time ? ` at ${activity.time}` : ''}${activity.notes ? ` - ${activity.notes}` : ''}`
+                ).join('\n');
+            }
+
+            // Build date string
+            const dateString = (startDate && endDate) 
+                ? `${startDate} to ${endDate}` 
+                : 'Dates not specified';
+
+            // Build preferences string
+            const preferencesString = preferences || 'No specific preferences provided';
+
+            // Build budget string
+            const budgetString = budget ? `Budget: $${budget}` : 'Budget: Flexible';
+
+            const prompt = `You are a travel expert providing personalized activity recommendations for a specific trip. Based on the following trip information, suggest exactly 5 diverse and engaging activities that would complement the existing itinerary.
+
+Trip Information:
+- Name: ${tripName}
+- Destination: ${destination}
+- Dates: ${dateString}
+- Description: ${tripDescription || 'No description provided'}
+- Number of people: ${numberOfPeople || 'Not specified'}
+- ${budgetString}
+- Preferences: ${preferencesString}
+
+Current Activities:
+${currentActivitiesString}
+
+IMPORTANT: Provide exactly 5 recommendations in this EXACT JSON format. Each recommendation must include all required fields:
+
+[
+  {
+    "id": "1",
+    "title": "Activity Name",
+    "type": "attraction|food|shopping|excursion|transportation|accommodation",
+    "description": "2-3 sentence description of the activity",
+    "estimatedDuration": "X hours or X-X hours",
+    "estimatedCost": "$X per person or Varies",
+    "location": "Specific location/address",
+    "bestTime": "Morning/Afternoon/Evening (X AM - X PM)",
+    "notes": "Optional helpful tips or important information"
+  }
+]
+
+Guidelines:
+- Choose activities that complement existing ones (avoid duplicates)
+- Consider the destination's unique attractions and culture
+- Include a mix of activity types (attractions, food, shopping, etc.)
+- Provide realistic durations and costs
+- Suggest specific locations when possible
+- Include practical tips in notes
+- Ensure activities are suitable for the group size and budget
+- Make recommendations specific to the destination`;
+
+            const completion = await this.client.chat.completions.create({
+                model: this.model,
+                messages: [
+                    {
+                        role: 'system',
+                        content: `You are a knowledgeable travel advisor specializing in activity recommendations. Always respond with valid JSON in the exact format specified. Include exactly 5 recommendations with all required fields.`
+                    },
+                    {
+                        role: 'user',
+                        content: prompt
+                    }
+                ],
+                temperature: 0.7,
+                max_tokens: 2000
+            });
+
+            const recommendationsText = completion.choices[0]?.message?.content || '[]';
+            
+            // Parse the JSON response
+            let recommendations;
+            try {
+                recommendations = JSON.parse(recommendationsText);
+                
+                // Validate the structure
+                if (!Array.isArray(recommendations) || recommendations.length !== 5) {
+                    throw new Error('Invalid response format: expected array of 5 recommendations');
+                }
+                
+                // Validate each recommendation has required fields
+                recommendations.forEach((rec: any, index: number) => {
+                    const requiredFields = ['id', 'title', 'type', 'description', 'estimatedDuration'];
+                    requiredFields.forEach(field => {
+                        if (!rec[field]) {
+                            throw new Error(`Recommendation ${index + 1} missing required field: ${field}`);
+                        }
+                    });
+                });
+                
+            } catch (parseError) {
+                console.error('Error parsing recommendations:', parseError);
+                return response
+                    .status(StatusCodes.INTERNAL_SERVER_ERROR)
+                    .json({ error: 'Failed to generate valid recommendations. Please try again.' });
+            }
+
+            response
+                .status(StatusCodes.OK)
+                .json({ 
+                    recommendations,
+                    tripContext: {
+                        name: tripName,
+                        destination,
+                        dateString,
+                        currentActivitiesCount: currentActivities?.length || 0
+                    }
+                });
+
+        } catch (err: unknown) {
+            console.error('Error generating activity recommendations:', err);
+            response
+                .status(StatusCodes.INTERNAL_SERVER_ERROR)
+                .json({ error: (err as Error).message });
         }
     }
 

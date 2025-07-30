@@ -137,8 +137,7 @@ const chatController: SocketController = {
 				if (!sendable) {
 					throw new Error('Sendable not found');
 				}
-				const userIndex = sendable.reactions.findIndex((r) => r.user_id === userId);
-
+				const userIndex = sendable.reactions.findIndex((r) => String(r.user_id) === userId);
 				if (userIndex !== -1) {
 					const existingReaction = sendable.reactions[userIndex];
 					if (existingReaction.reaction === reaction) {

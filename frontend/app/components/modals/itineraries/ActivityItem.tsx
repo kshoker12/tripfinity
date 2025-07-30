@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { BedIcon, UtensilsIcon, LandmarkIcon, ShoppingBagIcon, CarIcon, MapIcon, MoreVerticalIcon, ClockIcon } from 'lucide-react';
+import { BedIcon, UtensilsIcon, LandmarkIcon, ShoppingBagIcon, CarIcon, MapIcon, MoreVerticalIcon, ClockIcon, TrashIcon, XIcon } from 'lucide-react';
 import { formatMessageTimestamp, toAmPm } from '~/utils/helpers';
 import type { Activity } from '~/types/itinerariesTypes';
 import { useAppDispatch, useAppSelector } from '~/store/hooks';
@@ -12,6 +12,7 @@ export interface ActivityItemProps {
 
 export const ActivityItem = ({ activity }: ActivityItemProps) => {
 	const [menuOpen, setMenuOpen] = useState(false);
+	const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 	const menuRef = useRef<HTMLDivElement>(null);
 	const dispatch = useAppDispatch();
 	const currentDay = useAppSelector(selectCurrentDay);
@@ -20,11 +21,26 @@ export const ActivityItem = ({ activity }: ActivityItemProps) => {
 		const handleClickOutside = (event: MouseEvent) => {
 			if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
 				setMenuOpen(false);
+				setShowDeleteConfirm(false);
 			}
 		};
 		document.addEventListener('mousedown', handleClickOutside);
 		return () => document.removeEventListener('mousedown', handleClickOutside);
 	}, []);
+
+	const handleDeleteClick = () => {
+		setShowDeleteConfirm(true);
+		setMenuOpen(false);
+	};
+
+	const handleConfirmDelete = () => {
+		dispatch(deleteActivity(activity._id));
+		setShowDeleteConfirm(false);
+	};
+
+	const handleCancelDelete = () => {
+		setShowDeleteConfirm(false);
+	};
 
 	const getActivityIcon = (type: string) => {
 		const commonClasses = 'text-sage';
@@ -47,11 +63,19 @@ export const ActivityItem = ({ activity }: ActivityItemProps) => {
 	};
 
 	return (
-		<div className="group bg-white rounded-xl border border-gray-200 hover:border-light-sage hover:shadow-sm transition-all duration-200">
+		<div className={`group bg-white rounded-xl border transition-all duration-200 ${
+			showDeleteConfirm 
+				? 'border-red-300 bg-red-50' 
+				: 'border-gray-200 hover:border-light-sage hover:shadow-sm'
+		}`}>
 			<div className="p-3 sm:p-4">
 				<div className="flex justify-between items-start">
 					<div className="flex items-start space-x-3 sm:space-x-4 flex-1 min-w-0">
-						<div className="p-1.5 sm:p-2 bg-light-sage/60 rounded-lg group-hover:bg-light-sage transition-colors duration-200 flex-shrink-0">
+						<div className={`p-1.5 sm:p-2 rounded-lg transition-colors duration-200 flex-shrink-0 ${
+							showDeleteConfirm 
+								? 'bg-red-200' 
+								: 'bg-light-sage/60 group-hover:bg-light-sage'
+						}`}>
 							{getActivityIcon(activity.type)}
 						</div>
 						<div className="flex-1 min-w-0">
@@ -67,30 +91,48 @@ export const ActivityItem = ({ activity }: ActivityItemProps) => {
 					</div>
 
 					<div className="relative flex-shrink-0 ml-2" ref={menuRef}>
-						<button 
-							onClick={() => setMenuOpen((o) => !o)} 
-							className="p-1 sm:p-1.5 rounded-full text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors"
-						>
-							<MoreVerticalIcon size={14} className="sm:w-4 sm:h-4" />
-						</button>
-						{menuOpen && (
-							<div className="absolute right-0 mt-2 w-28 sm:w-32 bg-white border border-gray-200 rounded-md shadow-lg z-10">
-								{/* <button
-									onClick={handleEdit}
-									className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
-								>
-									Edit
-								</button> */}
+						{showDeleteConfirm ? (
+							<div className="flex items-center space-x-1">
 								<button
-									onClick={() => {
-										dispatch(deleteActivity(activity._id));
-										setMenuOpen(false);
-									}}
-									className="block w-full text-left px-3 sm:px-4 py-2 text-xs sm:text-sm text-gray-700 hover:bg-gray-100"
+									onClick={handleConfirmDelete}
+									className="p-1.5 sm:p-2 bg-red-600 text-white rounded-full hover:bg-red-700 transition-colors"
+									title="Confirm delete"
 								>
-									Delete
+									<TrashIcon size={14} className="sm:w-4 sm:h-4" />
+								</button>
+								<button
+									onClick={handleCancelDelete}
+									className="p-1.5 sm:p-2 bg-gray-300 text-gray-600 rounded-full hover:bg-gray-400 transition-colors"
+									title="Cancel delete"
+								>
+									<XIcon size={14} className="sm:w-4 sm:h-4" />
 								</button>
 							</div>
+						) : (
+							<>
+								<button 
+									onClick={() => setMenuOpen((o) => !o)} 
+									className="p-1 sm:p-1.5 rounded-full text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors"
+								>
+									<MoreVerticalIcon size={14} className="sm:w-4 sm:h-4" />
+								</button>
+								{menuOpen && (
+									<div className="absolute right-0 mt-2 w-28 sm:w-32 bg-white border border-gray-200 rounded-md shadow-lg z-10">
+										{/* <button
+											onClick={handleEdit}
+											className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+										>
+											Edit
+										</button> */}
+										<button
+											onClick={handleDeleteClick}
+											className="block w-full text-left px-3 sm:px-4 py-2 text-xs sm:text-sm text-red-600 hover:bg-red-50"
+										>
+											Delete
+										</button>
+									</div>
+								)}
+							</>
 						)}
 					</div>
 				</div>
