@@ -186,25 +186,46 @@ export default function ExpenseEditor({ onClose }: ExpenseEditorProps) {
 				{splitType === SplitType.Custom && (
 					<Box mt={2} display="flex" flexDirection="column" gap={1}>
 						<p>Enter custom share for each person:</p>
+						
+						{/* Total amount left to allocate box */}
+						<Box 
+							display="flex" 
+							alignItems="center" 
+							justifyContent="space-between"
+							className="px-3 py-2 bg-blue-50 rounded-2xl border border-blue-200"
+							mb={2}
+							sx={{ maxWidth: '350px' }}
+						>
+							<span className="text-blue-700 font-medium">Total amount left to allocate:</span>
+							<span className="text-blue-700 font-bold">
+								${formatNumber(
+									parseFloat(amount || '0') - trip.members.reduce(
+										(sum, m) => sum + parseFloat(customAmounts[m._id] || '0'),
+										0
+									)
+								)}
+							</span>
+						</Box>
+						
 						{trip.members.map(member => (
-							<Box
-								key={member._id}
-								display="flex"
-								alignItems="center"
-								gap={2}
-							>
-								<div
-									style={{ 
-										width: '120px',
-										minWidth: 0,
-										overflow: 'hidden',
-										textOverflow: 'ellipsis',
-										whiteSpace: 'nowrap'
-									}}
-									title={member.firstName}
-								>
-									{member.firstName}
-								</div>
+					<Box
+						key={member._id}
+						display="flex"
+						alignItems="center"
+						gap={3}
+					>
+						<div
+							style={{ 
+								width: '140px',
+								minWidth: 0,
+								overflow: 'hidden',
+								textOverflow: 'ellipsis',
+								whiteSpace: 'nowrap'
+							}}
+							title={member.firstName}
+						>
+							{member.firstName}{member._id === activeUser ? <strong> (You)</strong> : ''}
+						</div>
 								<TextField
 									size="small"
 									placeholder="0.00"

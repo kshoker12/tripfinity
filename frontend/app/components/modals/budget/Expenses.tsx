@@ -26,7 +26,11 @@ export default function Expenses() {
 	function getUsersNameFromId(userId: string) {
 		const user = users.find((user) => user._id === userId);
 		if (user && user._id === activeUserId) {
-			return `${user.firstName} ${user.lastName} (You)`;
+			return (
+				<>
+					{user.firstName} {user.lastName} <strong>(You)</strong>
+				</>
+			);
 		}
 		return user ? `${user.firstName} ${user.lastName}` : 'Unknown User';
 	}
@@ -39,6 +43,9 @@ export default function Expenses() {
 	};
 
 	const groupPurchases = useAppSelector(selectGroupPurchases);
+
+	// Calculate total group expenses
+	const totalGroupExpenses = groupPurchases.reduce((sum, purchase) => sum + purchase.cost, 0);
 
 	return (
 		<div className="grow flex-column gap-4 sm:gap-7 px-4 sm:px-6 lg:px-10 py-4 sm:py-7 rounded-2xl sm:rounded-3xl panel-shadow text-base sm:text-lg lg:text-xl">
@@ -57,7 +64,14 @@ export default function Expenses() {
 				</div>
 			) : (
 				<>
-					<div className="flex justify-end">
+					<div className="flex justify-between items-center">
+						{/* Total Group Expenses */}
+						<div className="px-4 py-2 bg-green-50 rounded-2xl border border-green-200">
+							<span className="text-green-700 font-medium text-sm sm:text-base">
+								Total Group Expenses: <span className="font-bold">${formatNumber(totalGroupExpenses)}</span>
+							</span>
+						</div>
+						
 						<div className="w-fit rounded-full border-sage border-[2px] control-shadow bg-sage text-white transition-all">
 							<button onClick={handleAddGroupExpense} className="px-3 sm:px-3.5 py-1 font-medium text-sm sm:text-base">
 								<span className="whitespace-nowrap">+ Add Group Expense</span>

@@ -20,7 +20,11 @@ export default function History() {
 	function getUsersNameFromId(userId: string) {
 		const user = users.find((user) => user._id === userId);
 		if (user && user._id === activeUserId) {
-			return `${user.firstName} ${user.lastName} (You)`;
+			return (
+				<>
+					{user.firstName} {user.lastName} <strong>(You)</strong>
+				</>
+			);
 		}
 		return user ? `${user.firstName} ${user.lastName}` : 'Unknown User';
 	}

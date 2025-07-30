@@ -30,7 +30,7 @@ export default function DashboardModal(props: DashboardModalProps) {
 			exit={{ opacity: 0 }}
 		>
 			<motion.div className={`relative size-full z-[400]
-				overflow-x-hidden overflow-y-auto
+				overflow-hidden
 				bg-white rounded-3xl panel-shadow ${contentStyles ?? ''}`}
 				layoutId={layoutId}
 				initial={contentInitial}
