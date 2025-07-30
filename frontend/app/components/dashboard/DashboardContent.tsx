@@ -1,7 +1,10 @@
 import type { GridStack } from "gridstack";
 import { AnimatePresence, motion, MotionConfig } from "motion/react";
 import { useContext, useRef, useState } from "react";
+import { useAppDispatch } from "~/store/hooks";
+import { registerSnackbarItems } from "~/store/slices/snackbarSlice";
 import type { Trip } from "~/types/appTypes";
+import type { SnackbarItem } from "~/types/snackbarTypes";
 import type { UserProfile } from "~/types/userTypes";
 import { debugLog } from "~/utils/helpers";
 import type { Optional } from "~/utils/types";
@@ -33,6 +36,8 @@ type DashboardContentProps = {
 };
 
 export default function DashboardContent({ userProfile, trip }: DashboardContentProps) {
+	const dispatch = useAppDispatch();
+
 	const { dashboardConfig } = useContext(DashboardConfigContext)!;
 
 	const gridStack = useRef<Optional<GridStack>>(null);
@@ -151,15 +156,33 @@ export default function DashboardContent({ userProfile, trip }: DashboardContent
 
 			{/* Debugging controls that render only in development mode */}
 			{import.meta.env.DEV && (
-				<motion.div className="fixed bottom-5 left-5 self-start h-[2.6em] z-[200]" layout='position'>
-					<PrimaryTextButton text='Inspect React and GridStack' onClick={() => {
-						debugLog(`Layout state in React:\n\n${layoutToString(dashboardConfig.widgets)}`);
-						// debugLog(`Layout state in GridStack (serialized):\n\n${layoutToString(gridStack.current!.save(false) as GridStackNodeElement[])}`);
-						debugLog(`Layout state in GridStack (DOM):\n\n${layoutToString(gridStack.current!.getGridItems().map((item) => item.gridstackNode!) as GridStackNodeElement[])}`);
-						// debugLog(`Layout state in React after sync:\n\n${layoutToString(widgetsConfig)}`);
-						// debugLog(`Layout state in GridStack after sync:\n\n${layoutToString(gridStack.current!.save(false) as GridStackNodeElement[])}`);
-					}} fullSize />
-				</motion.div>
+				<div className="fixed bottom-5 left-5 w-fit flex gap-3 h-[2.6em] z-[200]">
+					<div className="w-fit">
+						<PrimaryTextButton text='Inspect React and GridStack' onClick={() => {
+							debugLog(`Layout state in React:\n\n${layoutToString(dashboardConfig.widgets)}`);
+							// debugLog(`Layout state in GridStack (serialized):\n\n${layoutToString(gridStack.current!.save(false) as GridStackNodeElement[])}`);
+							debugLog(`Layout state in GridStack (DOM):\n\n${layoutToString(gridStack.current!.getGridItems().map((item) => item.gridstackNode!) as GridStackNodeElement[])}`);
+							// debugLog(`Layout state in React after sync:\n\n${layoutToString(widgetsConfig)}`);
+							// debugLog(`Layout state in GridStack after sync:\n\n${layoutToString(gridStack.current!.save(false) as GridStackNodeElement[])}`);
+						}} fullSize />
+					</div>
+
+					<div className="w-fit">
+						<PrimaryTextButton text="Add message to snackbar"
+							onClick={() => {
+								const newItem: SnackbarItem = {
+									id: '', type: 'warning',
+									title: 'Warning!',
+									message: 'This is warning, you can safely ignore it!',
+									closeReason: 'timeout',
+									timeout: 3
+								};
+								dispatch(registerSnackbarItems([newItem]));
+							}}
+							fullSize
+						/>
+					</div>
+				</div>
 			)}
 		</MotionConfig>
 	);

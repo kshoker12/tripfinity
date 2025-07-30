@@ -1,14 +1,15 @@
 import { configureStore } from '@reduxjs/toolkit';
 import { enableMapSet } from 'immer';
-import user from './slices/userSlice';
+import { listenerMiddleware } from './listenerMiddleware';
 import app from './slices/appSlice';
-import chat from './slices/chatSlice';
 import budget from './slices/budgetSlice';
-import map from './slices/mapSlice';
+import chat from './slices/chatSlice';
 import document from './slices/documentSlice';
 import gallery from './slices/gallerySlice';
 import itineraries from './slices/itinerariesSlice';
-import { listenerMiddleware } from './listenerMiddleware';
+import map from './slices/mapSlice';
+import snackbar from './slices/snackbarSlice';
+import user from './slices/userSlice';
 
 // allow using maps and sets inside store
 enableMapSet();
@@ -17,6 +18,7 @@ export const store = configureStore({
 	reducer: {
 		user,
 		app,
+		snackbar,
 		chat,
 		budget,
 		map,

@@ -1,15 +1,15 @@
 import 'gridstack/dist/gridstack.min.css';
-import './app.css';
 import { isRouteErrorResponse, Links, Meta, Outlet, Scripts, ScrollRestoration } from 'react-router';
+import './app.css';
 
-import type { Route } from './+types/root';
-import { Provider } from 'react-redux';
-import { store } from './store/store';
 import '@fortawesome/fontawesome-free/css/all.min.css';
 import { useEffect } from 'react';
+import { Provider } from 'react-redux';
+import type { Route } from './+types/root';
 import socketManager from './lib/socket';
 import { useAppDispatch } from './store/hooks';
-import {fetchUserProfile, getAccessToken} from './store/slices/userSlice';
+import { fetchUserProfile, getAccessToken } from './store/slices/userSlice';
+import { store } from './store/store';
 
 export const links: Route.LinksFunction = () => [
 	{ rel: 'preconnect', href: 'https://fonts.googleapis.com' },

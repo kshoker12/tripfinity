@@ -1,5 +1,3 @@
-import type { User } from './appTypes';
-
 export interface Transaction {
 	_id: string;
 	trip_id: string;

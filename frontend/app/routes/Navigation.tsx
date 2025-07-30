@@ -1,20 +1,24 @@
+import AccountCircleIcon from '@mui/icons-material/AccountCircle';
+import { Menu, MenuItem } from "@mui/material";
+import { AnimatePresence, motion } from 'motion/react';
 import { useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router';
-import { store } from "~/store/store";
-import AccountCircleIcon from '@mui/icons-material/AccountCircle';
-import {useAppDispatch, useAppSelector} from '~/store/hooks';
-import { selectUserProfile } from '~/store/selectors/userSelector';
-import { Menu, MenuItem } from "@mui/material";
-import type { UserProfile } from "~/types/userTypes";
-import { Provider, useDispatch } from "react-redux";
-import { fetchUserProfile, logout } from "~/store/slices/userSlice";
+import MaterialIcon from '~/components/shared/MaterialIcon';
 import socketManager from "~/lib/socket";
+import { useAppDispatch, useAppSelector } from '~/store/hooks';
+import { selectSnackbarItems, selectSnackbarItemStack } from '~/store/selectors/snackbarSelectors';
+import { selectUserProfile } from '~/store/selectors/userSelector';
+import { fetchUserProfile, logout } from "~/store/slices/userSlice";
+import { defaultSnackbarBackgroundColors, defaultSnackbarIcons, defaultSnackbarMessages, defaultSnackbarTitles } from '~/types/snackbarTypes';
+import type { UserProfile } from "~/types/userTypes";
 import type { Optional } from "~/utils/types";
+import CloseIcon from '@mui/icons-material/Close';
+import { popMessages } from '~/store/slices/snackbarSlice';
 
 export default function Navigation() {
+	const dispatch = useAppDispatch();
 	const location = useLocation();
 	const userProfile = useAppSelector(selectUserProfile);
-	const dispatch = useAppDispatch();
 
 	const handleTripsClick = () => {
 		dispatch(fetchUserProfile());
@@ -62,9 +66,63 @@ export default function Navigation() {
 				</nav>
 			</header>
 			<main className={`relative flex-column flex-1 ${location.pathname.includes('/dashboard') ? 'overflow-y-hidden' : 'overflow-y-auto'}`}>
+				<MessageStackSnackbar />
 				<Outlet />
 			</main>
 		</body>
+	);
+}
+
+function MessageStackSnackbar() {
+	const dispatch = useAppDispatch();
+
+	const messageStack = useAppSelector(selectSnackbarItemStack);
+	const messages = useAppSelector(selectSnackbarItems);
+
+	return (
+		<motion.div className="fixed left-7 bottom-7 size-fit max-w-1/2
+			flex-column gap-3 justify-end bg-transparent z-[1000]"
+		>
+			<AnimatePresence>
+				{messageStack.flatMap((messageId) => {
+					const message = messages[messageId];
+					if (!message) return [];
+					return (
+						<motion.div key={messageId}
+							className="flex gap-4 pl-5 pr-6 pt-2 pb-3 bg-white rounded-2xl panel-shadow"
+							style={{ backgroundColor: defaultSnackbarBackgroundColors[message.type] }}
+							initial={{ opacity: 0, scale: 0.9 }}
+							animate={{ opacity: 1, scale: 1 }}
+							exit={{ opacity: 0, scale: 0.9 }}
+							layout
+						>
+							<div className="flex-row-center">
+								<MaterialIcon id={message.icon ?? defaultSnackbarIcons[message.type]}
+									extraStyles="text-3xl"
+								/>
+							</div>
+							<div className="flex-column">
+								<p className="font-medium text-[1rem]">
+									{message.title ?? defaultSnackbarTitles[message.type]}
+								</p>
+								<p className="text-[0.8rem]">
+									{message.message ?? defaultSnackbarMessages[message.type]}
+								</p>
+							</div>
+							{message.closeReason === 'manual' && (
+								<motion.button className="flex-row-center text-2xl"
+									onClick={() => dispatch(popMessages([messageId]))}
+									whileHover={{ rotate: 90 }}
+									whileTap={{ scale: 0.9 }}
+								>
+									<CloseIcon fontSize='inherit' />
+								</motion.button>
+							)}
+						</motion.div>
+					)
+				})}
+			</AnimatePresence>
+		</motion.div>
 	);
 }
 
