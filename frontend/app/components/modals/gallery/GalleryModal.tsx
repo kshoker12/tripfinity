@@ -3,7 +3,7 @@ import ReactDOM from 'react-dom';
 import { useAppDispatch, useAppSelector } from '~/store/hooks';
 import { ToastContainer, showToast, removeToast } from '~/components/modals/gallery/Toast';
 
-// Add CSS for animations
+// Animation styles
 const styles = `
 @keyframes fadeIn {
   from { opacity: 0; transform: scale(0.95); }
@@ -36,7 +36,7 @@ import { selectUserProfile } from '~/store/selectors/userSelector';
 import { deleteGalleryImages, initGalleryImages } from '~/store/slices/gallerySlice';
 import type { GalleryImage } from '~/types/galleryTypes';
 
-// Delete confirmation modal component with overlay that preserves context
+// Modal for confirming image deletion
 function DeleteConfirmationModal({
 	show,
 	onCancel,
@@ -52,22 +52,20 @@ function DeleteConfirmationModal({
 	currentImage?: string;
 	allImages: GalleryImage[];
 }) {
-	// Early return if not showing
 	if (!show) return null;
 
-	// Get images for multiple deletion preview
+	// Find images to show in preview
 	const imagesToDelete = Array.isArray(imageToDelete)
 		? allImages.filter(img => imageToDelete.includes(img._id))
 		: [];
 
-	// Simpler approach - show a semi-transparent overlay with the confirmation dialog
 	return (
 		<div
 			className="fixed inset-0 z-[9999]"
 			onClick={onCancel}
 		>
 			<style dangerouslySetInnerHTML={{ __html: styles }} />
-			{/* Transparent background to allow seeing the gallery */}
+			{/* Overlay with the gallery visible behind */}
 
 			<div className="absolute inset-0 flex items-center justify-center pointer-events-none">
 				<div
@@ -353,10 +351,10 @@ export default function GalleryModal() {
 			<ToastContainer />
 			{/* Fixed header section */}
 			<div className="bg-white p-4 sm:p-5 pb-3 flex-shrink-0 sticky top-0 z-10">
-				{/* ——— Title ——— */}
+				{/* Gallery title */}
 				<h2 className="text-xl sm:text-2xl font-extrabold mb-3">My Trip Gallery</h2>
 
-				{/* ——— Action Buttons ——— */}
+				{/* Action buttons */}
 				<div className="flex flex-wrap items-center gap-2 sm:gap-3">
 					<button
 						onClick={handleSelectToggle}
@@ -390,6 +388,9 @@ export default function GalleryModal() {
 										const img = images.find(img => img._id === id);
 										if (img) handleDownload(img);
 									});
+									// Clear selection after downloading
+									setSelectedIds([]);
+									setIsSelecting(false);
 								}}
 								className="h-9 px-4 rounded-md flex items-center justify-center bg-white text-blue-600 shadow-sm hover:bg-blue-50 transition-all text-sm"
 							>
@@ -414,13 +415,13 @@ export default function GalleryModal() {
 
 				<input type="file" accept="image/*" multiple ref={fileInputRef} onChange={handleFileUpload} className="hidden" />
 
-				{/* ——— Error State ——— */}
+				{/* Show error message if any */}
 				{error && <div className="rounded-lg bg-red-50 px-3 sm:px-4 py-2 text-red-600 text-xs sm:text-sm lg:text-base mt-2">{error}</div>}
 			</div>
 
 			{/* Content area */}
 			<div className="flex-1 p-4 sm:p-5 pt-3 overflow-y-auto">
-				{/* ——— Loading / Empty States ——— */}
+				{/* Loading and empty state handling */}
 				{isLoading && images.length === 0 ? (
 					<div className="flex items-center justify-center h-full">
 						<p className="text-center text-gray-500 text-sm sm:text-base lg:text-lg">Loading images…</p>
@@ -430,7 +431,7 @@ export default function GalleryModal() {
 						<p className="text-center text-gray-500 text-sm sm:text-base lg:text-lg">No images yet.</p>
 					</div>
 				) : (
-					/* ——— Image Grid with Improved Layout ——— */
+					// Image grid layout
 					<div className="grid gap-2 sm:gap-3 grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 pb-4">
 
 						{images.map((img, idx) => {
@@ -483,59 +484,70 @@ export default function GalleryModal() {
 				)}
 			</div>
 
-			{/* ——— Improved Lightbox with Download Button ——— */}
-			{lightboxOpen && images.length > 0 && (
-				<div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-90" onClick={closeLightbox}>
-					{/* Close button */}
-					<button
-						onClick={(e) => {
-							e.stopPropagation();
-							closeLightbox();
-						}}
-						className="absolute top-4 right-4 text-white hover:text-gray-300 text-2xl z-20 bg-black/30 rounded-full w-10 h-10 flex items-center justify-center transition-colors"
-					>
-						✖
-					</button>
-
+{/* Lightbox modal for image preview */}
+		{lightboxOpen && images.length > 0 && (
+				<div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-95" onClick={closeLightbox}>
+					{/* Blurred background overlay */}
+					<div className="absolute inset-0 backdrop-blur-sm"></div>
+					
 					{/* Image counter */}
-					<div className="absolute top-4 left-4 text-white bg-black/40 px-3 py-1 rounded-full text-sm">
-						{currentIndex + 1} / {images.length}
+					<div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 text-white bg-black/60 px-4 py-2 rounded-full text-sm backdrop-blur-sm z-20 border border-white/10">
+						{currentIndex + 1} of {images.length}
 					</div>
 
-					{/* Previous button */}
+					{/* Prev button */}
 					<button
 						onClick={(e) => {
 							e.stopPropagation();
 							showPrev();
 						}}
-						className="absolute left-2 sm:left-6 text-white hover:text-gray-300 text-4xl sm:text-5xl z-20 bg-black/20 rounded-full w-12 h-12 flex items-center justify-center transition-colors"
+						className="absolute left-2 sm:left-6 text-white hover:text-gray-300 text-4xl sm:text-5xl z-20 bg-black/20 hover:bg-black/40 rounded-full w-12 h-12 flex items-center justify-center transition-all duration-300 transform hover:scale-110"
 					>
 						‹
 					</button>
 
-					{/* Image container */}
-					<div className="max-w-[90vw] max-h-[85vh] px-4">
-						<img
-							src={images[currentIndex].url}
-							alt={images[currentIndex].title || ''}
-							className="max-h-[75vh] rounded-lg mx-auto object-contain shadow-2xl"
+					{/* Main image container */}
+					<div className="relative max-w-[90vw] max-h-[85vh] z-10">
+						<div className="bg-gradient-to-b from-black/30 via-transparent to-black/30 absolute inset-0 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none"></div>
+						
+						{/* Close button */}
+						<button
+							onClick={(e) => {
+								e.stopPropagation();
+								closeLightbox();
+							}}
+							className="absolute top-2 right-2 text-white hover:text-gray-300 z-20 bg-black/50 hover:bg-black/70 rounded-full w-10 h-10 flex items-center justify-center transition-all duration-300 ease-in-out border border-white/20 shadow-lg"
+							title="Close preview"
+						>
+							<span className="text-xl">✕</span>
+						</button>
+						
+						<img 
+							src={images[currentIndex].url} 
+							alt={images[currentIndex].title || ''} 
+							className="max-h-[75vh] max-w-full rounded-lg mx-auto object-contain shadow-2xl border border-white/5" 
+							style={{ objectFit: "contain" }}
 						/>
-
-						{/* Image info and actions */}
-						<div className="flex justify-between items-center mt-4 bg-black/30 rounded-lg p-3 backdrop-blur-sm">
-							<div className="text-white text-sm sm:text-base truncate max-w-[50%]">
+						
+						{/* Image info bar */}
+						<div className="flex justify-between items-center mt-4 bg-black/50 rounded-xl p-4 backdrop-blur-md border border-white/10 transform transition-all">
+							<div className="text-white text-sm sm:text-base truncate max-w-[60%] font-medium">
 								{images[currentIndex].title || 'Untitled Image'}
 							</div>
-
+							
 							<button
 								onClick={(e) => {
 									e.stopPropagation();
 									handleDownload(images[currentIndex]);
 								}}
-								className="bg-white/90 text-blue-600 rounded-md px-4 py-2 hover:bg-white transition-colors duration-200 flex items-center gap-2 text-sm font-medium"
+								className="bg-white/90 text-blue-600 hover:bg-white rounded-md px-4 py-2 transition-all duration-300 flex items-center gap-2 text-sm font-medium transform hover:scale-105"
 								title="Download image"
 							>
-								Download
+								<span className="hidden sm:inline">Download</span>
+								<svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+									<path fillRule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L10 12.586l2.293-2.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clipRule="evenodd" />
+									<path fillRule="evenodd" d="M10 3a1 1 0 011 1v9.586l2.293-2.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 111.414-1.414L9 13.586V4a1 1 0 011-1z" clipRule="evenodd" />
+								</svg>
 							</button>
 						</div>
 					</div>
@@ -546,14 +558,12 @@ export default function GalleryModal() {
 							e.stopPropagation();
 							showNext();
 						}}
-						className="absolute right-2 sm:right-6 text-white hover:text-gray-300 text-4xl sm:text-5xl z-20 bg-black/20 rounded-full w-12 h-12 flex items-center justify-center transition-colors"
+						className="absolute right-2 sm:right-6 text-white hover:text-gray-300 text-4xl sm:text-5xl z-20 bg-black/20 hover:bg-black/40 rounded-full w-12 h-12 flex items-center justify-center transition-all duration-300 transform hover:scale-110"
 					>
 						›
 					</button>
 				</div>
-			)}
-
-			{/* Delete Confirmation Modal - Now using an overlay approach */}
+			)}			{/* Delete confirmation modal */}
 			<DeleteConfirmationModal
 				show={showDeleteConfirm}
 				onCancel={cancelDelete}
