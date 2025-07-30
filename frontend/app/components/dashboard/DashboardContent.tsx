@@ -76,7 +76,7 @@ export default function DashboardContent({ userProfile, trip }: DashboardContent
 								layout
 							>
 								<div className="flex p-4 justify-between control-shadow rounded-3xl">
-									<div className="flex-column justify-center gap-1.5">
+									<div className="flex-column justify-center gap-1.5 w-full">
 										<span className="font-bold text-xl">{trip.name}</span>
 										<span className="w-4/5 paragraph-clamp-2 text-[0.9rem]/[1.25em] text-gray-600">{trip.description}</span>
 									</div>
