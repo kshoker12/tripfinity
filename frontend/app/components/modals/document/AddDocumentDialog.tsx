@@ -1,7 +1,7 @@
 // AddDocumentDialog.tsx
 import React, { useState, useRef } from 'react';
 import { Dialog, DialogTitle, DialogContent, DialogActions, Button, TextField } from '@mui/material';
-import type { VaultDocument, ViewType } from '~/types/documentTypes';
+import type { UploadedDocument, ViewType} from '~/types/documentTypes';
 import { useAppSelector } from '~/store/hooks';
 import { selectTrip } from '~/store/selectors/appSelectors';
 import { selectUserProfile } from '~/store/selectors/userSelector';
@@ -9,7 +9,7 @@ import { selectUserProfile } from '~/store/selectors/userSelector';
 interface AddDocumentDialogProps {
 	open: boolean;
 	onClose: () => void;
-	onSave: (document: Partial<VaultDocument>) => void;
+	onSave: (document: UploadedDocument) => void;
 	view: ViewType;
 }
 
@@ -18,44 +18,51 @@ function AddDocumentDialog({ open, onClose, onSave, view }: AddDocumentDialogPro
 	const [file, setFile] = useState<File | null>(null);
 	const [data, setData] = useState<string | null>(null);
 	const [aspectRatio, setAspectRatio] = useState<number | undefined>(undefined);
+	const [error, setError] = useState<string | null>(null);
 	const fileInputRef = useRef<HTMLInputElement>(null);
 	const trip = useAppSelector(selectTrip)!;
 	const userId = useAppSelector(selectUserProfile)!._id;
 
 	const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
 		const selectedFile = event.target.files?.[0];
-		if (selectedFile) {
-			setFile(selectedFile);
-			setName(selectedFile.name.split('.')[0]);
-
-			const reader = new FileReader();
-			reader.onloadend = () => {
-				setData(reader.result as string);
-
-
-				if (selectedFile.type.startsWith("image/")) {
-					// Calculate aspect ratio for images
-					const img = new Image();
-					img.onload = () => setAspectRatio(img.width / img.height);
-					img.src = reader.result as string;
-				} else if (selectedFile.type === 'application/pdf') {
-					setAspectRatio(1);
-				}
-			};
-			reader.readAsDataURL(selectedFile);
+		if (!selectedFile) return;
+		if (selectedFile.size > 2 * 1024 * 1024) {
+			setError('File size must be less than 2 MB');
+			return;
 		}
+
+		setError(null);
+		setFile(selectedFile);
+		setName(selectedFile.name.split('.')[0]);
+
+		const reader = new FileReader();
+		reader.onloadend = () => {
+			setData(reader.result as string);
+
+			if (selectedFile.type.startsWith("image/")) {
+				// Calculate aspect ratio for images
+				const img = new Image();
+				img.onload = () => setAspectRatio(img.width / img.height);
+				img.src = reader.result as string;
+			} else if (selectedFile.type === 'application/pdf') {
+				setAspectRatio(1);
+			}
+		};
+		reader.readAsDataURL(selectedFile);
 	};
 
 	const handleSave = () => {
+		if (error) return;
+
 		if (file && name.trim() && data) {
-			const newDocument: Partial<VaultDocument> = {
+			const newDocument: UploadedDocument = {
 				name: name.trim(),
 				trip_id: trip?._id,
 				user_id: userId,
 				type: file.type,
 				kind: view,
-				url: data,
 				aspectRatio: aspectRatio,
+				data: data
 			};
 			onSave(newDocument);
 			handleClose();
@@ -70,7 +77,12 @@ function AddDocumentDialog({ open, onClose, onSave, view }: AddDocumentDialogPro
 	};
 
 	return (
-		<Dialog open={open} onClose={handleClose} maxWidth="md" fullWidth>
+		<Dialog open={open} onClose={handleClose} maxWidth="md" fullWidth
+		slotProps={{
+			paper: {
+				className: '!rounded-3xl'
+			}
+		}}>
 			<DialogTitle>Add New Document</DialogTitle>
 			<DialogContent>
 				<div className="flex gap-6 mt-4">
@@ -103,6 +115,7 @@ function AddDocumentDialog({ open, onClose, onSave, view }: AddDocumentDialogPro
 								Size: {(file.size / 1024 / 1024).toFixed(2)} MB
 							</div>
 						)}
+						{error && <div className="text-red-500 text-sm">{error}</div>}
 					</div>
 				</div>
 			</DialogContent>

@@ -1,10 +1,16 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useAppDispatch, useAppSelector } from '~/store/hooks';
-import { ViewType, type VaultDocument } from '~/types/documentTypes';
+import {ViewType, type UploadedDocument, type DocumentMetadata } from '~/types/documentTypes';
 import AddDocumentDialog from '~/components/modals/document/AddDocumentDialog';
 import DocumentLightbox from '~/components/modals/document/DocumentLightbox';
-import { selectDocuments } from '~/store/selectors/documentSelectors';
-import { deletePersonalDocument, deleteSharedDocument, initPersonalDocument, initSharedDocument } from '~/store/slices/documentSlice';
+import {selectDocuments, selectDocumentState} from '~/store/selectors/documentSelectors';
+import {
+	deletePersonalDocument,
+	deleteSharedDocument,
+	fetchDocumentDisplayData,
+	initPersonalDocument,
+	initSharedDocument
+} from '~/store/slices/documentSlice';
 import { selectUserProfile } from '~/store/selectors/userSelector';
 import { generatePdfThumbnail, DEFAULT_PDF_ICON } from '~/utils/pdfUtils';
 import { FileText } from 'lucide-react';
@@ -22,7 +28,7 @@ function Documents({ view }: DocumentsViewProps) {
 
 	const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
 
-	const handleSaveDocument = (document: Partial<VaultDocument>) => {
+	const handleSaveDocument = (document: UploadedDocument) => {
 		// Save document based on view type
 		if (view === ViewType.Personal) {
 			dispatch(initPersonalDocument(document));
@@ -32,6 +38,22 @@ function Documents({ view }: DocumentsViewProps) {
 	};
 
 	const documents = useAppSelector(selectDocuments);
+	const documentState = useAppSelector(selectDocumentState);
+
+	useEffect(() => {
+		//Figure out which documents are new
+		console.log("new docs");
+		const newDocuments = documents.filter(doc => !documentState.documentsData.has(doc.data_ref));
+
+		Promise.all(newDocuments.map((document => {
+			dispatch(fetchDocumentDisplayData(document))
+		})))
+			.then(
+				() => {
+					console.log("done fetching data: ", documentState.documentsData);
+				}
+			);
+	}, [dispatch, documents])
 
 	return (
 		<div className="p-2 sm:p-3 lg:p-4 h-full flex flex-col lg:mt-0 mt-4">
@@ -40,11 +62,12 @@ function Documents({ view }: DocumentsViewProps) {
 				{documents.map(
 					(document) => ((view === document.kind && document.kind === ViewType.Personal && activeUserId === document.user_id) || (document.kind === ViewType.Shared && view === document.kind)) && (
 						<div key={document._id} className="flex justify-center p-0 w-full">
-							<DocumentPreview view={view} document={document} />
+							<DocumentPreview view={view} metadata={document} />
 						</div>
 					)
 				)}
 
+				{/* Add new document button */}
 				<div className="flex justify-center p-0 w-full">
 					<button
 						onClick={() => setIsAddDialogOpen(true)}
@@ -69,37 +92,43 @@ function Documents({ view }: DocumentsViewProps) {
 
 interface DocumentPreviewProps {
 	view: ViewType;
-	document: VaultDocument;
+	metadata: DocumentMetadata;
 }
 
-function DocumentPreview({ view, document }: DocumentPreviewProps) {
-	const [aspectRatio, setAspectRatio] = useState(document.aspectRatio || 1);
+function DocumentPreview({ view, metadata }: DocumentPreviewProps) {
+	const [aspectRatio, setAspectRatio] = useState(metadata.aspectRatio || 1);
 	const [isLightboxOpen, setIsLightboxOpen] = useState(false);
 	const containerRef = useRef<HTMLDivElement>(null);
 	const [pdfThumbnail, setPdfThumbnail] = useState<string | null>(null);
 	const [pdfLoading, setPdfLoading] = useState<boolean>(false);
 	const [pdfError, setPdfError] = useState<boolean>(false);
 
+	const doc_data = useAppSelector(state => state.document.documentsData.get(metadata.data_ref) || null);
+
 	useEffect(() => {
 		// Handle image documents
-		if (document.type.startsWith('image/')) {
+		if (metadata.type.startsWith('image/')) {
 			if (typeof window !== 'undefined') {
 				const img = new Image();
 				img.onload = () => {
 					setAspectRatio(img.width / img.height);
 				};
-				img.src = document.url;
+				img.src = doc_data ? doc_data.data : '';
 			}
 		}
 		// Handle PDF documents
-		else if (document.type === 'application/pdf' && typeof window !== 'undefined') {
+		else if (metadata.type === 'application/pdf' && typeof window !== 'undefined') {
 			setPdfLoading(true);
 			setPdfError(false);
+
+			if (!doc_data) {
+				return;
+			}
 
 			// Short delay to ensure DOM is ready
 			const timeoutId = setTimeout(() => {
 				window.requestAnimationFrame(() => {
-					generatePdfThumbnail(document.url, 0.5)
+					generatePdfThumbnail(doc_data.data!, 0.5)
 						.then(thumbnail => {
 							if (thumbnail !== DEFAULT_PDF_ICON) {
 								setPdfThumbnail(thumbnail);
@@ -123,7 +152,7 @@ function DocumentPreview({ view, document }: DocumentPreviewProps) {
 			// Clean up on unmount
 			return () => clearTimeout(timeoutId);
 		}
-	}, [document.url, document.type]);
+	}, [doc_data, metadata.type]);
 
 	// Card sizing & proportions
 	const cardAspectRatio = 1.15; // Card is taller than wide
@@ -139,19 +168,19 @@ function DocumentPreview({ view, document }: DocumentPreviewProps) {
 			</div>
 		);
 
-		if (document.type.startsWith('image/')) {
+		if (metadata.type.startsWith('image/')) {
 			return (
 				<PreviewWrapper>
 					<div className="relative w-full h-full flex items-center justify-center">
 						<img
-							src={document.url}
-							alt={document.name}
+							src={doc_data ? doc_data.data : ''}
+							alt={metadata.name}
 							className="max-w-full max-h-full object-contain"
 						/>
 					</div>
 				</PreviewWrapper>
 			);
-		} else if (document.type === 'application/pdf') {
+		} else if (metadata.type === 'application/pdf') {
 			if (pdfLoading) {
 				return (
 					<PreviewWrapper bgColor="bg-gray-50">
@@ -164,7 +193,7 @@ function DocumentPreview({ view, document }: DocumentPreviewProps) {
 						<div className="relative w-full h-full flex items-center justify-center">
 							<img
 								src={pdfThumbnail}
-								alt={`${document.name} preview`}
+								alt={`${metadata.name} preview`}
 								className="max-w-full max-h-full object-contain"
 								onError={() => {
 									// Show fallback if image fails
@@ -185,7 +214,7 @@ function DocumentPreview({ view, document }: DocumentPreviewProps) {
 					</PreviewWrapper>
 				);
 			}
-		} else if (document.type.includes('word') || document.type.includes('doc')) {
+		} else if (metadata.type.includes('word') || metadata.type.includes('doc')) {
 			// Word document preview
 			return (
 				<PreviewWrapper bgColor="bg-blue-50">
@@ -223,7 +252,7 @@ function DocumentPreview({ view, document }: DocumentPreviewProps) {
 				onClick={() => setIsLightboxOpen(true)}
 			>
 				{/* Delete button */}
-				<DeleteButton docID={document._id} view={view} />
+				<DeleteButton docID={metadata._id} view={view} />
 
 				{/* Document preview area */}
 				<div
@@ -237,8 +266,8 @@ function DocumentPreview({ view, document }: DocumentPreviewProps) {
 
 				{/* Document name */}
 				<div className="px-2 sm:px-3 lg:px-4 py-1 sm:py-2 bg-sage/80 hover:bg-sage flex items-center">
-					<p className="text-xs sm:text-sm lg:text-base text-white truncate font-medium" title={document.name}>
-						{document.name}
+					<p className="text-xs sm:text-sm lg:text-base text-white truncate font-medium" title={metadata.name}>
+						{metadata.name}
 					</p>
 				</div>
 
@@ -246,7 +275,7 @@ function DocumentPreview({ view, document }: DocumentPreviewProps) {
 				<div className="absolute inset-0 border border-gray-200 rounded-lg sm:rounded-xl pointer-events-none"></div>
 			</div>
 
-			{isLightboxOpen && <DocumentLightbox document={document} onClose={() => setIsLightboxOpen(false)} />}
+			{isLightboxOpen && <DocumentLightbox document={metadata} onClose={() => setIsLightboxOpen(false)} />}
 		</>
 	);
 }
@@ -255,6 +284,8 @@ interface DeleteButtonProps {
 	view: ViewType;
 	docID: string;
 }
+
+
 
 function DeleteButton({ view, docID }: DeleteButtonProps) {
 	const dispatch = useAppDispatch();

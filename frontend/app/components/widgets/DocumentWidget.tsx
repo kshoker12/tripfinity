@@ -6,8 +6,8 @@ import type { DashboardWidgetSize } from '~/components/dashboard/shared';
 import type { DashboardWidgetProps } from '~/routes/Dashboard';
 import { useAppDispatch, useAppSelector } from '~/store/hooks';
 import { selectDocuments, selectDocumentState } from '~/store/selectors/documentSelectors';
-import { fetchDocumentDrawerData } from '~/store/slices/documentSlice';
-import type { VaultDocument } from '~/types/documentTypes';
+import {fetchDocumentDisplayData, fetchDocumentDrawerMetadata} from '~/store/slices/documentSlice';
+import type { DocumentMetadata } from '~/types/documentTypes';
 import { DEFAULT_PDF_ICON, generatePdfThumbnail } from '~/utils/pdfUtils';
 
 export const documentPreviewSizes: DashboardWidgetSize[] = ['small', 'medium', 'large'];
@@ -38,7 +38,7 @@ export default function DocumentWidget({ config }: DashboardWidgetProps) {
 		
 		// Skip fetch if docs are already loaded
 		if (documents.length === 0) {
-			dispatch(fetchDocumentDrawerData())
+			dispatch(fetchDocumentDrawerMetadata())
 				.unwrap()
 				.then(() => {
 					setIsLoading(false);
@@ -50,6 +50,15 @@ export default function DocumentWidget({ config }: DashboardWidgetProps) {
 			setIsLoading(false);
 		}
 	}, [dispatch, documents.length]);
+
+	useEffect(() => {
+		//Figure out which documents are new
+		const newDocuments = documents.filter(doc => !documentState.documentsData.has(doc.data_ref));
+
+		Promise.all(newDocuments.map((document => {
+			dispatch(fetchDocumentDisplayData(document))
+		})));
+	}, [dispatch, documents])
 
 	function renderPreview() {
 		// Show spinner if still loading
@@ -80,7 +89,7 @@ export default function DocumentWidget({ config }: DashboardWidgetProps) {
 
 // Shared props for all widget sizes
 type DocumentWidgetSizeProps = {
-	documents: VaultDocument[];
+	documents: DocumentMetadata[];
 	openModal: () => void;
 };
 
@@ -93,17 +102,18 @@ const EmptyDocumentState = () => (
 );
 
 // Renders document preview with appropriate icon by file type
-function DocumentPreviewItem({ document, isListItem = false, iconOnly = false }: { 
-	document: VaultDocument; 
+function DocumentPreviewItem({ document, isListItem = false, iconOnly = false }: {
+	document: DocumentMetadata;
 	isListItem?: boolean;
 	iconOnly?: boolean;
 }) {
 	const [pdfThumbnail, setPdfThumbnail] = useState<string | null>(null);
 	const [isLoading, setIsLoading] = useState<boolean>(document.type === 'application/pdf');
+	const doc_data = useAppSelector(state => state.document.documentsData.get(document.data_ref));
 	
 	useEffect(() => {
-		if (document.type === 'application/pdf' && typeof window !== 'undefined') {
-			generatePdfThumbnail(document.url, 0.5)
+		if (document.type === 'application/pdf' && typeof window !== 'undefined' && doc_data) {
+			generatePdfThumbnail(doc_data.data, 0.5)
 				.then(thumbnail => {
 					if (thumbnail !== DEFAULT_PDF_ICON) {
 						setPdfThumbnail(thumbnail);
@@ -116,7 +126,7 @@ function DocumentPreviewItem({ document, isListItem = false, iconOnly = false }:
 					setIsLoading(false);
 				});
 		}
-	}, [document.url, document.type]);
+	}, [doc_data, document.type]);
 	
 	// Get the right icon and color for each file type
 	const getDocumentTypeInfo = () => {
@@ -194,7 +204,7 @@ function DocumentPreviewItem({ document, isListItem = false, iconOnly = false }:
 			<div className="flex items-center p-2 sm:p-3 mb-1 sm:mb-2 rounded-lg bg-white border border-gray-200">
 				<div className="w-7 h-7 sm:w-8 sm:h-8 lg:w-9 lg:h-9 rounded-md overflow-hidden mr-2 sm:mr-3 flex-shrink-0">
 					<img 
-						src={document.url} 
+						src={doc_data ? doc_data.data : ''}
 						alt={document.name} 
 						className="object-cover w-full h-full"
 					/>
@@ -242,6 +252,7 @@ function DocumentPreviewItem({ document, isListItem = false, iconOnly = false }:
 
 function DocumentSmallWidget({ documents, openModal }: DocumentWidgetSizeProps) {
 	if (!documents.length) return <EmptyDocumentState />;
+	const docsData = useAppSelector(state => state.document.documentsData);
 	
 	// Compact widget with most recent docs
 	return (
@@ -282,7 +293,8 @@ function DocumentSmallWidget({ documents, openModal }: DocumentWidgetSizeProps) 
 
 function DocumentMediumWidget({ documents, openModal }: DocumentWidgetSizeProps) {
 	if (!documents.length) return <EmptyDocumentState />;
-	
+	const docsData = useAppSelector(state => state.document.documentsData);
+
 	// Mid-sized widget with more document slots
 	return (
 		<div className="size-full flex flex-col p-3 sm:p-4 pr-1 sm:pr-2 bg-white rounded-lg sm:rounded-xl shadow-sm cursor-pointer hover:shadow-md transition-shadow" onClick={openModal}>
@@ -313,7 +325,8 @@ function DocumentMediumWidget({ documents, openModal }: DocumentWidgetSizeProps)
 
 function DocumentLargeWidget({ documents, openModal }: DocumentWidgetSizeProps) {
 	if (!documents.length) return <EmptyDocumentState />;
-	
+	const docsData = useAppSelector(state => state.document.documentsData);
+
 	// Full-size widget showing document vault
 	return (
 		<div className="size-full flex flex-col p-4 sm:p-5 pr-2 sm:pr-3 bg-white rounded-lg sm:rounded-xl shadow-sm cursor-pointer hover:shadow-md transition-shadow" onClick={openModal}>

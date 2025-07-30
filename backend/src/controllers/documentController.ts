@@ -1,7 +1,12 @@
 import Code from '../models/DocumentDrawer/Code';
-import Document from '../models/DocumentDrawer/Document';
+import Document, {DocumentFields} from '../models/DocumentDrawer/DocumentMetadata';
 import type { SocketController } from './controllers';
 import { Server as SocketIOServer, Socket } from 'socket.io';
+import {checkBodyContainsElements, MissingRequiredFieldError} from "./auth/inputChecker";
+import {UserTripRoomSessionInfo} from "../session";
+import DocumentData from "../models/DocumentDrawer/DocumentData";
+
+const DOCUMENT_DATA_MAX_SIZE = 2 * 1024 * 1024; //2MB
 
 const documentController: SocketController = {
 	general: {},
@@ -13,13 +18,16 @@ const documentController: SocketController = {
 			callback,
 			userId
 		) => {
+			console.log("Received request for documents from: ", userId);
 			try {
+				console.log("searching for codes...");
 				const codes = (await Code.find({ trip_id: sessionInfo.tripId })).filter((code) => {
 					return (
 						(code.type === 'personal' && String(code.user_id) === userId) ||
 						code.type === 'shared'
 					);
 				});
+				console.log("searching for documents...");
 				const documents = (await Document.find({ trip_id: sessionInfo.tripId })).filter(
 					(document) => {
 						return (
@@ -28,6 +36,7 @@ const documentController: SocketController = {
 						);
 					}
 				);
+				console.log("sending back data: ");//, {codes, documents});
 				callback!({ data: { codes, documents } });
 			} catch (error: unknown) {
 				console.error('❌ Error fetching codes/documents:', error);
@@ -75,23 +84,64 @@ const documentController: SocketController = {
 			}
 		},
 		'document:add': async (
-			sessionInfo,
+			sessionInfo: UserTripRoomSessionInfo,
 			io: SocketIOServer,
 			socket: Socket,
 			callback,
-			documentData
+			uploadedDoc
 		) => {
+			let uploadedData: UploadedData;
 			try {
-				const doc = await new Document(documentData).save();
-				if (doc.kind === 'personal') {
-					callback!({ data: doc });
-				} else {
-					io.to(`trip-${sessionInfo.tripId}`).emit('document:added', doc);
-					callback!({ data: 'success' });
-				}
+				uploadedData = getDataFromUploadedDoc(uploadedDoc);
+				uploadedData.user_id = sessionInfo.userId;
+				uploadedData.trip_id = sessionInfo.tripId;
+
+				if (uploadedData.size > DOCUMENT_DATA_MAX_SIZE)
+					throw new Error('Document is larger than the maximum allowed size of ' + DOCUMENT_DATA_MAX_SIZE + ' bytes.');
+				console.log("Document data received successfully!");
+			} catch (err) {
+				console.error('❌ Error reading document:', err);
+				callback!({ error: `Failed to read document: ${(err as Error).message}` });
+				return;
+			}
+			//Add data to storage
+			let dataObj;
+			try {
+				dataObj = await new DocumentData({data: uploadedData.data}).save();
+				console.log("Document data added successfully!");
+			} catch (err) {
+				console.error('❌ Error adding document data:', err);
+				callback!({ error: `Failed to add document: ${(err as Error).message}` });
+				return;
+			}
+
+			//Add metadata to storage
+			let metadataObj;
+			try {
+				const docMetadata: DocumentFields = {
+					trip_id: uploadedData.trip_id,
+					user_id: uploadedData.user_id,
+					name: uploadedData.name,
+					size: uploadedData.size,
+					type: uploadedData.type,
+					kind: uploadedData.kind,
+					data_ref: dataObj._id.toHexString(),
+				};
+				metadataObj = await new Document(docMetadata).save();
+				console.log("Document metadata added successfully!");
 			} catch (err) {
 				console.error('❌ Error adding document:', err);
+				await DocumentData.findByIdAndDelete(dataObj._id);
 				callback!({ error: `Failed to add document: ${(err as Error).message}` });
+				return;
+			}
+			console.log("Document added successfully!");
+
+			if (uploadedData.kind === 'personal') {
+				callback!({ data: metadataObj });
+			} else {
+				io.to(`trip-${sessionInfo.tripId}`).emit('document:added', metadataObj);
+				callback!({ data: 'success' });
 			}
 		},
 		'document:delete': async (
@@ -102,7 +152,12 @@ const documentController: SocketController = {
 			{ documentId, type }
 		) => {
 			try {
+				const docMetadata = await Document.findById(documentId);
+				if (!docMetadata) throw new Error('Document not found');
+
+				await DocumentData.findByIdAndDelete(docMetadata.data_ref);
 				await Document.findByIdAndDelete(documentId);
+
 				if (type === 'personal') {
 					callback!({ data: documentId });
 				} else {
@@ -116,5 +171,40 @@ const documentController: SocketController = {
 		},
 	},
 };
+
+interface UploadedData {
+	trip_id: string;
+	user_id: string;
+	size: number;
+	name: string;
+	type: string;
+	kind: "personal" | "shared";
+	data: string;
+}
+
+/**
+ * Gets the name, filetype, document kind, data, and size from an uploaded Document
+ *
+ * Note, trip_id and user_id are not set by this function. These should be set using the information
+ * 	from the socket connection.
+ *
+ * @throws MissingRequiredFieldError if name, type, kind, or data are missing from upload
+ * @param uploadedDoc
+ */
+function getDataFromUploadedDoc(uploadedDoc: any): UploadedData {
+	const requiredFieldsPresent: boolean = checkBodyContainsElements(uploadedDoc, ["name", "type", "kind", "data"]);
+	if (!requiredFieldsPresent) {
+		throw new MissingRequiredFieldError();
+	}
+	const { name, type, kind, data } = uploadedDoc;
+	const size = Buffer.byteLength(data, 'base64');
+	return <UploadedData>{
+		name,
+		type,
+		kind,
+		data,
+		size,
+	};
+}
 
 export default documentController;

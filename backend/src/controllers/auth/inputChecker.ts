@@ -8,23 +8,24 @@ import { Response } from 'express';
  * @param msg
  * @param response
  */
-export const basicError = (msg: string, response: Response) => {
+export const basicError = (msg: string, response?: Response) => {
     console.error("Request rejected with reason:\n\t", msg);
-    response.status(StatusCodes.BAD_REQUEST).json({
+    response && response.status(StatusCodes.BAD_REQUEST).json({
         error: msg,
     });
 };
 
 /**
- * Runs a basic check on condition with error responding built in
+ * Runs a basic check on the condition with error responding built in
  *
  * @param condition
  * @param errMsg
  * @param response
  *
- * @post Responds to client with 400 error and returns false if condition is not met, otherwise does nothing and returns true
+ * @post Returns false if condition is not met, otherwise returns true
+ *        If response is specified, responds to the client with 400 error on failure.
  */
-export const checkCondition = (condition: boolean, errMsg: string, response: Response) => {
+export const checkCondition = (condition: boolean, errMsg: string, response?: Response) => {
     if (!condition) {
         basicError(errMsg || "Invalid request body", response);
         return false;
@@ -40,9 +41,10 @@ export const checkCondition = (condition: boolean, errMsg: string, response: Res
  * @param errMsg
  * @param response
  *
- * @post Responds to client with 400 error and returns false if predicate returns false, otherwise does nothing and returns true
+ * @post Returns false if predicate is not met, otherwise returns true
+ *        If response is specified, responds to the client with 400 error on failure.
  */
-export const checkPredicate = (predicate: (arg0: any) => boolean, pInput: any, errMsg: string, response: Response) => {
+export const checkPredicate = (predicate: (arg0: any) => boolean, pInput: any, errMsg: string, response?: Response) => {
     const result = predicate(pInput);
     if (!result) {
         basicError(errMsg, response);
@@ -57,9 +59,10 @@ export const checkPredicate = (predicate: (arg0: any) => boolean, pInput: any, e
  *  - the email is a string
  *  - the email is formatted correctly
  *
- * @post Responds to client with 400 error and returns false if conditions are not met, otherwise does nothing and returns true
+ * @post Returns false if conditions are not met, otherwise returns true
+ *        If response is specified, responds to the client with 400 error on failure.
  */
-export const checkBodyEmail = (reqBody: any, response: Response) => {
+export const checkBodyEmail = (reqBody: any, response?: Response) => {
     return checkCondition(
         reqBody.email,
         'Invalid request body: missing email',
@@ -83,9 +86,10 @@ export const checkBodyEmail = (reqBody: any, response: Response) => {
  * @param elements
  * @param response
  *
- * @post Responds to client if check fails. otherwise does nothing and returns true
+ * @post Returns false if check fails, otherwise returns true
+ *        If response is specified, responds to the client with 400 error on failure.
  */
-export const checkBodyContainsElements = (reqBody: any, elements: string[], response: Response) => {
+export const checkBodyContainsElements = (reqBody: any, elements: string[], response?: Response) => {
     const missingElements = elements.filter(element => !reqBody[element]);
 
     return checkCondition(
@@ -104,9 +108,10 @@ export const checkBodyContainsElements = (reqBody: any, elements: string[], resp
  * @param errMsg
  * @param response
  *
- * @post Responds to client if check fails. otherwise does nothing and returns true
+ * @post Returns false if check fails, otherwise returns true
+ *        If response is specified, responds to the client with 400 error on failure.
  */
-export const checkStringLengthBounds = (str: string, min: number, max: number, errMsg: string, response: Response) => {
+export const checkStringLengthBounds = (str: string, min: number, max: number, errMsg: string, response?: Response) => {
     return checkPredicate(
         (str) => {
             return str.length >= min && str.length <= max;
@@ -123,12 +128,24 @@ export const checkStringLengthBounds = (str: string, min: number, max: number, e
  * @param whitelist
  * @param errMsg
  * @param response
+ *
+ * @post Returns false if check fails, otherwise returns true
+ *        If response is specified, responds to the client with 400 error on failure.
  */
-export const checkWhitelistedCharacters = (str: string, whitelist: RegExp, errMsg: string, response: Response) => {
+export const checkWhitelistedCharacters = (str: string, whitelist: RegExp, errMsg: string, response?: Response) => {
     return checkPredicate(
         (str) => {
             return whitelist.test(str);
         },
         str, errMsg, response
     );
+}
+
+export class MissingRequiredFieldError extends Error {
+    constructor(fieldName?: string) {
+        const message = fieldName ?
+            `Missing required field: ${fieldName}` :
+            'Missing required field';
+        super(message);
+    }
 }

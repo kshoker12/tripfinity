@@ -1,13 +1,17 @@
 // DocumentLightbox.tsx
 import React from 'react';
-import type { VaultDocument } from '~/types/documentTypes';
+import type {DocumentMetadata} from '~/types/documentTypes';
+import { useAppSelector} from "~/store/hooks";
 
 interface DocumentLightboxProps {
-	document: VaultDocument;
+	document: DocumentMetadata;
 	onClose: () => void;
 }
 
 export default function DocumentLightbox({ document, onClose }: DocumentLightboxProps) {
+	const documentsData =  useAppSelector(state => state.document.documentsData);
+	const doc_data = documentsData.get(document.data_ref) || null;
+
 	return (
 		<div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-80" onClick={onClose}>
 			<div className="relative w-full max-w-4xl h-[90vh] bg-white rounded-lg overflow-hidden">
@@ -31,9 +35,9 @@ export default function DocumentLightbox({ document, onClose }: DocumentLightbox
 				{/* Content */}
 				<div className="mt-16 h-[calc(90vh-4rem)] p-4">
 					{document.type.startsWith('image/') ? (
-						<img src={document.url} alt={document.name} className="w-full h-full object-contain" onClick={(e) => e.stopPropagation()} />
+						<img src={doc_data ? doc_data.data : ''} alt={document.name} className="w-full h-full object-contain" onClick={(e) => e.stopPropagation()} />
 					) : document.type === 'application/pdf' ? (
-						<iframe src={document.url} title={document.name} className="w-full h-full" onClick={(e) => e.stopPropagation()} />
+						<iframe src={doc_data ? doc_data.data : ''} title={document.name} className="w-full h-full" onClick={(e) => e.stopPropagation()} />
 					) : (
 						<div className="flex items-center justify-center h-full">
 							<p className="text-gray-500">Preview not available</p>

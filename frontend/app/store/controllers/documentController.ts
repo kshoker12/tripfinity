@@ -1,10 +1,10 @@
-import { addCode, addDocument, fetchDocumentDrawerData, removeCode, removeDocument } from "../slices/documentSlice";
+import { addCode, addDocument, fetchDocumentDrawerMetadata, removeCode, removeDocument } from "../slices/documentSlice";
 import type { SocketController } from "./controllers";
 
 export default {
     initializations: [
         async (trip, socket, { dispatch }) => {
-            dispatch(fetchDocumentDrawerData());
+            dispatch(fetchDocumentDrawerMetadata());
         }
     ],
     listeners: {

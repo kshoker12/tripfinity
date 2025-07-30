@@ -15,8 +15,13 @@ const documentSchema = new Schema({
 		type: String,
 		required: true,
 	},
-	url: {
-		type: String,
+	size: {
+		type: Number,
+		required: true,
+	},
+	data_ref: {
+		type: Types.ObjectId,
+		ref: "DocumentData",
 		required: true,
 	},
 	aspectRatio: {
@@ -32,6 +37,20 @@ const documentSchema = new Schema({
 		enum: ['personal', 'shared'],
 		required: true,
 	},
-});
+},
+	{
+		collection: 'documents_metadata',
+	});
 
-export default model('Document', documentSchema);
+export default model('DocumentMetadata', documentSchema);
+
+export interface DocumentFields {
+	trip_id: string;
+	user_id?: string;
+	name: string;
+	size: number;
+	data_ref: string;
+	aspectRatio?: number;
+	type: string;
+	kind: "personal" | "shared";
+}
