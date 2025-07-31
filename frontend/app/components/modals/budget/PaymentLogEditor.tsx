@@ -9,6 +9,8 @@ import PrimaryTextButton from '~/components/shared/PrimaryTextButton';
 import { addTransaction, initTransaction, setCalculatedPaymentsOwed } from '~/store/slices/budgetSlice';
 import type { Transaction } from '~/types/budgetTypes';
 import { selectUserProfile } from '~/store/selectors/userSelector';
+import { registerSnackbarItems } from '~/store/slices/snackbarSlice';
+import type { SnackbarItem } from '~/types/snackbarTypes';
 
 const formatNumber = (num: number): string => {
 	return num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -64,7 +66,7 @@ function PaymentLogEditor({ onClose }: PaymentLogEditorProps) {
 		}
 	};
 
-	const handleSubmit = () => {
+	const handleSubmit = async () => {
 		const parsedAmount = parseFloat(amount);
 		if (isNaN(parsedAmount) || parsedAmount <= 0) {
 			setError('Must enter a valid positive amount');
@@ -78,34 +80,60 @@ function PaymentLogEditor({ onClose }: PaymentLogEditorProps) {
 			method: paymentMethod,
 			date: new Date().toISOString(),
 		};
-		dispatch(initTransaction(newTransaction));
-		const updatedDebts = [...existingDebts];
-		const remainingDebts = updatedDebts.filter((d) => !((d.sender_id === activeUserId && d.receiver_id === personPaid) || (d.sender_id === personPaid && d.receiver_id === activeUserId)));
+		
+		try {
+			await dispatch(initTransaction(newTransaction)).unwrap();
+			
+			// Show success snackbar
+			const successSnackbar: SnackbarItem = {
+				id: '',
+				type: 'success',
+				title: 'Payment Logged',
+				message: `Payment of $${formatNumber(parsedAmount)} to ${othersInGroup.find(m => m._id === personPaid)?.firstName} has been recorded`,
+				icon: '💳',
+				timeout: 4
+			};
+			dispatch(registerSnackbarItems([successSnackbar]));
+			
+			const updatedDebts = [...existingDebts];
+			const remainingDebts = updatedDebts.filter((d) => !((d.sender_id === activeUserId && d.receiver_id === personPaid) || (d.sender_id === personPaid && d.receiver_id === activeUserId)));
 
-		let net = 0;
-		for (const d of updatedDebts) {
-			if (d.sender_id === activeUserId && d.receiver_id === personPaid) {
-				net -= d.amount;
-			} else if (d.sender_id === personPaid && d.receiver_id === activeUserId) {
-				net += d.amount;
+			let net = 0;
+			for (const d of updatedDebts) {
+				if (d.sender_id === activeUserId && d.receiver_id === personPaid) {
+					net -= d.amount;
+				} else if (d.sender_id === personPaid && d.receiver_id === activeUserId) {
+					net += d.amount;
+				}
 			}
+
+			net += parsedAmount;
+
+			// TODO: payment amount should ideally be calculated with decimal.js, not with primitive number type
+
+			if (Math.abs(net) > 0.001) {
+				const newDebt = net > 0 ? { sender_id: personPaid, receiver_id: activeUserId, amount: net } : { sender_id: activeUserId, receiver_id: personPaid, amount: -net };
+				remainingDebts.push(newDebt);
+			}
+
+			dispatch(setCalculatedPaymentsOwed(remainingDebts));
+			setPersonPaid(othersInGroup.length ? people[othersInGroup[0].firstName] : '');
+			setPaymentMethod(PaymentMethod.Venmo);
+			setAmount('');
+			setDisplayAmount('');
+			onClose();
+		} catch (error) {
+			// Show error snackbar
+			const errorSnackbar: SnackbarItem = {
+				id: '',
+				type: 'error',
+				title: 'Failed to Log Payment',
+				message: 'Unable to record payment. Please try again.',
+				icon: '❌',
+				timeout: 5
+			};
+			dispatch(registerSnackbarItems([errorSnackbar]));
 		}
-
-		net += parsedAmount;
-
-		// TODO: payment amount should ideally be calculated with decimal.js, not with primitive number type
-
-		if (Math.abs(net) > 0.001) {
-			const newDebt = net > 0 ? { sender_id: personPaid, receiver_id: activeUserId, amount: net } : { sender_id: activeUserId, receiver_id: personPaid, amount: -net };
-			remainingDebts.push(newDebt);
-		}
-
-		dispatch(setCalculatedPaymentsOwed(remainingDebts));
-		setPersonPaid(othersInGroup.length ? people[othersInGroup[0].firstName] : '');
-		setPaymentMethod(PaymentMethod.Venmo);
-		setAmount('');
-		setDisplayAmount('');
-		onClose();
 	};
 
 	return (

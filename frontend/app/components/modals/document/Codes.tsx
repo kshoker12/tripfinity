@@ -7,6 +7,8 @@ import { selectTrip } from '~/store/selectors/appSelectors';
 import { ViewType, type Code } from '~/types/documentTypes';
 import { deletePersonalCode, deleteSharedCode, initPersonalCode, initSharedCode, removeCode } from '~/store/slices/documentSlice';
 import { selectUserProfile } from '~/store/selectors/userSelector';
+import { registerSnackbarItems } from '~/store/slices/snackbarSlice';
+import type { SnackbarItem } from '~/types/snackbarTypes';
 
 interface CodesViewProps {
 	view: ViewType;
@@ -95,9 +97,22 @@ interface DeleteButtonProps {
 
 function DeleteButton({ view, codeID }: DeleteButtonProps) {
 	const dispatch = useAppDispatch();
+	const codes = useAppSelector(selectCodes);
+	const codeToDelete = codes.find(code => code._id === codeID);
 
 	const handleDelete = (e: React.MouseEvent<HTMLButtonElement, MouseEvent>) => {
 		e.stopPropagation();
+
+		// Show success snackbar
+		const successSnackbar: SnackbarItem = {
+			id: '',
+			type: 'success',
+			title: 'Code Deleted',
+			message: `"${codeToDelete?.name || 'Code'}" has been removed`,
+			icon: '🗑️',
+			timeout: 4
+		};
+		dispatch(registerSnackbarItems([successSnackbar]));
 
 		if (view === ViewType.Personal) {
 			dispatch(deletePersonalCode(codeID));

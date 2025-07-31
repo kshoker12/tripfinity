@@ -118,6 +118,7 @@ export default function DashboardContent({ userProfile, trip }: DashboardContent
 												<MaterialIcon id="history" extraStyles="text-sm" />
 												History
 											</button>
+											
 											<PrimaryTextButton text='Edit Trip Details'
 												onClick={() => setTripDetailsModalOpen(true)}
 											/>
@@ -144,7 +145,7 @@ export default function DashboardContent({ userProfile, trip }: DashboardContent
 
 			</DashboardContentContext>
 
-		<div className={` m-4 bottom-0 z-50 transition-all duration-300 right-0 ${chatBotOpen ? 'hidden' : 'fixed '}`}>
+		<div style={{ zIndex: 1000 }} className={` m-4 bottom-0 z-50 transition-all duration-300 right-0 ${chatBotOpen ? 'hidden' : 'fixed '}`}>
 			<ChatIconButton onClick={() => setChatBotOpen(true)} />
 		</div>
 

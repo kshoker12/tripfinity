@@ -1,5 +1,8 @@
 import { Dialog, DialogTitle, DialogContent, DialogActions, Button, TextField } from '@mui/material';
 import React, { useState } from 'react';
+import { useAppDispatch } from '~/store/hooks';
+import { registerSnackbarItems } from '~/store/slices/snackbarSlice';
+import type { SnackbarItem } from '~/types/snackbarTypes';
 
 interface AddCodeDialogProps {
 	open: boolean;
@@ -10,9 +13,21 @@ interface AddCodeDialogProps {
 function AddCodeDialog({ open, onClose, onSave }: AddCodeDialogProps) {
 	const [code, setCode] = useState('');
 	const [name, setName] = useState('');
+	const dispatch = useAppDispatch();
 
 	const handleSave = () => {
 		if (code.trim() && name.trim()) {
+			// Show success snackbar
+			const successSnackbar: SnackbarItem = {
+				id: '',
+				type: 'success',
+				title: 'Code Added',
+				message: `"${name.trim()}" has been added successfully`,
+				icon: '🔑',
+				timeout: 4
+			};
+			dispatch(registerSnackbarItems([successSnackbar]));
+			
 			onSave(code, name);
 			setCode('');
 			setName('');

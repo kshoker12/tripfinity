@@ -14,6 +14,8 @@ import {
 import { selectUserProfile } from '~/store/selectors/userSelector';
 import { generatePdfThumbnail, DEFAULT_PDF_ICON } from '~/utils/pdfUtils';
 import { FileText } from 'lucide-react';
+import { registerSnackbarItems } from '~/store/slices/snackbarSlice';
+import type { SnackbarItem } from '~/types/snackbarTypes';
 
 // Browser environment check
 const isClient = typeof window !== 'undefined' && typeof document !== 'undefined';
@@ -289,9 +291,22 @@ interface DeleteButtonProps {
 
 function DeleteButton({ view, docID }: DeleteButtonProps) {
 	const dispatch = useAppDispatch();
+	const documents = useAppSelector(selectDocuments);
+	const documentToDelete = documents.find(doc => doc._id === docID);
 
 	const handleDelete = (e: React.MouseEvent<HTMLButtonElement, MouseEvent>) => {
 		e.stopPropagation(); // Don't open lightbox when deleting
+
+		// Show success snackbar
+		const successSnackbar: SnackbarItem = {
+			id: '',
+			type: 'success',
+			title: 'Document Deleted',
+			message: `"${documentToDelete?.name || 'Document'}" has been removed`,
+			icon: '🗑️',
+			timeout: 4
+		};
+		dispatch(registerSnackbarItems([successSnackbar]));
 
 		if (view === ViewType.Personal) {
 			dispatch(deletePersonalDocument(docID));

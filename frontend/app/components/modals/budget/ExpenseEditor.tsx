@@ -7,6 +7,8 @@ import { initGroupExpense } from '~/store/slices/budgetSlice';
 import { useAppDispatch, useAppSelector } from '~/store/hooks';
 import { selectUserProfile } from '~/store/selectors/userSelector';
 import { selectTrip } from '~/store/selectors/appSelectors';
+import { registerSnackbarItems } from '~/store/slices/snackbarSlice';
+import type { SnackbarItem } from '~/types/snackbarTypes';
 
 const formatNumber = (num: number): string => {
 	return num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -73,7 +75,7 @@ export default function ExpenseEditor({ onClose }: ExpenseEditorProps) {
 		}
 	};
 
-	const handleSubmit = () => {
+	const handleSubmit = async () => {
 		setError(null);
 
 		if (!description.trim()) {
@@ -114,14 +116,40 @@ export default function ExpenseEditor({ onClose }: ExpenseEditorProps) {
 			split_type: splitType,
 			...(splits && { splits }),
 		};
-		dispatch(initGroupExpense(newGroupExpense));
-		setAmount('');
-		setDisplayAmount('');
-		setDescription('');
-		setCustomAmounts(memberIds.reduce((acc, id) => ({ ...acc, [id]: '' }), {}));
-		setDisplayCustomAmounts(memberIds.reduce((acc, id) => ({ ...acc, [id]: '' }), {}));
-		setError(null);
-		onClose();
+		
+		try {
+			await dispatch(initGroupExpense(newGroupExpense)).unwrap();
+			
+			// Show success snackbar
+			const successSnackbar: SnackbarItem = {
+				id: '',
+				type: 'success',
+				title: 'Expense Added',
+				message: `"${description}" ($${formatNumber(cost)}) has been added to group expenses`,
+				icon: '💰',
+				timeout: 4
+			};
+			dispatch(registerSnackbarItems([successSnackbar]));
+			
+			setAmount('');
+			setDisplayAmount('');
+			setDescription('');
+			setCustomAmounts(memberIds.reduce((acc, id) => ({ ...acc, [id]: '' }), {}));
+			setDisplayCustomAmounts(memberIds.reduce((acc, id) => ({ ...acc, [id]: '' }), {}));
+			setError(null);
+			onClose();
+		} catch (error) {
+			// Show error snackbar
+			const errorSnackbar: SnackbarItem = {
+				id: '',
+				type: 'error',
+				title: 'Failed to Add Expense',
+				message: 'Unable to add expense. Please try again.',
+				icon: '❌',
+				timeout: 5
+			};
+			dispatch(registerSnackbarItems([errorSnackbar]));
+		}
 	};
 
 	return (

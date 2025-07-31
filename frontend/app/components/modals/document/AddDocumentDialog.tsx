@@ -2,9 +2,11 @@
 import React, { useState, useRef } from 'react';
 import { Dialog, DialogTitle, DialogContent, DialogActions, Button, TextField } from '@mui/material';
 import type { UploadedDocument, ViewType} from '~/types/documentTypes';
-import { useAppSelector } from '~/store/hooks';
+import { useAppSelector, useAppDispatch } from '~/store/hooks';
 import { selectTrip } from '~/store/selectors/appSelectors';
 import { selectUserProfile } from '~/store/selectors/userSelector';
+import { registerSnackbarItems } from '~/store/slices/snackbarSlice';
+import type { SnackbarItem } from '~/types/snackbarTypes';
 
 interface AddDocumentDialogProps {
 	open: boolean;
@@ -22,6 +24,7 @@ function AddDocumentDialog({ open, onClose, onSave, view }: AddDocumentDialogPro
 	const fileInputRef = useRef<HTMLInputElement>(null);
 	const trip = useAppSelector(selectTrip)!;
 	const userId = useAppSelector(selectUserProfile)!._id;
+	const dispatch = useAppDispatch();
 
 	const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
 		const selectedFile = event.target.files?.[0];
@@ -64,6 +67,18 @@ function AddDocumentDialog({ open, onClose, onSave, view }: AddDocumentDialogPro
 				aspectRatio: aspectRatio,
 				data: data
 			};
+			
+			// Show success snackbar
+			const successSnackbar: SnackbarItem = {
+				id: '',
+				type: 'success',
+				title: 'Document Added',
+				message: `"${name.trim()}" has been added to ${view === 'Personal' ? 'personal' : 'shared'} documents`,
+				icon: '📄',
+				timeout: 4
+			};
+			dispatch(registerSnackbarItems([successSnackbar]));
+			
 			onSave(newDocument);
 			handleClose();
 		}
