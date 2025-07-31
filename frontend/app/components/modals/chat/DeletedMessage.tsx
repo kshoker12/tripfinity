@@ -27,7 +27,7 @@ export default function DeletedMessage({ message, index }: { message: Sendable; 
 				</div>
 			</div>
 			<div className="flex justify-center max-w-[70%]">
-				<div className="bg-gray-100/80 backdrop-blur-sm text-gray-500 rounded-2xl italic px-4 py-3 text-center border border-gray-200 shadow-sm">
+				<div className="bg-gray-100/80 backdrop-blur-sm text-gray-500 rounded-2xl italic px-4 py-3 text-center border border-gray-200/60 shadow-sm">
 					{/* Icon + text */}
 					<div className="flex items-center justify-center space-x-2">
 						<i className="fas fa-trash-alt text-sm opacity-60" />

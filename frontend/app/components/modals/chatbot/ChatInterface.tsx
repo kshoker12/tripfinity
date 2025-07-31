@@ -276,7 +276,7 @@ Number of travelers: ${trip.members?.length || 0} people`;
     <div className="flex flex-col h-full bg-transparent">
       {/* Restored conversation indicator */}
       {isRestored && (
-        <div className="bg-blue-50 border-l-4 border-blue-400 p-3 mx-6 mt-4 rounded-r-lg">
+        <div className="bg-blue-50/80 backdrop-blur-sm border-l-4 border-blue-400 p-3 mx-6 mt-4 rounded-r-lg">
           <div className="flex items-center">
             <i className="fas fa-history text-blue-500 mr-2"></i>
             <span className="text-sm text-blue-700">
@@ -297,7 +297,7 @@ Number of travelers: ${trip.members?.length || 0} people`;
         ))}
         {isAiTyping && (
           <div className="flex items-center space-x-3 text-gray-500 text-sm ml-4">
-            <div className="bg-white p-4 rounded-2xl shadow-sm border border-gray-100 inline-flex items-center space-x-2">
+            <div className="bg-white/80 backdrop-blur-sm p-4 rounded-2xl shadow-sm border border-gray-100/50 inline-flex items-center space-x-2">
               <div className="flex space-x-1">
                 <span className="typing-dot"></span>
                 <span className="typing-dot"></span>
@@ -309,7 +309,7 @@ Number of travelers: ${trip.members?.length || 0} people`;
         )}
         <div ref={messagesEndRef} />
       </div>
-      <div className="border-t border-gray-200 bg-white/50 backdrop-blur-sm p-6">
+      <div className="border-t border-gray-200/50 bg-white/40 backdrop-blur-sm p-6">
         <ChatInput onSendMessage={handleSendMessage} />
       </div>
     </div>

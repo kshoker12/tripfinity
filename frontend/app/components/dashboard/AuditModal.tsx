@@ -94,7 +94,7 @@ export default function AuditModal({ isOpen, onClose }: AuditModalProps) {
 					{/* Header */}
 					<div className="flex items-center justify-between p-6 border-b border-gray-200">
 						<div className="flex items-center space-x-4">
-							<div className="w-12 h-12 bg-gradient-to-r from-indigo-500 to-purple-600 rounded-xl flex items-center justify-center">
+							<div className="w-12 h-12 bg-gradient-to-r from-sage to-emerald-700 rounded-xl flex items-center justify-center">
 								<MaterialIcon id="history" extraStyles="text-white text-xl" />
 							</div>
 							<div>

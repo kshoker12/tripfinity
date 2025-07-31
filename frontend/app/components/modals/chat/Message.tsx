@@ -34,7 +34,7 @@ export default function Message({ message, index }: { message: Sendable; index: 
 					<div
 						className={`
 							w-full px-4 py-3
-							${isMine ? 'bg-gradient-to-r from-blue-600 to-blue-700 text-white' : 'bg-gray-50 text-gray-800'}
+							${isMine ? 'bg-gradient-to-br from-sage to-emerald-700 text-white' : 'bg-white/90 backdrop-blur-sm text-gray-800 border border-gray-100/60'}
 							rounded-2xl shadow-sm
 						`}
 					>
@@ -58,7 +58,7 @@ export default function Message({ message, index }: { message: Sendable; index: 
 										flex items-center justify-center
 										w-12 h-12 rounded-full transition-all duration-200 shadow-sm
 										${isActive 
-											? 'bg-gradient-to-r from-blue-600 to-purple-600 text-white shadow-lg' 
+											? 'bg-gradient-to-r from-sage to-emerald-700 text-white shadow-lg' 
 											: 'bg-gray-100 text-gray-600 hover:bg-gray-200 hover:shadow-md'
 										}
 									`}
@@ -78,7 +78,7 @@ export default function Message({ message, index }: { message: Sendable; index: 
 							className={`
 								w-full py-3 rounded-xl transition-all duration-200 font-medium
 								${message.pinned 
-									? 'bg-gradient-to-r from-blue-600 to-purple-600 text-white shadow-lg' 
+									? 'bg-gradient-to-r from-sage to-emerald-700 text-white shadow-lg' 
 									: 'bg-gray-100 text-gray-700 hover:bg-gray-200 border border-gray-200'
 								}
 							`}
@@ -104,8 +104,9 @@ export default function Message({ message, index }: { message: Sendable; index: 
 				<div className="relative avatar-tooltip-group">
 					<TextAvatar 
 						text={avatarText} 
-						color={isMine ? "bg-gradient-to-r from-blue-300 to-blue-400" : "bg-gradient-to-r from-gray-300 to-gray-400"}
+						color={isMine ? "bg-gradient-to-br from-sage to-emerald-700 text-white" : "bg-gradient-to-r from-gray-300 to-gray-400"}
 						additionalStyle="w-8 h-8 text-xs text-white font-medium"
+						textColor={isMine ? 'text-white' : 'text-gray-700'}
 					/>
 					{/* Tooltip */}
 					<div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 bg-gray-900 text-white text-xs rounded-md opacity-0 avatar-tooltip-group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-10">
@@ -120,8 +121,8 @@ export default function Message({ message, index }: { message: Sendable; index: 
 							relative
 							w-full px-4 py-3
 							${isMine 
-								? 'bg-gradient-to-r from-blue-600 to-purple-600 text-white shadow-lg' 
-								: 'bg-white text-gray-800 shadow-sm border border-gray-100'
+								? 'bg-gradient-to-br from-sage to-emerald-700 text-white shadow-md' 
+								: 'bg-white/90 backdrop-blur-sm text-gray-800 shadow-sm border border-gray-100/60'
 							}
 							rounded-2xl
 							ease-in-out duration-200

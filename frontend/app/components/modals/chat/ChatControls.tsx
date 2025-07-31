@@ -74,7 +74,7 @@ export default function ChatControls() {
 				className="
 					flex items-center justify-center
 					w-10 h-10
-					bg-gradient-to-r from-blue-600 to-purple-600 text-white
+					bg-gradient-to-r from-sage to-emerald-700 text-white
 					rounded-full shadow-lg hover:shadow-xl
 					disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-lg
 					transition-all duration-200 ease-in-out

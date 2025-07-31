@@ -4,10 +4,11 @@ import { selectTrip } from '~/store/selectors/appSelectors';
 import { selectCurrentDay, selectDays, selectItineraryMode, selectEditingActivity } from '~/store/selectors/itinerariesSelectors';
 import { initActivity, updateActivity, clearEditingActivity } from '~/store/slices/itinerariesSlice';
 import { ItineraryMode, ActivityType, type Activity } from '~/types/itinerariesTypes';
-import { BedIcon, UtensilsIcon, LandmarkIcon, ShoppingBagIcon, CarIcon, MapIcon, XIcon } from 'lucide-react';
+import { BedIcon, UtensilsIcon, LandmarkIcon, ShoppingBagIcon, CarIcon, MapIcon, XIcon, RefreshCwIcon } from 'lucide-react';
 import ActivityRecommendations, { type ActivityRecommendation } from './ActivityRecommendations';
 import { getActivityRecommendations } from '~/api/llm';
 import socketManager from '~/lib/socket';
+import { recommendationStorage } from '~/utils/recommendationStorage';
 
 const Icon = (type: ActivityType, size: number, color: string) => {
 	switch (type) {
@@ -47,6 +48,7 @@ export default function AddActivity({ onCancelEdit }: AddActivityProps) {
 	const [isLoadingRecommendations, setIsLoadingRecommendations] = useState(false);
 	const [selectedRecommendation, setSelectedRecommendation] = useState<ActivityRecommendation | null>(null);
 	const [isSubmitting, setIsSubmitting] = useState(false);
+	const [timeRemaining, setTimeRemaining] = useState<string>('');
 
 	const dispatch = useAppDispatch();
 	const trip = useAppSelector(selectTrip)!;
@@ -90,6 +92,27 @@ export default function AddActivity({ onCancelEdit }: AddActivityProps) {
 			setError(null);
 		}
 	}, [time, endTime]);
+
+	// Check for existing recommendations and update time remaining
+	useEffect(() => {
+		if (trip?._id) {
+			const existingRecommendations = recommendationStorage.getRecommendations(trip._id);
+			if (existingRecommendations) {
+				setRecommendations(existingRecommendations);
+			}
+			
+			// Update time remaining every minute
+			const updateTimeRemaining = () => {
+				const remaining = recommendationStorage.formatTimeRemaining(trip._id);
+				setTimeRemaining(remaining);
+			};
+			
+			updateTimeRemaining();
+			const interval = setInterval(updateTimeRemaining, 60000); // Update every minute
+			
+			return () => clearInterval(interval);
+		}
+	}, [trip?._id]);
 
 	// Mock recommendations data - this would come from AI in the future
 	const mockRecommendations: ActivityRecommendation[] = [
@@ -151,6 +174,16 @@ export default function AddActivity({ onCancelEdit }: AddActivityProps) {
 	];
 
 	const handleGetRecommendations = async () => {
+		// Check if we have valid recommendations in localStorage first
+		if (trip?._id && recommendationStorage.hasValidRecommendations(trip._id)) {
+			const storedRecommendations = recommendationStorage.getRecommendations(trip._id);
+			if (storedRecommendations) {
+				setRecommendations(storedRecommendations);
+				setShowRecommendations(true);
+				return;
+			}
+		}
+
 		setIsLoadingRecommendations(true);
 		
 		try {
@@ -178,17 +211,27 @@ export default function AddActivity({ onCancelEdit }: AddActivityProps) {
 			});
 
 			if (response && response.recommendations) {
+				// Save to localStorage
+				if (trip?._id) {
+					recommendationStorage.saveRecommendations(trip._id, response.recommendations);
+				}
 				setRecommendations(response.recommendations);
 				setShowRecommendations(true);
 			} else {
 				console.error('Invalid response format:', response);
 				// Fallback to mock data if API fails
+				if (trip?._id) {
+					recommendationStorage.saveRecommendations(trip._id, mockRecommendations);
+				}
 				setRecommendations(mockRecommendations);
 				setShowRecommendations(true);
 			}
 		} catch (error) {
 			console.error('Error fetching recommendations:', error);
 			// Fallback to mock data if API fails
+			if (trip?._id) {
+				recommendationStorage.saveRecommendations(trip._id, mockRecommendations);
+			}
 			setRecommendations(mockRecommendations);
 			setShowRecommendations(true);
 		} finally {
@@ -221,6 +264,14 @@ export default function AddActivity({ onCancelEdit }: AddActivityProps) {
 		setSelectedRecommendation(null);
 	};
 
+	const handleRefreshRecommendations = async () => {
+		// Clear existing recommendations and fetch new ones
+		if (trip?._id) {
+			recommendationStorage.clearRecommendations(trip._id);
+		}
+		await handleGetRecommendations();
+	};
+
 	const handleSubmit = async (e: React.FormEvent) => {
 		e.preventDefault();
 		
@@ -228,6 +279,7 @@ export default function AddActivity({ onCancelEdit }: AddActivityProps) {
 			setError('Activity title is required.');
 			return;
 		}
+
 
 		if (!time) {
 			setError('Start time is required.');
@@ -293,7 +345,7 @@ export default function AddActivity({ onCancelEdit }: AddActivityProps) {
 	};
 
 	return (
-		<div className="bg-white w-full border-l border-gray-200 h-full overflow-hidden">
+		<div className="bg-white w-full border-l border-gray-200 h-full overflow-hidden overflow-y-auto">
 			<div className="flex justify-between items-center p-4 sm:p-6 border-b border-gray-100 w-full flex-shrink">
 				<h2 className="text-lg sm:text-xl font-semibold text-gray-900">
 					{showRecommendations ? 'Recommendations' : (mode === ItineraryMode.EDIT ? 'Edit Activity' : 'Add Activity')}
@@ -335,7 +387,9 @@ export default function AddActivity({ onCancelEdit }: AddActivityProps) {
 							) : (
 								<div className="flex items-center space-x-2">
 									<i className="fas fa-magic"></i>
-									<span>Get Recommendations</span>
+									<span>
+										Get Recommendations
+									</span>
 								</div>
 							)}
 						</button>
@@ -345,6 +399,25 @@ export default function AddActivity({ onCancelEdit }: AddActivityProps) {
 				{/* Recommendations Section */}
 				{showRecommendations ? (
 					<div className="h-full overflow-y-auto pb-20">
+						{/* Recommendations Header with Time Remaining and Refresh */}
+						<div className="flex items-center justify-between mb-4 p-3 bg-gray-50 rounded-lg">
+							<div className="flex items-center space-x-2">
+								<i className="fas fa-clock text-gray-500"></i>
+								<span className="text-sm text-gray-600">
+									{timeRemaining && timeRemaining !== 'Expired' ? timeRemaining : 'No expiry info'}
+								</span>
+							</div>
+							<button
+								onClick={handleRefreshRecommendations}
+								disabled={isLoadingRecommendations}
+								className="flex items-center space-x-2 px-3 py-1.5 text-sm text-sage hover:bg-sage hover:text-white rounded-lg transition-colors duration-200 disabled:opacity-50"
+								title="Get fresh recommendations"
+							>
+								<RefreshCwIcon size={14} className={isLoadingRecommendations ? 'animate-spin' : ''} />
+								<span>Refresh</span>
+							</button>
+						</div>
+						
 						<ActivityRecommendations
 							recommendations={recommendations}
 							onAddRecommendation={handleSelectRecommendation}

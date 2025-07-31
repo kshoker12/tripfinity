@@ -25,7 +25,7 @@ export const ChatInput = ({ onSendMessage }: ChatInputProps) => {
   
   return (
     <form onSubmit={handleSubmit} className="w-full">
-      <div className="flex items-end bg-white rounded-2xl border border-gray-200 shadow-sm focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/20 overflow-hidden transition-all duration-200">
+      <div className="flex items-end bg-white/90 backdrop-blur-sm rounded-2xl border border-gray-200/60 shadow-sm focus-within:border-sage focus-within:ring-2 focus-within:ring-sage/20 overflow-hidden transition-all duration-200">
         <textarea
           className="flex-1 px-4 py-3 bg-transparent outline-none resize-none text-gray-800 placeholder-gray-400 text-sm leading-relaxed"
           placeholder="Ask me anything about your trip..."
@@ -39,7 +39,7 @@ export const ChatInput = ({ onSendMessage }: ChatInputProps) => {
           type="submit"
           className={`p-3 m-1 rounded-xl transition-all duration-200 ${
             message.trim() 
-              ? 'bg-gradient-to-r from-blue-600 to-purple-600 text-white hover:from-blue-700 hover:to-purple-700 shadow-sm' 
+              ? 'bg-gradient-to-r from-sage to-emerald-700 text-white hover:from-sage/90 hover:to-emerald-800 shadow-sm' 
               : 'bg-gray-100 text-gray-400 cursor-not-allowed'
           }`}
           disabled={!message.trim()}

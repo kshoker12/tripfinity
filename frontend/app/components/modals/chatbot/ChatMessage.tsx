@@ -18,7 +18,7 @@ export const ChatMessage = ({ message }: MessageProps) => {
       className={`flex ${isUser ? 'flex-row-reverse justify-start' : 'flex-row justify-start'} mb-4 animate-[messageSlideIn_0.3s_ease-out]`}
     >
       {!isUser && (
-        <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center mr-3 flex-shrink-0 shadow-sm">
+        <div className="w-8 h-8 bg-gradient-to-br from-sage to-emerald-700 rounded-full flex items-center justify-center mr-3 flex-shrink-0 shadow-sm">
           <i className="fas fa-comment-dots text-center text-white" />
         </div>
       )}
@@ -27,8 +27,8 @@ export const ChatMessage = ({ message }: MessageProps) => {
         <div
           className={`px-4 py-3 rounded-2xl shadow-sm transition-all duration-200 hover:shadow-md ${
             isUser 
-              ? 'bg-gradient-to-br from-blue-600 to-blue-700 text-white rounded-br-md' 
-              : 'bg-white text-gray-800 border border-gray-100 rounded-bl-md shadow-sm hover:border-gray-200'
+              ? 'bg-gradient-to-br from-sage to-emerald-700 text-white rounded-br-md shadow-md' 
+              : 'bg-white/90 backdrop-blur-sm text-gray-800 border border-gray-100/60 rounded-bl-md shadow-sm hover:border-gray-200/80'
           }`}
         >
           <div className={`prose prose-sm break-words max-w-none ${

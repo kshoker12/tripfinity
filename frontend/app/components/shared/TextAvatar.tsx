@@ -3,9 +3,10 @@ type TextAvatarProps = {
 	onClick?: () => void;
 	color?: string;
 	additionalStyle?: string;
+	textColor?: string;
 };
 
-export default function TextAvatar({ text, onClick, color, additionalStyle }: TextAvatarProps) {
+export default function TextAvatar({ text, onClick, color, additionalStyle, textColor  }: TextAvatarProps) {
 	return (
 		<button
 			className={`flex-row-center size-10 shrink-0 p-2
@@ -13,7 +14,7 @@ export default function TextAvatar({ text, onClick, color, additionalStyle }: Te
 		    	${color ?? 'bg-gray-600'} ${additionalStyle ?? ''}`}
 			onClick={onClick}
 		>
-			<span className="font-semibold text-gray-700">{text}</span>
+			<span className={`font-semibold ${textColor ?? 'text-gray-700'}`}>{text}</span>
 		</button>
 	);
 }

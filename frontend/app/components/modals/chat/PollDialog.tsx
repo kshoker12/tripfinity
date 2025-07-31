@@ -80,7 +80,7 @@ export default function PollDialog({ open, setOpen }: { open: boolean; setOpen: 
 		<div className="absolute bottom-full mb-3 right-0 bg-white/95 backdrop-blur-sm rounded-2xl shadow-2xl border border-gray-100 p-6 w-80 z-50">
 			{/* Header */}
 			<div className="flex items-center space-x-3 mb-4">
-				<div className="w-8 h-8 bg-gradient-to-r from-blue-600 to-purple-600 rounded-full flex items-center justify-center">
+				<div className="w-8 h-8 bg-gradient-to-r from-sage to-emerald-700 rounded-full flex items-center justify-center">
 					<i className="fas fa-poll text-white text-sm" />
 				</div>
 				<h3 className="text-lg font-semibold text-gray-900">Create a Poll</h3>
@@ -95,7 +95,7 @@ export default function PollDialog({ open, setOpen }: { open: boolean; setOpen: 
 					onChange={(e) => setQuestion(e.target.value)}
 					className="
 						w-full border border-gray-200 rounded-xl px-4 py-3
-						focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent
+						focus:outline-none focus:ring-2 focus:ring-sage focus:border-transparent
 						placeholder-gray-400 text-sm
 						transition-all duration-200
 					"
@@ -114,7 +114,7 @@ export default function PollDialog({ open, setOpen }: { open: boolean; setOpen: 
 							onChange={(e) => updateOptionText(idx, e.target.value)}
 							className="
 								flex-1 border border-gray-200 rounded-xl px-4 py-2
-								focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent
+								focus:outline-none focus:ring-2 focus:ring-sage focus:border-transparent
 								placeholder-gray-400 text-sm
 								transition-all duration-200
 							"
@@ -143,7 +143,7 @@ export default function PollDialog({ open, setOpen }: { open: boolean; setOpen: 
 						onClick={addOption}
 						className="
 							flex items-center justify-center w-full
-							text-blue-600 hover:text-blue-700 hover:bg-blue-50
+							text-sage/80 hover:text-sage hover:bg-sage/20
 							text-sm font-medium py-2 rounded-xl
 							transition-all duration-200
 							focus:outline-none
@@ -172,7 +172,7 @@ export default function PollDialog({ open, setOpen }: { open: boolean; setOpen: 
 					onClick={createPoll}
 					className="
 						px-4 py-2 rounded-xl
-						bg-gradient-to-r from-blue-600 to-purple-600 text-white
+						bg-gradient-to-r from-sage to-emerald-700 text-white
 						hover:shadow-lg hover:scale-105
 						transition-all duration-200
 						focus:outline-none

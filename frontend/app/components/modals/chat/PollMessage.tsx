@@ -25,7 +25,7 @@ export default function PollMessage({ message, index }: PollMessageProps) {
 	const messageUser = useMemo(() => users.find((u) => u._id === poll.user_id), [users, poll.user_id]);
 	const isMine = poll.user_id === activeUserId;
 	const avatarText = `${messageUser?.firstName.charAt(0) || ''}${messageUser?.lastName.charAt(0) || ''}`;
-	const timestampColor = isMine ? 'text-blue-100' : 'text-gray-500';
+	const timestampColor = isMine ? 'text-white/80' : 'text-gray-500';
 	const alignSelf = isMine ? 'self-end' : 'self-start';
 
 	const bubbleRef = useRef<HTMLDivElement>(null);
@@ -52,8 +52,9 @@ export default function PollMessage({ message, index }: PollMessageProps) {
 			<div className="relative avatar-tooltip-group">
 				<TextAvatar 
 					text={avatarText} 
-					color={isMine ? "bg-gradient-to-r from-blue-300 to-blue-400" : "bg-gradient-to-r from-gray-300 to-gray-400"}
+					color={isMine ? "bg-gradient-to-br from-sage to-emerald-700" : "bg-gradient-to-r from-gray-300 to-gray-400"}
 					additionalStyle="w-8 h-8 text-xs text-white font-medium"
+					textColor={isMine ? 'text-white' : 'text-gray-700'}
 				/>
 				{/* Tooltip */}
 				<div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 bg-gray-900 text-white text-xs rounded-md opacity-0 avatar-tooltip-group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-10">
@@ -70,8 +71,8 @@ export default function PollMessage({ message, index }: PollMessageProps) {
 						relative
 						w-full px-4 py-3
 						${isMine 
-							? 'bg-gradient-to-r from-blue-600 to-purple-600 text-white shadow-lg' 
-							: 'bg-white text-gray-800 shadow-sm border border-gray-100'
+							? 'bg-gradient-to-br from-sage to-emerald-700 text-white shadow-md' 
+							: 'bg-white/90 backdrop-blur-sm text-gray-800 shadow-sm border border-gray-100/60'
 						}
 						rounded-2xl
 						ease-in-out duration-200
@@ -104,7 +105,7 @@ export default function PollMessage({ message, index }: PollMessageProps) {
 										${votedHere 
 											? isMine 
 												? 'bg-white/20 text-white border border-white/30' 
-												: 'bg-blue-100 text-blue-800 border border-blue-200'
+												: 'bg-sage/20 text-sage-800 border border-sage/200'
 											: isMine
 												? 'bg-white/10 text-white border border-white/20 hover:bg-white/20'
 												: 'bg-gray-50 text-gray-700 border border-gray-200 hover:bg-gray-100'
@@ -124,7 +125,7 @@ export default function PollMessage({ message, index }: PollMessageProps) {
 									<div className="absolute bottom-0 left-0 h-1 bg-white/20 rounded-b-xl overflow-hidden">
 										<div 
 											className={`h-full transition-all duration-500 ${
-												isMine ? 'bg-white/40' : 'bg-blue-200'
+												isMine ? 'bg-white/40' : 'bg-sage/60'
 											}`}
 											style={{ width: `${percentage}%` }}
 										/>

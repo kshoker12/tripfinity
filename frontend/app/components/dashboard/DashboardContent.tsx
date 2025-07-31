@@ -80,7 +80,7 @@ export default function DashboardContent({ userProfile, trip }: DashboardContent
 								<div className="flex p-4 justify-between control-shadow rounded-3xl">
 									<div className="flex-column justify-center gap-1.5 w-full">
 										<div className="flex items-center gap-3">
-											<div className="w-8 h-8 bg-gradient-to-r from-blue-500 to-purple-600 rounded-lg flex items-center justify-center">
+											<div className="w-8 h-8 bg-gradient-to-r from-sage to-emerald-700 rounded-lg flex items-center justify-center">
 												<MaterialIcon id="flight" extraStyles="text-white text-sm" />
 											</div>
 											<div>
@@ -113,7 +113,7 @@ export default function DashboardContent({ userProfile, trip }: DashboardContent
 										<div className="flex h-[1.8em] gap-2">
 											<button
 												onClick={() => setAuditModalOpen(true)}
-												className="px-4 py-1.5 bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white font-medium text-sm rounded-full control-shadow select-none transition-all duration-200 flex items-center gap-2"
+												className="px-4 py-1.5 bg-gradient-to-r from-sage to-emerald-700 hover:from-sage hover:to-emerald-800 text-white font-medium text-sm rounded-full control-shadow select-none transition-all duration-200 flex items-center gap-2"
 											>
 												<MaterialIcon id="history" extraStyles="text-sm" />
 												History
