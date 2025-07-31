@@ -40,6 +40,54 @@ export const supportedWidgetSizes: Record<DashboardWidgetType, DashboardWidgetSi
 	Map: mapPreviewSizes,
 };
 
+function getDashboardMaxWidth(widgetType: DashboardWidgetType) {
+	return supportedWidgetSizes[widgetType].reduce((maxWidth, sizeLabel) => {
+		const width = dashboardWidgetDimensions[sizeLabel].w;
+		return width > maxWidth ? width : maxWidth;
+	}, -Infinity);
+}
+
+// TODO: potentially memoize this to improve performance, optimization is only necessary if
+//       this function is frequently invoked by the custom gridstack engine
+// export function getDashboardMaxHeight(widgetType: DashboardWidgetType, currentSize: DashboardGridSize) {
+// 	// get all heights with the current width
+// 	const heights = supportedWidgetSizes[widgetType].flatMap((sizeLabel) => {
+// 		const { w, h } = dashboardWidgetDimensions[sizeLabel];
+// 		return w === currentSize.w ? h : [];
+// 	});
+// 	// return the max height
+// 	return heights.reduce((maxHeight, height) => {
+// 		return height > maxHeight ? height : maxHeight;
+// 	}, currentSize.h);
+// }
+
+export const dashboardWidgetMaxWidth: Record<DashboardWidgetType, number> = {
+	Budget: getDashboardMaxWidth('Budget'),
+	Chat: getDashboardMaxWidth('Chat'),
+	Document: getDashboardMaxWidth('Document'),
+	Gallery: getDashboardMaxWidth('Gallery'),
+	Itineraries: getDashboardMaxWidth('Itineraries'),
+	Map: getDashboardMaxWidth('Map'),
+};
+
+// FIXME: at the moment, dynamic size constraint is not possible with GridStack,
+//		  using static gs-max-h for now
+function getDashboardMaxHeight(widgetType: DashboardWidgetType) {
+	return supportedWidgetSizes[widgetType].reduce((maxHeight, sizeLabel) => {
+		const height = dashboardWidgetDimensions[sizeLabel].h;
+		return height > maxHeight ? height : maxHeight;
+	}, -Infinity);
+}
+
+export const dashboardWidgetMaxHeight: Record<DashboardWidgetType, number> = {
+	Budget: getDashboardMaxHeight('Budget'),
+	Chat: getDashboardMaxHeight('Chat'),
+	Document: getDashboardMaxHeight('Document'),
+	Gallery: getDashboardMaxHeight('Gallery'),
+	Itineraries: getDashboardMaxHeight('Itineraries'),
+	Map: getDashboardMaxHeight('Map'),
+};
+
 export type DashboardConfig = {
 	widgets: DashboardWidgetsConfig;
 };

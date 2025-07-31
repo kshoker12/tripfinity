@@ -9,7 +9,7 @@ import { DashboardConfigContext } from "./contexts/DashboardConfigContext";
 import { DashboardContentContext } from "./contexts/DashboardContentContext";
 import { CustomGridStackEngine } from "./gridstack/CustomGridStackEngine";
 import { isLayoutValid, layoutToString } from "./gridstack/GridStackHelpers";
-import { dashboardWidgetDimensions, MotionGridItemDiv, supportedWidgetSizes, type DashboardWidgetsConfig, type DashboardWidgetType } from "./shared";
+import { dashboardWidgetDimensions, dashboardWidgetMaxHeight, dashboardWidgetMaxWidth, MotionGridItemDiv, supportedWidgetSizes, type DashboardWidgetsConfig, type DashboardWidgetType } from "./shared";
 
 type TestWidgetsViewProps = {};
 
@@ -298,6 +298,8 @@ function GridStackWidgetItem(props: GridStackWidgetItemProps) {
 			className="grid-stack-item relative group"
 			gs-id={widgetType}
 			gs-x={x} gs-y={y} gs-w={w} gs-h={h}
+			gs-max-w={dashboardWidgetMaxWidth[widgetType]}
+			gs-max-h={dashboardWidgetMaxHeight[widgetType]}
 			initial={{ opacity: 0, scale: 0 }}
 			animate={{ opacity: 1, scale: 1 }}
 			exit={{ opacity: 0, scale: 0 }}

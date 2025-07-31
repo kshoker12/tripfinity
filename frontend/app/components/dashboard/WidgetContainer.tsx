@@ -7,7 +7,6 @@ import ItinerariesWidget from "~/components/widgets/ItinerariesWidget";
 import MapWidget from "~/components/widgets/MapWidget";
 import type { Optional, ReactSetter } from "~/utils/types";
 import { type DashboardWidgetInfo, type DashboardWidgetType } from './shared';
-import { useState } from "react";
 
 type WidgetContainerProps = {
 	type: DashboardWidgetType;
@@ -73,7 +72,7 @@ function TransientGradientView({ type }: TransientGradientViewProps) {
 
 const transientGradientStyle: Record<DashboardWidgetType, string> = {
 	Budget: "bg-gradient-to-r from-blue-500 via-teal-400 to-green-300",
-	Chat: "",
+	Chat: "bg-gradient-to-br from-lime-300 to-blue-200",
 	Document: "bg-gradient-to-r from-orange-600 via-amber-400 to-orange-200",
 	Gallery: "bg-gradient-to-br from-purple-600 via-pink-400 to-blue-700",
 	Itineraries: "bg-gradient-to-r from-yellow-400 to-lime-400",
@@ -82,7 +81,7 @@ const transientGradientStyle: Record<DashboardWidgetType, string> = {
 
 const transientIcon: Record<DashboardWidgetType, string> = {
 	Budget: "fa-coins",
-	Chat: "",
+	Chat: "fa-comments",
 	Document: "fa-file-invoice",
 	Gallery: "fa-image",
 	Itineraries: "fa-calendar-days",
