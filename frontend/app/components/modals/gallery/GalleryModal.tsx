@@ -35,6 +35,8 @@ import { selectAllImages, selectGalleryLoading, selectGalleryError } from '~/sto
 import { selectUserProfile } from '~/store/selectors/userSelector';
 import { deleteGalleryImages, initGalleryImages } from '~/store/slices/gallerySlice';
 import type { GalleryImage } from '~/types/galleryTypes';
+import { compressImages, getCompressionStats, formatFileSize } from '~/utils/imageCompression';
+import { XIcon } from 'lucide-react';
 
 // Modal for confirming image deletion
 function DeleteConfirmationModal({
@@ -201,19 +203,35 @@ export default function GalleryModal() {
 		const fileCount = files.length;
 
 		// Show a loading toast notification and store its ID
-		const loadingToastId = showToast(`Uploading ${fileCount} image${fileCount > 1 ? 's' : ''}...`, 'info', 10000);
+		const loadingToastId = showToast(`Compressing and uploading ${fileCount} image${fileCount > 1 ? 's' : ''}...`, 'info', 15000);
 
 		const imagesData: Partial<GalleryImage>[] = [];
 
 		try {
+			// Step 1: Compress all images
+			const fileArray = Array.from(files);
+			const compressionResults = await compressImages(fileArray);
+			
+			// Get compression statistics
+			const stats = getCompressionStats(compressionResults);
+			
+			// Update loading message with compression info
+			removeToast(loadingToastId);
+			const compressionToastId = showToast(
+				`Compressed ${fileCount} image${fileCount > 1 ? 's' : ''} (${stats.formattedSpaceSaved} saved). Uploading...`, 
+				'info', 
+				10000
+			);
+
+			// Step 2: Read compressed files as base64
 			const imageReadPromises: Promise<string>[] = [];
-			for (const file of Array.from(files)) {
-				const fileURL = URL.createObjectURL(file);
+			for (const result of compressionResults) {
+				const fileURL = URL.createObjectURL(result.file);
 				const date = new Date().toISOString();
-				imageReadPromises.push(readFileAsText(file));
+				imageReadPromises.push(readFileAsText(result.file));
 				const imageData: Partial<GalleryImage> = {
 					url: fileURL,
-					title: file.name,
+					title: result.file.name,
 					user_id: userId,
 					trip_id: tripId,
 					createdAt: date,
@@ -240,12 +258,27 @@ export default function GalleryModal() {
 
 			fileInputRef.current!.value = '';
 
-			// First, remove the loading toast
-			removeToast(loadingToastId);
+			// Remove the compression toast
+			removeToast(compressionToastId);
 
-			// Then show success toast notification with the actual number of images uploaded
+			// Show success toast notification with compression statistics
 			const plural = successCount > 1 ? 's' : '';
-			showToast(`Successfully uploaded ${successCount} image${plural}`, 'success');
+			const compressionMessage = stats.averageCompressionRatio > 10 
+				? ` (${Math.round(stats.averageCompressionRatio)}% smaller)`
+				: '';
+			showToast(
+				`Successfully uploaded ${successCount} image${plural}${compressionMessage}`, 
+				'success'
+			);
+
+			// Log compression statistics for debugging
+			console.log('Image compression stats:', {
+				originalSize: stats.formattedOriginalSize,
+				compressedSize: stats.formattedCompressedSize,
+				spaceSaved: stats.formattedSpaceSaved,
+				averageCompressionRatio: Math.round(stats.averageCompressionRatio) + '%'
+			});
+
 		} catch (error) {
 			console.error('Error uploading images:', error);
 			// Remove loading toast first

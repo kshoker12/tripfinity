@@ -312,17 +312,6 @@ function DeleteButton({ view, docID }: DeleteButtonProps) {
 		};
 		dispatch(registerSnackbarItems([successSnackbar]));
 
-		// Show success snackbar
-		const successSnackbar: SnackbarItem = {
-			id: '',
-			type: 'success',
-			title: 'Document Deleted',
-			message: `"${documentToDelete?.name || 'Document'}" has been removed`,
-			icon: '🗑️',
-			timeout: 4
-		};
-		dispatch(registerSnackbarItems([successSnackbar]));
-
 		if (view === ViewType.Personal) {
 			dispatch(deletePersonalDocument(docID));
 		} else {
