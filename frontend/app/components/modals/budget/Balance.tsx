@@ -32,9 +32,9 @@ function calculateNetDebts(rawDebts: CalculatedPaymentOwed[], activeUserId: stri
 	const owesYou: { user_id: string, amount: number }[] = [];
 
 	for (const [otherUserId, balance] of balances.entries()) {
-		if (balance > 0) {
+		if (balance > 0.01) {
 			owesYou.push({ user_id: otherUserId, amount: balance });
-		} else if (balance < 0) {
+		} else if (balance < -0.01) {
 			youOwe.push({ user_id: otherUserId, amount: -balance });
 		}
 	}
@@ -129,28 +129,31 @@ export default function Balance() {
 	const [showOwesYou, setShowOwesYou] = useState(true);
 
 	return (
-		<div className="grow flex-column gap-4 sm:gap-7 px-4 sm:px-6 lg:px-10 py-4 sm:py-7 rounded-2xl sm:rounded-3xl panel-shadow text-base sm:text-lg lg:text-xl">
+		<div className={logPaymentForm 
+			? "grow flex-column h-full rounded-2xl sm:rounded-3xl panel-shadow" 
+			: "grow flex-column gap-4 sm:gap-7 px-4 sm:px-6 lg:px-10 py-4 sm:py-7 rounded-2xl sm:rounded-3xl panel-shadow text-base sm:text-lg lg:text-xl"}>
 			{logPaymentForm ? (
-				<div className="flex justify-end">
-					<div className="w-fit rounded-full border-sage border-[2px] control-shadow bg-sage text-white transition-all">
-						<button onClick={cancelLogPayment} className="px-3 sm:px-3.5 py-1 font-medium text-sm sm:text-base">
-							<span className="whitespace-nowrap">Cancel</span>
-						</button>
+				<div className="flex flex-col h-full">
+					<div className="flex justify-end flex-shrink-0 px-4 sm:px-6 lg:px-10 pt-4 sm:pt-7">
+						<div className="w-fit rounded-full border-sage border-[2px] control-shadow bg-sage text-white transition-all">
+							<button onClick={cancelLogPayment} className="px-3 sm:px-3.5 py-1 font-medium text-sm sm:text-base">
+								<span className="whitespace-nowrap">Cancel</span>
+							</button>
+						</div>
+					</div>
+					<div className="flex-1 min-h-0">
+						<PaymentLogEditor onClose={() => setLogPaymentForm(false)} />
 					</div>
 				</div>
-			) : (
-				<div className="flex justify-end">
-					<div className="w-fit rounded-full border-sage border-[2px] control-shadow bg-sage text-white transition-all">
-						<button onClick={handleLogPayment} className="px-3 sm:px-3.5 py-1 font-medium text-sm sm:text-base">
-							<span className="whitespace-nowrap">Log Payment</span>
-						</button>
-					</div>
-				</div>
-			)}
-			{logPaymentForm ? (
-				<PaymentLogEditor onClose={() => setLogPaymentForm(false)} />
 			) : (
 				<>
+					<div className="flex justify-end">
+						<div className="w-fit rounded-full border-sage border-[2px] control-shadow bg-sage text-white transition-all">
+							<button onClick={handleLogPayment} className="px-3 sm:px-3.5 py-1 font-medium text-sm sm:text-base">
+								<span className="whitespace-nowrap">Log Payment</span>
+							</button>
+						</div>
+					</div>
 					<div className="flex gap-4 sm:gap-10 h-8 sm:h-10">
 						<ButtonGroup
 							titles={{
