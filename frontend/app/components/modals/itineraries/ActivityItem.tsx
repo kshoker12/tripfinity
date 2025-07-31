@@ -5,6 +5,8 @@ import { ActivityType, type Activity } from '~/types/itinerariesTypes';
 import { useAppDispatch, useAppSelector } from '~/store/hooks';
 import { deleteActivity, removeActivity } from '~/store/slices/itinerariesSlice';
 import { selectCurrentDay } from '~/store/selectors/itinerariesSelectors';
+import { registerSnackbarItems } from '~/store/slices/snackbarSlice';
+import type { SnackbarItem } from '~/types/snackbarTypes';
 
 export interface ActivityItemProps {
 	activity: Activity;
@@ -43,6 +45,18 @@ export const ActivityItem = ({ activity, onEditActivity }: ActivityItemProps) =>
 
 	const handleConfirmDelete = () => {
 		dispatch(deleteActivity(activity._id));
+		
+		// Show success snackbar
+		const successSnackbar: SnackbarItem = {
+			id: '',
+			type: 'success',
+			title: 'Activity Deleted',
+			message: `"${activity.title}" has been removed from your itinerary`,
+			icon: '🗑️',
+			timeout: 4
+		};
+		dispatch(registerSnackbarItems([successSnackbar]));
+		
 		setShowDeleteConfirm(false);
 	};
 

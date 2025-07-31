@@ -9,6 +9,8 @@ import ActivityRecommendations, { type ActivityRecommendation } from './Activity
 import { getActivityRecommendations } from '~/api/llm';
 import socketManager from '~/lib/socket';
 import { recommendationStorage } from '~/utils/recommendationStorage';
+import { registerSnackbarItems } from '~/store/slices/snackbarSlice';
+import type { SnackbarItem } from '~/types/snackbarTypes';
 
 const Icon = (type: ActivityType, size: number, color: string) => {
 	switch (type) {
@@ -217,6 +219,17 @@ export default function AddActivity({ onCancelEdit }: AddActivityProps) {
 				}
 				setRecommendations(response.recommendations);
 				setShowRecommendations(true);
+				
+				// Show success snackbar for first-time recommendations
+				const successSnackbar: SnackbarItem = {
+					id: '',
+					type: 'success',
+					title: 'Recommendations Ready',
+					message: `${response.recommendations.length} activity recommendations loaded`,
+					icon: '✨',
+					timeout: 3
+				};
+				dispatch(registerSnackbarItems([successSnackbar]));
 			} else {
 				console.error('Invalid response format:', response);
 				// Fallback to mock data if API fails
@@ -225,6 +238,17 @@ export default function AddActivity({ onCancelEdit }: AddActivityProps) {
 				}
 				setRecommendations(mockRecommendations);
 				setShowRecommendations(true);
+				
+				// Show neutral snackbar for fallback data
+				const neutralSnackbar: SnackbarItem = {
+					id: '',
+					type: 'neutral',
+					title: 'Using Sample Data',
+					message: 'Showing sample recommendations while AI service is unavailable',
+					icon: '📋',
+					timeout: 4
+				};
+				dispatch(registerSnackbarItems([neutralSnackbar]));
 			}
 		} catch (error) {
 			console.error('Error fetching recommendations:', error);
@@ -234,6 +258,17 @@ export default function AddActivity({ onCancelEdit }: AddActivityProps) {
 			}
 			setRecommendations(mockRecommendations);
 			setShowRecommendations(true);
+			
+			// Show warning snackbar for API failure
+			const warningSnackbar: SnackbarItem = {
+				id: '',
+				type: 'warning',
+				title: 'AI Service Unavailable',
+				message: 'Showing sample recommendations. Please try again later.',
+				icon: '⚠️',
+				timeout: 5
+			};
+			dispatch(registerSnackbarItems([warningSnackbar]));
 		} finally {
 			setIsLoadingRecommendations(false);
 		}
@@ -270,6 +305,17 @@ export default function AddActivity({ onCancelEdit }: AddActivityProps) {
 			recommendationStorage.clearRecommendations(trip._id);
 		}
 		await handleGetRecommendations();
+		
+		// Show success snackbar
+		const successSnackbar: SnackbarItem = {
+			id: '',
+			type: 'success',
+			title: 'Recommendations Refreshed',
+			message: 'New activity recommendations have been loaded',
+			icon: '🔄',
+			timeout: 3
+		};
+		dispatch(registerSnackbarItems([successSnackbar]));
 	};
 
 	const handleSubmit = async (e: React.FormEvent) => {
@@ -317,6 +363,17 @@ export default function AddActivity({ onCancelEdit }: AddActivityProps) {
 					activity: updatedActivity,
 				}));
 
+				// Show success snackbar
+				const successSnackbar: SnackbarItem = {
+					id: '',
+					type: 'success',
+					title: 'Activity Updated',
+					message: `"${title.trim()}" has been updated successfully`,
+					icon: '✏️',
+					timeout: 4
+				};
+				dispatch(registerSnackbarItems([successSnackbar]));
+
 				// Clear editing state and switch to ADD mode
 				dispatch(clearEditingActivity());
 				if (onCancelEdit) {
@@ -335,9 +392,34 @@ export default function AddActivity({ onCancelEdit }: AddActivityProps) {
 				};
 
 				await dispatch(initActivity(newActivity));
+
+				// Show success snackbar
+				const successSnackbar: SnackbarItem = {
+					id: '',
+					type: 'success',
+					title: 'Activity Added',
+					message: `"${title.trim()}" has been added to your itinerary`,
+					icon: '➕',
+					timeout: 4
+				};
+				dispatch(registerSnackbarItems([successSnackbar]));
 			}
 		} catch (error) {
 			console.error('Error saving activity:', error);
+			
+			// Show error snackbar
+			const errorSnackbar: SnackbarItem = {
+				id: '',
+				type: 'error',
+				title: 'Operation Failed',
+				message: editingActivity && mode === ItineraryMode.EDIT 
+					? 'Failed to update activity. Please try again.' 
+					: 'Failed to add activity. Please try again.',
+				icon: '❌',
+				timeout: 5
+			};
+			dispatch(registerSnackbarItems([errorSnackbar]));
+			
 			setError(editingActivity && mode === ItineraryMode.EDIT ? 'Failed to update activity. Please try again.' : 'Failed to add activity. Please try again.');
 		} finally {
 			setIsSubmitting(false);

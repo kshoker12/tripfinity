@@ -11,12 +11,24 @@ export default function ChatMessages() {
 	const messages = useAppSelector(selectMessages);
 	const pinnedChat = useAppSelector(selectPinnedChat);
 	const containerRef = useRef<HTMLDivElement>(null);
+	const lastMessageCountRef = useRef(0);
 
-	// auto-scroll to bottom on new messages
+	// Only auto-scroll when new messages are actually added
 	useEffect(() => {
 		const c = containerRef.current;
-		if (c) c.scrollTop = c.scrollHeight;
-	}, [messages]);
+		if (!c) return;
+
+		const currentMessageCount = messages.length;
+		const previousMessageCount = lastMessageCountRef.current;
+		
+		// Only scroll if new messages were added (not just re-renders)
+		if (currentMessageCount > previousMessageCount) {
+			c.scrollTop = c.scrollHeight;
+		}
+		
+		// Update the ref to track the current count
+		lastMessageCountRef.current = currentMessageCount;
+	}, [messages.length]); // Only depend on messages.length, not the entire messages array
 
 	// filter helper
 	const toRender = pinnedChat ? messages.filter((m) => m.pinned) : messages;

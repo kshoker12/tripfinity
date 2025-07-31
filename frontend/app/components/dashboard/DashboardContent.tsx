@@ -206,7 +206,7 @@ export default function DashboardContent({ userProfile, trip }: DashboardContent
 						<PrimaryTextButton text="Add message to snackbar"
 							onClick={() => {
 								const newItem: SnackbarItem = {
-									id: '', type: 'warning',
+									id: '', type : 'warning',
 									title: 'Warning!',
 									message: 'This is warning, you can safely ignore it!',
 									closeReason: 'timeout',
