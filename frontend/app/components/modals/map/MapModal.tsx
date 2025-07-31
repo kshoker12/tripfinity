@@ -35,7 +35,7 @@ export default function MapModal() {
 
 	return (
 		<motion.div className="relative size-full">
-			<GoogleMap id="googleMapsComponent"
+			<GoogleMap
 				mapId={import.meta.env.VITE_GOOGLE_MAPS_MAP_ID}
 				className="absolute inset-0"
 				defaultZoom={14.5}
