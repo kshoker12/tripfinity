@@ -6,7 +6,6 @@ import ContentCarousel from '~/components/shared/ContentCarousel';
 import type { DashboardWidgetProps } from '~/routes/Dashboard';
 import { useAppDispatch, useAppSelector } from '~/store/hooks';
 import { selectAllImages, selectGalleryLoading } from '~/store/selectors/gallerySelectors';
-import { fetchGalleryImages } from '~/store/slices/gallerySlice';
 import type { GalleryImage } from '~/types/galleryTypes';
 import MaterialIcon from '../shared/MaterialIcon';
 
@@ -22,11 +21,6 @@ export default function GalleryWidget({ config }: DashboardWidgetProps) {
 	const openGalleryModal = () => {
 		setSelectedWidget('Gallery');
 	};
-	
-	// Fetch gallery images when widget loads
-	useEffect(() => {
-		dispatch(fetchGalleryImages());
-	}, [dispatch]);
 	
 	function renderPreview() {
 		switch (config.sizeLabel) {

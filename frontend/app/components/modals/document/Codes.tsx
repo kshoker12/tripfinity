@@ -99,8 +99,14 @@ function DeleteButton({ view, codeID }: DeleteButtonProps) {
 	const dispatch = useAppDispatch();
 	const codes = useAppSelector(selectCodes);
 	const codeToDelete = codes.find(code => code._id === codeID);
+	const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
-	const handleDelete = (e: React.MouseEvent<HTMLButtonElement, MouseEvent>) => {
+	const handleDeleteClick = (e: React.MouseEvent<HTMLButtonElement, MouseEvent>) => {
+		e.stopPropagation();
+		setShowDeleteConfirm(true);
+	};
+
+	const handleConfirmDelete = (e: React.MouseEvent<HTMLButtonElement, MouseEvent>) => {
 		e.stopPropagation();
 
 		// Show success snackbar
@@ -119,21 +125,52 @@ function DeleteButton({ view, codeID }: DeleteButtonProps) {
 		} else {
 			dispatch(deleteSharedCode(codeID));
 		}
+		setShowDeleteConfirm(false);
+	};
+
+	const handleCancelDelete = (e: React.MouseEvent<HTMLButtonElement, MouseEvent>) => {
+		e.stopPropagation();
+		setShowDeleteConfirm(false);
 	};
 
 	return (
 		<>
-			<button
-				onClick={handleDelete}
-				className="absolute top-0 right-0 w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-transparent opacity-0
+			{showDeleteConfirm ? (
+				<div className="absolute top-0 right-0 flex items-center space-x-1 z-10">
+					<button
+						onClick={handleConfirmDelete}
+						className="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-red-600 text-white hover:bg-red-700 transition-colors flex items-center justify-center shadow-md"
+						title="Confirm delete"
+					>
+						<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="sm:w-[12px] sm:h-[12px]">
+							<polyline points="3,6 5,6 21,6"></polyline>
+							<path d="M19,6v14a2,2 0 0,1 -2,2H7a2,2 0 0,1 -2,-2V6m3,0V4a2,2 0 0,1 2,-2h4a2,2 0 0,1 2,2v2"></path>
+						</svg>
+					</button>
+					<button
+						onClick={handleCancelDelete}
+						className="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-gray-300 text-gray-600 hover:bg-gray-400 transition-colors flex items-center justify-center shadow-md"
+						title="Cancel delete"
+					>
+						<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="sm:w-[12px] sm:h-[12px]">
+							<line x1="18" y1="6" x2="6" y2="18"></line>
+							<line x1="6" y1="6" x2="18" y2="18"></line>
+						</svg>
+					</button>
+				</div>
+			) : (
+				<button
+					onClick={handleDeleteClick}
+					className="absolute top-0 right-0 w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-transparent opacity-0
                          group-hover:opacity-100 transition-opacity duration-200 ease-in-out
                          flex items-center justify-center hover:bg-gray-300 z-10"
-			>
-				<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="red" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="sm:w-[14px] sm:h-[14px]">
-					<line x1="18" y1="6" x2="6" y2="18"></line>
-					<line x1="6" y1="6" x2="18" y2="18"></line>
-				</svg>
-			</button>
+				>
+					<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="red" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="sm:w-[14px] sm:h-[14px]">
+						<line x1="18" y1="6" x2="6" y2="18"></line>
+						<line x1="6" y1="6" x2="18" y2="18"></line>
+					</svg>
+				</button>
+			)}
 		</>
 	);
 }

@@ -287,15 +287,30 @@ interface DeleteButtonProps {
 	docID: string;
 }
 
-
-
 function DeleteButton({ view, docID }: DeleteButtonProps) {
 	const dispatch = useAppDispatch();
 	const documents = useAppSelector(selectDocuments);
 	const documentToDelete = documents.find(doc => doc._id === docID);
+	const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
-	const handleDelete = (e: React.MouseEvent<HTMLButtonElement, MouseEvent>) => {
+	const handleDeleteClick = (e: React.MouseEvent<HTMLButtonElement, MouseEvent>) => {
 		e.stopPropagation(); // Don't open lightbox when deleting
+		setShowDeleteConfirm(true);
+	};
+
+	const handleConfirmDelete = (e: React.MouseEvent<HTMLButtonElement, MouseEvent>) => {
+		e.stopPropagation();
+
+		// Show success snackbar
+		const successSnackbar: SnackbarItem = {
+			id: '',
+			type: 'success',
+			title: 'Document Deleted',
+			message: `"${documentToDelete?.name || 'Document'}" has been removed`,
+			icon: '🗑️',
+			timeout: 4
+		};
+		dispatch(registerSnackbarItems([successSnackbar]));
 
 		// Show success snackbar
 		const successSnackbar: SnackbarItem = {
@@ -313,22 +328,53 @@ function DeleteButton({ view, docID }: DeleteButtonProps) {
 		} else {
 			dispatch(deleteSharedDocument(docID));
 		}
+		setShowDeleteConfirm(false);
+	};
+
+	const handleCancelDelete = (e: React.MouseEvent<HTMLButtonElement, MouseEvent>) => {
+		e.stopPropagation();
+		setShowDeleteConfirm(false);
 	};
 
 	return (
 		<>
-			<button
-				onClick={handleDelete}
-				className="absolute top-1 sm:top-2 lg:top-3 right-1 sm:right-2 lg:right-3 w-6 h-6 sm:w-7 sm:h-7 lg:w-8 lg:h-8 rounded-full bg-white opacity-0
+			{showDeleteConfirm ? (
+				<div className="absolute top-1 sm:top-2 lg:top-3 right-1 sm:right-2 lg:right-3 flex items-center space-x-1 z-10">
+					<button
+						onClick={handleConfirmDelete}
+						className="w-6 h-6 sm:w-7 sm:h-7 lg:w-8 lg:h-8 rounded-full bg-red-600 text-white hover:bg-red-700 transition-colors flex items-center justify-center shadow-md"
+						title="Confirm delete"
+					>
+						<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="sm:w-[14px] sm:h-[14px] lg:w-[16px] lg:h-[16px]">
+							<polyline points="3,6 5,6 21,6"></polyline>
+							<path d="M19,6v14a2,2 0 0,1 -2,2H7a2,2 0 0,1 -2,-2V6m3,0V4a2,2 0 0,1 2,-2h4a2,2 0 0,1 2,2v2"></path>
+						</svg>
+					</button>
+					<button
+						onClick={handleCancelDelete}
+						className="w-6 h-6 sm:w-7 sm:h-7 lg:w-8 lg:h-8 rounded-full bg-gray-300 text-gray-600 hover:bg-gray-400 transition-colors flex items-center justify-center shadow-md"
+						title="Cancel delete"
+					>
+						<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="sm:w-[14px] sm:h-[14px] lg:w-[16px] lg:h-[16px]">
+							<line x1="18" y1="6" x2="6" y2="18"></line>
+							<line x1="6" y1="6" x2="18" y2="18"></line>
+						</svg>
+					</button>
+				</div>
+			) : (
+				<button
+					onClick={handleDeleteClick}
+					className="absolute top-1 sm:top-2 lg:top-3 right-1 sm:right-2 lg:right-3 w-6 h-6 sm:w-7 sm:h-7 lg:w-8 lg:h-8 rounded-full bg-white opacity-0
 								 group-hover:opacity-100 transition-all duration-200 ease-in-out
 								 flex items-center justify-center shadow-md hover:bg-red-50 z-10"
-				aria-label="Delete document"
-			>
-				<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#E53E3E" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="sm:w-[14px] sm:h-[14px] lg:w-[16px] lg:h-[16px]">
-					<line x1="18" y1="6" x2="6" y2="18"></line>
-					<line x1="6" y1="6" x2="18" y2="18"></line>
-				</svg>
-			</button>
+					aria-label="Delete document"
+				>
+					<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#E53E3E" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="sm:w-[14px] sm:h-[14px] lg:w-[16px] lg:h-[16px]">
+						<line x1="18" y1="6" x2="6" y2="18"></line>
+						<line x1="6" y1="6" x2="18" y2="18"></line>
+					</svg>
+				</button>
+			)}
 		</>
 	);
 }
