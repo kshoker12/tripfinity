@@ -70,34 +70,30 @@ function Documents({ view }: DocumentsViewProps) {
 			
 			{/* Documents Grid - Fixed height with scroll */}
 			<div className="flex-1 bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
-				<div className="h-full overflow-y-auto p-6">
-					<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+				<div className="h-full overflow-y-auto p-3">
+					<div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-1">
+						{/* Add new document button - moved to the front */}
+						<button
+							onClick={() => setIsAddDialogOpen(true)}
+							className="flex items-center justify-center bg-gradient-to-br from-sage to-emerald-700 rounded-xl hover:from-sage/90 hover:to-emerald-700/90 transition-all duration-200 cursor-pointer w-full shadow-sm hover:shadow-md group"
+							style={{ aspectRatio: '1/1.15' }}
+						>
+							<div className="flex flex-col items-center justify-center">
+								<div className="w-12 h-12 sm:w-14 sm:h-14 lg:w-16 lg:h-16 bg-white/20 rounded-full flex items-center justify-center mb-3 group-hover:bg-white/30 transition-colors">
+									<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white">
+										<line x1="12" y1="5" x2="12" y2="19"></line>
+										<line x1="5" y1="12" x2="19" y2="12"></line>
+									</svg>
+								</div>
+								<p className="text-white text-sm font-semibold">Add Document</p>
+							</div>
+						</button>
+
 						{documents.map(
 							(document) => ((view === document.kind && document.kind === ViewType.Personal && activeUserId === document.user_id) || (document.kind === ViewType.Shared && view === document.kind)) && (
-								<div key={document._id} className="flex justify-center">
-									<DocumentPreview view={view} metadata={document} />
-								</div>
+								<DocumentPreview key={document._id} view={view} metadata={document} />
 							)
 						)}
-
-						{/* Add new document button */}
-						<div className="flex justify-center">
-							<button
-								onClick={() => setIsAddDialogOpen(true)}
-								className="flex items-center justify-center bg-gradient-to-br from-sage to-emerald-700 rounded-xl hover:from-sage/90 hover:to-emerald-700/90 transition-all duration-200 cursor-pointer w-full max-w-[200px] shadow-sm hover:shadow-md group"
-								style={{ aspectRatio: '1/1.15' }}
-							>
-								<div className="flex flex-col items-center justify-center">
-									<div className="w-12 h-12 sm:w-14 sm:h-14 lg:w-16 lg:h-16 bg-white/20 rounded-full flex items-center justify-center mb-3 group-hover:bg-white/30 transition-colors">
-										<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white">
-											<line x1="12" y1="5" x2="12" y2="19"></line>
-											<line x1="5" y1="12" x2="19" y2="12"></line>
-										</svg>
-									</div>
-									<p className="text-white text-sm font-semibold">Add Document</p>
-								</div>
-							</button>
-						</div>
 					</div>
 				</div>
 			</div>
@@ -264,7 +260,7 @@ function DocumentPreview({ view, metadata }: DocumentPreviewProps) {
 	return (
 		<>				<div
 				ref={containerRef}
-				className="relative group flex-column bg-white rounded-lg sm:rounded-xl shadow-lg overflow-hidden hover:shadow-xl transform hover:-translate-y-1 transition-all duration-200 cursor-pointer w-[140px] sm:w-[160px] md:w-[180px] lg:w-[200px]"
+				className="relative group flex-column bg-white rounded-lg sm:rounded-xl shadow-lg overflow-hidden hover:shadow-xl transform hover:-translate-y-1 transition-all duration-200 cursor-pointer w-full"
 				style={{
 					aspectRatio: `1/${cardAspectRatio}`,
 					margin: '0', 
