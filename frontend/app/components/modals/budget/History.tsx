@@ -5,6 +5,7 @@ import { selectTransactions } from '~/store/selectors/budgetSelectors';
 import type { CalculatedPaymentOwed, Transaction } from '~/types/budgetTypes';
 import { format } from 'date-fns';
 import { selectUserProfile } from '~/store/selectors/userSelector';
+import { ArrowUpIcon, ArrowDownIcon, CalendarIcon, CreditCardIcon } from 'lucide-react';
 
 const formatNumber = (num: number): string => {
 	return num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -33,29 +34,112 @@ export default function History() {
 		return transactions.filter((transaction) => transaction.receiver_id === activeUserId || transaction.sender_id === activeUserId);
 	}, [transactions, activeUserId]);
 
+	// Calculate total received and sent
+	const totalReceived = personalTransactions
+		.filter(t => t.receiver_id === activeUserId)
+		.reduce((sum, t) => sum + t.amount, 0);
+	
+	const totalSent = personalTransactions
+		.filter(t => t.sender_id === activeUserId)
+		.reduce((sum, t) => sum + t.amount, 0);
+
 	return (
-		<div className="grow px-4 sm:px-6 lg:px-10 py-4 sm:py-7 rounded-2xl sm:rounded-3xl panel-shadow text-base sm:text-lg lg:text-xl">
-			<div className="flex-column gap-4 sm:gap-7 h-full overflow-y-scroll p-2 sm:p-4">
-				{personalTransactions.length === 0 && <div className="flex justify-center items-center text-gray-600 py-4 text-sm sm:text-base">No payments logged.</div>}
-				{[...personalTransactions].reverse().map((pt: Transaction) => (
-					<div key={pt._id} className="flex flex-col sm:flex-row rounded-2xl sm:rounded-4xl control-shadow">
-						<div className="flex-column w-full sm:w-1/3 items-center justify-center text-sm sm:text-lg overflow-hidden p-2 sm:p-0">
-							<p className="text-center">{format(new Date(pt.date), 'MMMM d, yyyy')}</p>
+		<div className="h-full bg-white rounded-2xl shadow-sm border border-gray-100 flex flex-col">
+			<div className="flex flex-col h-full">
+				{/* Header */}
+				<div className="p-6 flex-shrink-0">
+					<h2 className="text-xl font-bold text-gray-900">Payment History</h2>
+				</div>
+
+				{/* Summary Cards */}
+				<div className="px-6 pb-6 flex-shrink-0">
+					<div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+						<div className="bg-green-50 border border-green-200 rounded-xl p-4">
+							<div className="flex items-center gap-2 mb-2">
+								<ArrowUpIcon size={20} className="text-green-600" />
+								<span className="text-sm font-medium text-green-700">Total Received</span>
+							</div>
+							<div className="text-2xl font-bold text-green-600">
+								${formatNumber(totalReceived)}
+							</div>
 						</div>
-						<div className="flex-column gap-1 w-full px-3 sm:px-6 pt-2 sm:pt-4 pb-3 sm:pb-5 bg-light-sage/60 rounded-b-2xl sm:rounded-r-4xl sm:rounded-bl-none">
-							{pt.receiver_id === activeUserId && (
-								<p className="text-sm sm:text-base break-words">
-									{getUsersNameFromId(pt.sender_id)} paid {getUsersNameFromId(activeUserId)} ${formatNumber(pt.amount)} via {pt.method}
-								</p>
-							)}
-							{pt.receiver_id !== activeUserId && (
-								<p className="text-sm sm:text-base break-words">
-									{getUsersNameFromId(activeUserId)} paid {getUsersNameFromId(pt.receiver_id)} ${formatNumber(pt.amount)} via {pt.method}
-								</p>
-							)}
+						
+						<div className="bg-red-50 border border-red-200 rounded-xl p-4">
+							<div className="flex items-center gap-2 mb-2">
+								<ArrowDownIcon size={20} className="text-red-600" />
+								<span className="text-sm font-medium text-red-700">Total Sent</span>
+							</div>
+							<div className="text-2xl font-bold text-red-600">
+								${formatNumber(totalSent)}
+							</div>
 						</div>
 					</div>
-				))}	
+				</div>
+
+				{/* Transactions List - Scrollable */}
+				<div className="flex-1 overflow-y-auto px-6 pb-6">
+					<div className="space-y-4">
+						{personalTransactions.length === 0 ? (
+							<div className="text-center py-12">
+								<div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+									<CreditCardIcon size={32} className="text-gray-400" />
+								</div>
+								<h3 className="text-lg font-semibold text-gray-700 mb-2">No payment history</h3>
+								<p className="text-gray-500">Payments you send or receive will appear here</p>
+							</div>
+						) : (
+							[...personalTransactions].reverse().map((pt: Transaction) => (
+								<div key={pt._id} className="bg-gray-50 border border-gray-100 rounded-xl p-4 hover:shadow-sm transition-shadow">
+									<div className="flex items-start gap-4">
+										<div className={`w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 ${
+											pt.receiver_id === activeUserId 
+												? 'bg-green-100' 
+												: 'bg-red-100'
+										}`}>
+											{pt.receiver_id === activeUserId ? (
+												<ArrowUpIcon size={20} className="text-green-600" />
+											) : (
+												<ArrowDownIcon size={20} className="text-red-600" />
+											)}
+										</div>
+										<div className="flex-1 min-w-0">
+											<div className="flex items-start justify-between gap-4 mb-2">
+												<div>
+													{pt.receiver_id === activeUserId ? (
+														<div className="font-semibold text-gray-900">
+															Received from {getUsersNameFromId(pt.sender_id)}
+														</div>
+													) : (
+														<div className="font-semibold text-gray-900">
+															Sent to {getUsersNameFromId(pt.receiver_id)}
+														</div>
+													)}
+												</div>
+												<div className={`text-xl font-bold ${
+													pt.receiver_id === activeUserId 
+														? 'text-green-600' 
+														: 'text-red-600'
+												}`}>
+													${formatNumber(pt.amount)}
+												</div>
+											</div>
+											<div className="flex items-center gap-4 text-sm text-gray-500">
+												<div className="flex items-center gap-1">
+													<CalendarIcon size={14} />
+													{format(new Date(pt.date), 'MMM d, yyyy')}
+												</div>
+												<div className="flex items-center gap-1">
+													<CreditCardIcon size={14} />
+													{pt.method}
+												</div>
+											</div>
+										</div>
+									</div>
+								</div>
+							))
+						)}
+					</div>
+				</div>
 			</div>
 		</div>
 	);

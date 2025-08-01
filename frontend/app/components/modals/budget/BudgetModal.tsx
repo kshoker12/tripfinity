@@ -4,7 +4,7 @@ import History from './History';
 import Expenses from './Expenses';
 import PaymentLogEditor from './PaymentLogEditor';
 import ExpenseEditor from './ExpenseEditor';
-import SegmentedControl from '~/components/shared/SegmentedControl';
+import { DollarSignIcon } from 'lucide-react';
 
 enum TabType {
 	Expenses = 'expenses',
@@ -42,34 +42,66 @@ export default function BudgetModal() {
 	};
 
 	return (
-		<div className="flex-column mt-4 h-full overflow-y-auto">
-			<div className="sticky top-0 flex-column px-4 sm:px-8 md:px-12 lg:px-16 xl:px-20 bg-white">
-				<div className="flex flex-col sm:flex-row h-auto sm:h-[3em] sm:min-h-[3em] justify-between gap-4 sm:gap-0">
-					<div className="flex items-center justify-center sm:justify-start">
-						<h1 className="font-bold text-2xl sm:text-3xl md:text-4xl text-center sm:text-left">Smart Split</h1>
-					</div>
-					<div className="w-full sm:w-2/5 sm:max-w-[500px] sm:min-w-[300px] pt-0.5">
-						<SegmentedControl
-							titles={{
-								"Balance": TabType.Balance,
-								"Group Expenses": TabType.Expenses,
-								"Payment History": TabType.History,
-							}}
-							selectedItem={selectedButton}
-							setSelectedItem={setSelectedButton}
-						/>
+		<div className="flex flex-col h-full bg-gradient-to-br from-white via-sage/5 to-light-sage/10 rounded-xl border border-gray-100 overflow-hidden">
+			{/* Modern Header with Document-Style Tabs */}
+			<div className="flex items-center justify-start space-x-10 p-6 bg-gradient-to-r from-sage to-emerald-700 text-white shadow-sm">
+				<div className="flex items-center space-x-4">
+					<div>
+						<h1 className="font-bold text-xl sm:text-2xl lg:text-3xl">Smart Split</h1>
+						<p className="text-sm text-white/80 mt-1">Manage expenses and payments</p>
 					</div>
 				</div>
+
+				{/* Custom Segmented Control - Document Style */}
+				<div className="flex bg-white/10 rounded-lg p-1">
+					<button
+						onClick={() => setSelectedButton(TabType.Balance)}
+						className={`px-6 py-2 rounded-md font-medium text-sm transition-all duration-200 ${
+							selectedButton === TabType.Balance
+								? 'bg-white text-sage shadow-sm'
+								: 'text-white/80 hover:text-white hover:bg-white/5'
+						}`}
+					>
+						Balance
+					</button>
+					<button
+						onClick={() => setSelectedButton(TabType.Expenses)}
+						className={`px-6 py-2 rounded-md font-medium text-sm transition-all duration-200 ${
+							selectedButton === TabType.Expenses
+								? 'bg-white text-sage shadow-sm'
+								: 'text-white/80 hover:text-white hover:bg-white/5'
+						}`}
+					>
+						Group Expenses
+					</button>
+					<button
+						onClick={() => setSelectedButton(TabType.History)}
+						className={`px-6 py-2 rounded-md font-medium text-sm transition-all duration-200 ${
+							selectedButton === TabType.History
+								? 'bg-white text-sage shadow-sm'
+								: 'text-white/80 hover:text-white hover:bg-white/5'
+						}`}
+					>
+						Payment History
+					</button>
+				</div>
 			</div>
-			<div className="grow flex flex-col lg:flex-row px-4 sm:px-8 md:px-12 lg:px-16 xl:px-20 h-[90%] pb-10 pt-4">
-				{renderContent()}
+
+			{/* Content Area with Proper Scrolling */}
+			<div className="flex-1 flex flex-col lg:flex-row overflow-hidden">
+				{/* Main Content */}
+				<div className="flex-1 overflow-hidden">
+					{renderContent()}
+				</div>
+				
+				{/* Editor Panel */}
 				<div
-					className={`flex-column gap-5 py-10 rounded-3xl panel-shadow text-xl overflow-hidden
-                    ${selectedEditor ? 'lg:ml-5 px-4 sm:px-6 lg:px-10' : 'lg:ml-0 px-0'}
-                    transition-all duration-700 ease-in-out`}
+					className={`flex flex-col gap-5 py-6 rounded-2xl shadow-sm border border-gray-100 bg-white overflow-hidden
+                    ${selectedEditor ? 'lg:ml-0 px-4 sm:px-6' : 'lg:ml-0 px-0'}
+                    transition-all duration-500 ease-in-out`}
 					style={{ 
 						width: selectedEditor ? '100%' : '0px', 
-						opacity: selectedButton ? 1 : 0,
+						opacity: selectedEditor ? 1 : 0,
 						maskImage: 'linear-gradient(to bottom, black 0%, black 85%, transparent 100%)',
 						WebkitMaskImage: 'linear-gradient(to bottom, black 0%, black 85%, transparent 100%)'
 					}}
