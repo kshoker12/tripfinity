@@ -1,7 +1,7 @@
 // AddDocumentDialog.tsx
 import React, { useState, useRef } from 'react';
-import { Dialog, DialogTitle, DialogContent, DialogActions, Button, TextField } from '@mui/material';
-import type { UploadedDocument, ViewType} from '~/types/documentTypes';
+import type { UploadedDocument} from '~/types/documentTypes';
+import { ViewType } from '~/types/documentTypes';
 import { useAppSelector, useAppDispatch } from '~/store/hooks';
 import { selectTrip } from '~/store/selectors/appSelectors';
 import { selectUserProfile } from '~/store/selectors/userSelector';
@@ -73,7 +73,7 @@ function AddDocumentDialog({ open, onClose, onSave, view }: AddDocumentDialogPro
 				id: '',
 				type: 'success',
 				title: 'Document Added',
-				message: `"${name.trim()}" has been added to ${view === 'Personal' ? 'personal' : 'shared'} documents`,
+				message: `"${name.trim()}" has been added to ${view === ViewType.Personal ? 'personal' : 'shared'} documents`,
 				icon: '📄',
 				timeout: 4
 			};
@@ -91,56 +91,154 @@ function AddDocumentDialog({ open, onClose, onSave, view }: AddDocumentDialogPro
 		onClose();
 	};
 
+	if (!open) return null;
+
 	return (
-		<Dialog open={open} onClose={handleClose} maxWidth="md" fullWidth
-		slotProps={{
-			paper: {
-				className: '!rounded-3xl'
-			}
-		}}>
-			<DialogTitle>Add New Document</DialogTitle>
-			<DialogContent>
-				<div className="flex gap-6 mt-4">
-					{/* Left side - Preview */}
-					<div className="w-1/2 flex-column items-center">
-						<div className="w-full h-[400px] bg-gray-100 rounded-lg flex items-center justify-center overflow-hidden">
-							{data ? (
-								<Preview data={data} file={file}/>
-							) : (
-								<div className="text-gray-400 text-center">
-									<p>No file selected</p>
-									<p className="text-sm">Supported formats: PNG, JPG, JPEG, PDF</p>
-									{/**TODO support pdf, word and other common types*/}
+		<>
+			{/* Backdrop */}
+			<div 
+				className="fixed inset-0 z-40 bg-black/20 backdrop-blur-sm transition-opacity duration-300"
+				onClick={handleClose}
+			/>
+			
+			{/* Modal */}
+			<div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+				<div className="w-full max-w-4xl">
+					{/* Custom styled modal container */}
+					<div className="bg-white rounded-3xl panel-shadow overflow-hidden">
+						{/* Modern Header */}
+						<div className="flex items-center justify-between p-6 bg-gradient-to-r from-sage to-emerald-700 text-white">
+							<div className="flex items-center space-x-4">
+								<div className="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center">
+									<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white">
+										<path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"></path>
+										<polyline points="14,2 14,8 20,8"></polyline>
+										<line x1="12" y1="11" x2="12" y2="17"></line>
+										<line x1="9" y1="14" x2="15" y2="14"></line>
+									</svg>
 								</div>
-							)}
+								<div>
+									<h1 className="font-bold text-xl sm:text-2xl">Add New Document</h1>
+									<p className="text-sm text-white/80 mt-1">Upload a document to {view === ViewType.Personal ? 'personal' : 'shared'} collection</p>
+								</div>
+							</div>
+							<button
+								onClick={handleClose}
+								className="w-10 h-10 text-white/80 hover:text-white hover:bg-white/10 rounded-full transition-colors duration-200 flex items-center justify-center"
+							>
+								<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+									<line x1="18" y1="6" x2="6" y2="18"></line>
+									<line x1="6" y1="6" x2="18" y2="18"></line>
+								</svg>
+							</button>
+						</div>
+
+						{/* Content */}
+						<div className="p-4">
+							<div className="flex gap-6">
+								{/* Left side - Preview */}
+								<div className="w-1/2 flex-column items-center">
+									<div className="w-full h-[300px] bg-white rounded-xl border border-gray-200 shadow-sm flex items-center justify-center overflow-hidden">
+										{data ? (
+											<Preview data={data} file={file}/>
+										) : (
+											<div className="text-gray-400 text-center">
+												<div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+													<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-gray-400">
+														<path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"></path>
+														<polyline points="14,2 14,8 20,8"></polyline>
+													</svg>
+												</div>
+												<p className="font-medium text-gray-500 mb-1">No file selected</p>
+												<p className="text-sm text-gray-400">Supported: PNG, JPG, JPEG, PDF</p>
+											</div>
+										)}
+									</div>
+								</div>
+
+								{/* Right side - Upload controls */}
+								<div className="w-1/2 flex-column gap-4">
+									<input type="file" ref={fileInputRef} onChange={handleFileSelect} accept=".png,.jpg,.jpeg,.pdf" className="hidden" />
+									
+									{/* Upload Button */}
+									<button
+										onClick={() => fileInputRef.current?.click()}
+										className="w-full h-12 bg-gradient-to-r from-sage to-emerald-700 hover:from-sage/90 hover:to-emerald-700/90 text-white rounded-xl font-medium transition-all duration-200 shadow-sm hover:shadow-md flex items-center justify-center gap-3"
+									>
+										<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+											<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+											<polyline points="7,10 12,15 17,10"></polyline>
+											<line x1="12" y1="15" x2="12" y2="3"></line>
+										</svg>
+										Select File
+									</button>
+
+									{/* Document Name Input */}
+									<div className="flex-column gap-2">
+										<label className="text-sm font-medium text-gray-700">Document Name</label>
+										<input
+											type="text"
+											value={name}
+											onChange={(e) => setName(e.target.value)}
+											placeholder="Enter document name..."
+											className="w-full h-12 px-4 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sage/50 focus:border-sage transition-colors"
+											required
+										/>
+									</div>
+
+									{/* File Info */}
+									{file && (
+										<div className="bg-gray-50 rounded-xl p-4 border border-gray-200">
+											<div className="text-sm text-gray-600">
+												<div className="flex items-center gap-2 mb-2">
+													<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-sage">
+														<path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"></path>
+														<polyline points="14,2 14,8 20,8"></polyline>
+													</svg>
+													<span className="font-medium">{file.name}</span>
+												</div>
+												<p className="text-xs text-gray-500">Size: {(file.size / 1024 / 1024).toFixed(2)} MB</p>
+											</div>
+										</div>
+									)}
+
+									{/* Error Message */}
+									{error && (
+										<div className="bg-red-50 border border-red-200 rounded-xl p-4">
+											<div className="flex items-center gap-2">
+												<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-red-500">
+													<circle cx="12" cy="12" r="10"></circle>
+													<line x1="15" y1="9" x2="9" y2="15"></line>
+													<line x1="9" y1="9" x2="15" y2="15"></line>
+												</svg>
+												<span className="text-red-600 text-sm font-medium">{error}</span>
+											</div>
+										</div>
+									)}
+								</div>
+							</div>
+
+							{/* Action Buttons */}
+							<div className="flex justify-end gap-3 mt-6 pt-4 border-t border-gray-200">
+								<button
+									onClick={handleClose}
+									className="px-6 py-3 text-gray-600 bg-gray-100 hover:bg-gray-200 rounded-xl font-medium transition-colors duration-200"
+								>
+									Cancel
+								</button>
+								<button
+									onClick={handleSave}
+									disabled={!file || !name.trim()}
+									className="px-6 py-3 bg-gradient-to-r from-sage to-emerald-700 hover:from-sage/90 hover:to-emerald-700/90 disabled:from-gray-300 disabled:to-gray-300 disabled:cursor-not-allowed text-white rounded-xl font-medium transition-all duration-200 shadow-sm hover:shadow-md"
+								>
+									Save Document
+								</button>
+							</div>
 						</div>
 					</div>
-
-					{/* Right side - Upload controls */}
-					<div className="w-1/2 flex-column gap-4">
-						<input type="file" ref={fileInputRef} onChange={handleFileSelect} accept=".png,.jpg,.jpeg,.pdf" className="hidden" />
-						<Button variant="contained" onClick={() => fileInputRef.current?.click()} fullWidth>
-							Select File
-						</Button>
-						<TextField label="Document Name" value={name} onChange={(e) => setName(e.target.value)} fullWidth required />
-						{file && (
-							<div className="text-sm text-gray-600">
-								File: {file.name}
-								<br />
-								Size: {(file.size / 1024 / 1024).toFixed(2)} MB
-							</div>
-						)}
-						{error && <div className="text-red-500 text-sm">{error}</div>}
-					</div>
 				</div>
-			</DialogContent>
-			<DialogActions>
-				<Button onClick={handleClose}>Cancel</Button>
-				<Button onClick={handleSave} variant="contained" disabled={!file || !name.trim()}>
-					Save
-				</Button>
-			</DialogActions>
-		</Dialog>
+			</div>
+		</>
 	);
 }
 
