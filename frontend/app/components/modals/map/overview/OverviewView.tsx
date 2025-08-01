@@ -1,20 +1,22 @@
-import { useAppDispatch, useAppSelector } from '~/store/hooks';
-import { selectSavedPlaces, selectRoutes } from '~/store/selectors/mapSelectors';
-import type { MapPlace, MapRoute } from '~/types/mapTypes';
-import { RouteCard } from '~/components/modals/map/overview/RouteCard';
-import { PlaceCard } from '~/components/modals/map/overview/PlaceCard';
-import { AnimatePresence, motion } from 'motion/react';
-import { useMapAPIContext } from '~/components/modals/map/Contexts';
-import { SidePanelMode } from '~/components/modals/map/SidePanel';
-import { useEffect } from 'react';
+import CloseIcon from '@mui/icons-material/Close';
 import { useApiIsLoaded } from '@vis.gl/react-google-maps';
-import { setSelectedPlace, setSelectedRoute, setSidePanelMode } from '~/store/slices/mapSlice';
+import { AnimatePresence, motion } from 'motion/react';
+import { useEffect, useState } from 'react';
+import { useMapAPIContext } from '~/components/modals/map/Contexts';
+import { PlaceCard } from '~/components/modals/map/overview/PlaceCard';
+import { RouteCard } from '~/components/modals/map/overview/RouteCard';
+import { SidePanelMode } from '~/components/modals/map/SidePanel';
+import { useAppDispatch, useAppSelector } from '~/store/hooks';
+import { selectRoutes, selectSavedPlaces } from '~/store/selectors/mapSelectors';
+import { deleteRoutes, setSelectedPlace, setSidePanelMode } from '~/store/slices/mapSlice';
+import type { MapPlace, MapRoute } from '~/types/mapTypes';
 
 export type OverviewViewProps = {
 	setEditorRoute: (route: MapRoute) => void;
 };
 
 export default function OverviewView({ setEditorRoute }: OverviewViewProps) {
+	const dispatch = useAppDispatch();
 	const routes = useAppSelector(selectRoutes);
 	const savedPlaces = useAppSelector(selectSavedPlaces);
 
@@ -53,7 +55,10 @@ export default function OverviewView({ setEditorRoute }: OverviewViewProps) {
 					>
 						<p className="font-bold text-2xl">Planned Routes</p>
 					</motion.div>
-					<PlannedRoutesCards routes={routes} setEditorRoute={setEditorRoute} />
+					<PlannedRoutesCards
+						routes={routes} setEditorRoute={setEditorRoute}
+						deleteRoute={(route) => dispatch(deleteRoutes([route._id!]))}
+					/>
 				</motion.div>
 			)}
 
@@ -75,20 +80,38 @@ export default function OverviewView({ setEditorRoute }: OverviewViewProps) {
 }
 
 const PlannedRoutesCards = (props: {
-	routes: MapRoute[],
-	setEditorRoute: (route: MapRoute) => void
+	routes: MapRoute[];
+	setEditorRoute: (route: MapRoute) => void;
+	deleteRoute: (route: MapRoute) => void;
 }) => {
-	const { routes, setEditorRoute } = props;
+	const { routes, setEditorRoute, deleteRoute } = props;
 
 	return (
-		<motion.div className="relative flex-column gap-8 px-8 mb-4" layout>
+		<motion.div className={`relative flex-column gap-8
+			px-8 mb-4 ${routes.length > 0 ? 'mt-3' : ''}`}
+			layout
+		>
 			<AnimatePresence mode="popLayout">
 				{routes.map((route, index) => (
-					<motion.div key={index} initial={{ scale: 0.9, opacity: 0 }}
+					<motion.div key={route._id} className="relative group rounded-xl"
+						initial={{ scale: 0.9, opacity: 0 }}
 						animate={{ scale: 1, opacity: 1 }}
 						exit={{ scale: 0.9, opacity: 0 }}
+						whileHover={{ scale: 1.02, boxShadow: '0px 0px 8px 0px rgba(0, 0, 0, 0.5)' }}
+						layout
 					>
 						<RouteCard route={route} onClick={() => setEditorRoute(route)} />
+						<button className="absolute -top-3 -right-3 flex p-1
+							rounded-full bg-red-400 text-white font-bold text-xl
+							opacity-0 group-hover:opacity-100 hover:bg-red-500 transition-all"
+							onClick={() => {
+								if (confirm("Are you sure you want to delete this route? This cannot be undone.")) {
+									deleteRoute(route);
+								}
+							}}
+						>
+							<CloseIcon fontSize='inherit' />
+						</button>
 					</motion.div>
 				))}
 			</AnimatePresence>

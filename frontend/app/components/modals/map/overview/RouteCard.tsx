@@ -15,7 +15,6 @@ type Props = {
 export function RouteCard({ route, onClick }: Props) {
 	return (
 		<motion.div className="flex bg-light-sage/60 p-3 rounded-xl control-shadow cursor-pointer"
-			whileHover={{ scale: 1.02, boxShadow: '0px 0px 8px 0px rgba(0, 0, 0, 0.5)' }}
 			onClick={() => onClick(route)}
 		>
 			<div className="flex-column gap-3.5 w-1/3 p-3">

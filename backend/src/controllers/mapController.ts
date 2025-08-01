@@ -21,7 +21,7 @@ export default {
 						upsert: true,
 						new: true,
 						setDefaultsOnInsert: true,
-					});
+					}).exec();
 				} else {
 					const newRoute = new TripRoute({
 						...route,
@@ -38,6 +38,20 @@ export default {
 			} catch (error) {
 				console.error('Error saving route:', error);
 				callback!({ error: `Failed to save route: ${(error as Error).message}` });
+			}
+		},
+		'map:deleteRoutes': async ({ tripId, roomName }, server, sender, callback, routeIds) => {
+			try {
+				await TripRoute.deleteMany({ _id: { $in: routeIds } }).exec();
+				
+				const routes = await TripRoute.find({ trip_id: tripId }).populate('tags').exec();
+				server.in(roomName).emit('map:updateRoutes', routes);
+
+				// notify sender the deleteRoute action was successful
+				callback!({ data: null });
+			} catch (error) {
+				console.error('Error deleting route IDs', routeIds);
+				callback!({ error: `Failed to delete routes: ${(error as Error).message}` });
 			}
 		},
 		'map:getSavedPlaces': async ({ tripId }, _, __, callback) => {

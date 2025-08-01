@@ -4,6 +4,7 @@ import socketManager from '~/lib/socket';
 import { type MapPlace, type MapRoute, type MapState } from '~/types/mapTypes';
 import type { Optional } from '~/utils/types';
 import type { AppDispatch, RootState } from '../store';
+import { registerSnackbarItems } from './snackbarSlice';
 
 // Initial State
 const initialState: MapState = {
@@ -16,29 +17,65 @@ const initialState: MapState = {
 	error: null,
 };
 
-export const fetchRoutes = createAsyncThunk<MapRoute[]>("map/fetchRoutes", async () => {
+export const fetchRoutes = createAsyncThunk<MapRoute[]>('map/fetchRoutes', async () => {
 	// TODO: validate incoming route objects
-	return await socketManager.emitWithCallback<MapRoute[]>("map:getRoutes", 15);
+	return await socketManager.emitWithCallback<MapRoute[]>('map:getRoutes', 15);
 });
 
-export const fetchSavedPlaces = createAsyncThunk<MapPlace[]>("map/fetchSavedPlaces", async () => {
+export const fetchSavedPlaces = createAsyncThunk<MapPlace[]>('map/fetchSavedPlaces', async () => {
 	// TODO: validate incoming place objects
-	return await socketManager.emitWithCallback<MapPlace[]>("map:getSavedPlaces", 15);
+	return await socketManager.emitWithCallback<MapPlace[]>('map:getSavedPlaces', 15);
 });
 
 export const saveSelectedRoute = createAsyncThunk.withTypes<{
-	state: RootState,
-	dispatch: AppDispatch
-}>()("map/saveRoute", async (_, thunkApi) => {
+	state: RootState;
+	dispatch: AppDispatch;
+}>()('map/saveRoute', async (_, thunkApi) => {
 	const selectedRoute = thunkApi.getState().map.selectedRoute;
 	if (!selectedRoute) {
-		throw new Error("No selected route.");
+		throw new Error('No selected route.');
 	}
-	await socketManager.emitWithCallback<void>("map:saveRoute", 10, {
+	await socketManager.emitWithCallback<void>('map:saveRoute', 10, {
 		...selectedRoute,
-		tags: selectedRoute.tags.map((tag) => tag._id)
+		tags: selectedRoute.tags.map((tag) => tag._id),
 	});
 });
+
+export const deleteRoutes = createAsyncThunk<void, string[], { dispatch: AppDispatch }>(
+	'map/deleteRoutes',
+	(routeIds, { dispatch }) => {
+		socketManager
+			.emitWithCallback<void>('map:deleteRoutes', 30, routeIds)
+			.then(() => {
+				dispatch(
+					registerSnackbarItems([
+						{
+							id: '',
+							type: 'success',
+							title: 'Delete Route',
+							message: 'Successfully deleted a route!',
+							closeReason: 'timeout',
+							timeout: 3,
+						},
+					])
+				);
+			})
+			.catch(() => {
+				dispatch(
+					registerSnackbarItems([
+						{
+							id: '',
+							type: 'error',
+							title: 'Delete Route',
+							message: 'Unable to delete the route, please try again later.',
+							closeReason: 'timeout',
+							timeout: 3,
+						},
+					])
+				);
+			});
+	}
+);
 
 // Map slice
 const mapSlice = createSlice({
@@ -61,17 +98,17 @@ const mapSlice = createSlice({
 			state.selectedPlace = payload;
 		},
 		savePlace(state, { payload: place }: PayloadAction<MapPlace>) {
-			socketManager.emitWithCallback("map:savePlace", 10, place).catch((error) => {
+			socketManager.emitWithCallback('map:savePlace', 10, place).catch((error) => {
 				// TODO: error handling
 			});
 		},
 		unsavePlace(state, { payload: place }: PayloadAction<MapPlace>) {
-			socketManager.emitWithCallback("map:unsavePlace", 10, place).catch((error) => {
+			socketManager.emitWithCallback('map:unsavePlace', 10, place).catch((error) => {
 				// TODO: error handling
 			});
 		},
 		syncPlaceDetails(state, { payload: place }: PayloadAction<MapPlace>) {
-			socketManager.emit("map:syncPlaceDetails", place);
+			socketManager.emit('map:syncPlaceDetails', place);
 		},
 	},
 	extraReducers: (builder) => {
@@ -92,7 +129,6 @@ const mapSlice = createSlice({
 		.addCase(fetchRoutes.pending, (state) => {
 			state.routes = [];
 		})
-
 		.addCase(fetchSavedPlaces.fulfilled, (state, { payload: places }: PayloadAction<MapPlace[]>) => {
 			state.savedPlaces = places;
 			state.error = null;
@@ -110,15 +146,15 @@ const mapSlice = createSlice({
 			state.savedPlaces = [];
 		});
 
-		builder.addCase(saveSelectedRoute.fulfilled, (state, action) => {
-			state.sidePanelMode = SidePanelMode.Overview;
-		})
-		.addCase(saveSelectedRoute.rejected, (state, { error }) => {
-			state.error = error.message ?? "Unable to save selected route due to unknown error.";
-			console.error(state.error);
-		});
-		
-	}
+		builder
+			.addCase(saveSelectedRoute.fulfilled, (state, action) => {
+				state.sidePanelMode = SidePanelMode.Overview;
+			})
+			.addCase(saveSelectedRoute.rejected, (state, { error }) => {
+				state.error = error.message ?? 'Unable to save selected route due to unknown error.';
+				console.error(state.error);
+			});
+	},
 });
 
 // 4) Export actions and reducer
