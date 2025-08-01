@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useAppDispatch, useAppSelector } from '~/store/hooks';
 import { selectTrip } from '~/store/selectors/appSelectors';
 import { selectCurrentDay, selectDays, selectItineraryMode, selectEditingActivity } from '~/store/selectors/itinerariesSelectors';
@@ -6,7 +6,7 @@ import { initActivity, updateActivity, clearEditingActivity } from '~/store/slic
 import { ItineraryMode, ActivityType, type Activity } from '~/types/itinerariesTypes';
 import { BedIcon, UtensilsIcon, LandmarkIcon, ShoppingBagIcon, CarIcon, MapIcon, XIcon, RefreshCwIcon } from 'lucide-react';
 import ActivityRecommendations, { type ActivityRecommendation } from './ActivityRecommendations';
-import { getActivityRecommendations } from '~/api/llm';
+import { getActivityRecommendations, getActivityRecommendationsStream } from '~/api/llm';
 import socketManager from '~/lib/socket';
 import { recommendationStorage } from '~/utils/recommendationStorage';
 import { registerSnackbarItems } from '~/store/slices/snackbarSlice';
@@ -50,12 +50,40 @@ export default function AddActivity({ onCancelEdit }: AddActivityProps) {
 	const [isLoadingRecommendations, setIsLoadingRecommendations] = useState(false);
 	const [selectedRecommendation, setSelectedRecommendation] = useState<ActivityRecommendation | null>(null);
 	const [isSubmitting, setIsSubmitting] = useState(false);
-	const [timeRemaining, setTimeRemaining] = useState<string>('');
+	
+	// Streaming state
+	const [streamingContent, setStreamingContent] = useState<string>('');
+	const [expectedRecommendations, setExpectedRecommendations] = useState<number>(3);
+	const [streamingCards, setStreamingCards] = useState<Array<{id: number, content: string}>>([]);
 
 	const dispatch = useAppDispatch();
 	const trip = useAppSelector(selectTrip)!;
 	const currentDay = useAppSelector(selectCurrentDay);
 	const days = useAppSelector(selectDays);
+
+	// Parse streaming content into individual cards as data arrives
+	const parseStreamingIntoCards = useCallback((content: string, expectedCount: number): Array<{id: number, content: string}> => {
+		const activities = content.split('---').filter(section => section.trim());
+		const cards: Array<{id: number, content: string}> = [];
+		
+		for (let i = 0; i < expectedCount; i++) {
+			const activityContent = activities[i] || '';
+			cards.push({
+				id: i,
+				content: activityContent.trim()
+			});
+		}
+		
+		return cards;
+	}, []);
+
+	// Update streaming cards when content changes
+	useEffect(() => {
+		if (streamingContent && expectedRecommendations > 0) {
+			const cards = parseStreamingIntoCards(streamingContent, expectedRecommendations);
+			setStreamingCards(cards);
+		}
+	}, [streamingContent, expectedRecommendations, parseStreamingIntoCards]);
 
 	// Update form when editingActivity changes or mode changes
 	useEffect(() => {
@@ -67,6 +95,7 @@ export default function AddActivity({ onCancelEdit }: AddActivityProps) {
 			setNotes(editingActivity.notes || '');
 			setError(null);
 			setShowRecommendations(false);
+			setStreamingContent('');
 		} else if (mode === ItineraryMode.ADD) {
 			// Reset form when in ADD mode
 			setType(ActivityType.attraction);
@@ -75,9 +104,13 @@ export default function AddActivity({ onCancelEdit }: AddActivityProps) {
 			setEndTime('');
 			setNotes('');
 			setError(null);
-			setShowRecommendations(false);
+			// Don't hide recommendations if we have cached ones
+			if (!(trip?._id && recommendationStorage.hasValidRecommendations(trip._id))) {
+				setShowRecommendations(false);
+			}
+			setStreamingContent('');
 		}
-	}, [editingActivity, mode]);
+	}, [editingActivity, mode, trip?._id]);
 
 	// Validate time inputs
 	useEffect(() => {
@@ -95,24 +128,14 @@ export default function AddActivity({ onCancelEdit }: AddActivityProps) {
 		}
 	}, [time, endTime]);
 
-	// Check for existing recommendations and update time remaining
+	// Check for existing recommendations on mount
 	useEffect(() => {
 		if (trip?._id) {
 			const existingRecommendations = recommendationStorage.getRecommendations(trip._id);
-			if (existingRecommendations) {
+			if (existingRecommendations && recommendationStorage.hasValidRecommendations(trip._id)) {
 				setRecommendations(existingRecommendations);
+				setShowRecommendations(true);
 			}
-			
-			// Update time remaining every minute
-			const updateTimeRemaining = () => {
-				const remaining = recommendationStorage.formatTimeRemaining(trip._id);
-				setTimeRemaining(remaining);
-			};
-			
-			updateTimeRemaining();
-			const interval = setInterval(updateTimeRemaining, 60000); // Update every minute
-			
-			return () => clearInterval(interval);
 		}
 	}, [trip?._id]);
 
@@ -181,12 +204,23 @@ export default function AddActivity({ onCancelEdit }: AddActivityProps) {
 			const storedRecommendations = recommendationStorage.getRecommendations(trip._id);
 			if (storedRecommendations) {
 				setRecommendations(storedRecommendations);
+				setStreamingCards([]); // Clear streaming cards when showing cached
 				setShowRecommendations(true);
 				return;
 			}
 		}
 
 		setIsLoadingRecommendations(true);
+		setStreamingContent('');
+		setExpectedRecommendations(3);
+		setShowRecommendations(true);
+		
+		// Pre-create empty cards for streaming
+		const emptyCards = Array.from({ length: 3 }, (_, i) => ({
+			id: i,
+			content: ''
+		}));
+		setStreamingCards(emptyCards);
 		
 		try {
 			// Get all current activities from all days
@@ -199,8 +233,9 @@ export default function AddActivity({ onCancelEdit }: AddActivityProps) {
 				})) || []
 			);
 
-			// Call the API with trip context and current activities
-			const response = await getActivityRecommendations({
+			// Use streaming API for real-time updates
+			let accumulatedContent = '';
+			await getActivityRecommendationsStream({
 				tripName: trip.name,
 				tripDescription: trip.description,
 				startDate: trip.startDate,
@@ -209,35 +244,71 @@ export default function AddActivity({ onCancelEdit }: AddActivityProps) {
 				currentActivities: allActivities,
 				numberOfPeople: trip.members?.length || 1,
 				preferences: 'Looking for diverse activities to complement existing itinerary',
-				budget: 'Flexible'
+				budget: 'Flexible',
+				numberOfRecommendations: 3
+			}, (token: string) => {
+				accumulatedContent += token;
+				setStreamingContent(accumulatedContent);
 			});
 
-			if (response && response.recommendations) {
+			// After streaming is complete, parse and save to localStorage
+			
+			// Parse the final streaming content into recommendations
+			try {
+				const finalContent = accumulatedContent;
+				const activities = finalContent.split('---').filter(section => section.trim());
+				
+				// Convert streaming content to ActivityRecommendation format
+				const parsedRecommendations: ActivityRecommendation[] = activities.map((activity, index) => {
+					const titleMatch = activity.match(/## \*\*(.+?)\*\*/);
+					const typeMatch = activity.match(/\*\*🎯 Type:\*\* (.+)/);
+					const descriptionMatch = activity.match(/\*\*📝 Description:\*\* (.+)/);
+					const durationMatch = activity.match(/\*\*⏱️ Duration:\*\* (.+)/);
+					const costMatch = activity.match(/\*\*💰 Cost:\*\* (.+)/);
+					const locationMatch = activity.match(/\*\*📍 Location:\*\* (.+)/);
+					const bestTimeMatch = activity.match(/\*\*🌅 Best Time:\*\* (.+)/);
+					const notesMatch = activity.match(/\*\*💡 Notes:\*\* (.+)/);
+					
+					return {
+						id: (index + 1).toString(),
+						title: titleMatch ? titleMatch[1] : `Activity ${index + 1}`,
+						type: typeMatch ? typeMatch[1] : 'attraction',
+						description: descriptionMatch ? descriptionMatch[1] : '',
+						estimatedDuration: durationMatch ? durationMatch[1] : '',
+						estimatedCost: costMatch ? costMatch[1] : '',
+						location: locationMatch ? locationMatch[1] : '',
+						bestTime: bestTimeMatch ? bestTimeMatch[1] : '',
+						notes: notesMatch ? notesMatch[1] : ''
+					};
+				});
+				
+
+				
 				// Save to localStorage
 				if (trip?._id) {
-					recommendationStorage.saveRecommendations(trip._id, response.recommendations);
+					recommendationStorage.saveRecommendations(trip._id, parsedRecommendations);
 				}
-				setRecommendations(response.recommendations);
-				setShowRecommendations(true);
 				
-				// Show success snackbar for first-time recommendations
+				// Update recommendations state
+				setRecommendations(parsedRecommendations);
+				
+				// Show success snackbar
 				const successSnackbar: SnackbarItem = {
 					id: '',
 					type: 'success',
 					title: 'Recommendations Ready',
-					message: `${response.recommendations.length} activity recommendations loaded`,
+					message: `${parsedRecommendations.length} activity recommendations loaded`,
 					icon: '✨',
 					timeout: 3
 				};
 				dispatch(registerSnackbarItems([successSnackbar]));
-			} else {
-				console.error('Invalid response format:', response);
-				// Fallback to mock data if API fails
+			} catch (parseError) {
+				console.error('Error parsing streaming recommendations:', parseError);
+				// Fallback to mock data if parsing fails
 				if (trip?._id) {
 					recommendationStorage.saveRecommendations(trip._id, mockRecommendations);
 				}
 				setRecommendations(mockRecommendations);
-				setShowRecommendations(true);
 				
 				// Show neutral snackbar for fallback data
 				const neutralSnackbar: SnackbarItem = {
@@ -257,7 +328,6 @@ export default function AddActivity({ onCancelEdit }: AddActivityProps) {
 				recommendationStorage.saveRecommendations(trip._id, mockRecommendations);
 			}
 			setRecommendations(mockRecommendations);
-			setShowRecommendations(true);
 			
 			// Show warning snackbar for API failure
 			const warningSnackbar: SnackbarItem = {
@@ -274,21 +344,55 @@ export default function AddActivity({ onCancelEdit }: AddActivityProps) {
 		}
 	};
 
-	const handleSelectRecommendation = (recommendation: ActivityRecommendation) => {
-		setSelectedRecommendation(recommendation);
-		setTitle(recommendation.title);
-		setNotes(recommendation.notes || '');
+	// Helper function to extract activity information from streaming content
+	const extractActivityFromContent = (content: string) => {
+		const titleMatch = content.match(/## \*\*(.+?)\*\*/);
+		const typeMatch = content.match(/\*\*🎯 Type:\*\* (.+)/);
+		const descriptionMatch = content.match(/\*\*📝 Description:\*\* (.+)/);
+		const notesMatch = content.match(/\*\*💡 Notes:\*\* (.+)/);
 		
-		// Map recommendation type to ActivityType
-		const typeMap: Record<string, ActivityType> = {
-			'attraction': ActivityType.attraction,
-			'food': ActivityType.food,
-			'shopping': ActivityType.shopping,
-			'excursion': ActivityType.excursion,
-			'transportation': ActivityType.transportation,
-			'accommodation': ActivityType.accommodation
+		return {
+			title: titleMatch ? titleMatch[1] : 'Activity',
+			type: typeMatch ? typeMatch[1] : 'attraction',
+			description: descriptionMatch ? descriptionMatch[1] : '',
+			notes: notesMatch ? notesMatch[1] : ''
 		};
-		setType(typeMap[recommendation.type] || ActivityType.attraction);
+	};
+
+	const handleSelectRecommendation = (recommendation: ActivityRecommendation | {id: number, content: string}) => {
+		// Handle streaming card format
+		if ('content' in recommendation) {
+			const extracted = extractActivityFromContent(recommendation.content);
+			setTitle(extracted.title);
+			setNotes(extracted.notes);
+			
+			// Map recommendation type to ActivityType
+			const typeMap: Record<string, ActivityType> = {
+				'attraction': ActivityType.attraction,
+				'food': ActivityType.food,
+				'shopping': ActivityType.shopping,
+				'excursion': ActivityType.excursion,
+				'transportation': ActivityType.transportation,
+				'accommodation': ActivityType.accommodation
+			};
+			setType(typeMap[extracted.type] || ActivityType.attraction);
+		} else {
+			// Handle static recommendation format
+			setSelectedRecommendation(recommendation);
+			setTitle(recommendation.title);
+			setNotes(recommendation.notes || '');
+			
+			// Map recommendation type to ActivityType
+			const typeMap: Record<string, ActivityType> = {
+				'attraction': ActivityType.attraction,
+				'food': ActivityType.food,
+				'shopping': ActivityType.shopping,
+				'excursion': ActivityType.excursion,
+				'transportation': ActivityType.transportation,
+				'accommodation': ActivityType.accommodation
+			};
+			setType(typeMap[recommendation.type] || ActivityType.attraction);
+		}
 		
 		// Hide recommendations and show the form
 		setShowRecommendations(false);
@@ -304,18 +408,12 @@ export default function AddActivity({ onCancelEdit }: AddActivityProps) {
 		if (trip?._id) {
 			recommendationStorage.clearRecommendations(trip._id);
 		}
+		setStreamingContent('');
+		setStreamingCards([]);
+		setRecommendations([]);
 		await handleGetRecommendations();
 		
 		// Show success snackbar
-		const successSnackbar: SnackbarItem = {
-			id: '',
-			type: 'success',
-			title: 'Recommendations Refreshed',
-			message: 'New activity recommendations have been loaded',
-			icon: '🔄',
-			timeout: 3
-		};
-		dispatch(registerSnackbarItems([successSnackbar]));
 	};
 
 	const handleSubmit = async (e: React.FormEvent) => {
@@ -481,28 +579,26 @@ export default function AddActivity({ onCancelEdit }: AddActivityProps) {
 				{/* Recommendations Section */}
 				{showRecommendations ? (
 					<div className="h-full overflow-y-auto pb-20">
-						{/* Recommendations Header with Time Remaining and Refresh */}
-						<div className="flex items-center justify-between mb-4 p-3 bg-gray-50 rounded-lg">
-							<div className="flex items-center space-x-2">
-								<i className="fas fa-clock text-gray-500"></i>
-								<span className="text-sm text-gray-600">
-									{timeRemaining && timeRemaining !== 'Expired' ? timeRemaining : 'No expiry info'}
-								</span>
-							</div>
+						{/* Recommendations Header with Refresh */}
+						<div className="flex items-center justify-start  mb-4 ">
 							<button
 								onClick={handleRefreshRecommendations}
 								disabled={isLoadingRecommendations}
 								className="flex items-center space-x-2 px-3 py-1.5 text-sm text-sage hover:bg-sage hover:text-white rounded-lg transition-colors duration-200 disabled:opacity-50"
-								title="Get fresh recommendations"
+								title="Get new recommendations"
 							>
 								<RefreshCwIcon size={14} className={isLoadingRecommendations ? 'animate-spin' : ''} />
-								<span>Refresh</span>
+								<span>Get New Recommendations</span>
 							</button>
 						</div>
 						
 						<ActivityRecommendations
 							recommendations={recommendations}
 							onAddRecommendation={handleSelectRecommendation}
+							isLoading={isLoadingRecommendations}
+							streamingContent={streamingContent}
+							expectedRecommendations={expectedRecommendations}
+							streamingCards={streamingCards}
 						/>
 					</div>
 				) : (
@@ -579,6 +675,7 @@ export default function AddActivity({ onCancelEdit }: AddActivityProps) {
 									<span>{mode === ItineraryMode.EDIT ? 'Update Activity' : 'Add Activity'}</span>
 								)}
 							</button>
+
 						</div>
 					</>
 				)}

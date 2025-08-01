@@ -91,6 +91,84 @@ export async function getActivityRecommendations(params: {
     }
 }
 
+export async function getActivityRecommendationsStream(
+    params: {
+        tripName: string;
+        tripDescription?: string;
+        startDate?: string;
+        endDate?: string;
+        destination: string;
+        currentActivities?: Array<{
+            title: string;
+            type: string;
+            time?: string;
+            notes?: string;
+        }>;
+        numberOfPeople?: number;
+        preferences?: string;
+        budget?: string;
+        numberOfRecommendations?: number;
+    },
+    onToken: (token: string) => void
+) {
+    try {
+        let token = store.getState().user.accessToken;
+        const fetchRequest = (accessToken) => fetch(`${BASE_URI}/llm/activity-recommendations/stream`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                ...(token ? { Authorization: `Bearer ${accessToken}` } : {}),
+            },
+            body: JSON.stringify(params),
+        });
+
+        let resp = await fetchRequest(token);
+
+        // If we're not authorized, we refresh
+        if (resp.status === HttpStatusCode.Unauthorized) {
+            token = await refreshAccessToken();
+            resp = await fetchRequest(token);
+        }
+
+        if (!resp.body) throw new Error('No response body');
+
+        const reader = resp.body.getReader();
+        const decoder = new TextDecoder('utf-8');
+        let done = false;
+
+        while (!done) {
+            const { value, done: readerDone } = await reader.read();
+            const chunk = decoder.decode(value);
+
+            const lines = chunk
+                .split('\n')
+                .filter((line) => line.startsWith('data:'));
+
+            for (const line of lines) {
+                const data = line.replace(/^data:\s*/, '');
+                if (data !== '[DONE]') {
+                    try {
+                        const parsed = JSON.parse(data);
+                        if (parsed.content) {
+                            console.log('Activity recommendations API received token:', parsed.content);
+                            onToken(parsed.content);
+                        } else if (parsed.error) {
+                            throw new Error(parsed.error);
+                        }
+                    } catch (parseError) {
+                        console.warn('Failed to parse streaming data:', data);
+                    }
+                }
+            }
+
+            done = done || readerDone;
+        }
+    } catch (err) {
+        console.error('Streaming error:', err);
+        throw err;
+    }
+}
+
 export async function getTripRecommendationStream(
     preferences: {
         maxPricePerPerson?: string;

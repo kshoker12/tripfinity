@@ -47,24 +47,50 @@ function Codes({ view }: CodesViewProps) {
 
 	return (
 		<>
-			<h1 className="font-sans font-bold text-base sm:text-lg lg:text-xl mb-2 sm:mb-3 lg:mb-4">Codes</h1>
-			<div className="flex-column panel-shadow w-full h-full rounded-lg sm:rounded-xl p-2 sm:p-3 lg:p-4 relative">
-				<div className="overflow-y-auto flex-1 pr-1 sm:pr-2 mb-12 sm:mb-14 lg:mb-16 space-y-1 sm:space-y-2">
-					{codes.map(
-						(code, index) =>
-							((view === code.type && code.type === ViewType.Personal && activeUserId === code.user_id) || (code.type === ViewType.Shared && view === code.type)) && (
-								<React.Fragment key={code._id}>
-									<Code code={code} view={view} />
-									{index < codes.length - 1 && <hr className="border-gray-600 border-0.5" />}
-								</React.Fragment>
-							)
-					)}
+			{/* Modern Header */}
+			<div className="h-full flex flex-col">
+				<div className="flex items-center justify-between mb-6">
+					<div>
+						<h1 className="font-bold text-xl sm:text-2xl lg:text-3xl text-gray-900 mb-1">Codes</h1>
+						<p className="text-sm text-gray-600">Store important access codes</p>
+					</div>
 				</div>
+				
+				{/* Codes Container - Fixed height */}
+				<div className="flex-1 flex flex-col bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
+					<div className="flex-1 overflow-y-auto p-6">
+						<div className="space-y-3">
+							{codes.map(
+								(code, index) =>
+									((view === code.type && code.type === ViewType.Personal && activeUserId === code.user_id) || (code.type === ViewType.Shared && view === code.type)) && (
+										<React.Fragment key={code._id}>
+											<Code code={code} view={view} />
+											{index < codes.length - 1 && <div className="h-px bg-gradient-to-r from-transparent via-gray-200 to-transparent"></div>}
+										</React.Fragment>
+									)
+							)}
+							
+							{/* Empty state */}
+							{codes.filter(code => 
+								((view === code.type && code.type === ViewType.Personal && activeUserId === code.user_id) || (code.type === ViewType.Shared && view === code.type))
+							).length === 0 && (
+								<div className="text-center py-8 text-gray-500">
+									<p className="text-sm">No codes yet</p>
+									<p className="text-xs mt-1">Add your first access code</p>
+								</div>
+							)}
+						</div>
+					</div>
 
-				<div className="absolute bottom-2 sm:bottom-3 lg:bottom-4 left-2 sm:left-3 lg:left-4 right-2 sm:right-3 lg:right-4">
-					<button className="bg-sage/80 hover:bg-sage w-full rounded-lg sm:rounded-xl font-bold text-white text-xl sm:text-2xl lg:text-3xl p-2 sm:p-3 transition-colors" onClick={addCode}>
-						+
-					</button>
+					{/* Add Code Button - Fixed at bottom */}
+					<div className="p-4 border-t border-gray-100 flex-shrink-0">
+						<button 
+							className="bg-gradient-to-r from-sage to-emerald-700 hover:from-sage/90 hover:to-emerald-700/90 w-full rounded-xl font-bold text-white text-lg p-4 transition-all duration-200 shadow-sm hover:shadow-md" 
+							onClick={addCode}
+						>
+							+ Add Code
+						</button>
+					</div>
 				</div>
 			</div>
 
@@ -81,11 +107,12 @@ interface CodeProps {
 /** Individual code for AirBnB etc. **/
 function Code({ code, view }: CodeProps) {
 	return (
-		<div className="relative group flex-column w-full h-[40px] sm:h-[45px] lg:h-[50px] justify-between p-1 sm:p-2">
+		<div className="relative group bg-gray-50 rounded-lg p-4 hover:bg-gray-100 transition-colors duration-200">
 			<DeleteButton view={view} codeID={code._id} />
-			<span className="text-xs sm:text-sm lg:text-base">{code.name}</span>
-			<h2 className="font-bold text-lg sm:text-xl lg:text-2xl">{code.value}</h2>
-			{/*<button className="bg-[#121212] text-white rounded-xl p-2 text-sm">Add/Remove People</button>*/}
+			<div className="space-y-2">
+				<span className="text-sm text-gray-600 font-medium">{code.name}</span>
+				<h2 className="font-bold text-xl text-gray-900">{code.value}</h2>
+			</div>
 		</div>
 	);
 }
@@ -136,7 +163,7 @@ function DeleteButton({ view, codeID }: DeleteButtonProps) {
 	return (
 		<>
 			{showDeleteConfirm ? (
-				<div className="absolute top-0 right-0 flex items-center space-x-1 z-10">
+				<div className="absolute top-2 right-2 flex items-center space-x-1 z-10">
 					<button
 						onClick={handleConfirmDelete}
 						className="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-red-600 text-white hover:bg-red-700 transition-colors flex items-center justify-center shadow-md"
@@ -161,7 +188,7 @@ function DeleteButton({ view, codeID }: DeleteButtonProps) {
 			) : (
 				<button
 					onClick={handleDeleteClick}
-					className="absolute top-0 right-0 w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-transparent opacity-0
+					className="absolute top-2 right-2 w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-transparent opacity-0
                          group-hover:opacity-100 transition-opacity duration-200 ease-in-out
                          flex items-center justify-center hover:bg-gray-300 z-10"
 				>

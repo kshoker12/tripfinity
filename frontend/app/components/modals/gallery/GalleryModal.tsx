@@ -1,6 +1,17 @@
 import React, { useState, useRef, useEffect } from 'react';
 import ReactDOM from 'react-dom';
 import { useAppDispatch, useAppSelector } from '~/store/hooks';
+import { selectTrip } from '~/store/selectors/appSelectors';
+import { selectAllImages, selectGalleryLoading, selectGalleryError } from '~/store/selectors/gallerySelectors';
+import { selectUserProfile } from '~/store/selectors/userSelector';
+import { deleteGalleryImages, initGalleryImages, fetchGalleryImages } from '~/store/slices/gallerySlice';
+import type { GalleryImage } from '~/types/galleryTypes';
+import { compressImages, getCompressionStats, formatFileSize } from '~/utils/imageCompression';
+import { XIcon } from 'lucide-react';
+import {setModalCloseButtonVisible} from "~/store/slices/modalUISlice";
+import MaterialIcon from '~/components/shared/MaterialIcon';
+import { registerSnackbarItems } from '~/store/slices/snackbarSlice';
+import type { SnackbarItem } from '~/types/snackbarTypes';
 import { ToastContainer, showToast, removeToast } from '~/components/modals/gallery/Toast';
 
 // Animation styles
@@ -30,14 +41,6 @@ const styles = `
   animation: fadeIn 0.2s ease-out forwards;
 }
 `;
-import { selectTrip } from '~/store/selectors/appSelectors';
-import { selectAllImages, selectGalleryLoading, selectGalleryError } from '~/store/selectors/gallerySelectors';
-import { selectUserProfile } from '~/store/selectors/userSelector';
-import { deleteGalleryImages, initGalleryImages } from '~/store/slices/gallerySlice';
-import type { GalleryImage } from '~/types/galleryTypes';
-import { compressImages, getCompressionStats, formatFileSize } from '~/utils/imageCompression';
-import { XIcon } from 'lucide-react';
-import {setModalCloseButtonVisible} from "~/store/slices/modalUISlice";
 
 // Modal for confirming image deletion
 function DeleteConfirmationModal({
@@ -145,17 +148,36 @@ export default function GalleryModal() {
 	const images = useAppSelector(selectAllImages);
 	const isLoading = useAppSelector(selectGalleryLoading);
 	const error = useAppSelector(selectGalleryError);
+	const [localLoading, setLocalLoading] = useState(true);
+
+	// Fetch images only if needed
+	useEffect(() => {
+		setLocalLoading(true);
+		
+		// Skip fetch if images are already loaded
+		if (images.length === 0) {
+			dispatch(fetchGalleryImages())
+				.unwrap()
+				.then(() => {
+					setLocalLoading(false);
+				})
+				.catch(() => {
+					setLocalLoading(false);
+				});
+		} else {
+			setLocalLoading(false);
+		}
+	}, [dispatch, images.length]);
 
 	const [selectedIds, setSelectedIds] = useState<string[]>([]);
 	const [isSelecting, setIsSelecting] = useState(false);
-
 	const [lightboxOpen, setLightboxOpen] = useState(false);
 	const [currentIndex, setCurrentIndex] = useState(0);
-
-	// Confirmation modal state
-	const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 	const [imageToDelete, setImageToDelete] = useState<string | string[]>([]);
 	const [currentImageUrl, setCurrentImageUrl] = useState<string | undefined>(undefined);
+	const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+	const [imageToDeleteId, setImageToDeleteId] = useState<string | null>(null);
+
 	const userId = useAppSelector(selectUserProfile)!._id;
 	const tripId = useAppSelector(selectTrip)!._id;
 
@@ -220,13 +242,14 @@ export default function GalleryModal() {
 			// Get compression statistics
 			const stats = getCompressionStats(compressionResults);
 			
+			// Remove the initial loading toast and show compression toast
 			removeToast(loadingToastId);
 			const compressionToastId = showToast(
 				`Uploading ${fileCount} image${fileCount > 1 ? 's' : ''}...`, 
 				'info', 
 				10000
 			);
-
+			
 			// Step 2: Read compressed files as base64
 			const imageReadPromises: Promise<string>[] = [];
 			for (const result of compressionResults) {
@@ -265,12 +288,17 @@ export default function GalleryModal() {
 			// Remove the compression toast
 			removeToast(compressionToastId);
 
-			// Show success toast notification without compression statistics
+			// Show success snackbar notification
 			const plural = successCount > 1 ? 's' : '';
-			showToast(
-				`Successfully uploaded ${successCount} image${plural}`, 
-				'success'
-			);
+			const successSnackbar: SnackbarItem = {
+				id: '',
+				type: 'success',
+				title: 'Upload Successful',
+				message: `Successfully uploaded ${successCount} image${plural}`,
+				icon: '📸',
+				timeout: 4
+			};
+			dispatch(registerSnackbarItems([successSnackbar]));
 
 			// Log compression statistics for debugging
 			console.log('Image compression stats:', {
@@ -284,8 +312,16 @@ export default function GalleryModal() {
 			console.error('Error uploading images:', error);
 			// Remove loading toast first
 			removeToast(loadingToastId);
-			// Show error toast notification
-			showToast('Failed to upload images. Please try again.', 'error');
+			// Show error snackbar notification
+			const errorSnackbar: SnackbarItem = {
+				id: '',
+				type: 'error',
+				title: 'Upload Failed',
+				message: 'Failed to upload images. Please try again.',
+				icon: '❌',
+				timeout: 5
+			};
+			dispatch(registerSnackbarItems([errorSnackbar]));
 		}
 	};
 
@@ -299,76 +335,100 @@ export default function GalleryModal() {
 	};
 
 	// Delete confirmation functions
-	const handleDeleteRequest = (imageIds: string | string[], imageUrl?: string) => {
-		setImageToDelete(imageIds);
-		setCurrentImageUrl(imageUrl);
+	const handleDeleteRequest = (imageId: string) => {
+		setImageToDeleteId(imageId);
 		setShowDeleteConfirm(true);
 	};
 
-	const confirmDelete = async () => {
-		// Hide the confirmation modal immediately
-		setShowDeleteConfirm(false);
-
-		// Store the count before clearing states
-		const count = Array.isArray(imageToDelete) ? imageToDelete.length : 1;
-		const deleteIds = Array.isArray(imageToDelete) ? [...imageToDelete] : [imageToDelete];
+	const handleConfirmDelete = async () => {
+		if (!imageToDeleteId) return;
 
 		// Show a loading toast and store its ID
-		const loadingToastId = showToast(
-			Array.isArray(imageToDelete)
-				? `Deleting ${count} image${count !== 1 ? 's' : ''}...`
-				: 'Deleting image...',
-			'info',
-			10000
-		);
+		const loadingToastId = showToast('Deleting image...', 'info', 10000);
 
 		try {
-			// Handle deletion based on whether we're deleting one or multiple images
-			if (Array.isArray(imageToDelete)) {
-				// Use await to ensure the deletion completes before showing success toast
-				await Promise.resolve(dispatch(deleteGalleryImages(deleteIds)));
+			// Use await to ensure the deletion completes before showing success snackbar
+			await Promise.resolve(dispatch(deleteGalleryImages([imageToDeleteId])));
 
-				setSelectedIds([]);
-				// Exit selection mode after deletion
-				setIsSelecting(false);
+			// Remove the loading toast
+			removeToast(loadingToastId);
 
-				// Remove loading toast first
-				removeToast(loadingToastId);
+			// Show success snackbar notification
+			const successSnackbar: SnackbarItem = {
+				id: '',
+				type: 'success',
+				title: 'Image Deleted',
+				message: 'Image deleted successfully',
+				icon: '🗑️',
+				timeout: 4
+			};
+			dispatch(registerSnackbarItems([successSnackbar]));
 
-				// Show success toast notification for multiple images
-				showToast(`Successfully deleted ${count} image${count !== 1 ? 's' : ''}`, 'success');
-			} else {
-				// Use await to ensure the deletion completes before showing success toast
-				await Promise.resolve(dispatch(deleteGalleryImages(deleteIds)));
-
-				// Remove loading toast first
-				removeToast(loadingToastId);
-
-				// Show success toast notification for single image
-				showToast('Image deleted successfully', 'success');
-			}
+			// Clear delete state
+			setImageToDeleteId(null);
+			setShowDeleteConfirm(false);
 		} catch (error) {
-			console.error('Error deleting images:', error);
+			console.error('Error deleting image:', error);
 			// Remove loading toast first
 			removeToast(loadingToastId);
-			// Show error toast notification
-			showToast('Failed to delete image(s). Please try again.', 'error');
+			// Show error snackbar notification
+			const errorSnackbar: SnackbarItem = {
+				id: '',
+				type: 'error',
+				title: 'Delete Failed',
+				message: 'Failed to delete image. Please try again.',
+				icon: '❌',
+				timeout: 5
+			};
+			dispatch(registerSnackbarItems([errorSnackbar]));
 		}
-
-		// Clear delete state
-		setImageToDelete([]);
-		setCurrentImageUrl(undefined);
 	};
 
-	const cancelDelete = () => {
+	const handleCancelDelete = () => {
+		setImageToDeleteId(null);
 		setShowDeleteConfirm(false);
-		setImageToDelete([]);
-		setCurrentImageUrl(undefined);
 	};
 
 	const handleBulkDelete = () => {
-		handleDeleteRequest(selectedIds);
-		// No need to manually exit selection mode here as confirmDelete will handle it
+		if (selectedIds.length === 0) return;
+
+		// Show a loading toast and store its ID
+		const loadingToastId = showToast(`Deleting ${selectedIds.length} image${selectedIds.length !== 1 ? 's' : ''}...`, 'info', 10000);
+
+		// Use the existing delete function with the array of IDs
+		dispatch(deleteGalleryImages(selectedIds))
+			.then(() => {
+				// Remove the loading toast
+				removeToast(loadingToastId);
+				// Show success snackbar notification
+				const successSnackbar: SnackbarItem = {
+					id: '',
+					type: 'success',
+					title: 'Images Deleted',
+					message: `Successfully deleted ${selectedIds.length} image${selectedIds.length !== 1 ? 's' : ''}`,
+					icon: '🗑️',
+					timeout: 4
+				};
+				dispatch(registerSnackbarItems([successSnackbar]));
+				// Clear selection
+				setSelectedIds([]);
+				setIsSelecting(false);
+			})
+			.catch((error) => {
+				console.error('Error deleting images:', error);
+				// Remove loading toast first
+				removeToast(loadingToastId);
+				// Show error snackbar notification
+				const errorSnackbar: SnackbarItem = {
+					id: '',
+					type: 'error',
+					title: 'Delete Failed',
+					message: 'Failed to delete images. Please try again.',
+					icon: '❌',
+					timeout: 5
+				};
+				dispatch(registerSnackbarItems([errorSnackbar]));
+			});
 	};
 
 	const openLightbox = (idx: number) => {
@@ -380,136 +440,215 @@ export default function GalleryModal() {
 	const showNext = () => setCurrentIndex((ci) => (ci + 1) % images.length);
 
 	return (
-		<div className="flex flex-col min-w-[90vw] sm:min-w-[80vw] md:min-w-[70vw] lg:min-w-[80vw] max-w-[95vw] h-[85vh] max-h-[95vh] overflow-hidden">
+		<div className="flex flex-col w-full h-full overflow-hidden bg-gradient-to-br from-white via-sage/5 to-light-sage/10">
 			{/* Toast container for notifications */}
 			<ToastContainer />
-			{/* Fixed header section */}
-			<div className="bg-white p-4 sm:p-5 pb-3 flex-shrink-0 sticky top-0 z-10">
-				{/* Gallery title */}
-				<h2 className="text-xl sm:text-2xl font-extrabold mb-3">My Trip Gallery</h2>
+			
+			{/* Modern header section with gradient */}
+			<div className="bg-gradient-to-r from-sage/95 to-emerald-700/95 backdrop-blur-sm p-6 pb-4 flex-shrink-0 sticky top-0 z-10 border-b border-white/20">
+				{/* Gallery title with modern styling */}
+				<div className="flex items-center justify-start space-x-10 mb-4 ">
+					<div className="flex items-center space-x-4">
+						<div className="w-12 h-12 bg-white/20 rounded-2xl flex items-center justify-center">
+							<MaterialIcon id='photo_library' extraStyles='text-white text-xl' />
+						</div>
+						<div>
+							<h2 className="text-2xl sm:text-3xl font-bold text-white">Trip Gallery</h2>
+							<p className="text-white/80 text-sm mt-1">{images.length} memories captured</p>
+						</div>
+					</div>
+					
+					{/* Modern action buttons */}
+					<div className="flex items-center space-x-3">
+						<button
+							onClick={handleSelectToggle}
+							className={`px-4 py-2 rounded-xl flex items-center justify-center font-medium transition-all text-sm
+							${isSelecting 
+								? 'bg-white/20 text-white shadow-inner' 
+								: 'bg-white/20 text-white hover:bg-white/30 shadow-sm'
+							}`}
+						>
+							<MaterialIcon id={isSelecting ? 'close' : 'select_all'} extraStyles='text-sm mr-2' />
+							{isSelecting ? 'Cancel' : 'Select'}
+						</button>
 
-				{/* Action buttons */}
-				<div className="flex flex-wrap items-center gap-2 sm:gap-3">
-					<button
-						onClick={handleSelectToggle}
-						className={`h-9 px-4 rounded-md flex items-center justify-center font-medium transition-all text-sm
-            ${isSelecting ? 'bg-gray-100 text-gray-800 shadow-inner' : 'bg-white text-blue-600 shadow-sm hover:bg-blue-50'}`}
-					>
-						{isSelecting ? 'Cancel' : 'Select'}
-					</button>
+						<button
+							onClick={handleUploadClick}
+							disabled={isLoading}
+							className="px-4 py-2 rounded-xl flex items-center justify-center bg-white/20 text-white hover:bg-white/30 disabled:opacity-50 transition-all text-sm font-medium"
+						>
+							<MaterialIcon id='cloud_upload' extraStyles='text-sm mr-2' />
+							Upload
+						</button>
+					</div>
+				</div>
 
-					<button
-						onClick={handleUploadClick}
-						disabled={isLoading}
-						className="h-9 px-4 rounded-md flex items-center justify-center bg-white text-green-600 shadow-sm hover:bg-green-50 disabled:opacity-50 transition-all text-sm"
-					>
-						Upload
-					</button>
-
-
-					{isSelecting && selectedIds.length > 0 && (
-						<>
-							<div className="h-5 mx-1 border-r border-gray-300"></div>
-
-							<span className="text-sm text-gray-500">
-								{selectedIds.length} selected
+				{/* Selection actions bar */}
+				{isSelecting && selectedIds.length > 0 && (
+					<div className="flex items-center justify-between bg-white/10 backdrop-blur-sm rounded-xl p-3 mt-3">
+						<div className="flex items-center space-x-4">
+							<span className="text-white font-medium">
+								{selectedIds.length} image{selectedIds.length !== 1 ? 's' : ''} selected
 							</span>
-
+							
 							<button
 								onClick={() => {
-									// Download all selected images
 									selectedIds.forEach(id => {
 										const img = images.find(img => img._id === id);
 										if (img) handleDownload(img);
 									});
-									// Clear selection after downloading
 									setSelectedIds([]);
 									setIsSelecting(false);
 								}}
-								className="h-9 px-4 rounded-md flex items-center justify-center bg-white text-blue-600 shadow-sm hover:bg-blue-50 transition-all text-sm"
+								className="px-3 py-1.5 bg-white/20 hover:bg-white/30 text-white text-sm font-medium rounded-lg transition-colors flex items-center space-x-2"
 							>
-								Download
+								<MaterialIcon id='download' extraStyles='text-sm' />
+								<span>Download</span>
 							</button>
 
 							<button
 								onClick={() => {
-									// Make sure we have selected IDs before showing confirmation
 									if (selectedIds.length > 0) {
-										// For bulk delete, we don't need a specific image URL since we'll show thumbnails of all selected
-										handleDeleteRequest(selectedIds);
+										handleBulkDelete();
 									}
 								}}
-								className="h-9 px-4 rounded-md flex items-center justify-center bg-white text-red-600 shadow-sm hover:bg-red-50 transition-all text-sm"
+								className="px-3 py-1.5 bg-red-500/20 hover:bg-red-500/30 text-red-100 text-sm font-medium rounded-lg transition-colors flex items-center space-x-2"
 							>
-								Delete
+								<MaterialIcon id='delete' extraStyles='text-sm' />
+								<span>Delete</span>
 							</button>
-						</>
-					)}
-				</div>
+						</div>
+						
+						<button
+							onClick={() => {
+								setSelectedIds([]);
+								setIsSelecting(false);
+							}}
+							className="text-white/80 hover:text-white text-sm"
+						>
+							Clear Selection
+						</button>
+					</div>
+				)}
 
 				<input type="file" accept="image/*" multiple ref={fileInputRef} onChange={handleFileUpload} className="hidden" />
 
 				{/* Show error message if any */}
-				{error && <div className="rounded-lg bg-red-50 px-3 sm:px-4 py-2 text-red-600 text-xs sm:text-sm lg:text-base mt-2">{error}</div>}
+				{error && (
+					<div className="mt-3 rounded-xl bg-red-500/20 backdrop-blur-sm px-4 py-3 text-red-100 text-sm border border-red-500/30">
+						{error}
+					</div>
+				)}
 			</div>
 
-			{/* Content area */}
-			<div className="flex-1 p-4 sm:p-5 pt-3 overflow-y-auto">
+			{/* Content area with modern styling */}
+			<div className="flex-1 p-6 overflow-y-auto">
 				{/* Loading and empty state handling */}
 				{isLoading && images.length === 0 ? (
-					<div className="flex items-center justify-center h-full">
-						<p className="text-center text-gray-500 text-sm sm:text-base lg:text-lg">Loading images…</p>
+					<div className="flex flex-col items-center justify-center h-full">
+						<div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-sage mb-4"></div>
+						<p className="text-gray-500 text-lg">Loading your memories...</p>
 					</div>
 				) : images.length === 0 ? (
-					<div className="flex items-center justify-center h-full">
-						<p className="text-center text-gray-500 text-sm sm:text-base lg:text-lg">No images yet.</p>
+					<div className="flex flex-col items-center justify-center h-full">
+						<div className="w-24 h-24 bg-gradient-to-br from-sage/20 to-emerald-700/20 rounded-3xl flex items-center justify-center mb-6">
+							<MaterialIcon id='photo_library' extraStyles='text-4xl text-sage' />
+						</div>
+						<h3 className="text-2xl font-bold text-gray-700 mb-2">No photos yet</h3>
+						<p className="text-gray-500 text-center max-w-md">
+							Start capturing memories by uploading photos from your trip. Share them with your team to create lasting memories together.
+						</p>
+						<button
+							onClick={handleUploadClick}
+							className="mt-6 px-6 py-3 bg-gradient-to-r from-sage to-emerald-700 text-white font-medium rounded-xl hover:shadow-lg transition-all duration-200 flex items-center space-x-2"
+						>
+							<MaterialIcon id='add_a_photo' extraStyles='text-lg' />
+							<span>Upload First Photo</span>
+						</button>
 					</div>
 				) : (
-					// Image grid layout
-					<div className="grid gap-2 sm:gap-3 grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 pb-4">
-
+					// Modern image grid layout
+					<div className="grid gap-4 grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 pb-6">
 						{images.map((img, idx) => {
 							const isSelected = selectedIds.includes(img._id);
 							return (
 								<div
 									key={img._id}
 									onClick={() => (isSelecting ? toggleSelectImage(img._id) : openLightbox(idx))}
-									className={`relative group rounded-lg overflow-hidden transform transition-all
-                  ${isSelected ? 'ring-4 ring-black-600 shadow-inner border border-white' : 'shadow-md hover:shadow-lg'}`}
+									className={`relative group rounded-2xl overflow-hidden transform transition-all duration-300 cursor-pointer
+									${isSelected 
+										? 'ring-4 ring-sage shadow-2xl scale-105' 
+										: showDeleteConfirm && imageToDeleteId === img._id
+										? 'ring-4 ring-red-300 bg-red-50 shadow-2xl scale-105'
+										: 'shadow-lg hover:shadow-2xl hover:scale-105'
+									}`}
 								>
 									<img
 										src={img.url}
 										alt={img.title}
-										className="w-full aspect-square object-cover rounded-lg transition-opacity duration-200"
+										className="w-full aspect-square object-cover transition-all duration-300 group-hover:brightness-110"
 										loading="lazy"
 									/>
 
+									{/* Modern overlay gradient */}
+									<div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+
 									{/* Selection indicator */}
 									{isSelected && (
-										<div className="absolute top-2 right-2 bg-blue-600 text-white rounded-full w-6 h-6 flex items-center justify-center shadow-md">
-											✓
+										<div className="absolute top-3 right-3 bg-sage text-white rounded-full w-8 h-8 flex items-center justify-center shadow-lg">
+											<MaterialIcon id='check' extraStyles='text-sm' />
 										</div>
 									)}
 
-									{/* Image title tooltip on hover */}
-									{img.title && (
-										<div className="absolute bottom-0 left-0 right-0 bg-black bg-opacity-50 text-white text-xs p-1 opacity-0 group-hover:opacity-100 transition-opacity truncate">
-											{img.title}
-										</div>
-									)}
+									{/* Image info overlay */}
+									<div className="absolute bottom-0 left-0 right-0 p-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+										{img.title && (
+											<p className="text-white font-medium text-sm truncate mb-1">
+												{img.title}
+											</p>
+										)}
+										<p className="text-white/80 text-xs">
+											{img.createdAt ? new Date(img.createdAt).toLocaleDateString() : ''}
+										</p>
+									</div>
 
-									{/* Only show delete button on hover when not in selection mode */}
+									{/* Modern delete button */}
 									{!isSelecting && (
-										<button
-											onClick={(e) => {
-												e.stopPropagation();
-												handleDeleteRequest(img._id, img.url);
-											}}
-											className="absolute top-1 right-1 rounded-full bg-white/80 p-1 shadow-sm opacity-0 group-hover:opacity-100 transition-opacity text-xs"
-											title="Delete image"
-										>
-											❌
-										</button>
+										showDeleteConfirm && imageToDeleteId === img._id ? (
+											<div className="absolute top-3 right-3 flex items-center space-x-1 z-10">
+												<button
+													onClick={(e) => {
+														e.stopPropagation();
+														handleConfirmDelete();
+													}}
+													className="w-8 h-8 bg-red-600 text-white rounded-full hover:bg-red-700 transition-colors flex items-center justify-center shadow-lg"
+													title="Confirm delete"
+												>
+													<MaterialIcon id='check' extraStyles='text-sm' />
+												</button>
+												<button
+													onClick={(e) => {
+														e.stopPropagation();
+														handleCancelDelete();
+													}}
+													className="w-8 h-8 bg-gray-300 text-gray-600 rounded-full hover:bg-gray-400 transition-colors flex items-center justify-center shadow-lg"
+													title="Cancel delete"
+												>
+													<XIcon size={14} />
+												</button>
+											</div>
+										) : (
+											<button
+												onClick={(e) => {
+													e.stopPropagation();
+													handleDeleteRequest(img._id);
+												}}
+												className="absolute top-3 right-3 w-8 h-8 bg-white/90 hover:bg-red-500 hover:text-white rounded-full flex items-center justify-center shadow-lg opacity-0 group-hover:opacity-100 transition-all duration-300"
+												title="Delete image"
+											>
+												<MaterialIcon id='delete' extraStyles='text-sm' />
+											</button>
+										)
 									)}
 								</div>
 							);
@@ -518,94 +657,68 @@ export default function GalleryModal() {
 				)}
 			</div>
 
-{/* Lightbox modal for image preview */}
-		{lightboxOpen && images.length > 0 && (
-				<div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-95" onClick={closeLightbox}>
-					{/* Blurred background overlay */}
-					<div className="absolute inset-0 backdrop-blur-sm"></div>
-					
+			{/* Modern lightbox modal for image preview */}
+			{lightboxOpen && images.length > 0 && (
+				<div className="fixed inset-0 z-50 flex items-center justify-center bg-black/95 backdrop-blur-md" onClick={closeLightbox}>
 					{/* Image counter */}
-					<div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 text-white bg-black/60 px-4 py-2 rounded-full text-sm backdrop-blur-sm z-20 border border-white/10">
+					<div className="absolute bottom-6 left-1/2 transform -translate-x-1/2 text-white bg-black/60 backdrop-blur-sm px-6 py-3 rounded-full text-sm z-20 border border-white/10">
 						{currentIndex + 1} of {images.length}
 					</div>
 
-					{/* Prev button */}
+					{/* Navigation buttons */}
 					<button
 						onClick={(e) => {
 							e.stopPropagation();
 							showPrev();
 						}}
-						className="absolute left-2 sm:left-6 text-white hover:text-gray-300 text-4xl sm:text-5xl z-20 bg-black/20 hover:bg-black/40 rounded-full w-12 h-12 flex items-center justify-center transition-all duration-300 transform hover:scale-110"
+						className="absolute left-6 text-white hover:text-sage text-5xl z-20 bg-black/30 hover:bg-black/50 backdrop-blur-sm rounded-full w-14 h-14 flex items-center justify-center transition-all duration-300 transform hover:scale-110 border border-white/20"
 					>
 						‹
 					</button>
 
+					<button
+						onClick={(e) => {
+							e.stopPropagation();
+							showNext();
+						}}
+						className="absolute right-6 text-white hover:text-sage text-5xl z-20 bg-black/30 hover:bg-black/50 backdrop-blur-sm rounded-full w-14 h-14 flex items-center justify-center transition-all duration-300 transform hover:scale-110 border border-white/20"
+					>
+						›
+					</button>
+
 					{/* Main image container */}
 					<div className="relative max-w-[90vw] max-h-[85vh] z-10">
-						<div className="bg-gradient-to-b from-black/30 via-transparent to-black/30 absolute inset-0 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none"></div>
-						
 						{/* Close button */}
 						<button
 							onClick={(e) => {
 								e.stopPropagation();
 								closeLightbox();
 							}}
-							className="absolute top-2 right-2 text-white hover:text-gray-300 z-20 bg-black/50 hover:bg-black/70 rounded-full w-10 h-10 flex items-center justify-center transition-all duration-300 ease-in-out border border-white/20 shadow-lg"
-							title="Close preview"
+							className="absolute -top-4 -right-4 w-10 h-10 bg-black/60 hover:bg-black/80 text-white rounded-full flex items-center justify-center backdrop-blur-sm transition-all duration-300 transform hover:scale-110 border border-white/20"
 						>
-							<span className="text-xl">✕</span>
+							<XIcon size={20} />
 						</button>
 						
-						<img 
-							src={images[currentIndex].url} 
-							alt={images[currentIndex].title || ''} 
-							className="max-h-[75vh] max-w-full rounded-lg mx-auto object-contain shadow-2xl border border-white/5" 
-							style={{ objectFit: "contain" }}
+						<img
+							src={images[currentIndex]?.url}
+							alt={images[currentIndex]?.title || "Gallery image"}
+							className="max-w-full max-h-full object-contain rounded-2xl shadow-2xl"
 						/>
 						
-						{/* Image info bar */}
-						<div className="flex justify-between items-center mt-4 bg-black/50 rounded-xl p-4 backdrop-blur-md border border-white/10 transform transition-all">
-							<div className="text-white text-sm sm:text-base truncate max-w-[60%] font-medium">
-								{images[currentIndex].title || 'Untitled Image'}
+						{/* Image info overlay */}
+						{images[currentIndex]?.title && (
+							<div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent p-6 rounded-b-2xl">
+								<p className="text-white font-medium text-lg">{images[currentIndex]?.title}</p>
+								{images[currentIndex]?.createdAt && (
+									<p className="text-white/80 text-sm mt-1">
+										{new Date(images[currentIndex]?.createdAt).toLocaleDateString()}
+									</p>
+								)}
 							</div>
-							
-							<button
-								onClick={(e) => {
-									e.stopPropagation();
-									handleDownload(images[currentIndex]);
-								}}
-								className="bg-white/90 text-blue-600 hover:bg-white rounded-md px-4 py-2 transition-all duration-300 flex items-center gap-2 text-sm font-medium transform hover:scale-105"
-								title="Download image"
-							>
-								<span className="hidden sm:inline">Download</span>
-								<svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-									<path fillRule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L10 12.586l2.293-2.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clipRule="evenodd" />
-									<path fillRule="evenodd" d="M10 3a1 1 0 011 1v9.586l2.293-2.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 111.414-1.414L9 13.586V4a1 1 0 011-1z" clipRule="evenodd" />
-								</svg>
-							</button>
-						</div>
+						)}
 					</div>
-
-					{/* Next button */}
-					<button
-						onClick={(e) => {
-							e.stopPropagation();
-							showNext();
-						}}
-						className="absolute right-2 sm:right-6 text-white hover:text-gray-300 text-4xl sm:text-5xl z-20 bg-black/20 hover:bg-black/40 rounded-full w-12 h-12 flex items-center justify-center transition-all duration-300 transform hover:scale-110"
-					>
-						›
-					</button>
 				</div>
 			)}			{/* Delete confirmation modal */}
-			<DeleteConfirmationModal
-				show={showDeleteConfirm}
-				onCancel={cancelDelete}
-				onConfirm={confirmDelete}
-				imageToDelete={imageToDelete}
-				currentImage={currentImageUrl}
-				allImages={images}
-			/>
 		</div>
 	);
 }

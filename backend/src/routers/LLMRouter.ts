@@ -26,6 +26,9 @@ export default class LLMRouter extends Router {
 
         // Activity recommendations route
         this.post('/activity-recommendations', this.getActivityRecommendations);
+        
+        // Streaming activity recommendations route
+        this.post('/activity-recommendations/stream', this.streamActivityRecommendations);
 	}
 
     /**
@@ -333,6 +336,134 @@ Keep each recommendation concise but compelling (max ${wordLimit} words each). F
 
         } catch (err: unknown) {
             console.error('Error streaming trip recommendation:', err);
+            response.write(`data: ${JSON.stringify({ error: (err as Error).message })}\n\n`);
+            response.end();
+        }
+    }
+
+    /**
+     * @description Streams activity recommendations response from OpenAI for faster user feedback
+     */
+    private async streamActivityRecommendations(request: Request, response: Response) {
+        try {
+            const { 
+                tripName,
+                tripDescription,
+                startDate,
+                endDate,
+                destination,
+                currentActivities,
+                numberOfPeople,
+                preferences,
+                budget,
+                numberOfRecommendations = 3
+            } = request.body;
+
+            // Validate required fields
+            if (!tripName || !destination) {
+                return response
+                    .status(StatusCodes.BAD_REQUEST)
+                    .json({ error: 'Trip name and destination are required.' });
+            }
+
+            // Build current activities string
+            let currentActivitiesString = 'No activities planned yet.';
+            if (currentActivities && Array.isArray(currentActivities) && currentActivities.length > 0) {
+                currentActivitiesString = currentActivities.map((activity: any) => 
+                    `- ${activity.title} (${activity.type})${activity.time ? ` at ${activity.time}` : ''}${activity.notes ? ` - ${activity.notes}` : ''}`
+                ).join('\n');
+            }
+
+            // Build date string
+            const dateString = (startDate && endDate) 
+                ? `${startDate} to ${endDate}` 
+                : 'Dates not specified';
+
+            // Build preferences string
+            const preferencesString = preferences || 'No specific preferences provided';
+
+            // Build budget string
+            const budgetString = budget ? `Budget: $${budget}` : 'Budget: Flexible';
+
+            const prompt = `You are a travel expert providing personalized activity recommendations for a specific trip. Based on the following trip information, suggest exactly ${numberOfRecommendations} diverse and engaging activities that would complement the existing itinerary.
+
+Trip Information:
+- Name: ${tripName}
+- Destination: ${destination}
+- Dates: ${dateString}
+- Description: ${tripDescription || 'No description provided'}
+- Number of people: ${numberOfPeople || 'Not specified'}
+- ${budgetString}
+- Preferences: ${preferencesString}
+
+Current Activities:
+${currentActivitiesString}
+
+IMPORTANT: Provide exactly ${numberOfRecommendations} recommendations in this EXACT markdown format. Each recommendation must be separated by "---":
+
+## **[Activity Name]**
+
+**🎯 Type:** [attraction|food|shopping|excursion|transportation|accommodation]
+
+**📝 Description:** [2-3 sentence description of the activity]
+
+**⏱️ Duration:** [X hours or X-X hours]
+
+**💰 Cost:** [$X per person or Varies]
+
+**📍 Location:** [Specific location/address]
+
+**🌅 Best Time:** [Morning/Afternoon/Evening (X AM - X PM)]
+
+**💡 Notes:** [Optional helpful tips or important information]
+
+---
+
+Guidelines:
+- Choose activities that complement existing ones (avoid duplicates)
+- Consider the destination's unique attractions and culture
+- Include a mix of activity types (attractions, food, shopping, etc.)
+- Provide realistic durations and costs
+- Suggest specific locations when possible
+- Include practical tips in notes
+- Ensure activities are suitable for the group size and budget
+- Make recommendations specific to the destination
+- Use proper markdown formatting with headers, bold text, and separators`;
+
+            // Set up streaming response
+            response.setHeader('Content-Type', 'text/event-stream');
+            response.setHeader('Cache-Control', 'no-cache');
+            response.setHeader('Connection', 'keep-alive');
+
+            const stream = await this.client.chat.completions.create({
+                model: 'gpt-4o-mini', // Good balance of speed, quality, and cost
+                messages: [
+                    {
+                        role: 'system',
+                        content: `You are a knowledgeable travel advisor specializing in activity recommendations. Always respond with valid markdown in the exact format specified. Include exactly ${numberOfRecommendations} recommendations separated by "---".`
+                    },
+                    {
+                        role: 'user',
+                        content: prompt
+                    }
+                ],
+                temperature: 0.7,
+                stream: true
+            });
+
+            for await (const chunk of stream) {
+                const content = chunk.choices[0]?.delta?.content || '';
+                if (content) {
+                    console.log('Activity recommendations streaming content:', content);
+                    response.write(`data: ${JSON.stringify({ content })}\n\n`);
+                }
+            }
+
+            response.write('data: [DONE]\n\n');
+            response.end();
+
+        } catch (err: unknown) {
+            console.error('Error streaming activity recommendations:', err);
             response.write(`data: ${JSON.stringify({ error: (err as Error).message })}\n\n`);
             response.end();
         }

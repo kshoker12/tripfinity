@@ -59,32 +59,46 @@ function Documents({ view }: DocumentsViewProps) {
 	}, [dispatch, documents])
 
 	return (
-		<div className="p-2 sm:p-3 lg:p-4 h-full flex flex-col lg:mt-0 mt-4">
-			<h1 className="font-sans font-bold text-lg sm:text-xl lg:text-2xl mb-2 sm:mb-3 lg:mb-4">Documents</h1>
-			<div className="grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 auto-rows-auto gap-y-2 sm:gap-y-3 lg:gap-y-4 gap-x-1 sm:gap-x-2 lg:gap-x-3 place-items-center w-full flex-1 panel-shadow rounded-lg sm:rounded-xl px-1 sm:px-2 lg:px-3 py-2 sm:py-3 lg:py-4 overflow-y-auto">
-				{documents.map(
-					(document) => ((view === document.kind && document.kind === ViewType.Personal && activeUserId === document.user_id) || (document.kind === ViewType.Shared && view === document.kind)) && (
-						<div key={document._id} className="flex justify-center p-0 w-full">
-							<DocumentPreview view={view} metadata={document} />
-						</div>
-					)
-				)}
+		<div className="h-full flex flex-col">
+			{/* Modern Header */}
+			<div className="flex items-center justify-between mb-6">
+				<div>
+					<h1 className="font-bold text-xl sm:text-2xl lg:text-3xl text-gray-900 mb-1">Documents</h1>
+					<p className="text-sm text-gray-600">Upload and manage your trip documents</p>
+				</div>
+			</div>
+			
+			{/* Documents Grid - Fixed height with scroll */}
+			<div className="flex-1 bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
+				<div className="h-full overflow-y-auto p-6">
+					<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+						{documents.map(
+							(document) => ((view === document.kind && document.kind === ViewType.Personal && activeUserId === document.user_id) || (document.kind === ViewType.Shared && view === document.kind)) && (
+								<div key={document._id} className="flex justify-center">
+									<DocumentPreview view={view} metadata={document} />
+								</div>
+							)
+						)}
 
-				{/* Add new document button */}
-				<div className="flex justify-center p-0 w-full">
-					<button
-						onClick={() => setIsAddDialogOpen(true)}
-						className="flex items-center justify-center bg-sage/80 rounded-lg sm:rounded-xl hover:bg-sage hover:shadow-xl transition-all cursor-pointer w-[140px] sm:w-[160px] md:w-[180px] lg:w-[200px]"
-						style={{ aspectRatio: '1/1.15', margin: '0', padding: '0' }}
-					>
-						<div className="flex flex-col items-center justify-center">
-							<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white sm:w-[60px] sm:h-[60px] lg:w-[72px] lg:h-[72px]">
-								<line x1="12" y1="5" x2="12" y2="19"></line>
-								<line x1="5" y1="12" x2="19" y2="12"></line>
-							</svg>
-							<p className="text-white text-xs sm:text-sm lg:text-base mt-1 sm:mt-2 font-medium">Add Document</p>
+						{/* Add new document button */}
+						<div className="flex justify-center">
+							<button
+								onClick={() => setIsAddDialogOpen(true)}
+								className="flex items-center justify-center bg-gradient-to-br from-sage to-emerald-700 rounded-xl hover:from-sage/90 hover:to-emerald-700/90 transition-all duration-200 cursor-pointer w-full max-w-[200px] shadow-sm hover:shadow-md group"
+								style={{ aspectRatio: '1/1.15' }}
+							>
+								<div className="flex flex-col items-center justify-center">
+									<div className="w-12 h-12 sm:w-14 sm:h-14 lg:w-16 lg:h-16 bg-white/20 rounded-full flex items-center justify-center mb-3 group-hover:bg-white/30 transition-colors">
+										<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white">
+											<line x1="12" y1="5" x2="12" y2="19"></line>
+											<line x1="5" y1="12" x2="19" y2="12"></line>
+										</svg>
+									</div>
+									<p className="text-white text-sm font-semibold">Add Document</p>
+								</div>
+							</button>
 						</div>
-					</button>
+					</div>
 				</div>
 			</div>
 

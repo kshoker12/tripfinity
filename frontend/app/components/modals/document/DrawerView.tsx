@@ -5,16 +5,18 @@ import type { ViewType } from '~/types/documentTypes';
 
 /** Drawer View **/
 function DrawerView({ type }: { type: ViewType }) {
-	//TODO
 	return (
 		<div className="flex flex-col lg:flex-row w-full h-full">
-			<div className="w-full lg:w-1/4 xl:w-1/5 h-auto lg:h-full mb-4 lg:mb-0">
+			{/* Codes Section */}
+			<div className="w-full lg:w-1/3 h-full p-6">
 				<Codes view={type} />
 			</div>
 
-			<div className="hidden lg:block border-l-2 border-[#6A6767] h-full mx-4"></div>
+			{/* Modern Divider */}
+			<div className="hidden lg:block w-px h-full bg-gradient-to-b from-transparent via-gray-200 to-transparent mx-2"></div>
 
-			<div className="w-full lg:w-3/4 xl:w-4/5 h-full">
+			{/* Documents Section */}
+			<div className="w-full lg:w-2/3 h-full p-6">
 				<Documents view={type} />
 			</div>
 		</div>
