@@ -117,7 +117,7 @@ function CloseButton({ close, styles }: CloseButtonProps) {
 
 	return (
 		<motion.button
-			className={`absolute top-5 right-5 z-[700] flex text-4xl text-gray-700 ${styles ?? ''}`}
+			className={`absolute top-5 right-5 z-[700] flex text-4xl text-white ${styles ?? ''}`}
 			onClick={close}
 			whileHover={{ rotate: 90 }}
 			transition={{ type: 'spring', damping: 8, duration: 1 }}
