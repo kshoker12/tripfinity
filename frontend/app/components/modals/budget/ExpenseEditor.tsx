@@ -172,6 +172,23 @@ export default function ExpenseEditor({ onClose }: ExpenseEditorProps) {
 				}}
 			>
 				<p>Enter amount to be split amongst group members.</p>
+				
+				{/* Disclaimer about expense permanence */}
+				<Box 
+					className="p-3 rounded-lg border-l-4"
+					sx={{ 
+						backgroundColor: '#fff3cd',
+						borderLeftColor: '#ffc107',
+						border: '1px solid #ffeaa7',
+						width: 'fit-content',
+						maxWidth: '100%'
+					}}
+				>
+					<p className="text-sm font-medium text-gray-800">
+						<strong>Important:</strong> Expenses cannot be deleted or edited once they have been made. 
+						Please double-check all details before submitting.
+					</p>
+				</Box>
 
 				<Box
 					display="flex"

@@ -157,6 +157,23 @@ function PaymentLogEditor({ onClose }: PaymentLogEditorProps) {
 			>
 				<p>Log a payment made to another group member.</p>
 				
+				{/* Disclaimer about payment permanence */}
+				<Box 
+					className="p-3 rounded-lg border-l-4"
+					sx={{ 
+						backgroundColor: '#fff3cd',
+						borderLeftColor: '#ffc107',
+						border: '1px solid #ffeaa7',
+						width: 'fit-content',
+						maxWidth: '100%'
+					}}
+				>
+					<p className="text-sm font-medium text-gray-800">
+						<strong>Important:</strong> Payments cannot be deleted or edited once they have been made. 
+						Please double-check all details before submitting.
+					</p>
+				</Box>
+				
 				<Box className="flex-column gap-1.5">
 					<p>Select who you paid:</p>
 					<Box className="flex-column gap-5 h-10">
