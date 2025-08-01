@@ -282,8 +282,8 @@ function DocumentSmallWidget({ documents, openModal }: DocumentWidgetSizeProps) 
 	return (
 		<div className="flex flex-col h-full bg-white overflow-hidden relative cursor-pointer transition-all duration-200 w-full" onClick={openModal}>
 			{/* Header */}
-			<div className="bg-gradient-to-r from-sage to-emerald-600 text-white p-1 sm:p-1.5">
-				<div className="flex items-center gap-0.5 sm:gap-1 mb-0.5">
+			<div className="bg-gradient-to-r from-sage to-emerald-700 text-white p-1.5 sm:p-2">
+				<div className="flex items-center gap-1 mb-0.5 sm:mb-1">
 					<FolderIcon size={10} className="sm:w-2.5 sm:h-2.5 text-white/90" />
 					<h3 className="text-[8px] sm:text-[10px] font-bold">Document Drawer</h3>
 				</div>
@@ -293,7 +293,7 @@ function DocumentSmallWidget({ documents, openModal }: DocumentWidgetSizeProps) 
 			</div>
 
 			{/* Documents List */}
-			<div className="flex-1 overflow-y-auto p-1 sm:p-1.5">
+			<div className="flex-1 overflow-y-auto hide-scrollbar p-1 sm:p-1.5">
 				{documents.length === 0 ? (
 					<div className="flex flex-col items-center justify-center h-full text-center">
 						<div className="w-4 h-4 sm:w-5 sm:h-5 bg-gray-100 rounded-full flex items-center justify-center mb-0.5 sm:mb-1">
@@ -349,7 +349,7 @@ function DocumentMediumWidget({ documents, openModal }: DocumentWidgetSizeProps)
 	return (
 		<div className="flex flex-col h-full bg-white overflow-hidden relative cursor-pointer transition-all duration-200 w-full" onClick={openModal}>
 			{/* Header */}
-			<div className="bg-gradient-to-r from-sage to-emerald-600 text-white p-1.5 sm:p-2">
+			<div className="bg-gradient-to-r from-sage to-emerald-700 text-white p-1.5 sm:p-2">
 				<div className="flex items-center gap-1 mb-0.5 sm:mb-1">
 					<FolderIcon size={12} className="sm:w-3 sm:h-3 text-white/90" />
 					<h3 className="text-[10px] sm:text-xs font-bold">Document Drawer</h3>
@@ -360,7 +360,7 @@ function DocumentMediumWidget({ documents, openModal }: DocumentWidgetSizeProps)
 			</div>
 
 			{/* Documents List */}
-			<div className="flex-1 overflow-y-auto p-1 sm:p-1.5">
+			<div className="flex-1 overflow-y-auto hide-scrollbar p-1 sm:p-1.5">
 				{documents.length === 0 ? (
 					<div className="flex flex-col items-center justify-center h-full text-center">
 						<div className="w-5 h-5 sm:w-6 sm:h-6 bg-gray-100 rounded-full flex items-center justify-center mb-1 sm:mb-1.5">
@@ -416,10 +416,10 @@ function DocumentLargeWidget({ documents, openModal }: DocumentWidgetSizeProps) 
 	return (
 		<div className="flex flex-col h-full bg-white overflow-hidden relative cursor-pointer transition-all duration-200 w-full" onClick={openModal}>
 			{/* Header */}
-			<div className="bg-gradient-to-r from-sage to-emerald-600 text-white p-2 sm:p-3">
+			<div className="bg-gradient-to-r from-sage to-emerald-700 text-white p-2 sm:p-3">
 				<div className="flex items-center gap-1.5 sm:gap-2 mb-0.5 sm:mb-1">
 					<FolderIcon size={14} className="sm:w-4 sm:h-4 text-white/90" />
-					<h3 className="text-sm font-bold">Document Vault</h3>
+					<h3 className="text-sm font-bold">Document Drawer</h3>
 				</div>
 				<p className="text-xs text-white/80 font-medium">
 					{documents.length} {documents.length === 1 ? 'Document' : 'Documents'}
@@ -427,7 +427,7 @@ function DocumentLargeWidget({ documents, openModal }: DocumentWidgetSizeProps) 
 			</div>
 
 			{/* Documents List */}
-			<div className="flex-1 overflow-y-auto p-3 sm:p-4">
+			<div className="flex-1 overflow-y-auto hide-scrollbar p-3 sm:p-4">
 				{documents.length === 0 ? (
 					<div className="flex flex-col items-center justify-center h-full text-center">
 						<div className="w-10 h-10 sm:w-12 sm:h-12 bg-gray-100 rounded-full flex items-center justify-center mb-2 sm:mb-3">

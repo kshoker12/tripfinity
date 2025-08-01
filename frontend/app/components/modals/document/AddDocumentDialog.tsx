@@ -7,6 +7,7 @@ import { selectTrip } from '~/store/selectors/appSelectors';
 import { selectUserProfile } from '~/store/selectors/userSelector';
 import { registerSnackbarItems } from '~/store/slices/snackbarSlice';
 import type { SnackbarItem } from '~/types/snackbarTypes';
+import { compressImage } from '~/utils/imageCompression';
 
 interface AddDocumentDialogProps {
 	open: boolean;
@@ -26,7 +27,7 @@ function AddDocumentDialog({ open, onClose, onSave, view }: AddDocumentDialogPro
 	const userId = useAppSelector(selectUserProfile)!._id;
 	const dispatch = useAppDispatch();
 
-	const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
+	const handleFileSelect = async (event: React.ChangeEvent<HTMLInputElement>) => {
 		const selectedFile = event.target.files?.[0];
 		if (!selectedFile) return;
 		if (selectedFile.size > 2 * 1024 * 1024) {
@@ -35,23 +36,46 @@ function AddDocumentDialog({ open, onClose, onSave, view }: AddDocumentDialogPro
 		}
 
 		setError(null);
-		setFile(selectedFile);
-		setName(selectedFile.name.split('.')[0]);
+		
+		// Process the file (compress if it's an image)
+		let processedFile = selectedFile;
+		
+		// If it's an image, compress it in the background
+		if (selectedFile.type.startsWith("image/")) {
+			try {
+				const compressionResult = await compressImage(selectedFile, {
+					quality: 0.6,
+					maxWidth: 1920,
+					maxHeight: 1080,
+					mimeType: 'image/jpeg'
+				});
+				
+				processedFile = compressionResult.file;
+				
+			} catch (compressionError) {
+				console.error('Image compression failed:', compressionError);
+				// Continue with original file if compression fails
+				processedFile = selectedFile;
+			}
+		}
+
+		setFile(processedFile);
+		setName(processedFile.name.split('.')[0]);
 
 		const reader = new FileReader();
 		reader.onloadend = () => {
 			setData(reader.result as string);
 
-			if (selectedFile.type.startsWith("image/")) {
+			if (processedFile.type.startsWith("image/")) {
 				// Calculate aspect ratio for images
 				const img = new Image();
 				img.onload = () => setAspectRatio(img.width / img.height);
 				img.src = reader.result as string;
-			} else if (selectedFile.type === 'application/pdf') {
+			} else if (processedFile.type === 'application/pdf') {
 				setAspectRatio(1);
 			}
 		};
-		reader.readAsDataURL(selectedFile);
+		reader.readAsDataURL(processedFile);
 	};
 
 	const handleSave = () => {

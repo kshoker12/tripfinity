@@ -50,20 +50,20 @@ export const ItineraryPreviewMedium = () => {
     return day && (
         <div className="flex flex-col h-full bg-white overflow-hidden relative cursor-pointer transition-all duration-200 w-full">
             {/* Header */}
-            <div className="bg-gradient-to-r from-sage to-emerald-600 text-white p-2 sm:p-3">
+            <div className="bg-gradient-to-r from-sage to-emerald-700 text-white p-1.5 sm:p-2">
                 <div className="flex items-center gap-1 sm:gap-2 mb-1">
-                    <CalendarIcon size={14} className="sm:w-4 sm:h-4 text-white/90" />
-                    <h3 className="text-xs sm:text-sm font-bold">
+                    <CalendarIcon size={12} className="sm:w-4 sm:h-4 text-white/90" />
+                    <h3 className="text-[10px] sm:text-xs font-bold">
                         {formatDate(new Date(day.date + 'T00:00:00'))}
                     </h3>
                 </div>
-                <p className="text-white/80 text-[10px] sm:text-xs font-medium">
+                <p className="text-white/80 text-[8px] sm:text-[10px] font-medium">
                     {day.activities.length} {day.activities.length === 1 ? 'Activity' : 'Activities'}
                 </p>
             </div>
 
             {/* Activities List */}
-            <div className="flex-1 overflow-y-auto p-1">
+            <div className="flex-1 overflow-y-auto hide-scrollbar p-1">
                 {day.activities.length === 0 ? (
                     <div className="flex flex-col items-center justify-center h-full text-center">
                         <div className="w-6 h-6 sm:w-8 sm:h-8 bg-gray-100 rounded-full flex items-center justify-center mb-1 sm:mb-2">

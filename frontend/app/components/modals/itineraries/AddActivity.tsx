@@ -456,37 +456,37 @@ export default function AddActivity({ onCancelEdit }: AddActivityProps) {
 	};
 
 	return (
-		<div className="flex flex-col h-full bg-white">
-			{/* Content */}
-			<div className="flex-1 overflow-hidden">
-				{/* Get Recommendations Button - only show when not viewing recommendations and in ADD mode */}
-				{!showRecommendations && mode === ItineraryMode.ADD && (
-					<div className="p-4 border-b border-gray-100">
-						<button
-							onClick={handleGetRecommendations}
-							disabled={isLoadingRecommendations}
-							className="w-full bg-blue-100 text-blue-800 hover:bg-blue-200 disabled:bg-gray-200 disabled:text-gray-500 py-3 px-4 rounded-lg transition-all duration-200 text-sm font-medium flex items-center justify-center gap-2 disabled:opacity-50 shadow-sm hover:shadow-md border border-blue-200"
-						>
-							{isLoadingRecommendations ? (
-								<div className="flex items-center gap-2">
-									<div className="w-4 h-4 border-2 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
-									<span>Loading Recommendations...</span>
-								</div>
-							) : (
-								<div className="flex items-center gap-2">
-									<i className="fas fa-magic"></i>
-									<span>Get Recommendations</span>
-								</div>
-							)}
-						</button>
-					</div>
-				)}
+		<div className="flex flex-col h-fit lg:h-full bg-white">
+			{/* Get Recommendations Button - only show when not viewing recommendations and in ADD mode */}
+			{!showRecommendations && mode === ItineraryMode.ADD && (
+				<div className="p-4 border-b border-gray-100 bg-white flex-shrink-0">
+					<button
+						onClick={handleGetRecommendations}
+						disabled={isLoadingRecommendations}
+						className="w-full bg-blue-100 text-blue-800 hover:bg-blue-200 disabled:bg-gray-200 disabled:text-gray-500 py-3 px-4 rounded-lg transition-all duration-200 text-sm font-medium flex items-center justify-center gap-2 disabled:opacity-50 shadow-sm hover:shadow-md border border-blue-200"
+					>
+						{isLoadingRecommendations ? (
+							<div className="flex items-center gap-2">
+								<div className="w-4 h-4 border-2 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
+								<span>Loading Recommendations...</span>
+							</div>
+						) : (
+							<div className="flex items-center gap-2">
+								<i className="fas fa-magic"></i>
+								<span>Get Recommendations</span>
+							</div>
+						)}
+					</button>
+				</div>
+			)}
 
+			{/* Content */}
+			<div className="flex-1 h-fit lg:h-full lg:overflow-y-auto">
 				{/* Recommendations Section */}
 				{showRecommendations ? (
-					<div className="h-full overflow-y-auto">
-						{/* Recommendations Header with Refresh */}
-						<div className="p-4 border-b border-gray-100">
+					<div className="h-fit lg:h-full flex flex-col">
+						{/* Recommendations Header with Refresh - Fixed */}
+						<div className="p-4 border-b border-gray-100 bg-white z-50 flex-shrink-0">
 							<h3 className="text-base font-semibold text-gray-900">Recommended Activities</h3>
 							<div className="flex items-center justify-between mb-3">
 								
@@ -510,7 +510,8 @@ export default function AddActivity({ onCancelEdit }: AddActivityProps) {
 							</div>
 						</div>
 						
-						<div className="p-4">
+						{/* Scrollable Recommendations Content */}
+						<div className="flex-1 overflow-y-auto p-4">
 							<ActivityRecommendations
 								recommendations={recommendations}
 								onAddRecommendation={handleSelectRecommendation}
@@ -522,7 +523,7 @@ export default function AddActivity({ onCancelEdit }: AddActivityProps) {
 						</div>
 					</div>
 				) : (
-					<div className="h-full overflow-y-auto p-4 space-y-4">
+					<div className="h-fit p-4 space-y-4">
 						{/* Activity Type Selection */}
 						<div className="space-y-2">
 							<label className="block text-sm font-semibold text-gray-900">
@@ -622,7 +623,7 @@ export default function AddActivity({ onCancelEdit }: AddActivityProps) {
 						<button
 							onClick={handleSubmit}
 							disabled={[title.length, time.length].includes(0) || error !== null || isSubmitting}
-							className="w-full bg-sage hover:bg-emerald-600 disabled:bg-gray-300 text-white py-3 px-4 rounded-lg transition-all duration-200 text-sm font-semibold shadow-sm hover:shadow-md disabled:opacity-50"
+							className="w-full bg-sage hover:bg-emerald-700 disabled:bg-gray-300 text-white py-3 px-4 rounded-lg transition-all duration-200 text-sm font-semibold shadow-sm hover:shadow-md disabled:opacity-50"
 						>
 							{isSubmitting ? (
 								<div className="flex items-center justify-center gap-2">

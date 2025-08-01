@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { searchUsers } from '~/api/users';
 import type { User } from '~/types/userTypes';
@@ -6,6 +6,7 @@ import type { TemplateTrip } from '~/types/appTypes';
 import type { ReactSetter } from '~/utils/types';
 import { useAppSelector } from '~/store/hooks';
 import { selectUserProfile } from '~/store/selectors/userSelector';
+import { useOutsideClick } from '~/utils/hooks';
 
 export type AddTripModalProps = {
 	onClose: () => void;
@@ -27,6 +28,9 @@ export function AddTripModal({
 	const [memberInput, setMemberInput] = useState('');
 	const [suggestions, setSuggestions] = useState<User[]>([]);
 	const [errors, setErrors] = useState({ name: '', dates: '' });
+	const addTripRef = useRef<HTMLDivElement>(null);
+
+	useOutsideClick(() => onClose(), [addTripRef]);
 
 	useEffect(() => {
 		const delayDebounce = setTimeout(() => {
@@ -84,12 +88,12 @@ export function AddTripModal({
 
 	return (
 		<AnimatePresence>
-			<motion.div className="fixed inset-0 bg-white bg-opacity-40 backdrop-blur-sm z-50 flex items-center justify-center"
+			<motion.div className="fixed inset-0 bg-black/20 backdrop-blur-sm z-50 flex items-center justify-center"
 				initial={{ opacity: 0 }}
 				animate={{ opacity: 1 }}
 				exit={{ opacity: 0 }}
 			>
-				<motion.div className="bg-white rounded-3xl p-6 w-full max-w-md control-shadow"
+				<motion.div ref={addTripRef} className="bg-white rounded-3xl p-6 w-full max-w-md control-shadow"
 					initial={{ scale: 0.95, opacity: 0 }}
 					animate={{ scale: 1, opacity: 1 }}
 					exit={{ scale: 0.95, opacity: 0 }}

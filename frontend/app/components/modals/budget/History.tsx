@@ -56,7 +56,7 @@ export default function History() {
 					<div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
 						<div className="bg-green-50 border border-green-200 rounded-xl p-4">
 							<div className="flex items-center gap-2 mb-2">
-								<ArrowUpIcon size={20} className="text-green-600" />
+								<ArrowDownIcon size={20} className="text-green-600" />
 								<span className="text-sm font-medium text-green-700">Total Received</span>
 							</div>
 							<div className="text-2xl font-bold text-green-600">
@@ -64,12 +64,12 @@ export default function History() {
 							</div>
 						</div>
 						
-						<div className="bg-red-50 border border-red-200 rounded-xl p-4">
+						<div className="bg-blue-50 border border-blue-200 rounded-xl p-4">
 							<div className="flex items-center gap-2 mb-2">
-								<ArrowDownIcon size={20} className="text-red-600" />
-								<span className="text-sm font-medium text-red-700">Total Sent</span>
+								<ArrowUpIcon size={20} className="text-blue-600" />
+								<span className="text-sm font-medium text-blue-700">Total Sent</span>
 							</div>
-							<div className="text-2xl font-bold text-red-600">
+							<div className="text-2xl font-bold text-blue-600">
 								${formatNumber(totalSent)}
 							</div>
 						</div>
@@ -94,12 +94,12 @@ export default function History() {
 										<div className={`w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 ${
 											pt.receiver_id === activeUserId 
 												? 'bg-green-100' 
-												: 'bg-red-100'
+												: 'bg-blue-100'
 										}`}>
 											{pt.receiver_id === activeUserId ? (
-												<ArrowUpIcon size={20} className="text-green-600" />
+												<ArrowDownIcon size={20} className="text-green-600" />
 											) : (
-												<ArrowDownIcon size={20} className="text-red-600" />
+												<ArrowUpIcon size={20} className="text-blue-600" />
 											)}
 										</div>
 										<div className="flex-1 min-w-0">
@@ -118,7 +118,7 @@ export default function History() {
 												<div className={`text-xl font-bold ${
 													pt.receiver_id === activeUserId 
 														? 'text-green-600' 
-														: 'text-red-600'
+														: 'text-blue-600'
 												}`}>
 													${formatNumber(pt.amount)}
 												</div>

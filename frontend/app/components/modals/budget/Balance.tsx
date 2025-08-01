@@ -160,7 +160,7 @@ export default function Balance() {
 						<h2 className="text-xl font-bold text-gray-900">Payment Balance</h2>
 						<button 
 							onClick={handleLogPayment}
-							className="flex items-center gap-2 px-4 py-2 bg-sage text-white rounded-lg hover:bg-emerald-600 transition-colors font-medium"
+							className="flex items-center gap-2 px-4 py-2 bg-sage text-white rounded-lg hover:bg-emerald-700 transition-colors font-medium"
 						>
 							<PlusIcon size={16} />
 							Log Payment
@@ -172,7 +172,7 @@ export default function Balance() {
 						<div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
 							<div className="bg-green-50 border border-green-200 rounded-xl p-4">
 								<div className="flex items-center gap-2 mb-2">
-									<ArrowUpIcon size={20} className="text-green-600" />
+									<ArrowDownIcon size={20} className="text-green-600" />
 									<span className="text-sm font-medium text-green-700">Owed to you</span>
 								</div>
 								<div className="text-2xl font-bold text-green-600">
@@ -182,7 +182,7 @@ export default function Balance() {
 							
 							<div className="bg-red-50 border border-red-200 rounded-xl p-4">
 								<div className="flex items-center gap-2 mb-2">
-									<ArrowDownIcon size={20} className="text-red-600" />
+									<ArrowUpIcon size={20} className="text-red-600" />
 									<span className="text-sm font-medium text-red-700">You owe</span>
 								</div>
 								<div className="text-2xl font-bold text-red-600">
@@ -193,7 +193,7 @@ export default function Balance() {
 							<div className={`border rounded-xl p-4 ${netBalance >= 0 ? 'bg-blue-50 border-blue-200' : 'bg-orange-50 border-orange-200'}`}>
 								<div className="text-sm font-medium text-gray-700 mb-2">Net Balance</div>
 								<div className={`text-2xl font-bold ${netBalance >= 0 ? 'text-blue-600' : 'text-orange-600'}`}>
-									${formatNumber(Math.abs(netBalance))}
+								{netBalance >= 0 ? '' : '-'}${formatNumber(Math.abs(netBalance))}
 								</div>
 								<div className={`text-xs ${netBalance >= 0 ? 'text-blue-600' : 'text-orange-600'}`}>
 									{netBalance >= 0 ? 'You\'re ahead' : 'You owe more'}

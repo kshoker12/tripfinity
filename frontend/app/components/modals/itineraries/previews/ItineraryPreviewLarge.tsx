@@ -51,7 +51,7 @@ export const ItineraryPreviewLarge = () => {
     return day && (
         <div className="flex flex-col h-full bg-white overflow-hidden relative cursor-pointer transition-all duration-200 w-full">
             {/* Header */}
-            <div className="bg-gradient-to-r from-sage to-emerald-600 text-white p-2 sm:p-3">
+            <div className="bg-gradient-to-r from-sage to-emerald-700 text-white p-2 sm:p-3">
                 <div className="flex items-center gap-1.5 sm:gap-2 mb-0.5 sm:mb-1">
                     <CalendarIcon size={14} className="sm:w-4 sm:h-4 text-white/90" />
                     <h3 className="text-sm font-bold">
@@ -64,7 +64,7 @@ export const ItineraryPreviewLarge = () => {
             </div>
 
             {/* Activities List */}
-            <div className="flex-1 overflow-y-auto p-3 sm:p-4">
+            <div className="flex-1 overflow-y-auto hide-scrollbar p-3 sm:p-4">
                 {day.activities.length === 0 ? (
                     <div className="flex flex-col items-center justify-center h-full text-center">
                         <div className="w-10 h-10 sm:w-12 sm:h-12 bg-gray-100 rounded-full flex items-center justify-center mb-2 sm:mb-3">

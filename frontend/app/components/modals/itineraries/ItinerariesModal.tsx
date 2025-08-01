@@ -39,18 +39,18 @@ export default function ItinerariesModal() {
 	return (
 		<div className="flex flex-col h-full bg-gray-50">
 			{/* Unified Banner */}
-			<div className="bg-gradient-to-r from-sage to-emerald-600 text-white p-6">
-				<div className="flex items-center gap-3 mb-2">
-					<CalendarIcon size={24} className="text-white/90" />
-					<h2 className="text-2xl font-bold">{trip.name}</h2>
+			<div className="bg-gradient-to-r from-sage to-emerald-700 text-white p-4 sm:p-6">
+				<div className="flex items-center gap-2 sm:gap-3 mb-1 sm:mb-2">
+					<CalendarIcon size={18} className="sm:w-6 sm:h-6 text-white/90" />
+					<h2 className="text-lg sm:text-2xl font-bold">{trip.name}</h2>
 				</div>
-				<p className="text-white/80 text-sm font-medium">
+				<p className="text-white/80 text-xs sm:text-sm font-medium">
 					{startDate} - {endDate}
 				</p>
 			</div>
 
 			{/* Content Area */}
-			<div className="flex flex-col lg:flex-row flex-1 overflow-hidden">
+			<div className="flex flex-col lg:flex-row flex-1 overflow-y-auto lg:overflow-hidden">
 				{/* Calendar Section */}
 				<div className={`${mode !== ItineraryMode.IDLE ? 'lg:w-3/5 xl:w-2/3' : 'w-full'} transition-all duration-500 ease-in-out`}>
 					<div className="h-full bg-white shadow-sm border border-gray-100 overflow-hidden">
@@ -60,11 +60,11 @@ export default function ItinerariesModal() {
 				
 				{/* Add Activity Section */}
 				<div
-					className={`flex flex-col gap-0 h-full overflow-hidden 
+					className={`flex flex-col gap-0 h-fit lg:h-full lg:overflow-hidden 
 						${mode !== ItineraryMode.IDLE ? 'lg:w-2/5 xl:w-1/3 opacity-100' : 'w-0 opacity-0'}
 						transition-all duration-500 ease-in-out`}
 				>
-					<div className="h-full bg-white shadow-sm border border-gray-100 overflow-hidden">
+					<div className="h-full bg-white shadow-sm border border-gray-100 lg:overflow-hidden">
 						<AddActivity onCancelEdit={handleCancelEdit} />
 					</div>
 				</div>

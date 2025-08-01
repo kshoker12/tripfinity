@@ -91,7 +91,7 @@ export default function ActivityRecommendations({
 		: (streamingCards.length > 0 ? streamingCards : recommendations);
 
 	return (
-		<div className="space-y-4">
+		<div className="space-y-4 h-fit">
 			{/* Loading State Header */}
 			{isLoading && (
 				<motion.div 
@@ -207,7 +207,7 @@ export default function ActivityRecommendations({
 								{('content' in recommendation && recommendation.content) || (!isLoading && !('content' in recommendation) && recommendation.title) ? (
 									<button
 										onClick={() => onAddRecommendation(recommendation)}
-										className="flex-shrink-0 ml-4 px-4 py-2 bg-sage hover:bg-emerald-600 text-white rounded-lg transition-all duration-200 font-medium shadow-sm hover:shadow-md"
+										className="flex-shrink-0 ml-4 px-4 py-2 bg-sage hover:bg-emerald-700 text-white rounded-lg transition-all duration-200 font-medium shadow-sm hover:shadow-md"
 									>
 										Add
 									</button>

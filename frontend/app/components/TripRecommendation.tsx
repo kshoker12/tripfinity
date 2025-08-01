@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import ReactMarkdown from 'react-markdown';
 import { searchUsers } from '~/api/users';
@@ -8,6 +8,7 @@ import type { TemplateTrip } from '~/types/appTypes';
 import type { ReactSetter } from '~/utils/types';
 import { useAppSelector } from '~/store/hooks';
 import { selectUserProfile } from '~/store/selectors/userSelector';
+import { useOutsideClick } from '~/utils/hooks';
 
 interface TripInfo {
     name: string;
@@ -62,6 +63,11 @@ export function TripRecommendation({ setShowRecommendationModal, onOpenAddTripMo
     const [streamingContent, setStreamingContent] = useState<string>('');
     const [expectedRecommendations, setExpectedRecommendations] = useState<number>(0);
     const [streamingCards, setStreamingCards] = useState<Array<{id: number, content: string}>>([]);
+    const tripRecommendationRef = useRef<HTMLDivElement>(null);
+    const tripRecommendationFormRef = useRef<HTMLDivElement>(null);
+
+    useOutsideClick(() => setShowRecommendationModal(false), [tripRecommendationRef, tripRecommendationFormRef]);
+    useOutsideClick(() => setShowRecommendationModal(false), [tripRecommendationFormRef]);
 
     // Parse streaming content into individual cards as data arrives
     const parseStreamingIntoCards = useCallback((content: string, expectedCount: number): Array<{id: number, content: string}> => {
@@ -298,18 +304,20 @@ export function TripRecommendation({ setShowRecommendationModal, onOpenAddTripMo
 
     return (
         <AnimatePresence>
-            <motion.div className="fixed inset-0 bg-white bg-opacity-40 backdrop-blur-sm z-50 flex items-center justify-center"
+            <motion.div className="fixed inset-0 bg-black/20 backdrop-blur-sm z-50 flex items-center justify-center"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
+                exit={{ opacity: 0 }}   
             >
-                <motion.div className={`bg-white rounded-2xl p-8 w-full mx-4 control-shadow max-h-[90vh] overflow-y-auto ${(streamingContent || streamingCards.length > 0) ? 'max-w-6xl' : 'max-w-lg'}`}
+                <motion.div className={`bg-white rounded-2xl w-full mx-4 control-shadow max-h-[90vh] flex flex-col ${(streamingContent || streamingCards.length > 0) ? 'max-w-6xl' : 'max-w-lg'}`}
                     initial={{ scale: 0.95, opacity: 0 }}
                     animate={{ scale: 1, opacity: 1 }}
                     exit={{ scale: 0.95, opacity: 0 }}
+                    ref={tripRecommendationRef}
                     transition={{ type: 'spring', duration: 0.3, damping: 25 }} // Faster, less bouncy animation
                 >
-                    <div className="flex justify-between items-center mb-6">
+                    {/* Fixed Header */}
+                    <div className="flex justify-between items-center p-8 pb-6 border-b border-gray-100 flex-shrink-0">
                         <h2 className="text-2xl font-bold">Trip Recommendations</h2>
                         <div className="flex gap-2">
                             {!isLoading && (streamingContent || streamingCards.length > 0) && (
@@ -333,6 +341,9 @@ export function TripRecommendation({ setShowRecommendationModal, onOpenAddTripMo
                             </button>
                         </div>
                     </div>
+                    
+                    {/* Scrollable Content */}
+                    <div className="flex-1 overflow-y-auto p-8 pt-6">
 
                     {/* Loading State with Pre-created Cards */}
                     {isLoading && (
@@ -452,7 +463,7 @@ export function TripRecommendation({ setShowRecommendationModal, onOpenAddTripMo
 
                     {/* Form */}
                     {!isLoading && !streamingContent && streamingCards.length === 0 && (
-                        <div className="flex flex-col gap-4">
+                        <div className="flex flex-col gap-4" ref={tripRecommendationFormRef}>
                         {/* Maximum Price Per Person */}
                         <div>
                             <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -618,8 +629,7 @@ export function TripRecommendation({ setShowRecommendationModal, onOpenAddTripMo
                         </div>
                         </div>
                     )}
-
-
+                    </div>
                 </motion.div>
             </motion.div>
         </AnimatePresence>

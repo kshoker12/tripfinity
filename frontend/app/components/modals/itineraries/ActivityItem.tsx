@@ -83,19 +83,19 @@ export const ActivityItem = ({ activity, onEditActivity }: ActivityItemProps) =>
 		}
 	};
 
-	return (
+			return (
 		<div className={`group bg-white rounded-xl border transition-all duration-200 hover:shadow-md ${
 			showDeleteConfirm 
 				? 'border-red-300 bg-red-50' 
 				: 'border-gray-200 hover:border-sage/30'
 		}`}>
-			<div className="p-4">
+			<div className="p-3 sm:p-4">
 				<div className="flex justify-between items-start">
 					<div 
-						className="flex items-start gap-4 flex-1 min-w-0 cursor-pointer"
+						className="flex items-start gap-3 sm:gap-4 flex-1 min-w-0 cursor-pointer"
 						onClick={handleEditClick}
 					>
-						<div className={`p-3 rounded-xl transition-colors duration-200 flex-shrink-0 ${
+						<div className={`p-2 sm:p-3 rounded-xl transition-colors duration-200 flex-shrink-0 ${
 							showDeleteConfirm 
 								? 'bg-red-100' 
 								: 'bg-sage/10 group-hover:bg-sage/20'
@@ -103,39 +103,39 @@ export const ActivityItem = ({ activity, onEditActivity }: ActivityItemProps) =>
 							{getActivityIcon(activity.type)}
 						</div>
 						<div className="flex-1 min-w-0">
-							<h4 className="font-semibold text-gray-900 text-base mb-1 break-words">
+							<h4 className="font-semibold text-gray-900 text-sm sm:text-base mb-1 break-words">
 								{activity.title}
 							</h4>
-							<div className="flex items-center gap-2 text-sm text-gray-500 mb-2">
-								<ClockIcon size={14} className="text-gray-400" />
+							<div className="flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm text-gray-500 mb-1.5 sm:mb-2">
+								<ClockIcon size={12} className="sm:w-3.5 sm:h-3.5 text-gray-400" />
 								<span className="font-medium">
 									{`${toAmPm(activity.time)}${activity.endTime ? ' - ' + toAmPm(activity.endTime) : ''}`}
 								</span>
 							</div>
 							{activity.notes && (
-								<p className="text-sm text-gray-600 break-words leading-relaxed">
+								<p className="text-xs sm:text-sm text-gray-600 break-words leading-relaxed">
 									{activity.notes}
 								</p>
 							)}
 						</div>
 					</div>
 
-					<div className="relative flex-shrink-0 ml-3" ref={menuRef}>
+					<div className="relative flex-shrink-0 ml-2 sm:ml-3" ref={menuRef}>
 						{showDeleteConfirm ? (
-							<div className="flex items-center gap-2">
+							<div className="flex items-center gap-1.5 sm:gap-2">
 								<button
 									onClick={handleConfirmDelete}
-									className="p-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition-colors"
+									className="p-1.5 sm:p-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition-colors"
 									title="Confirm delete"
 								>
-									<TrashIcon size={16} />
+									<TrashIcon size={14} className="sm:w-4 sm:h-4" />
 								</button>
 								<button
 									onClick={handleCancelDelete}
-									className="p-2 bg-gray-300 text-gray-600 rounded-lg hover:bg-gray-400 transition-colors"
+									className="p-1.5 sm:p-2 bg-gray-300 text-gray-600 rounded-lg hover:bg-gray-400 transition-colors"
 									title="Cancel delete"
 								>
-									<XIcon size={16} />
+									<XIcon size={14} className="sm:w-4 sm:h-4" />
 								</button>
 							</div>
 						) : (
@@ -145,20 +145,20 @@ export const ActivityItem = ({ activity, onEditActivity }: ActivityItemProps) =>
 										e.stopPropagation();
 										setMenuOpen((o) => !o);
 									}} 
-									className="p-2 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-all duration-200"
+									className="p-1.5 sm:p-2 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-all duration-200"
 								>
-									<MoreVerticalIcon size={16} />
+									<MoreVerticalIcon size={14} className="sm:w-4 sm:h-4" />
 								</button>
 								{menuOpen && (
-									<div className="absolute right-0 mt-2 w-32 bg-white border border-gray-200 rounded-xl shadow-lg z-10 overflow-hidden">
+									<div className="absolute right-0 mt-2 w-28 sm:w-32 bg-white border border-gray-200 rounded-xl shadow-lg z-10 overflow-hidden">
 										<button
 											onClick={(e) => {
 												e.stopPropagation();
 												handleEditClick();
 											}}
-											className="flex items-center w-full px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
+											className="flex items-center w-full px-3 sm:px-4 py-2.5 sm:py-3 text-xs sm:text-sm text-gray-700 hover:bg-gray-50 transition-colors"
 										>
-											<EditIcon size={16} className="mr-3" />
+											<EditIcon size={14} className="sm:w-4 sm:h-4 mr-2 sm:mr-3" />
 											Edit
 										</button>
 										<button
@@ -166,9 +166,9 @@ export const ActivityItem = ({ activity, onEditActivity }: ActivityItemProps) =>
 												e.stopPropagation();
 												handleDeleteClick();
 											}}
-											className="flex items-center w-full px-4 py-3 text-sm text-red-600 hover:bg-red-50 transition-colors"
+											className="flex items-center w-full px-3 sm:px-4 py-2.5 sm:py-3 text-xs sm:text-sm text-red-600 hover:bg-red-50 transition-colors"
 										>
-											<TrashIcon size={16} className="mr-3" />
+											<TrashIcon size={14} className="sm:w-4 sm:h-4 mr-2 sm:mr-3" />
 											Delete
 										</button>
 									</div>

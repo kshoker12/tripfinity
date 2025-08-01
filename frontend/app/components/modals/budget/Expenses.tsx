@@ -71,7 +71,7 @@ export default function Expenses() {
 						<h2 className="text-xl font-bold text-gray-900">Group Expenses</h2>
 						<button 
 							onClick={handleAddGroupExpense}
-							className="flex items-center gap-2 px-4 py-2 bg-sage text-white rounded-lg hover:bg-emerald-600 transition-colors font-medium"
+							className="flex items-center gap-2 px-4 py-2 bg-sage text-white rounded-lg hover:bg-emerald-700 transition-colors font-medium"
 						>
 							<PlusIcon size={16} />
 							Add Group Expense
@@ -107,7 +107,7 @@ export default function Expenses() {
 									<p className="text-gray-500 mb-4">Start tracking shared expenses for your trip</p>
 									<button 
 										onClick={handleAddGroupExpense}
-										className="flex items-center gap-2 px-4 py-2 bg-sage text-white rounded-lg hover:bg-emerald-600 transition-colors font-medium mx-auto"
+										className="flex items-center gap-2 px-4 py-2 bg-sage text-white rounded-lg hover:bg-emerald-700 transition-colors font-medium mx-auto"
 									>
 										<PlusIcon size={16} />
 										Add First Expense

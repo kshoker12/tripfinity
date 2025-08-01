@@ -1,17 +1,21 @@
 // PollDialog.tsx
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { useAppDispatch, useAppSelector } from '~/store/hooks';
 import { selectTrip } from '~/store/selectors/appSelectors';
 import { selectPinnedChat } from '~/store/selectors/chatSelectors';
 import { selectUserProfile } from '~/store/selectors/userSelector';
 import { createSendable, sendMessage } from '~/store/slices/chatSlice';
 import { SendableTypes, type Poll, type PollOption } from '~/types/chatTypes';
+import { useOutsideClick } from '~/utils/hooks';
 
 export default function PollDialog({ open, setOpen }: { open: boolean; setOpen: (v: boolean) => void }) {
 	const dispatch = useAppDispatch();
 	const activeUserId = useAppSelector(selectUserProfile)!._id;
 	const trip = useAppSelector(selectTrip)!;
 	const pinnedChat = useAppSelector(selectPinnedChat);
+	
+	const dialogRef = useRef<HTMLDivElement>(null);
+	useOutsideClick(() => setOpen(false), [dialogRef]);
 
 	// Local state for question and options
 	const [question, setQuestion] = useState('');
@@ -77,7 +81,7 @@ export default function PollDialog({ open, setOpen }: { open: boolean; setOpen: 
 	if (!open) return null;
 
 	return (
-		<div className="absolute bottom-full mb-3 right-0 bg-white/95 backdrop-blur-sm rounded-2xl shadow-2xl border border-gray-100 p-6 w-80 z-50">
+		<div ref={dialogRef} className="absolute bottom-full mb-3 right-0 bg-white/95 backdrop-blur-sm rounded-2xl shadow-2xl border border-gray-100 p-6 w-80 z-50">
 			{/* Header */}
 			<div className="flex items-center space-x-3 mb-4">
 				<div className="w-8 h-8 bg-gradient-to-r from-sage to-emerald-700 rounded-full flex items-center justify-center">

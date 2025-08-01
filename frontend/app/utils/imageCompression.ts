@@ -43,7 +43,7 @@ export function compressImage(
         const compressionRatio = ((originalSize - compressedSize) / originalSize) * 100;
 
         resolve({
-          file: compressedFile,
+          file: compressedFile as File,
           originalSize,
           compressedSize,
           compressionRatio

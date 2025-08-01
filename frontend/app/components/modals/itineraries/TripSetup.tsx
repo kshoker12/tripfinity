@@ -1,4 +1,4 @@
-import { useEffect, useState, useMemo } from 'react';
+import { useEffect, useState, useMemo, useRef } from 'react';
 import TextField from '@mui/material/TextField';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
@@ -10,6 +10,8 @@ import type { Trip } from '~/types/appTypes';
 import type { User } from '~/types/userTypes';
 import { searchUsers } from '~/api/users';                // <-- import API fn
 import { editTripDetails } from '~/store/slices/appSlice';
+import { useOutsideClick } from '~/utils/hooks';
+import { Settings } from 'lucide-react';
 
 export default function TripSetupModal({ close }: { close: () => void }) {
     const dispatch = useAppDispatch();
@@ -21,6 +23,9 @@ export default function TripSetupModal({ close }: { close: () => void }) {
     const [endDate, setEndDate] = useState<Date | null>(null);
     const [description, setDescription] = useState('');
     const [membersObj, setMembersObj] = useState<User[]>([...allUsers]);
+    const tripSetupRef = useRef<HTMLDivElement>(null);
+    const addMemberRef = useRef<HTMLDivElement>(null);
+    useOutsideClick(() => close(), [tripSetupRef, addMemberRef]);
 
     // UI state
     const [deleteMode, setDeleteMode] = useState(false);
@@ -110,17 +115,27 @@ export default function TripSetupModal({ close }: { close: () => void }) {
         <>
             {/* blur background when modal open */}
             <div
+                ref={tripSetupRef}
                 className={`${showAddModal ? 'filter blur-sm' : ''
                     } flex-column h-full bg-white`}
             >
                 {/* Header */}
-                <div className="bg-white border-b border-gray-100 p-4 sm:p-6">
-                    <h2 className="text-xl sm:text-2xl font-semibold text-gray-900">
-                        Trip Details
-                    </h2>
-                    <p className="text-xs sm:text-sm text-gray-500 mt-1">
-                        Set up your travel details
-                    </p>
+                <div className="bg-gradient-to-r from-sage to-emerald-700 text-white p-4 sm:p-6">
+                    <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-3">
+                            <div className="w-8 h-8 sm:w-10 sm:h-10 bg-white/20 rounded-full flex items-center justify-center">
+                                <Settings size={16} className="sm:w-5 sm:h-5 text-white/90" />
+                            </div>
+                            <div>
+                                <h2 className="text-xl sm:text-2xl font-bold text-white">
+                                    Trip Details
+                                </h2>
+                                <p className="text-white/80 text-xs sm:text-sm mt-1">
+                                    Set up your travel details
+                                </p>
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
                 {/* Form */}
@@ -375,8 +390,8 @@ export default function TripSetupModal({ close }: { close: () => void }) {
 
             {/* Add Member Modal */}
             {showAddModal && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-                    <div className="absolute inset-0 bg-white bg-opacity-40 backdrop-blur-sm" onClick={() => {
+                <div ref={addMemberRef} className="fixed inset-0 z-50 flex items-center justify-center p-4">
+                    <div className="absolute inset-0 bg-white opacity-40 backdrop-blur-sm" onClick={() => {
                         setShowAddModal(false);
                         setAddFilter('');
                         setSuggestions([]);
