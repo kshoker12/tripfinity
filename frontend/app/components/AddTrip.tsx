@@ -12,6 +12,7 @@ export type AddTripModalProps = {
 	onSubmit: () => void;
 	newTrip: TemplateTrip;
 	setNewTrip: ReactSetter<TemplateTrip>;
+	isSubmitting?: boolean;
 };
 
 export function AddTripModal({
@@ -19,6 +20,7 @@ export function AddTripModal({
 	onSubmit,
 	newTrip,
 	setNewTrip,
+	isSubmitting = false,
 }: AddTripModalProps) {
 	const userProfile = useAppSelector(selectUserProfile)!;
 
@@ -75,7 +77,7 @@ export function AddTripModal({
 	};
 
 	const handleSubmit = () => {
-		if (validateForm()) {
+		if (validateForm() && !isSubmitting) {
 			onSubmit();
 		}
 	};
@@ -178,10 +180,16 @@ export function AddTripModal({
 					)}
 
 					<div className="flex justify-end mt-6">
-						<button className="px-4 py-2 rounded-2xl bg-green-100 text-green-800 hover:bg-green-200 transition"
+						<button 
+							className={`px-4 py-2 rounded-2xl transition ${
+								isSubmitting 
+									? 'bg-gray-200 text-gray-500 cursor-not-allowed' 
+									: 'bg-green-100 text-green-800 hover:bg-green-200'
+							}`}
 							onClick={handleSubmit}
+							disabled={isSubmitting}
 						>
-							Add Trip
+							{isSubmitting ? 'Creating Trip...' : 'Add Trip'}
 						</button>
 					</div>
 				</motion.div>

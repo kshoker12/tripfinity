@@ -37,6 +37,7 @@ export default function Landing() {
 	const [selectedTripIds, setSelectedTripIds] = useState<Set<string>>(new Set());
 	const [showModal, setShowModal] = useState(false);
 	const [showRecommendationModal, setShowRecommendationModal] = useState(false);
+	const [isCreatingTrip, setIsCreatingTrip] = useState(false);
 	const dispatch = useAppDispatch();
 	const userProfile = useAppSelector(selectUserProfile);
 	const { name: authStatus, errorMessage: authErrorMessage } = useAppSelector(selectAuthStatus);
@@ -112,6 +113,10 @@ export default function Landing() {
 	}
 
 	const handleAddTripSubmit = async () => {
+		// Prevent multiple submissions
+		if (isCreatingTrip) return;
+		
+		setIsCreatingTrip(true);
 		try {
 			const createdTrip = await createTrip(newTrip);
 			await createItineraryDays(createdTrip);
@@ -123,6 +128,8 @@ export default function Landing() {
 		} catch (err) {
 			console.error('Failed to create trip:', err);
 			alert('There was an error creating the trip. Please try again.');
+		} finally {
+			setIsCreatingTrip(false);
 		}
 	};
 
@@ -327,6 +334,7 @@ export default function Landing() {
 				<AddTripModal onClose={() => setShowModal(false)}
 					onSubmit={handleAddTripSubmit}
 					newTrip={newTrip} setNewTrip={setNewTrip}
+					isSubmitting={isCreatingTrip}
 				/>
 			)}
 
