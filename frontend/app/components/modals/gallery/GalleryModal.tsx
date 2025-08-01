@@ -575,7 +575,7 @@ export default function GalleryModal() {
 								<div
 									key={img._id}
 									onClick={() => (isSelecting ? toggleSelectImage(img._id) : openLightbox(idx))}
-									className={`relative group rounded-2xl overflow-hidden transform transition-all duration-300 cursor-pointer
+									className={`relative group rounded-2xl overflow-hidden transform transition-all duration-300 cursor-pointer h-48
 									${isSelected 
 										? 'ring-4 ring-sage shadow-2xl scale-105' 
 										: showDeleteConfirm && imageToDeleteId === img._id
@@ -586,7 +586,7 @@ export default function GalleryModal() {
 									<img
 										src={img.url}
 										alt={img.title}
-										className="w-full aspect-square object-cover transition-all duration-300 group-hover:brightness-110"
+										className="w-full h-48 object-cover transition-all duration-300 group-hover:brightness-110"
 										loading="lazy"
 									/>
 
@@ -659,9 +659,9 @@ export default function GalleryModal() {
 
 			{/* Modern lightbox modal for image preview */}
 			{lightboxOpen && images.length > 0 && (
-				<div className="fixed inset-0 z-50 flex items-center justify-center bg-black/95 backdrop-blur-md" onClick={closeLightbox}>
+				<div className="fixed inset-0 z-50 flex items-center justify-center bg-gradient-to-br from-white via-sage/5 to-light-sage/10 backdrop-blur-md" onClick={closeLightbox}>
 					{/* Image counter */}
-					<div className="absolute bottom-6 left-1/2 transform -translate-x-1/2 text-white bg-black/60 backdrop-blur-sm px-6 py-3 rounded-full text-sm z-20 border border-white/10">
+					<div className="absolute bottom-6 left-1/2 transform -translate-x-1/2 text-sage bg-white/90 backdrop-blur-sm px-6 py-3 rounded-full text-sm z-20 border border-sage/20 shadow-lg">
 						{currentIndex + 1} of {images.length}
 					</div>
 
@@ -671,7 +671,7 @@ export default function GalleryModal() {
 							e.stopPropagation();
 							showPrev();
 						}}
-						className="absolute left-6 text-white hover:text-sage text-5xl z-20 bg-black/30 hover:bg-black/50 backdrop-blur-sm rounded-full w-14 h-14 flex items-center justify-center transition-all duration-300 transform hover:scale-110 border border-white/20"
+						className="absolute left-6 text-sage hover:text-emerald-700 text-5xl z-20 bg-white/90 hover:bg-white backdrop-blur-sm rounded-full w-14 h-14 flex items-center justify-center transition-all duration-300 transform hover:scale-110 border border-sage/20 shadow-lg"
 					>
 						‹
 					</button>
@@ -681,7 +681,7 @@ export default function GalleryModal() {
 							e.stopPropagation();
 							showNext();
 						}}
-						className="absolute right-6 text-white hover:text-sage text-5xl z-20 bg-black/30 hover:bg-black/50 backdrop-blur-sm rounded-full w-14 h-14 flex items-center justify-center transition-all duration-300 transform hover:scale-110 border border-white/20"
+						className="absolute right-6 text-sage hover:text-emerald-700 text-5xl z-20 bg-white/90 hover:bg-white backdrop-blur-sm rounded-full w-14 h-14 flex items-center justify-center transition-all duration-300 transform hover:scale-110 border border-sage/20 shadow-lg"
 					>
 						›
 					</button>
@@ -694,7 +694,7 @@ export default function GalleryModal() {
 								e.stopPropagation();
 								closeLightbox();
 							}}
-							className="absolute -top-4 -right-4 w-10 h-10 bg-black/60 hover:bg-black/80 text-white rounded-full flex items-center justify-center backdrop-blur-sm transition-all duration-300 transform hover:scale-110 border border-white/20"
+							className="absolute -top-4 -right-4 w-10 h-10 bg-white/90 hover:bg-white text-sage hover:text-emerald-700 rounded-full flex items-center justify-center backdrop-blur-sm transition-all duration-300 transform hover:scale-110 border border-sage/20 shadow-lg"
 						>
 							<XIcon size={20} />
 						</button>
@@ -702,20 +702,8 @@ export default function GalleryModal() {
 						<img
 							src={images[currentIndex]?.url}
 							alt={images[currentIndex]?.title || "Gallery image"}
-							className="max-w-full max-h-full object-contain rounded-2xl shadow-2xl"
+							className="w-full h-96 object-contain rounded-2xl shadow-2xl"
 						/>
-						
-						{/* Image info overlay */}
-						{images[currentIndex]?.title && (
-							<div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent p-6 rounded-b-2xl">
-								<p className="text-white font-medium text-lg">{images[currentIndex]?.title}</p>
-								{images[currentIndex]?.createdAt && (
-									<p className="text-white/80 text-sm mt-1">
-										{new Date(images[currentIndex]?.createdAt).toLocaleDateString()}
-									</p>
-								)}
-							</div>
-						)}
 					</div>
 				</div>
 			)}			{/* Delete confirmation modal */}
