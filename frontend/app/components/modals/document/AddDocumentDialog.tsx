@@ -102,10 +102,10 @@ function AddDocumentDialog({ open, onClose, onSave, view }: AddDocumentDialogPro
 			/>
 			
 			{/* Modal */}
-			<div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+			<div className="fixed inset-0 z-50 flex items-center justify-center p-4 pointer-events-none">
 				<div className="w-full max-w-4xl h-[80vh]">
 					{/* Custom styled modal container */}
-					<div className="bg-white rounded-3xl panel-shadow overflow-hidden h-full flex flex-col">
+					<div className="bg-white rounded-3xl panel-shadow overflow-hidden h-full flex flex-col pointer-events-auto">
 						{/* Modern Header */}
 						<div className="flex items-center justify-between px-3 py-1.5 bg-gradient-to-r from-sage to-emerald-700 text-white">
 							<div className="flex items-center space-x-2">
@@ -126,7 +126,7 @@ function AddDocumentDialog({ open, onClose, onSave, view }: AddDocumentDialogPro
 								onClick={handleClose}
 								className="w-6 h-6 text-white/80 hover:text-white hover:bg-white/10 rounded-full transition-colors duration-200 flex items-center justify-center"
 							>
-								<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+								<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
 									<line x1="18" y1="6" x2="6" y2="18"></line>
 									<line x1="6" y1="6" x2="18" y2="18"></line>
 								</svg>

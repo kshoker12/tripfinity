@@ -8,7 +8,7 @@ function DrawerView({ type }: { type: ViewType }) {
 	return (
 		<div className="flex flex-col lg:flex-row w-full h-full">
 			{/* Codes Section */}
-			<div className="w-full lg:w-1/3 h-full p-6">
+			<div className="w-full lg:w-1/4 h-full p-6">
 				<Codes view={type} />
 			</div>
 
@@ -16,7 +16,7 @@ function DrawerView({ type }: { type: ViewType }) {
 			<div className="hidden lg:block w-px h-full bg-gradient-to-b from-transparent via-gray-200 to-transparent mx-2"></div>
 
 			{/* Documents Section */}
-			<div className="w-full lg:w-2/3 h-full p-6">
+			<div className="w-full lg:w-3/4 h-full p-6">
 				<Documents view={type} />
 			</div>
 		</div>

@@ -1,6 +1,6 @@
 import { useAppDispatch, useAppSelector } from '~/store/hooks';
 import { selectCodes } from '~/store/selectors/documentSelectors';
-import { useState } from 'react';
+import {useEffect, useState} from 'react';
 import AddCodeDialog from '~/components/modals/document/AddCodeDialog';
 import React from 'react';
 import { selectTrip } from '~/store/selectors/appSelectors';
@@ -9,6 +9,7 @@ import { deletePersonalCode, deleteSharedCode, initPersonalCode, initSharedCode,
 import { selectUserProfile } from '~/store/selectors/userSelector';
 import { registerSnackbarItems } from '~/store/slices/snackbarSlice';
 import type { SnackbarItem } from '~/types/snackbarTypes';
+import {setModalCloseButtonVisible} from "~/store/slices/modalUISlice";
 
 interface CodesViewProps {
 	view: ViewType;
@@ -42,6 +43,10 @@ function Codes({ view }: CodesViewProps) {
 		}
 	};
 
+	useEffect(() => {
+		dispatch(setModalCloseButtonVisible(!isAddDialogOpen));
+	}, [dispatch, isAddDialogOpen]);
+
 	// Get correct codes for current view
 	const codes = useAppSelector(selectCodes);
 
@@ -59,7 +64,7 @@ function Codes({ view }: CodesViewProps) {
 				{/* Codes Container - Fixed height */}
 				<div className="flex-1 flex flex-col bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
 					<div className="flex-1 overflow-y-auto p-6">
-						<div className="space-y-3">
+						<div className="space-y-2">
 							{codes.map(
 								(code, index) =>
 									((view === code.type && code.type === ViewType.Personal && activeUserId === code.user_id) || (code.type === ViewType.Shared && view === code.type)) && (
@@ -107,11 +112,11 @@ interface CodeProps {
 /** Individual code for AirBnB etc. **/
 function Code({ code, view }: CodeProps) {
 	return (
-		<div className="relative group bg-gray-50 rounded-lg p-4 hover:bg-gray-100 transition-colors duration-200">
+		<div className="relative group bg-gray-50 rounded-lg pl-4 pt-3 pb-3 pr-4 hover:bg-gray-100 transition-colors duration-200">
 			<DeleteButton view={view} codeID={code._id} />
 			<div className="space-y-2">
-				<span className="text-sm text-gray-600 font-medium">{code.name}</span>
-				<h2 className="font-bold text-xl text-gray-900">{code.value}</h2>
+				<span className="text-sm text-gray-600 font-medium break-words">{code.name}</span>
+				<h2 className="font-bold text-xl text-gray-900 break-words">{code.value}</h2>
 			</div>
 		</div>
 	);

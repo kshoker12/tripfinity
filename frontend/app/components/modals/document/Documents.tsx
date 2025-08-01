@@ -68,8 +68,8 @@ function Documents({ view }: DocumentsViewProps) {
 
 	// Handle modal close button visibility
 	useEffect(() => {
-		dispatch(setModalCloseButtonVisible(lightboxDocumentIndex === null));
-	}, [lightboxDocumentIndex, dispatch]);
+		dispatch(setModalCloseButtonVisible(!isAddDialogOpen && lightboxDocumentIndex === null));
+	}, [lightboxDocumentIndex, isAddDialogOpen, dispatch]);
 
 	useEffect(() => {
 		//Figure out which documents are new

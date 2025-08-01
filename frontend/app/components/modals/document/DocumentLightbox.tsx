@@ -2,6 +2,7 @@
 import React, { useEffect } from 'react';
 import type {DocumentMetadata} from '~/types/documentTypes';
 import { useAppSelector} from "~/store/hooks";
+import {ChevronLeft, ChevronRight } from 'lucide-react';
 
 interface DocumentLightboxProps {
 	document: DocumentMetadata;
@@ -55,10 +56,11 @@ export default function DocumentLightbox({ document, documents, currentIndex, on
 			<div 
 				className="fixed inset-0 z-40 bg-gradient-to-br from-white via-sage/5 to-light-sage/10 backdrop-blur-md transition-opacity duration-300"
 				onClick={onClose}
+
 			/>
 			
 			{/* Modal */}
-			<div className="fixed inset-0 z-50 flex items-center justify-center p-4 py-12">
+			<div className="fixed inset-0 z-50 flex items-center justify-center p-4 py-12 pointer-events-none">
 				{/* Navigation arrows - only show if there are multiple documents */}
 				{documents.length > 1 && (
 					<>
@@ -67,9 +69,9 @@ export default function DocumentLightbox({ document, documents, currentIndex, on
 								e.stopPropagation();
 								showPrev();
 							}}
-							className="absolute left-6 text-sage hover:text-emerald-700 text-5xl z-20 bg-white/90 hover:bg-white backdrop-blur-sm rounded-full w-14 h-14 flex items-center justify-center transition-all duration-300 transform hover:scale-110 border border-sage/20 shadow-lg"
+							className="absolute left-6 text-sage hover:text-emerald-700 text-5xl z-20 bg-white/90 hover:bg-white backdrop-blur-sm rounded-full w-14 h-14 flex items-center justify-center transition-all duration-300 transform hover:scale-110 border border-sage/20 shadow-lg pointer-events-auto"
 						>
-							‹
+							<ChevronLeft size={32} />
 						</button>
 
 						<button
@@ -77,9 +79,9 @@ export default function DocumentLightbox({ document, documents, currentIndex, on
 								e.stopPropagation();
 								showNext();
 							}}
-							className="absolute right-6 text-sage hover:text-emerald-700 text-5xl z-20 bg-white/90 hover:bg-white backdrop-blur-sm rounded-full w-14 h-14 flex items-center justify-center transition-all duration-300 transform hover:scale-110 border border-sage/20 shadow-lg"
+							className="absolute right-6 text-sage hover:text-emerald-700 text-5xl z-20 bg-white/90 hover:bg-white backdrop-blur-sm rounded-full w-14 h-14 flex items-center justify-center transition-all duration-300 transform hover:scale-110 border border-sage/20 shadow-lg pointer-events-auto"
 						>
-							›
+							<ChevronRight size={32} />
 						</button>
 					</>
 				)}
@@ -91,7 +93,7 @@ export default function DocumentLightbox({ document, documents, currentIndex, on
 					</div>
 				)}
 
-				<div className="w-full max-w-5xl h-[calc(100vh-12rem)]">
+				<div className="w-full max-w-5xl h-[calc(100vh-12rem)] pointer-events-auto">
 					{/* Custom styled modal container */}
 					<div className="bg-white rounded-3xl panel-shadow overflow-hidden h-full">
 						{/* Modern Header */}
@@ -115,7 +117,7 @@ export default function DocumentLightbox({ document, documents, currentIndex, on
 								}}
 								className="w-10 h-10 text-sage hover:text-emerald-700 hover:bg-white/10 rounded-full transition-all duration-300 transform hover:scale-110 flex items-center justify-center"
 							>
-								<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+								<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
 									<line x1="18" y1="6" x2="6" y2="18"></line>
 									<line x1="6" y1="6" x2="18" y2="18"></line>
 								</svg>
