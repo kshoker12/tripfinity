@@ -173,22 +173,34 @@ export default function Balance() {
 					</div>
 					<div className="grow flex-column gap-3 sm:gap-5">
 						{showOwesYou
-							? owesYouList.map((o) => (
-									<div key={`owesYou-${o.user_id}`} className="flex gap-3 sm:gap-5 items-center">
-										<TextAvatar text={getInitialsFromId(o.user_id)} color="lightcyan" />
-										<div className="px-3 sm:px-4 py-2 rounded-xl sm:rounded-2xl control-shadow text-sm sm:text-base">
-											{getUsersNameFromId(o.user_id)} Owes you ${formatNumber(o.amount)}
+							? owesYouList.length > 0
+								? owesYouList.map((o) => (
+										<div key={`owesYou-${o.user_id}`} className="flex gap-3 sm:gap-5 items-center">
+											<TextAvatar text={getInitialsFromId(o.user_id)} color="lightcyan" />
+											<div className="px-3 sm:px-4 py-2 rounded-xl sm:rounded-2xl control-shadow text-sm sm:text-base">
+												{getUsersNameFromId(o.user_id)} Owes you ${formatNumber(o.amount)}
+											</div>
 										</div>
-									</div>
-							  ))
-							: youOwe.map((o) => (
-									<div key={`youOwe-${o.user_id}`} className="flex gap-3 sm:gap-5 items-center">
-										<TextAvatar text={getInitialsFromId(o.user_id)} color="lightcyan" />
-										<div className="px-3 sm:px-4 py-2 rounded-xl sm:rounded-2xl control-shadow text-sm sm:text-base">
-											You owe {getUsersNameFromId(o.user_id)} ${formatNumber(o.amount)}
+								  ))
+								: <div className="flex justify-center items-center py-8">
+										<div className="text-gray-500 text-sm sm:text-base text-center">
+											Nobody currently owes you money.
 										</div>
-									</div>
-							  ))}
+								  </div>
+							: youOwe.length > 0
+								? youOwe.map((o) => (
+										<div key={`youOwe-${o.user_id}`} className="flex gap-3 sm:gap-5 items-center">
+											<TextAvatar text={getInitialsFromId(o.user_id)} color="lightcyan" />
+											<div className="px-3 sm:px-4 py-2 rounded-xl sm:rounded-2xl control-shadow text-sm sm:text-base">
+												You owe {getUsersNameFromId(o.user_id)} ${formatNumber(o.amount)}
+											</div>
+										</div>
+								  ))
+								: <div className="flex justify-center items-center py-8">
+										<div className="text-gray-500 text-sm sm:text-base text-center">
+											You don't currently owe anyone money.
+										</div>
+								  </div>}
 					</div>
 					<div className="flex flex-col sm:flex-row gap-3 sm:gap-5">
 						<div className="w-full sm:w-fit px-3 sm:px-5 py-2 sm:py-3 rounded-xl sm:rounded-2xl control-shadow border border-slate-200 bg-white flex gap-3 sm:gap-6 items-center">
