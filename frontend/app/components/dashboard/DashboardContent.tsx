@@ -76,7 +76,7 @@ export default function DashboardContent({ userProfile, trip }: DashboardContent
 				>
 					<AnimatePresence mode='popLayout'>
 						{!isWidgetsDrawerOpen && (
-							<motion.div className="shrink-0 px-4 pt-2"
+							<motion.div className="shrink-0 px-4 pt-2 z-[300]"
 								initial={{ opacity: 0, y: -20 }}
 								animate={{ opacity: 1, y: 0, transition: { delay: 0.2 } }}
 								exit={{ opacity: 0, y: -20 }}
