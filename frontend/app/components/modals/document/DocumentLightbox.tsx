@@ -1,27 +1,96 @@
 // DocumentLightbox.tsx
-import React from 'react';
+import React, { useEffect } from 'react';
 import type {DocumentMetadata} from '~/types/documentTypes';
 import { useAppSelector} from "~/store/hooks";
 
 interface DocumentLightboxProps {
 	document: DocumentMetadata;
+	documents: DocumentMetadata[];
+	currentIndex: number;
 	onClose: () => void;
+	onNavigate: (index: number) => void;
 }
 
-export default function DocumentLightbox({ document, onClose }: DocumentLightboxProps) {
+export default function DocumentLightbox({ document, documents, currentIndex, onClose, onNavigate }: DocumentLightboxProps) {
 	const documentsData =  useAppSelector(state => state.document.documentsData);
 	const doc_data = documentsData.get(document.data_ref) || null;
+
+	// Navigation functions
+	const showPrev = () => {
+		if (documents.length > 1) {
+			const newIndex = (currentIndex - 1 + documents.length) % documents.length;
+			onNavigate(newIndex);
+		}
+	};
+	
+	const showNext = () => {
+		if (documents.length > 1) {
+			const newIndex = (currentIndex + 1) % documents.length;
+			onNavigate(newIndex);
+		}
+	};
+
+	// Handle keyboard navigation
+	useEffect(() => {
+		const handleKeyDown = (e: KeyboardEvent) => {
+			if (e.key === 'ArrowLeft') {
+				e.preventDefault();
+				showPrev();
+			} else if (e.key === 'ArrowRight') {
+				e.preventDefault();
+				showNext();
+			} else if (e.key === 'Escape') {
+				e.preventDefault();
+				onClose();
+			}
+		};
+
+		window.addEventListener('keydown', handleKeyDown);
+		return () => window.removeEventListener('keydown', handleKeyDown);
+	}, [currentIndex, documents.length]);
 
 	return (
 		<>
 			{/* Backdrop */}
 			<div 
-				className="fixed inset-0 z-40 bg-black/20 backdrop-blur-sm transition-opacity duration-300"
+				className="fixed inset-0 z-40 bg-gradient-to-br from-white via-sage/5 to-light-sage/10 backdrop-blur-md transition-opacity duration-300"
 				onClick={onClose}
 			/>
 			
 			{/* Modal */}
 			<div className="fixed inset-0 z-50 flex items-center justify-center p-4 py-12">
+				{/* Navigation arrows - only show if there are multiple documents */}
+				{documents.length > 1 && (
+					<>
+						<button
+							onClick={(e) => {
+								e.stopPropagation();
+								showPrev();
+							}}
+							className="absolute left-6 text-sage hover:text-emerald-700 text-5xl z-20 bg-white/90 hover:bg-white backdrop-blur-sm rounded-full w-14 h-14 flex items-center justify-center transition-all duration-300 transform hover:scale-110 border border-sage/20 shadow-lg"
+						>
+							‹
+						</button>
+
+						<button
+							onClick={(e) => {
+								e.stopPropagation();
+								showNext();
+							}}
+							className="absolute right-6 text-sage hover:text-emerald-700 text-5xl z-20 bg-white/90 hover:bg-white backdrop-blur-sm rounded-full w-14 h-14 flex items-center justify-center transition-all duration-300 transform hover:scale-110 border border-sage/20 shadow-lg"
+						>
+							›
+						</button>
+					</>
+				)}
+
+				{/* Document counter - only show if there are multiple documents */}
+				{documents.length > 1 && (
+					<div className="absolute bottom-6 left-1/2 transform -translate-x-1/2 text-sage bg-white/90 backdrop-blur-sm px-6 py-3 rounded-full text-sm z-20 border border-sage/20 shadow-lg">
+						{currentIndex + 1} of {documents.length}
+					</div>
+				)}
+
 				<div className="w-full max-w-5xl h-[calc(100vh-12rem)]">
 					{/* Custom styled modal container */}
 					<div className="bg-white rounded-3xl panel-shadow overflow-hidden h-full">
@@ -44,9 +113,9 @@ export default function DocumentLightbox({ document, onClose }: DocumentLightbox
 									e.stopPropagation();
 									onClose();
 								}}
-								className="w-6 h-6 text-white/80 hover:text-white hover:bg-white/10 rounded-full transition-colors duration-200 flex items-center justify-center"
+								className="w-10 h-10 text-sage hover:text-emerald-700 hover:bg-white/10 rounded-full transition-all duration-300 transform hover:scale-110 flex items-center justify-center"
 							>
-								<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+								<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
 									<line x1="18" y1="6" x2="6" y2="18"></line>
 									<line x1="6" y1="6" x2="18" y2="18"></line>
 								</svg>

@@ -702,7 +702,7 @@ export default function GalleryModal() {
 						<img
 							src={images[currentIndex]?.url}
 							alt={images[currentIndex]?.title || "Gallery image"}
-							className="w-full h-96 object-contain rounded-2xl shadow-2xl"
+							className="w-full h-[28rem] object-contain rounded-2xl shadow-2xl"
 						/>
 					</div>
 				</div>

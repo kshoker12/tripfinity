@@ -30,6 +30,7 @@ function Documents({ view }: DocumentsViewProps) {
 	const activeUserId = useAppSelector(selectUserProfile)!._id;
 
 	const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
+	const [lightboxDocumentIndex, setLightboxDocumentIndex] = useState<number | null>(null);
 
 	const handleSaveDocument = (document: UploadedDocument) => {
 		// Save document based on view type
@@ -42,6 +43,33 @@ function Documents({ view }: DocumentsViewProps) {
 
 	const documents = useAppSelector(selectDocuments);
 	const documentState = useAppSelector(selectDocumentState);
+
+	// Filter documents for current view
+	const filteredDocuments = documents.filter(
+		(document) => 
+			((view === document.kind && document.kind === ViewType.Personal && activeUserId === document.user_id) || 
+			(document.kind === ViewType.Shared && view === document.kind))
+	);
+
+	const handleOpenLightbox = (documentId: string) => {
+		const index = filteredDocuments.findIndex(doc => doc._id === documentId);
+		if (index !== -1) {
+			setLightboxDocumentIndex(index);
+		}
+	};
+
+	const handleCloseLightbox = () => {
+		setLightboxDocumentIndex(null);
+	};
+
+	const handleNavigateLightbox = (index: number) => {
+		setLightboxDocumentIndex(index);
+	};
+
+	// Handle modal close button visibility
+	useEffect(() => {
+		dispatch(setModalCloseButtonVisible(lightboxDocumentIndex === null));
+	}, [lightboxDocumentIndex, dispatch]);
 
 	useEffect(() => {
 		//Figure out which documents are new
@@ -89,9 +117,14 @@ function Documents({ view }: DocumentsViewProps) {
 							</div>
 						</button>
 
-						{documents.map(
-							(document) => ((view === document.kind && document.kind === ViewType.Personal && activeUserId === document.user_id) || (document.kind === ViewType.Shared && view === document.kind)) && (
-								<DocumentPreview key={document._id} view={view} metadata={document} />
+						{filteredDocuments.map(
+							(document) => (
+								<DocumentPreview 
+									key={document._id} 
+									view={view} 
+									metadata={document} 
+									onOpenLightbox={handleOpenLightbox}
+								/>
 							)
 						)}
 					</div>
@@ -99,6 +132,17 @@ function Documents({ view }: DocumentsViewProps) {
 			</div>
 
 			<AddDocumentDialog open={isAddDialogOpen} onClose={() => setIsAddDialogOpen(false)} onSave={handleSaveDocument} view={view} />
+			
+			{/* Lightbox */}
+			{lightboxDocumentIndex !== null && filteredDocuments[lightboxDocumentIndex] && (
+				<DocumentLightbox 
+					document={filteredDocuments[lightboxDocumentIndex]} 
+					documents={filteredDocuments}
+					currentIndex={lightboxDocumentIndex}
+					onClose={handleCloseLightbox}
+					onNavigate={handleNavigateLightbox}
+				/>
+			)}
 		</div>
 	);
 }
@@ -106,11 +150,11 @@ function Documents({ view }: DocumentsViewProps) {
 interface DocumentPreviewProps {
 	view: ViewType;
 	metadata: DocumentMetadata;
+	onOpenLightbox: (documentId: string) => void;
 }
 
-function DocumentPreview({ view, metadata }: DocumentPreviewProps) {
+function DocumentPreview({ view, metadata, onOpenLightbox }: DocumentPreviewProps) {
 	const [aspectRatio, setAspectRatio] = useState(metadata.aspectRatio || 1);
-	const [isLightboxOpen, setIsLightboxOpen] = useState(false);
 	const containerRef = useRef<HTMLDivElement>(null);
 	const [pdfThumbnail, setPdfThumbnail] = useState<string | null>(null);
 	const [pdfLoading, setPdfLoading] = useState<boolean>(false);
@@ -167,10 +211,6 @@ function DocumentPreview({ view, metadata }: DocumentPreviewProps) {
 			return () => clearTimeout(timeoutId);
 		}
 	}, [doc_data, metadata.type]);
-
-	useEffect(() => {
-		dispatch(setModalCloseButtonVisible(!isLightboxOpen));
-	}, [isLightboxOpen, dispatch])
 
 	// Card sizing & proportions
 	const cardAspectRatio = 1.15; // Card is taller than wide
@@ -267,7 +307,7 @@ function DocumentPreview({ view, metadata }: DocumentPreviewProps) {
 					padding: '0',
 					borderWidth: '1px',
 				}}
-				onClick={() => setIsLightboxOpen(true)}
+				onClick={() => onOpenLightbox(metadata._id)}
 			>
 				{/* Delete button */}
 				<DeleteButton docID={metadata._id} view={view} />
@@ -292,8 +332,6 @@ function DocumentPreview({ view, metadata }: DocumentPreviewProps) {
 				{/* Border overlay */}
 				<div className="absolute inset-0 border border-gray-200 rounded-lg sm:rounded-xl pointer-events-none"></div>
 			</div>
-
-			{isLightboxOpen && <DocumentLightbox document={metadata} onClose={() => setIsLightboxOpen(false)} />}
 		</>
 	);
 }
