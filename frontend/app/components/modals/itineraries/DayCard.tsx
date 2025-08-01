@@ -1,5 +1,6 @@
 import { ActivityItem } from './ActivityItem';
 import { CalendarIcon, PlusIcon } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
 import type { ItineraryDay, Activity } from '~/types/itinerariesTypes';
 import { sortTime } from '~/utils/helpers';
 
@@ -33,11 +34,11 @@ export const DayCard = ({ day, onEditActivity }: DayCardProps) => {
 						</h3>
 						<div className="w-6 h-1 sm:w-8 sm:h-1 bg-gradient-to-r from-sage to-emerald-500 rounded-full"></div>
 					</div>
-					<div className="space-y-2 sm:space-y-3">
-						{[...day.activities].sort((a,b) => sortTime(a.time, b.time)).map((activity) => (
-							<ActivityItem 
-								key={activity._id} 
-								activity={activity} 
+					<div className="flex-column gap-3">
+						{[...day.activities].sort((a, b) => sortTime(a.time, b.time)).map((activity) => (
+							<ActivityItem
+								key={activity._id}
+								activity={activity}
 								onEditActivity={onEditActivity}
 							/>
 						))}

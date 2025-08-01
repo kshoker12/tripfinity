@@ -7,7 +7,7 @@ export default function DocumentModal() {
 	const [buttonSelected, setButtonSelected] = useState(ViewType.Shared);
 
 	return (
-		<div className="flex flex-col bg-gradient-to-br from-white via-sage/5 to-light-sage/10 w-full h-full rounded-xl border border-gray-100 overflow-hidden">
+		<div className="flex flex-col bg-gradient-to-br from-white via-sage/5 to-light-sage/10 size-full rounded-xl overflow-hidden">
 			{/* Modern Header */}
 			<div className="flex items-center justify-start space-x-10 p-6 bg-gradient-to-r from-sage to-emerald-700 text-white shadow-sm">
 				<div className="flex items-center space-x-4">
