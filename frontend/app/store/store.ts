@@ -11,6 +11,7 @@ import itineraries from './slices/itinerariesSlice';
 import map from './slices/mapSlice';
 import snackbar from './slices/snackbarSlice';
 import user from './slices/userSlice';
+import modalUI from './slices/modalUISlice'
 
 // allow using maps and sets inside store
 enableMapSet();
@@ -27,6 +28,7 @@ export const store = configureStore({
 		document,
 		gallery,
 		itineraries,
+		modalUI
 	},
 	middleware: (getDefault) => getDefault().prepend(listenerMiddleware.middleware),
 });

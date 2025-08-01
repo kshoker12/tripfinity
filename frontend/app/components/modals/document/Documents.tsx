@@ -16,6 +16,7 @@ import { generatePdfThumbnail, DEFAULT_PDF_ICON } from '~/utils/pdfUtils';
 import { FileText } from 'lucide-react';
 import { registerSnackbarItems } from '~/store/slices/snackbarSlice';
 import type { SnackbarItem } from '~/types/snackbarTypes';
+import {setModalCloseButtonVisible} from "~/store/slices/modalUISlice";
 
 // Browser environment check
 const isClient = typeof window !== 'undefined' && typeof document !== 'undefined';
@@ -104,6 +105,7 @@ function DocumentPreview({ view, metadata }: DocumentPreviewProps) {
 	const [pdfThumbnail, setPdfThumbnail] = useState<string | null>(null);
 	const [pdfLoading, setPdfLoading] = useState<boolean>(false);
 	const [pdfError, setPdfError] = useState<boolean>(false);
+	const dispatch = useAppDispatch();
 
 	const doc_data = useAppSelector(state => state.document.documentsData.get(metadata.data_ref) || null);
 
@@ -155,6 +157,10 @@ function DocumentPreview({ view, metadata }: DocumentPreviewProps) {
 			return () => clearTimeout(timeoutId);
 		}
 	}, [doc_data, metadata.type]);
+
+	useEffect(() => {
+		dispatch(setModalCloseButtonVisible(!isLightboxOpen));
+	}, [isLightboxOpen, dispatch])
 
 	// Card sizing & proportions
 	const cardAspectRatio = 1.15; // Card is taller than wide

@@ -37,6 +37,7 @@ import { deleteGalleryImages, initGalleryImages } from '~/store/slices/gallerySl
 import type { GalleryImage } from '~/types/galleryTypes';
 import { compressImages, getCompressionStats, formatFileSize } from '~/utils/imageCompression';
 import { XIcon } from 'lucide-react';
+import {setModalCloseButtonVisible} from "~/store/slices/modalUISlice";
 
 // Modal for confirming image deletion
 function DeleteConfirmationModal({
@@ -171,6 +172,10 @@ export default function GalleryModal() {
 		window.addEventListener('keydown', handleEscape);
 		return () => window.removeEventListener('keydown', handleEscape);
 	}, [showDeleteConfirm]);
+
+	useEffect(() => {
+		dispatch(setModalCloseButtonVisible(!lightboxOpen));
+	}, [lightboxOpen, dispatch]);
 
 	function readFileAsText(file: File): Promise<string> {
 		return new Promise((resolve, reject) => {

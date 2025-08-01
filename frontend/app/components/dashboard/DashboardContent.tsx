@@ -1,6 +1,6 @@
 import type { GridStack } from "gridstack";
 import { AnimatePresence, motion, MotionConfig } from "motion/react";
-import { useContext, useRef, useState } from "react";
+import {useContext, useEffect, useRef, useState} from "react";
 import { useAppDispatch } from "~/store/hooks";
 import { registerSnackbarItems } from "~/store/slices/snackbarSlice";
 import type { Trip } from "~/types/appTypes";
@@ -28,6 +28,7 @@ import { type DashboardWidgetType } from "./shared";
 import WidgetsDrawer, { WIDGETS_DRAWER_HEIGHT } from "./WidgetsDrawer";
 import WidgetsView from "./WidgetsView";
 import ChatBot from "../modals/chatbot/ChatBot";
+import {setModalCloseButtonVisible} from "~/store/slices/modalUISlice";
 
 const memoizedWidgetModals: DashboardWidgetType[] = ['Map', 'Document'] as const;
 
@@ -40,6 +41,10 @@ export default function DashboardContent({ userProfile, trip }: DashboardContent
 	const dispatch = useAppDispatch();
 
 	const { dashboardConfig } = useContext(DashboardConfigContext)!;
+
+	useEffect(() => {
+		dispatch(setModalCloseButtonVisible(true));
+	}, [dispatch]);
 
 	const gridStack = useRef<Optional<GridStack>>(null);
 

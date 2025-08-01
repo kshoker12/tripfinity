@@ -1,6 +1,8 @@
 import CloseIcon from '@mui/icons-material/Close';
 import { animate, AnimatePresence, motion, useMotionValue, type Transition } from 'motion/react';
 import { useCallback, type ReactNode } from 'react';
+import {useAppSelector} from "~/store/hooks";
+import {getModalUICloseButtonVisible} from "~/store/selectors/ModalUISelectors";
 
 type DashboardModalProps = {
 	close: () => void;
@@ -110,6 +112,9 @@ type CloseButtonProps = {
 }
 
 function CloseButton({ close, styles }: CloseButtonProps) {
+	const visible: boolean = useAppSelector(getModalUICloseButtonVisible);
+	if (!visible) return null;
+
 	return (
 		<motion.button
 			className={`absolute top-5 right-5 z-[700] flex text-4xl text-gray-700 ${styles ?? ''}`}
