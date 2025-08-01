@@ -61,6 +61,11 @@ const budgetSlice = createSlice({
 		addGroupPurchase(state, action: PayloadAction<GroupPurchase>) {
 			state.groupPurchases.push(action.payload);
 		},
+		clearBudgetData(state) {
+			state.calculatedPaymentsOwed = [];
+			state.groupPurchases = [];
+			state.transactions = [];
+		},
 	},
 	extraReducers: (builder) => {
 		builder
@@ -73,8 +78,7 @@ const budgetSlice = createSlice({
 				console.error(error.message ?? 'Failed to fetch budget');
 			})
 			.addCase(fetchBudgetData.pending, (state) => {
-				state.transactions = [];
-				state.groupPurchases = [];
+				// Data will be set when fulfilled, no need to clear here since we clear on joinTripRoom.pending
 			});
 		builder
 			.addCase(initGroupExpense.rejected, (state, { error }) => {
@@ -88,6 +92,6 @@ const budgetSlice = createSlice({
 });
 
 // 4) Export actions and reducer
-export const { setCalculatedPaymentsOwed, setGroupPurchases, setTransactions, addTransaction, addGroupPurchase } = budgetSlice.actions;
+export const { setCalculatedPaymentsOwed, setGroupPurchases, setTransactions, addTransaction, addGroupPurchase, clearBudgetData } = budgetSlice.actions;
 
 export default budgetSlice.reducer;

@@ -63,7 +63,17 @@ export default function BudgetWidget({ config }: DashboardWidgetProps) {
 
 	// Payment calculation logic----------------------------
 	useEffect(() => {
-		if (groupPurchases.length === 0 || users.length === 0) return;
+		if (users.length === 0) {
+			// Clear the calculated payments when there are no users
+			dispatch(setCalculatedPaymentsOwed([]));
+			return;
+		}
+
+		if (groupPurchases.length === 0 && transactions.length === 0) {
+			// Clear the calculated payments when there are no purchases AND no transactions
+			dispatch(setCalculatedPaymentsOwed([]));
+			return;
+		}
 
 		const numUsersInGroup = users.length;
 		const debtsFromPurchases: CalculatedPaymentOwed[] = [];

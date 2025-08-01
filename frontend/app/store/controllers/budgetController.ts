@@ -3,9 +3,7 @@ import type { SocketController } from "./controllers";
 
 export default {
     initializations: [
-        async (trip, socket, { dispatch }) => {
-            dispatch(fetchBudgetData())
-        }
+        // Budget data is now fetched as part of joinTripRoom to prevent flashing
     ],
     listeners: {
         'budget:group:added': (trip, socket, { dispatch }, groupExpense) => {

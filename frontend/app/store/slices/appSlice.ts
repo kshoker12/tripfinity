@@ -3,6 +3,7 @@ import { TripLoadStatus } from '~/types/appTypes';
 import type { AppState, Trip } from '~/types/appTypes';
 import socketManager from '~/lib/socket';
 import socketControllers from '../controllers/controllers';
+import { fetchBudgetData } from './budgetSlice';
 
 export type TripRoomJoinInfo = {
 	tripId: string;
@@ -18,9 +19,14 @@ const initialState: AppState = {
 
 export const joinTripRoom = createAsyncThunk<Trip, TripRoomJoinInfo>(
 	"app/joinTripRoom",
-	async (joinInfo) => {
+	async (joinInfo, { dispatch }) => {
 		// TODO: validate incoming trip object
-		return await socketManager.emitWithCallback<Trip>("trip:joinRoom", 15, joinInfo);
+		const trip = await socketManager.emitWithCallback<Trip>("trip:joinRoom", 15, joinInfo);
+		
+		// Fetch budget data as part of the trip loading process to prevent flashing
+		await dispatch(fetchBudgetData());
+		
+		return trip;
 	}
 );
 

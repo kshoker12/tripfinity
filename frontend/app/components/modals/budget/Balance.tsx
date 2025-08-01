@@ -52,8 +52,14 @@ export default function Balance() {
 
 	// Payment calculation logic----------------------------
 	useEffect(() => {
-		if (groupPurchases.length === 0 || users.length === 0) {
-			// Clear the calculated payments when there are no purchases or users
+		if (users.length === 0) {
+			// Clear the calculated payments when there are no users
+			dispatch(setCalculatedPaymentsOwed([]));
+			return;
+		}
+
+		if (groupPurchases.length === 0 && transactions.length === 0) {
+			// Clear the calculated payments when there are no purchases AND no transactions
 			dispatch(setCalculatedPaymentsOwed([]));
 			return;
 		}
