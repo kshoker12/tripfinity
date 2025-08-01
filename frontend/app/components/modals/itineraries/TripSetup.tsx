@@ -28,6 +28,8 @@ export default function TripSetupModal({ close }: { close: () => void }) {
     const [showAddModal, setShowAddModal] = useState(false);
     const [addFilter, setAddFilter] = useState('');        // what user types
     const [suggestions, setSuggestions] = useState<User[]>([]);
+    const [isSearching, setIsSearching] = useState(false); // loading state for search
+    const [hasSearched, setHasSearched] = useState(false); // track if search has been performed
 
     // initialize from trip
     useEffect(() => {
@@ -45,13 +47,21 @@ export default function TripSetupModal({ close }: { close: () => void }) {
     useEffect(() => {
         const timer = setTimeout(() => {
             if (addFilter.trim()) {
+                setIsSearching(true);
+                setHasSearched(false); // Reset search status
                 searchUsers(addFilter.trim())
                     .then(setSuggestions)
-                    .catch((err) => console.error('Search failed', err));
+                    .catch((err) => console.error('Search failed', err))
+                    .finally(() => {
+                        setIsSearching(false);
+                        setHasSearched(true); // Mark that search is complete
+                    });
             } else {
                 setSuggestions([]);
+                setIsSearching(false);
+                setHasSearched(false); // Reset when input is cleared
             }
-        }, 300);
+        }, 500); // Increased debounce delay to 500ms
         return () => clearTimeout(timer);
     }, [addFilter]);
   
@@ -366,7 +376,13 @@ export default function TripSetupModal({ close }: { close: () => void }) {
             {/* Add Member Modal */}
             {showAddModal && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-                    <div className="absolute inset-0 bg-white bg-opacity-40 backdrop-blur-sm" onClick={() => setShowAddModal(false)} />
+                    <div className="absolute inset-0 bg-white bg-opacity-40 backdrop-blur-sm" onClick={() => {
+                        setShowAddModal(false);
+                        setAddFilter('');
+                        setSuggestions([]);
+                        setIsSearching(false);
+                        setHasSearched(false);
+                    }} />
                     <div className="relative bg-white p-4 sm:p-6 rounded-xl shadow-xl w-full max-w-md z-60 border border-gray-200">
                         <div className="flex items-center justify-between mb-4">
                             <h3 className="text-base sm:text-lg font-semibold text-gray-900">Add Member</h3>
@@ -374,6 +390,9 @@ export default function TripSetupModal({ close }: { close: () => void }) {
                                 onClick={() => {
                                     setShowAddModal(false);
                                     setAddFilter('');
+                                    setSuggestions([]);
+                                    setIsSearching(false);
+                                    setHasSearched(false);
                                 }}
                                 className="text-gray-400 hover:text-gray-600 transition-colors"
                             >
@@ -396,7 +415,14 @@ export default function TripSetupModal({ close }: { close: () => void }) {
                         </div>
 
                         <div className="max-h-60 overflow-y-auto">
-                            {suggestions.length > 0 ? (
+                            {isSearching ? (
+                                <div className="text-center py-6 text-gray-500 text-sm">
+                                    <div className="inline-flex items-center space-x-2">
+                                        <div className="w-4 h-4 border-2 border-gray-300 border-t-[#5a8f7b] rounded-full animate-spin"></div>
+                                        <span>Searching users...</span>
+                                    </div>
+                                </div>
+                            ) : suggestions.length > 0 ? (
                                 <div className="bg-gray-50 rounded-lg border border-gray-200 overflow-hidden">
                                     <ul className="divide-y divide-gray-200">
                                         {suggestions
@@ -419,12 +445,14 @@ export default function TripSetupModal({ close }: { close: () => void }) {
                                                             </div>
                                                         </div>
                                                     </div>
-                                                    <button
-                                                        onClick={() => {
-                                                            setMembersObj((prev) => [...prev, user]);
-                                                            setShowAddModal(false);
-                                                            setAddFilter('');
-                                                        }}
+                                                    <button                                        onClick={() => {
+                                            setMembersObj((prev) => [...prev, user]);
+                                            setShowAddModal(false);
+                                            setAddFilter('');
+                                            setSuggestions([]);
+                                            setIsSearching(false);
+                                            setHasSearched(false);
+                                        }}
                                                         className="px-3 py-1.5 text-xs sm:text-sm rounded-lg bg-[#c3e2c2] text-[#2f4f4f] hover:bg-[#b2d8b2] transition-all duration-200 font-medium flex-shrink-0"
                                                     >
                                                         Add
@@ -433,11 +461,11 @@ export default function TripSetupModal({ close }: { close: () => void }) {
                                             ))}
                                     </ul>
                                 </div>
-                            ) : addFilter.trim() ? (
+                            ) : hasSearched && addFilter.trim() ? (
                                 <div className="text-center py-6 text-gray-500 text-sm">
                                     No users found matching "{addFilter}"
                                 </div>
-                            ) : (
+                            ) : addFilter.trim() ? null : (
                                 <div className="text-center py-6 text-gray-500 text-sm">
                                     Start typing to search for users
                                 </div>
@@ -449,6 +477,9 @@ export default function TripSetupModal({ close }: { close: () => void }) {
                                 onClick={() => {
                                     setShowAddModal(false);
                                     setAddFilter('');
+                                    setSuggestions([]);
+                                    setIsSearching(false);
+                                    setHasSearched(false);
                                 }}
                                 className="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg py-2.5 transition-colors duration-200 text-sm sm:text-base font-medium"
                             >
