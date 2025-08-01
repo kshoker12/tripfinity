@@ -51,10 +51,10 @@ export const ItineraryPreviewLarge = () => {
     return day && (
         <div className="flex flex-col h-full bg-white overflow-hidden relative cursor-pointer transition-all duration-200 w-full">
             {/* Header */}
-            <div className="bg-gradient-to-r from-sage to-emerald-600 text-white p-3 sm:p-4">
-                <div className="flex items-center gap-2 sm:gap-3 mb-1 sm:mb-2">
-                    <CalendarIcon size={16} className="sm:w-5 sm:h-5 text-white/90" />
-                    <h3 className="text-sm sm:text-lg font-bold">
+            <div className="bg-gradient-to-r from-sage to-emerald-600 text-white p-2 sm:p-3">
+                <div className="flex items-center gap-1.5 sm:gap-2 mb-0.5 sm:mb-1">
+                    <CalendarIcon size={14} className="sm:w-4 sm:h-4 text-white/90" />
+                    <h3 className="text-sm sm:text-base font-bold">
                         {formatDate(new Date(day.date + 'T00:00:00'))}
                     </h3>
                 </div>

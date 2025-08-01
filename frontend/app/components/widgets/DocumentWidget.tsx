@@ -1,4 +1,4 @@
-import { FileText } from 'lucide-react';
+import { FileText, FolderIcon } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useContext, useEffect, useState } from 'react';
 import { DashboardContentContext } from "~/components/dashboard/contexts/DashboardContentContext";
@@ -15,7 +15,7 @@ export const documentPreviewSizes: DashboardWidgetSize[] = ['small', 'medium', '
 // Simple spinner while loading
 const DocumentLoadingState = () => (
 	<div className="flex flex-col items-center justify-center size-full p-2 sm:p-4">
-		<div className="animate-spin rounded-full h-6 w-6 sm:h-8 sm:w-8 lg:h-10 lg:w-10 border-t-2 border-b-2 border-blue-500 mb-1 sm:mb-2"></div>
+		<div className="animate-spin rounded-full h-6 w-6 sm:h-8 sm:w-8 lg:h-10 lg:w-10 border-t-2 border-b-2 border-sage mb-1 sm:mb-2"></div>
 		<p className="text-xs sm:text-sm lg:text-base text-gray-500">Loading documents...</p>
 	</div>
 );
@@ -77,7 +77,7 @@ export default function DocumentWidget({ config }: DashboardWidgetProps) {
 	}
 
 	return (
-		<motion.div className="flex-row-center size-full bg-white"
+		<motion.div className="flex-row-center space-x-4 size-full"
 			initial={{ opacity: 0 }}
 			animate={{ opacity: 1 }}
 			exit={{ opacity: 0 }}
@@ -92,14 +92,6 @@ type DocumentWidgetSizeProps = {
 	documents: DocumentMetadata[];
 	openModal: () => void;
 };
-
-// Shown when no documents exist
-const EmptyDocumentState = () => (
-	<div className="flex flex-col items-center justify-center size-full text-gray-500 p-2 sm:p-4">
-		<FileText className="w-6 h-6 sm:w-8 sm:h-8 lg:w-10 lg:h-10 mb-1 sm:mb-2" />
-		<p className="text-xs sm:text-sm lg:text-base">No documents</p>
-	</div>
-);
 
 // Renders document preview with appropriate icon by file type
 function DocumentPreviewItem({ document, isListItem = false, iconOnly = false }: {
@@ -136,7 +128,7 @@ function DocumentPreviewItem({ document, isListItem = false, iconOnly = false }:
 				icon: <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="#2B579A">
 					<path d="M23 1v22H7c-1.103 0-2-.897-2-2V3c0-1.103.897-2 2-2h16zm-5.625 13.5H19v1.5h-1.625v1.5H15.75v-1.5h-1.625v-1.5h1.625v-1.5h1.625v1.5zM6 1v22H1V1h5z"/>
 				</svg>,
-				color: 'bg-blue-100',
+				color: 'bg-blue-50',
 				textColor: 'text-blue-600',
 				location: 'Trip Documents'
 			};
@@ -147,7 +139,7 @@ function DocumentPreviewItem({ document, isListItem = false, iconOnly = false }:
 				icon: <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="#E44D26">
 					<path d="M7 2v20H2V2h5zm15 0v20H8V2h14zM15 15.5h2.5V18H15v-2.5zm-4.5 0H13V18h-2.5v-2.5z"/>
 				</svg>,
-				color: 'bg-red-100',
+				color: 'bg-red-50',
 				textColor: 'text-red-600',
 				location: 'Trip Documents'
 			};
@@ -158,7 +150,7 @@ function DocumentPreviewItem({ document, isListItem = false, iconOnly = false }:
 				icon: <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="#10B981">
 					<path d="M20 3H4c-1.103 0-2 .897-2 2v14c0 1.103.897 2 2 2h16c1.103 0 2-.897 2-2V5c0-1.103-.897-2-2-2zM4 19V5h16l.002 14H4zM8 13l3-3 2 2 3-3 2 2v4H6v-2h2zm8-4a1 1 0 1 1 0-2 1 1 0 0 1 0 2z"/>
 				</svg>,
-				color: 'bg-green-100',
+				color: 'bg-green-50',
 				textColor: 'text-green-600',
 				location: 'Trip Images'
 			};
@@ -166,7 +158,7 @@ function DocumentPreviewItem({ document, isListItem = false, iconOnly = false }:
 		// Fallback for other types
 		return { 
 			icon: <FileText size={24} color="#6B7280" />,
-			color: 'bg-gray-100',
+			color: 'bg-gray-50',
 			textColor: 'text-gray-600',
 			location: 'Trip Documents'
 		};
@@ -177,13 +169,22 @@ function DocumentPreviewItem({ document, isListItem = false, iconOnly = false }:
 	// List view with icon and metadata
 	if (isListItem) {
 		return (
-			<div className="w-full flex items-center p-2 sm:p-3 mb-1 sm:mb-2 rounded-lg bg-white border border-gray-200">
-				<div className={`w-7 h-7 sm:w-8 sm:h-8 lg:w-9 lg:h-9 rounded-md ${color} flex items-center justify-center mr-2 sm:mr-3 flex-shrink-0`}>
-					{icon}
-				</div>
-				<div className="flex-grow min-w-0">
-					<p className="text-xs sm:text-sm lg:text-base font-medium text-gray-900 truncate">{document.name}</p>
-					<p className="text-xs text-gray-500 truncate">{location}</p>
+			<div className="group bg-white rounded-lg sm:rounded-xl border border-gray-100 hover:border-sage/30 hover:shadow-sm sm:hover:shadow-md transition-all duration-200">
+				<div className="p-3 sm:p-4">
+					<div className="flex items-start gap-3 sm:gap-4">
+						<div className={`p-2 sm:p-3 rounded-lg sm:rounded-xl ${color} group-hover:bg-sage/20 transition-colors duration-200 flex-shrink-0`}>
+							{icon}
+						</div>
+						<div className="flex-1 min-w-0">
+							<h4 className="font-semibold text-gray-900 text-sm sm:text-base mb-1 break-words">
+								{document.name}
+							</h4>
+							<div className="flex items-center gap-1 sm:gap-2 text-xs sm:text-sm text-gray-500">
+								<FileText size={12} className="sm:w-4 sm:h-4 text-gray-400" />
+								<span className="font-medium">{location}</span>
+							</div>
+						</div>
+					</div>
 				</div>
 			</div>
 		);
@@ -192,7 +193,7 @@ function DocumentPreviewItem({ document, isListItem = false, iconOnly = false }:
 	// Just the icon for compact views
 	if (iconOnly) {
 		return (
-			<div className={`w-8 h-8 sm:w-10 sm:h-10 lg:w-12 lg:h-12 rounded-md ${color} flex items-center justify-center`}>
+			<div className={`w-8 h-8 sm:w-10 sm:h-10 lg:w-12 lg:h-12 rounded-lg ${color} flex items-center justify-center`}>
 				{icon}
 			</div>
 		);
@@ -201,17 +202,26 @@ function DocumentPreviewItem({ document, isListItem = false, iconOnly = false }:
 	// Images get an actual thumbnail
 	if (document.type.startsWith('image/')) {
 		return (
-			<div className="flex items-center p-2 sm:p-3 mb-1 sm:mb-2 rounded-lg bg-white border border-gray-200">
-				<div className="w-7 h-7 sm:w-8 sm:h-8 lg:w-9 lg:h-9 rounded-md overflow-hidden mr-2 sm:mr-3 flex-shrink-0">
-					<img 
-						src={doc_data ? doc_data.data : ''}
-						alt={document.name} 
-						className="object-cover w-full h-full"
-					/>
-				</div>
-				<div className="flex-grow min-w-0">
-					<p className="text-xs sm:text-sm lg:text-base font-medium text-gray-900 truncate">{document.name}</p>
-					<p className="text-xs text-gray-500 truncate">{location}</p>
+			<div className="group bg-white rounded-lg sm:rounded-xl border border-gray-100 hover:border-sage/30 hover:shadow-sm sm:hover:shadow-md transition-all duration-200">
+				<div className="p-3 sm:p-4">
+					<div className="flex items-start gap-3 sm:gap-4">
+						<div className="w-7 h-7 sm:w-8 sm:h-8 lg:w-9 lg:h-9 rounded-lg overflow-hidden flex-shrink-0">
+							<img 
+								src={doc_data ? doc_data.data : ''}
+								alt={document.name} 
+								className="object-cover w-full h-full"
+							/>
+						</div>
+						<div className="flex-1 min-w-0">
+							<h4 className="font-semibold text-gray-900 text-sm sm:text-base mb-1 break-words">
+								{document.name}
+							</h4>
+							<div className="flex items-center gap-1 sm:gap-2 text-xs sm:text-sm text-gray-500">
+								<FileText size={12} className="sm:w-4 sm:h-4 text-gray-400" />
+								<span className="font-medium">{location}</span>
+							</div>
+						</div>
+					</div>
 				</div>
 			</div>
 		);
@@ -220,17 +230,26 @@ function DocumentPreviewItem({ document, isListItem = false, iconOnly = false }:
 	// PDFs with generated thumbnails
 	if (document.type === 'application/pdf' && pdfThumbnail) {
 		return (
-			<div className="flex items-center p-2 sm:p-3 mb-1 sm:mb-2 rounded-lg bg-white border border-gray-200">
-				<div className="w-7 h-7 sm:w-8 sm:h-8 lg:w-9 lg:h-9 rounded-md overflow-hidden mr-2 sm:mr-3 flex-shrink-0">
-					<img 
-						src={pdfThumbnail} 
-						alt={`${document.name} preview`} 
-						className="object-cover w-full h-full"
-					/>
-				</div>
-				<div className="flex-grow min-w-0">
-					<p className="text-xs sm:text-sm lg:text-base font-medium text-gray-900 truncate">{document.name}</p>
-					<p className="text-xs text-gray-500 truncate">PDF Document</p>
+			<div className="group bg-white rounded-lg sm:rounded-xl border border-gray-100 hover:border-sage/30 hover:shadow-sm sm:hover:shadow-md transition-all duration-200">
+				<div className="p-3 sm:p-4">
+					<div className="flex items-start gap-3 sm:gap-4">
+						<div className="w-7 h-7 sm:w-8 sm:h-8 lg:w-9 lg:h-9 rounded-lg overflow-hidden flex-shrink-0">
+							<img 
+								src={pdfThumbnail} 
+								alt={`${document.name} preview`} 
+								className="object-cover w-full h-full"
+							/>
+						</div>
+						<div className="flex-1 min-w-0">
+							<h4 className="font-semibold text-gray-900 text-sm sm:text-base mb-1 break-words">
+								{document.name}
+							</h4>
+							<div className="flex items-center gap-1 sm:gap-2 text-xs sm:text-sm text-gray-500">
+								<FileText size={12} className="sm:w-4 sm:h-4 text-gray-400" />
+								<span className="font-medium">PDF Document</span>
+							</div>
+						</div>
+					</div>
 				</div>
 			</div>
 		);
@@ -238,52 +257,87 @@ function DocumentPreviewItem({ document, isListItem = false, iconOnly = false }:
 	
 	// Fallback for other files
 	return (
-		<div className="flex items-center p-2 sm:p-3 mb-1 sm:mb-2 rounded-lg bg-white border border-gray-200">
-			<div className={`w-7 h-7 sm:w-8 sm:h-8 lg:w-9 lg:h-9 rounded-md ${color} flex items-center justify-center mr-2 sm:mr-3 flex-shrink-0`}>
-				{icon}
-			</div>
-			<div className="flex-grow min-w-0">
-				<p className="text-xs sm:text-sm lg:text-base font-medium text-gray-900 truncate">{document.name}</p>
-				<p className="text-xs text-gray-500 truncate">{location}</p>
+		<div className="group bg-white rounded-lg sm:rounded-xl border border-gray-100 hover:border-sage/30 hover:shadow-sm sm:hover:shadow-md transition-all duration-200">
+			<div className="p-3 sm:p-4">
+				<div className="flex items-start gap-3 sm:gap-4">
+					<div className={`p-2 sm:p-3 rounded-lg sm:rounded-xl ${color} group-hover:bg-sage/20 transition-colors duration-200 flex-shrink-0`}>
+						{icon}
+					</div>
+					<div className="flex-1 min-w-0">
+						<h4 className="font-semibold text-gray-900 text-sm sm:text-base mb-1 break-words">
+							{document.name}
+						</h4>
+						<div className="flex items-center gap-1 sm:gap-2 text-xs sm:text-sm text-gray-500">
+							<FileText size={12} className="sm:w-4 sm:h-4 text-gray-400" />
+							<span className="font-medium">{location}</span>
+						</div>
+					</div>
+				</div>
 			</div>
 		</div>
 	);
 }
 
 function DocumentSmallWidget({ documents, openModal }: DocumentWidgetSizeProps) {
-	if (!documents.length) return <EmptyDocumentState />;
-	const docsData = useAppSelector(state => state.document.documentsData);
-	
-	// Compact widget with most recent docs
 	return (
-		<div 
-			className="size-full flex flex-col overflow-hidden rounded-lg sm:rounded-xl shadow-sm bg-white p-2 sm:p-3 pr-1 sm:pr-2 cursor-pointer hover:shadow-md transition-shadow"
-			onClick={openModal}
-		>
-			<div className="flex items-center justify-between mb-2 sm:mb-3">
-				<h3 className="text-xs sm:text-sm lg:text-base font-semibold text-gray-800">Documents</h3>
-				<button 
-					className="text-xs text-blue-500 hover:text-blue-600 font-medium transition-colors"
-					onClick={(e) => {
-						e.stopPropagation(); // Prevent double click event
-						openModal();
-					}}
-				>
-					See All
-				</button>
+		<div className="flex flex-col h-full bg-white overflow-hidden relative cursor-pointer transition-all duration-200 w-full" onClick={openModal}>
+			{/* Header */}
+			<div className="bg-gradient-to-r from-sage to-emerald-600 text-white p-1 sm:p-1.5">
+				<div className="flex items-center gap-0.5 sm:gap-1 mb-0.5">
+					<FolderIcon size={10} className="sm:w-2.5 sm:h-2.5 text-white/90" />
+					<h3 className="text-[8px] sm:text-[10px] font-bold">Document Drawer</h3>
+				</div>
+				<p className="text-white/80 text-[6px] sm:text-[8px] font-medium">
+					{documents.length} {documents.length === 1 ? 'Document' : 'Documents'}
+				</p>
 			</div>
-			
-			{/* Scrollable docs list */}
-			<div className="flex-grow overflow-y-auto scrollbar-thin pr-1 h-[calc(100%-2rem)] max-h-full">
-				{documents.map((doc, index) => (
-					<div key={doc._id}>
-						<DocumentPreviewItem document={doc} isListItem={true} />
+
+			{/* Documents List */}
+			<div className="flex-1 overflow-y-auto p-1 sm:p-1.5">
+				{documents.length === 0 ? (
+					<div className="flex flex-col items-center justify-center h-full text-center">
+						<div className="w-4 h-4 sm:w-5 sm:h-5 bg-gray-100 rounded-full flex items-center justify-center mb-0.5 sm:mb-1">
+							<FileText size={8} className="sm:w-2.5 sm:h-2.5 text-gray-400" />
+						</div>
+						<h3 className="text-[8px] sm:text-[10px] font-semibold text-gray-700 mb-0.5">No documents</h3>
+						<p className="text-gray-500 text-[6px] sm:text-[8px] mb-1 max-w-xs">
+							Add documents to your trip.
+						</p>
+						<div className="flex items-center gap-0.5 text-sage text-[6px] sm:text-[8px] font-medium">
+							<FileText size={6} className="sm:w-2 sm:h-2" />
+							<span>Click to add</span>
+						</div>
 					</div>
-				))}
-				
-				{documents.length > 5 && (
-					<div className="text-center mt-1 text-xs text-gray-500">
-						{documents.length - 5} more document{documents.length - 5 !== 1 ? 's' : ''}
+				) : (
+					<div className="space-y-0.5 sm:space-y-1">
+						<div className="flex items-center justify-between mb-0.5 sm:mb-1">
+							<h4 className="text-[8px] sm:text-[10px] font-semibold text-gray-900">
+								Recent
+							</h4>
+							<div className="w-1.5 h-0.5 sm:w-2 sm:h-0.5 bg-gradient-to-r from-sage to-emerald-500 rounded-full"></div>
+						</div>
+						<div className="space-y-0.5 sm:space-y-1">
+							{documents.slice(0, 2).map((doc) => (
+								<div key={doc._id} className="group bg-white rounded-md border border-gray-100 hover:border-sage/30 hover:shadow-sm transition-all duration-200">
+									<div className="p-1 sm:p-1.5">
+										<div className="flex items-start gap-1 sm:gap-1.5">
+											<div className={`p-1 sm:p-1.5 rounded-md ${getDocumentTypeInfo(doc).color} group-hover:bg-sage/20 transition-colors duration-200 flex-shrink-0`}>
+												{getDocumentTypeInfo(doc).icon}
+											</div>
+											<div className="flex-1 min-w-0">
+												<h4 className="font-semibold text-gray-900 text-[8px] sm:text-[10px] mb-0.5 break-words">
+													{doc.name}
+												</h4>
+												<div className="flex items-center gap-0.5 text-[6px] sm:text-[8px] text-gray-500">
+													<FileText size={6} className="sm:w-2 sm:h-2 text-gray-400" />
+													<span className="font-medium truncate">{getDocumentTypeInfo(doc).location}</span>
+												</div>
+											</div>
+										</div>
+									</div>
+								</div>
+							))}
+						</div>
 					</div>
 				)}
 			</div>
@@ -292,78 +346,162 @@ function DocumentSmallWidget({ documents, openModal }: DocumentWidgetSizeProps) 
 }
 
 function DocumentMediumWidget({ documents, openModal }: DocumentWidgetSizeProps) {
-	if (!documents.length) return <EmptyDocumentState />;
-	const docsData = useAppSelector(state => state.document.documentsData);
-
-	// Mid-sized widget with more document slots
 	return (
-		<div className="size-full flex flex-col p-3 sm:p-4 pr-1 sm:pr-2 bg-white rounded-lg sm:rounded-xl shadow-sm cursor-pointer hover:shadow-md transition-shadow" onClick={openModal}>
-			<div className="flex items-center justify-between mb-2 sm:mb-3 flex-shrink-0">
-				<h3 className="text-sm sm:text-base lg:text-lg font-semibold text-gray-800">Documents</h3>
-				<button 
-					onClick={(e) => {
-						e.stopPropagation(); // Prevent double click event
-						openModal();
-					}}
-					className="text-xs text-blue-500 hover:text-blue-600 font-medium transition-colors"
-				>
-					See All
-				</button>
+		<div className="flex flex-col h-full bg-white overflow-hidden relative cursor-pointer transition-all duration-200 w-full" onClick={openModal}>
+			{/* Header */}
+			<div className="bg-gradient-to-r from-sage to-emerald-600 text-white p-1.5 sm:p-2">
+				<div className="flex items-center gap-1 mb-0.5 sm:mb-1">
+					<FolderIcon size={12} className="sm:w-3 sm:h-3 text-white/90" />
+					<h3 className="text-[10px] sm:text-xs font-bold">Document Drawer</h3>
+				</div>
+				<p className="text-white/80 text-[8px] sm:text-[10px] font-medium">
+					{documents.length} {documents.length === 1 ? 'Document' : 'Documents'}
+				</p>
 			</div>
-			
-			{/* Document list */}
-			<div className="flex-1 overflow-y-auto scrollbar-thin pr-1 sm:pr-1.5 h-[calc(100%-2.5rem)] max-h-full">
-				{documents.map(doc => (
-					<div key={doc._id}>
-						<DocumentPreviewItem document={doc} isListItem={true} />
+
+			{/* Documents List */}
+			<div className="flex-1 overflow-y-auto p-1 sm:p-1.5">
+				{documents.length === 0 ? (
+					<div className="flex flex-col items-center justify-center h-full text-center">
+						<div className="w-5 h-5 sm:w-6 sm:h-6 bg-gray-100 rounded-full flex items-center justify-center mb-1 sm:mb-1.5">
+							<FileText size={10} className="sm:w-3 sm:h-3 text-gray-400" />
+						</div>
+						<h3 className="text-[10px] sm:text-xs font-semibold text-gray-700 mb-0.5 sm:mb-1">No documents</h3>
+						<p className="text-gray-500 text-[8px] sm:text-[10px] mb-1.5 max-w-xs">
+							Add documents to your trip to keep organized.
+						</p>
+						<div className="flex items-center gap-0.5 sm:gap-1 text-sage text-[8px] sm:text-[10px] font-medium">
+							<FileText size={8} className="sm:w-2.5 sm:h-2.5" />
+							<span>Click to add documents</span>
+						</div>
 					</div>
-				))}
+				) : (
+					<div className="space-y-1 sm:space-y-1.5">
+						<div className="flex items-center justify-between mb-1 sm:mb-1.5">
+							<h4 className="text-[10px] sm:text-xs font-semibold text-gray-900">
+								Recent Documents
+							</h4>
+							<div className="w-2 h-0.5 sm:w-3 sm:h-0.5 bg-gradient-to-r from-sage to-emerald-500 rounded-full"></div>
+						</div>
+						<div className="space-y-1 sm:space-y-1.5">
+							{documents.slice(0, 4).map((doc) => (
+								<div key={doc._id} className="group bg-white rounded-lg border border-gray-100 hover:border-sage/30 hover:shadow-sm transition-all duration-200">
+									<div className="p-1.5 sm:p-2">
+										<div className="flex items-start gap-1.5 sm:gap-2">
+											<div className={`p-1.5 sm:p-2 rounded-lg ${getDocumentTypeInfo(doc).color} group-hover:bg-sage/20 transition-colors duration-200 flex-shrink-0`}>
+												{getDocumentTypeInfo(doc).icon}
+											</div>
+											<div className="flex-1 min-w-0">
+												<h4 className="font-semibold text-gray-900 text-[10px] sm:text-xs mb-0.5 break-words">
+													{doc.name}
+												</h4>
+												<div className="flex items-center gap-0.5 sm:gap-1 text-[8px] sm:text-[10px] text-gray-500">
+													<FileText size={8} className="sm:w-2.5 sm:h-2.5 text-gray-400" />
+													<span className="font-medium truncate">{getDocumentTypeInfo(doc).location}</span>
+												</div>
+											</div>
+										</div>
+									</div>
+								</div>
+							))}
+						</div>
+					</div>
+				)}
 			</div>
 		</div>
 	);
 }
 
 function DocumentLargeWidget({ documents, openModal }: DocumentWidgetSizeProps) {
-	if (!documents.length) return <EmptyDocumentState />;
-	const docsData = useAppSelector(state => state.document.documentsData);
-
-	// Full-size widget showing document vault
 	return (
-		<div className="size-full flex flex-col p-4 sm:p-5 pr-2 sm:pr-3 bg-white rounded-lg sm:rounded-xl shadow-sm cursor-pointer hover:shadow-md transition-shadow" onClick={openModal}>
-			<div className="flex items-center justify-between mb-3 sm:mb-4 flex-shrink-0">
-				<h3 className="text-base sm:text-lg lg:text-xl font-semibold text-gray-800">Document Vault</h3>
-				<button 
-					onClick={(e) => {
-						e.stopPropagation(); // Prevent double click event
-						openModal();
-					}}
-					className="text-xs text-blue-500 hover:text-blue-600 font-medium transition-colors"
-				>
-					See All ({documents.length})
-				</button>
+		<div className="flex flex-col h-full bg-white overflow-hidden relative cursor-pointer transition-all duration-200 w-full" onClick={openModal}>
+			{/* Header */}
+			<div className="bg-gradient-to-r from-sage to-emerald-600 text-white p-2 sm:p-3">
+				<div className="flex items-center gap-1.5 sm:gap-2 mb-0.5 sm:mb-1">
+					<FolderIcon size={14} className="sm:w-4 sm:h-4 text-white/90" />
+					<h3 className="text-sm sm:text-base font-bold">Document Drawer</h3>
+				</div>
+				<p className="text-white/80 text-xs sm:text-sm font-medium">
+					{documents.length} {documents.length === 1 ? 'Document' : 'Documents'}
+				</p>
 			</div>
-			
-			<div className="flex-1 overflow-y-auto scrollbar-thin pr-1 sm:pr-1.5 h-[calc(100%-3rem)] max-h-full">
-				{/* All docs in one list */}
-				{documents.map(doc => (
-					<div key={doc._id}>
-						<DocumentPreviewItem document={doc} isListItem={true} />
+
+			{/* Documents List */}
+			<div className="flex-1 overflow-y-auto p-3 sm:p-4">
+				{documents.length === 0 ? (
+					<div className="flex flex-col items-center justify-center h-full text-center">
+						<div className="w-10 h-10 sm:w-12 sm:h-12 bg-gray-100 rounded-full flex items-center justify-center mb-2 sm:mb-3">
+							<FileText size={20} className="sm:w-6 sm:h-6 text-gray-400" />
+						</div>
+						<h3 className="text-sm sm:text-base font-semibold text-gray-700 mb-1">No documents</h3>
+						<p className="text-gray-500 text-xs sm:text-sm mb-3 sm:mb-4 max-w-xs">
+							Add documents to your trip to keep everything organized.
+						</p>
+						<div className="flex items-center gap-1 sm:gap-2 text-sage text-xs sm:text-sm font-medium">
+							<FileText size={14} className="sm:w-4 sm:h-4" />
+							<span>Click to add documents</span>
+						</div>
 					</div>
-				))}
-				
-				{documents.length > 12 && (
-					<div className="flex items-center justify-center mt-2 mb-2">
-						<button
-							onClick={(e) => {
-								e.stopPropagation(); // Prevent double click event
-								openModal();
-							}}
-							className="text-xs sm:text-sm text-blue-500 hover:text-blue-600 font-medium px-2 sm:px-3 py-1 bg-blue-50 rounded-md transition-colors"
-						>
-						</button>
+				) : (
+					<div className="space-y-2 sm:space-y-3">
+						<div className="flex items-center justify-between mb-2 sm:mb-3">
+							<h4 className="text-sm sm:text-base font-semibold text-gray-900">
+								Recent Documents
+							</h4>
+							<div className="w-4 h-1 sm:w-6 sm:h-1 bg-gradient-to-r from-sage to-emerald-500 rounded-full"></div>
+						</div>
+						<div className="space-y-2 sm:space-y-3">
+							{documents.slice(0, 8).map((doc) => (
+								<DocumentPreviewItem key={doc._id} document={doc} isListItem={true} />
+							))}
+						</div>
 					</div>
 				)}
 			</div>
 		</div>
 	);
+}
+
+// Helper function to get document type info
+function getDocumentTypeInfo(document: DocumentMetadata) {
+	// Word docs
+	if (document.type.includes('word') || document.type.includes('doc')) {
+		return { 
+			icon: <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="#2B579A">
+				<path d="M23 1v22H7c-1.103 0-2-.897-2-2V3c0-1.103.897-2 2-2h16zm-5.625 13.5H19v1.5h-1.625v1.5H15.75v-1.5h-1.625v-1.5h1.625v-1.5h1.625v1.5zM6 1v22H1V1h5z"/>
+			</svg>,
+			color: 'bg-blue-50',
+			textColor: 'text-blue-600',
+			location: 'Trip Documents'
+		};
+	} 
+	// PDFs
+	else if (document.type === 'application/pdf') {
+		return { 
+			icon: <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="#E44D26">
+				<path d="M7 2v20H2V2h5zm15 0v20H8V2h14zM15 15.5h2.5V18H15v-2.5zm-4.5 0H13V18h-2.5v-2.5z"/>
+			</svg>,
+			color: 'bg-red-50',
+			textColor: 'text-red-600',
+			location: 'Trip Documents'
+		};
+	}
+	// Images
+	else if (document.type.startsWith('image/')) {
+		return { 
+			icon: <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="#10B981">
+				<path d="M20 3H4c-1.103 0-2 .897-2 2v14c0 1.103.897 2 2 2h16c1.103 0 2-.897 2-2V5c0-1.103-.897-2-2-2zM4 19V5h16l.002 14H4zM8 13l3-3 2 2 3-3 2 2v4H6v-2h2zm8-4a1 1 0 1 1 0-2 1 1 0 0 1 0 2z"/>
+			</svg>,
+			color: 'bg-green-50',
+			textColor: 'text-green-600',
+			location: 'Trip Images'
+		};
+	}
+	// Fallback for other types
+	return { 
+		icon: <FileText size={24} color="#6B7280" />,
+		color: 'bg-gray-50',
+		textColor: 'text-gray-600',
+		location: 'Trip Documents'
+	};
 }
