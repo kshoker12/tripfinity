@@ -134,7 +134,7 @@ export default function DashboardContent({ userProfile, trip }: DashboardContent
 						)}
 					</AnimatePresence>
 
-					<motion.div className="relative size-full px-4 pt-4 overflow-y-auto" layout>
+					<motion.div className="relative size-full overflow-y-scroll hide-scrollbar p-3" layout>
 						<WidgetsView />
 
 						{isWidgetsDrawerOpen && (
