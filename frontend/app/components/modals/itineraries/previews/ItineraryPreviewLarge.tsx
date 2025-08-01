@@ -54,11 +54,11 @@ export const ItineraryPreviewLarge = () => {
             <div className="bg-gradient-to-r from-sage to-emerald-600 text-white p-2 sm:p-3">
                 <div className="flex items-center gap-1.5 sm:gap-2 mb-0.5 sm:mb-1">
                     <CalendarIcon size={14} className="sm:w-4 sm:h-4 text-white/90" />
-                    <h3 className="text-sm sm:text-base font-bold">
+                    <h3 className="text-sm font-bold">
                         {formatDate(new Date(day.date + 'T00:00:00'))}
                     </h3>
                 </div>
-                <p className="text-white/80 text-xs sm:text-sm font-medium">
+                <p className="text-xs text-white/80 font-medium">
                     {day.activities.length} {day.activities.length === 1 ? 'Activity' : 'Activities'}
                 </p>
             </div>

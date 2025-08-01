@@ -419,9 +419,9 @@ function DocumentLargeWidget({ documents, openModal }: DocumentWidgetSizeProps) 
 			<div className="bg-gradient-to-r from-sage to-emerald-600 text-white p-2 sm:p-3">
 				<div className="flex items-center gap-1.5 sm:gap-2 mb-0.5 sm:mb-1">
 					<FolderIcon size={14} className="sm:w-4 sm:h-4 text-white/90" />
-					<h3 className="text-sm sm:text-base font-bold">Document Drawer</h3>
+					<h3 className="text-sm font-bold">Document Vault</h3>
 				</div>
-				<p className="text-white/80 text-xs sm:text-sm font-medium">
+				<p className="text-xs text-white/80 font-medium">
 					{documents.length} {documents.length === 1 ? 'Document' : 'Documents'}
 				</p>
 			</div>
