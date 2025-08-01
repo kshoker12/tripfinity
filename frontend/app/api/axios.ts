@@ -50,8 +50,9 @@ api.interceptors.response.use(
             return Promise.reject(error);
 
         originalRequest._retry = true;
+        console.log('Retrying request with new access token');
         try {
-            const newAccessToken = refreshAccessToken()
+            const newAccessToken = await refreshAccessToken()
             originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
 
             return api(originalRequest);
