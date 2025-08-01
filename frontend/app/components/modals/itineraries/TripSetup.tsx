@@ -366,7 +366,7 @@ export default function TripSetupModal({ close }: { close: () => void }) {
             {/* Add Member Modal */}
             {showAddModal && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-                    <div className="absolute inset-0 bg-black bg-opacity-50 backdrop-blur-sm" onClick={() => setShowAddModal(false)} />
+                    <div className="absolute inset-0 bg-white bg-opacity-40 backdrop-blur-sm" onClick={() => setShowAddModal(false)} />
                     <div className="relative bg-white p-4 sm:p-6 rounded-xl shadow-xl w-full max-w-md z-60 border border-gray-200">
                         <div className="flex items-center justify-between mb-4">
                             <h3 className="text-base sm:text-lg font-semibold text-gray-900">Add Member</h3>
