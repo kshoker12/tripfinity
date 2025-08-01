@@ -203,7 +203,7 @@ export default function GalleryModal() {
 		const fileCount = files.length;
 
 		// Show a loading toast notification and store its ID
-		const loadingToastId = showToast(`Compressing and uploading ${fileCount} image${fileCount > 1 ? 's' : ''}...`, 'info', 15000);
+		const loadingToastId = showToast(`Uploading ${fileCount} image${fileCount > 1 ? 's' : ''}...`, 'info', 15000);
 
 		const imagesData: Partial<GalleryImage>[] = [];
 
@@ -215,10 +215,9 @@ export default function GalleryModal() {
 			// Get compression statistics
 			const stats = getCompressionStats(compressionResults);
 			
-			// Update loading message with compression info
 			removeToast(loadingToastId);
 			const compressionToastId = showToast(
-				`Compressed ${fileCount} image${fileCount > 1 ? 's' : ''} (${stats.formattedSpaceSaved} saved). Uploading...`, 
+				`Uploading ${fileCount} image${fileCount > 1 ? 's' : ''}...`, 
 				'info', 
 				10000
 			);
@@ -261,13 +260,10 @@ export default function GalleryModal() {
 			// Remove the compression toast
 			removeToast(compressionToastId);
 
-			// Show success toast notification with compression statistics
+			// Show success toast notification without compression statistics
 			const plural = successCount > 1 ? 's' : '';
-			const compressionMessage = stats.averageCompressionRatio > 10 
-				? ` (${Math.round(stats.averageCompressionRatio)}% smaller)`
-				: '';
 			showToast(
-				`Successfully uploaded ${successCount} image${plural}${compressionMessage}`, 
+				`Successfully uploaded ${successCount} image${plural}`, 
 				'success'
 			);
 
