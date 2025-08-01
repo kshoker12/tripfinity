@@ -14,21 +14,22 @@ import { useAppSelector } from '~/store/hooks';
 import { selectTrip } from '~/store/selectors/appSelectors';
 import { selectDays } from '~/store/selectors/itinerariesSelectors';
 import { formatDate, isToday, sortTime, toAmPm } from '~/utils/helpers';
+import { ActivityType } from '~/types/itinerariesTypes';
 
 const getActivityIcon = (type: string) => {
     const commonClasses = 'text-sage';
     switch (type) {
-        case 'accommodation':
+        case ActivityType.accommodation:
             return <BedIcon size={10} className="sm:w-[14px] sm:h-[14px] text-sage" />;
-        case 'food':
+        case ActivityType.food:
             return <UtensilsIcon size={10} className="sm:w-[14px] sm:h-[14px] text-sage" />;
-        case 'attraction':
+        case ActivityType.attraction:
             return <LandmarkIcon size={10} className="sm:w-[14px] sm:h-[14px] text-sage" />;
-        case 'shopping':
+        case ActivityType.shopping:
             return <ShoppingBagIcon size={10} className="sm:w-[14px] sm:h-[14px] text-sage" />;
-        case 'transportation':
+        case ActivityType.transportation:
             return <CarIcon size={10} className="sm:w-[14px] sm:h-[14px] text-sage" />;
-        case 'excursion':
+        case ActivityType.excursion:
             return <MapIcon size={10} className="sm:w-[14px] sm:h-[14px] text-sage" />;
         default:
             return <LandmarkIcon size={10} className="sm:w-[14px] sm:h-[14px] text-sage" />;

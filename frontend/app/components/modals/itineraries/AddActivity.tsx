@@ -128,75 +128,18 @@ export default function AddActivity({ onCancelEdit }: AddActivityProps) {
 		}
 	}, [time, endTime]);
 
-	// Check for existing recommendations on mount
+	// Load cached recommendations on mount (but don't show them automatically)
 	useEffect(() => {
 		if (trip?._id) {
 			const existingRecommendations = recommendationStorage.getRecommendations(trip._id);
 			if (existingRecommendations && recommendationStorage.hasValidRecommendations(trip._id)) {
 				setRecommendations(existingRecommendations);
-				setShowRecommendations(true);
+				// Don't automatically show recommendations - keep form visible
 			}
 		}
 	}, [trip?._id]);
 
-	// Mock recommendations data - this would come from AI in the future
-	const mockRecommendations: ActivityRecommendation[] = [
-		{
-			id: '1',
-			title: 'Visit the Louvre Museum',
-			type: 'attraction',
-			description: 'Explore the world\'s largest art museum with masterpieces like the Mona Lisa',
-			estimatedDuration: '3-4 hours',
-			estimatedCost: '$17 per person',
-			location: 'Rue de Rivoli, 75001 Paris',
-			bestTime: 'Morning (9 AM - 12 PM)',
-			notes: 'Book tickets online to skip the line. Free on first Sunday of each month.'
-		},
-		{
-			id: '2',
-			title: 'Eiffel Tower Sunset Visit',
-			type: 'attraction',
-			description: 'Experience breathtaking views of Paris from the iconic Eiffel Tower',
-			estimatedDuration: '2-3 hours',
-			estimatedCost: '$26 per person',
-			location: 'Champ de Mars, 5 Avenue Anatole France',
-			bestTime: 'Evening (6 PM - 9 PM)',
-			notes: 'Best views during sunset. Book tickets in advance to avoid long queues.'
-		},
-		{
-			id: '3',
-			title: 'Seine River Dinner Cruise',
-			type: 'food',
-			description: 'Romantic dinner cruise along the Seine with gourmet French cuisine',
-			estimatedDuration: '2.5 hours',
-			estimatedCost: '$120 per person',
-			location: 'Port de la Bourdonnais',
-			bestTime: 'Evening (7 PM - 9:30 PM)',
-			notes: 'Dress code: Smart casual. Includes 3-course meal and live entertainment.'
-		},
-		{
-			id: '4',
-			title: 'Montmartre Walking Tour',
-			type: 'excursion',
-			description: 'Explore the artistic neighborhood of Montmartre and Sacré-Cœur',
-			estimatedDuration: '2-3 hours',
-			estimatedCost: '$15 per person',
-			location: 'Montmartre, 75018 Paris',
-			bestTime: 'Afternoon (2 PM - 5 PM)',
-			notes: 'Wear comfortable shoes. Great for photography and street art.'
-		},
-		{
-			id: '5',
-			title: 'Champs-Élysées Shopping',
-			type: 'shopping',
-			description: 'Shop at luxury boutiques and flagship stores on the famous avenue',
-			estimatedDuration: '2-4 hours',
-			estimatedCost: 'Varies',
-			location: 'Avenue des Champs-Élysées',
-			bestTime: 'Afternoon (1 PM - 6 PM)',
-			notes: 'Visit Ladurée for famous macarons. Many stores close on Sundays.'
-		}
-	];
+
 
 	const handleGetRecommendations = async () => {
 		// Check if we have valid recommendations in localStorage first
@@ -304,41 +247,29 @@ export default function AddActivity({ onCancelEdit }: AddActivityProps) {
 				dispatch(registerSnackbarItems([successSnackbar]));
 			} catch (parseError) {
 				console.error('Error parsing streaming recommendations:', parseError);
-				// Fallback to mock data if parsing fails
-				if (trip?._id) {
-					recommendationStorage.saveRecommendations(trip._id, mockRecommendations);
-				}
-				setRecommendations(mockRecommendations);
-				
-				// Show neutral snackbar for fallback data
-				const neutralSnackbar: SnackbarItem = {
+				// Show error snackbar for parsing failure
+				const errorSnackbar: SnackbarItem = {
 					id: '',
-					type: 'neutral',
-					title: 'Using Sample Data',
-					message: 'Showing sample recommendations while AI service is unavailable',
-					icon: '📋',
+					type: 'error',
+					title: 'Parsing Error',
+					message: 'Failed to parse recommendations. Please try again.',
+					icon: '❌',
 					timeout: 4
 				};
-				dispatch(registerSnackbarItems([neutralSnackbar]));
+				dispatch(registerSnackbarItems([errorSnackbar]));
 			}
 		} catch (error) {
 			console.error('Error fetching recommendations:', error);
-			// Fallback to mock data if API fails
-			if (trip?._id) {
-				recommendationStorage.saveRecommendations(trip._id, mockRecommendations);
-			}
-			setRecommendations(mockRecommendations);
-			
-			// Show warning snackbar for API failure
-			const warningSnackbar: SnackbarItem = {
+			// Show error snackbar for API failure
+			const errorSnackbar: SnackbarItem = {
 				id: '',
-				type: 'warning',
-				title: 'AI Service Unavailable',
-				message: 'Showing sample recommendations. Please try again later.',
-				icon: '⚠️',
+				type: 'error',
+				title: 'API Error',
+				message: 'Failed to fetch recommendations. Please try again.',
+				icon: '❌',
 				timeout: 5
 			};
-			dispatch(registerSnackbarItems([warningSnackbar]));
+			dispatch(registerSnackbarItems([errorSnackbar]));
 		} finally {
 			setIsLoadingRecommendations(false);
 		}
@@ -557,7 +488,7 @@ export default function AddActivity({ onCancelEdit }: AddActivityProps) {
 						<button
 							onClick={handleGetRecommendations}
 							disabled={isLoadingRecommendations}
-							className="w-full bg-[#5a8f7b] hover:bg-[#4a7b69] disabled:bg-light-sage text-white py-2.5 sm:py-3 px-3 sm:px-4 rounded-full transition-colors duration-200 text-sm sm:text-base font-medium flex items-center justify-center space-x-2 disabled:opacity-50"
+							className="w-full bg-blue-100 text-blue-800 hover:bg-blue-200 disabled:bg-gray-200 disabled:text-gray-500 py-2.5 sm:py-3 px-3 sm:px-4 rounded-full transition-colors duration-200 text-sm sm:text-base font-medium flex items-center justify-center space-x-2 disabled:opacity-50 shadow-md hover:shadow-lg"
 						>
 							{isLoadingRecommendations ? (
 								<div className="flex items-center space-x-2">
@@ -584,7 +515,7 @@ export default function AddActivity({ onCancelEdit }: AddActivityProps) {
 							<button
 								onClick={handleRefreshRecommendations}
 								disabled={isLoadingRecommendations}
-								className="flex items-center space-x-2 px-3 py-1.5 text-sm text-sage hover:bg-sage hover:text-white rounded-lg transition-colors duration-200 disabled:opacity-50"
+								className="flex items-center space-x-2 px-3 py-1.5 text-sm bg-blue-100 text-blue-700 hover:bg-blue-200 rounded-lg transition-colors duration-200 disabled:opacity-50 font-medium shadow-sm"
 								title="Get new recommendations"
 							>
 								<RefreshCwIcon size={14} className={isLoadingRecommendations ? 'animate-spin' : ''} />

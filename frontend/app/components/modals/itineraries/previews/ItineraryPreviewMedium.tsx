@@ -14,24 +14,25 @@ import { useAppSelector } from '~/store/hooks';
 import { selectTrip } from '~/store/selectors/appSelectors';
 import { selectDays } from '~/store/selectors/itinerariesSelectors';
 import { formatDate, isToday, sortTime, toAmPm } from '~/utils/helpers';
+import { ActivityType } from '~/types/itinerariesTypes';
 
 const getActivityIcon = (type: string) => {
     const commonClasses = 'text-sage';
     switch (type) {
-        case 'accommodation':
-            return <BedIcon size={12} className="sm:w-[14px] sm:h-[14px] text-sage" />;
-        case 'food':
-            return <UtensilsIcon size={12} className="sm:w-[14px] sm:h-[14px] text-sage" />;
-        case 'attraction':
-            return <LandmarkIcon size={12} className="sm:w-[14px] sm:h-[14px] text-sage" />;
-        case 'shopping':
-            return <ShoppingBagIcon size={12} className="sm:w-[14px] sm:h-[14px] text-sage" />;
-        case 'transportation':
-            return <CarIcon size={12} className="sm:w-[14px] sm:h-[14px] text-sage" />;
-        case 'excursion':
-            return <MapIcon size={12} className="sm:w-[14px] sm:h-[14px] text-sage" />;
+        case ActivityType.accommodation:
+            return <BedIcon size={10} className="sm:w-[14px] sm:h-[14px] text-sage" />;
+        case ActivityType.food:
+            return <UtensilsIcon size={10} className="sm:w-[14px] sm:h-[14px] text-sage" />;
+        case ActivityType.attraction:
+            return <LandmarkIcon size={10} className="sm:w-[14px] sm:h-[14px] text-sage" />;
+        case ActivityType.shopping:
+            return <ShoppingBagIcon size={10} className="sm:w-[14px] sm:h-[14px] text-sage" />;
+        case ActivityType.transportation:
+            return <CarIcon size={10} className="sm:w-[14px] sm:h-[14px] text-sage" />;
+        case ActivityType.excursion:
+            return <MapIcon size={10} className="sm:w-[14px] sm:h-[14px] text-sage" />;
         default:
-            return <LandmarkIcon size={12} className="sm:w-[14px] sm:h-[14px] text-sage" />;
+            return <LandmarkIcon size={10} className="sm:w-[14px] sm:h-[14px] text-sage" />;
     }
 };
 
