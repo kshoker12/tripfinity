@@ -8,7 +8,7 @@ export const chatPreviewSizes: DashboardWidgetSize[] = ['large', 'huge'];
 
 export default function ChatWidget({ config }: DashboardWidgetProps) {
 	return (
-		<div className="flex flex-col size-full rounded-[inherit] overflow-hidden bg-gradient-to-br from-sage/8 via-white to-light-sage/15 border border-gray-100">
+		<div className="flex flex-col size-full rounded-[inherit] overflow-hidden bg-gradient-to-br from-sage/8 via-white to-light-sage/15">
 			{/* Modern Header */}
 			<div className="flex items-center justify-between p-4 bg-gradient-to-r from-sage to-emerald-700 text-white shadow-sm">
 				<div className="flex items-center space-x-3">

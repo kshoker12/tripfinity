@@ -5,6 +5,7 @@ import { Reactions, type Sendable } from '~/types/chatTypes';
 import { formatMessageTimestamp } from '~/utils/helpers';
 import TextAvatar from '../../shared/TextAvatar';
 import { selectUserProfile } from '~/store/selectors/userSelector';
+import { motion } from 'motion/react';
 
 export default function DeletedMessage({ message, index }: { message: Sendable; index: number }) {
 	const activeUserId = useAppSelector(selectUserProfile)!._id;
@@ -13,7 +14,10 @@ export default function DeletedMessage({ message, index }: { message: Sendable; 
 	const isMine = activeUserId === message.user_id;
 
 	return (
-		<div className={`flex items-start ${isMine ? 'self-end flex-row-reverse space-x-reverse' : 'self-start'} space-x-3`}>
+		<motion.div className={`flex items-start
+			${isMine ? 'self-end flex-row-reverse space-x-reverse' : 'self-start'} space-x-3`}
+			layout
+		>
 			<div className="relative avatar-tooltip-group">
 				<TextAvatar 
 					text={`${messageUser?.firstName.charAt(0)}${messageUser?.lastName.charAt(0)}`} 
@@ -26,17 +30,20 @@ export default function DeletedMessage({ message, index }: { message: Sendable; 
 					<div className="absolute top-full left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-4 border-r-4 border-t-4 border-transparent border-t-gray-900"></div>
 				</div>
 			</div>
-			<div className="flex justify-center max-w-[70%]">
-				<div className="bg-gray-100/80 backdrop-blur-sm text-gray-500 rounded-2xl italic px-4 py-3 text-center border border-gray-200/60 shadow-sm">
+			<div className="flex max-w-[70%]">
+				<div className="px-4 py-3 flex-column items-start gap-1 rounded-2xl
+					bg-gray-100/80 text-gray-500 backdrop-blur-sm italic
+					border border-gray-200/60 shadow-sm"
+				>
 					{/* Icon + text */}
 					<div className="flex items-center justify-center space-x-2">
 						<i className="fas fa-trash-alt text-sm opacity-60" />
 						<span className="text-sm font-medium">Message deleted</span>
 					</div>
 					{/* Timestamp below in smaller, lighter text */}
-					<div className="text-xs text-gray-400 mt-2">{formatMessageTimestamp(message.time)}</div>
+					<div className="text-[0.6rem] text-gray-400">{formatMessageTimestamp(message.time)}</div>
 				</div>
 			</div>
-		</div>
+		</motion.div>
 	);
 }

@@ -18,6 +18,7 @@ export default function ChatBanner() {
 			}`}
 			onClick={() => {
 				dispatch(togglePinnedChat());
+				// TODO: scroll to bottom
 			}}
 			title={pinnedChat ? "Show all messages" : "Show pinned messages only"}
 		>

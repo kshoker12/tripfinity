@@ -1,11 +1,12 @@
 // ChatMessages.tsx
-import React, { useEffect, useRef } from 'react';
+import { AnimatePresence } from 'motion/react';
+import { useEffect, useRef } from 'react';
 import { useAppSelector } from '~/store/hooks';
 import { selectMessages, selectPinnedChat } from '~/store/selectors/chatSelectors';
-import Message from './Message';
-import DeletedMessage from './DeletedMessage';
-import PollMessage from './PollMessage';
 import { SendableTypes } from '~/types/chatTypes';
+import DeletedMessage from './DeletedMessage';
+import Message from './Message';
+import PollMessage from './PollMessage';
 
 export default function ChatMessages() {
 	const messages = useAppSelector(selectMessages);
@@ -20,12 +21,12 @@ export default function ChatMessages() {
 
 		const currentMessageCount = messages.length;
 		const previousMessageCount = lastMessageCountRef.current;
-		
+
 		// Only scroll if new messages were added (not just re-renders)
 		if (currentMessageCount > previousMessageCount) {
 			c.scrollTop = c.scrollHeight;
 		}
-		
+
 		// Update the ref to track the current count
 		lastMessageCountRef.current = currentMessageCount;
 	}, [messages.length]); // Only depend on messages.length, not the entire messages array
@@ -48,21 +49,23 @@ export default function ChatMessages() {
 			"
 		>
 			{toRender.length === 0 ? (
-				<div className="flex flex-col items-center justify-center h-full text-gray-400 space-y-2">
+				<div className="flex-column items-center justify-center gap-2 h-full text-gray-400">
 					<i className="fas fa-comments text-3xl opacity-50" />
 					<p className="text-sm font-medium">No messages yet</p>
 					<p className="text-xs">Start the conversation!</p>
 				</div>
 			) : (
-				toRender.map((message, idx) => {
-					if (!message.active) {
-						return <DeletedMessage key={idx} message={message} index={idx} />;
-					}
-					return message.type === SendableTypes.MESSAGE ? 
-						<Message key={idx} message={message} index={idx} /> : 
-						<PollMessage key={idx} message={message} index={idx} />;
-				})
+				<AnimatePresence mode='popLayout'>
+					{toRender.map((message, idx) => {
+						if (!message.active) {
+							return <DeletedMessage key={message._id} message={message} index={idx} />;
+						}
+						return message.type === SendableTypes.MESSAGE ?
+							<Message key={message._id} message={message} index={idx} /> :
+							<PollMessage key={message._id} message={message} index={idx} />;
+					})}
+				</AnimatePresence>
 			)}
-		</div>	
+		</div>
 	);
 }

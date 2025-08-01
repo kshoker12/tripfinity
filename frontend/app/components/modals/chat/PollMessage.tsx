@@ -7,6 +7,7 @@ import { formatMessageTimestamp } from '~/utils/helpers';
 import type { Sendable, Poll, PollOption } from '~/types/chatTypes';
 import TextAvatar from '../../shared/TextAvatar';
 import { selectUserProfile } from '~/store/selectors/userSelector';
+import { motion } from 'motion/react';
 
 interface PollMessageProps {
 	message: Sendable;
@@ -25,8 +26,7 @@ export default function PollMessage({ message, index }: PollMessageProps) {
 	const messageUser = useMemo(() => users.find((u) => u._id === poll.user_id), [users, poll.user_id]);
 	const isMine = poll.user_id === activeUserId;
 	const avatarText = `${messageUser?.firstName.charAt(0) || ''}${messageUser?.lastName.charAt(0) || ''}`;
-	const timestampColor = isMine ? 'text-white/80' : 'text-gray-500';
-	const alignSelf = isMine ? 'self-end' : 'self-start';
+	const timestampColor = isMine ? 'text-white/80' : 'text-gray-400';
 
 	const bubbleRef = useRef<HTMLDivElement>(null);
 	const [fixedWidth, setFixedWidth] = useState<number | null>(null);
@@ -48,7 +48,13 @@ export default function PollMessage({ message, index }: PollMessageProps) {
 	};
 
 	return (
-		<div className={`flex items-start ${isMine ? 'self-end flex-row-reverse space-x-reverse' : 'self-start'} space-x-3`}>
+		<motion.div className={`flex items-start
+			${isMine ? 'self-end flex-row-reverse space-x-reverse' : 'self-start'} space-x-3`}
+			initial={{ opacity: 0, scale: 0.9 }}
+			animate={{ opacity: 1, scale: 1 }}
+			exit={{ opacity: 0, scale: 0.9 }}
+			layout='position'
+		>
 			<div className="relative avatar-tooltip-group">
 				<TextAvatar 
 					text={avatarText} 
@@ -75,12 +81,11 @@ export default function PollMessage({ message, index }: PollMessageProps) {
 							: 'bg-white/90 backdrop-blur-sm text-gray-800 shadow-sm border border-gray-100/60'
 						}
 						rounded-2xl
-						ease-in-out duration-200
 						text-left
 						chat-message
 						min-w-48
 						flex-column justify-center items-start
-						hover:shadow-md transition-all duration-200
+						hover:shadow-md transition-all ease-in-out duration-200
 					`}
 				>
 					<div className="text-sm font-semibold mb-3">{poll.text}</div>
@@ -135,14 +140,14 @@ export default function PollMessage({ message, index }: PollMessageProps) {
 						})}
 					</div>
 					
-					<div className={`text-xs mt-3 ${timestampColor}`}>
+					<div className={`flex gap-1 text-xs mt-3 ${timestampColor}`}>
 						{formatMessageTimestamp(message.time)}
 						{totalVotes > 0 && (
-							<span className="ml-2">• {totalVotes} vote{totalVotes !== 1 ? 's' : ''}</span>
+							<span>• {totalVotes} vote{totalVotes !== 1 ? 's' : ''}</span>
 						)}
 					</div>
 				</div>
 			</div>
-		</div>
+		</motion.div>
 	);
 }

@@ -39,40 +39,37 @@ export default function ChatControls() {
 			handleSend();
 		}
 	};
-	
+
 	return (
 		<div className="flex shrink-0 w-full items-end bg-white/80 backdrop-blur-sm p-4 border-t border-gray-100 space-x-3">
 			{/* message input */}
-			<div className="grow flex items-end">
-				<ReactTextareaAutosize
-					placeholder="Type a message..."
-					value={message}
-					minRows={1}
-					maxRows={4}
-					onChange={(e) => setMessage(e.target.value)}
-					onKeyDown={handleKeyDown}
-					className="
-						w-full
+			<ReactTextareaAutosize
+				placeholder="Type a message..."
+				value={message}
+				minRows={1}
+				maxRows={4}
+				onChange={(e) => setMessage(e.target.value)}
+				onKeyDown={handleKeyDown}
+				className={`w-full
 						bg-gray-50
 						border border-gray-200
 						rounded-2xl
-						py-3 px-4
+						py-[0.6rem] px-4
 						resize-none
 						focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent
 						hide-scrollbar
 						text-sm
-						placeholder-gray-400
-						transition-all duration-200
-					"
-				/>
-			</div>
+						placeholder:whitespace-nowrap placeholder-gray-400
+						placeholder-shown:max-h-11
+						transition-all duration-200`}
+			/>
 
 			{/* send button */}
 			<button
 				onClick={handleSend}
 				disabled={!message.trim()}
 				className="
-					flex items-center justify-center
+					flex shrink-0 items-center justify-center
 					w-10 h-10
 					bg-gradient-to-r from-sage to-emerald-700 text-white
 					rounded-full shadow-lg hover:shadow-xl
@@ -86,8 +83,8 @@ export default function ChatControls() {
 
 			{/* poll menu */}
 			<div className="relative">
-				<button 
-					onClick={() => setOpenPoll(true)} 
+				<button
+					onClick={() => setOpenPoll(true)}
 					className="
 						flex items-center justify-center
 						w-10 h-10
