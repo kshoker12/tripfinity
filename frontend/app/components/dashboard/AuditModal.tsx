@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useAppDispatch, useAppSelector } from '~/store/hooks';
 import { fetchAuditLogs, fetchModuleAuditLogs } from '~/store/slices/auditSlice';
 import { selectAuditLogs, selectAuditLoading, selectAuditError, selectAuditPagination } from '~/store/selectors/auditSelectors';
@@ -7,6 +7,7 @@ import { AuditActionType } from '~/types/auditTypes';
 import  MaterialIcon from '../shared/MaterialIcon';
 import TextAvatar from '../shared/TextAvatar';
 import { formatDistanceToNow } from 'date-fns';
+import { useOutsideClick } from '~/utils/hooks';
 
 const MODULE_ICONS: Record<string, string> = {
 	itinerary: 'event',
@@ -41,6 +42,9 @@ export default function AuditModal({ isOpen, onClose }: AuditModalProps) {
 	const loading = useAppSelector(selectAuditLoading);
 	const error = useAppSelector(selectAuditError);
 	const pagination = useAppSelector(selectAuditPagination);
+	const auditModalRef = useRef<HTMLDivElement>(null);
+	
+	useOutsideClick(() => onClose(), [auditModalRef]);
 	
 	const [selectedModule, setSelectedModule] = useState<string>('all');
 	const [currentPage, setCurrentPage] = useState(1);
@@ -90,7 +94,7 @@ export default function AuditModal({ isOpen, onClose }: AuditModalProps) {
 			{/* Modal */}
             {isOpen && (
 			<div className="fixed inset-0 flex items-center justify-center p-4 " style={{ zIndex: 1000 }}>
-				<div className="bg-white rounded-2xl shadow-2xl w-full max-w-4xl h-[80vh] flex flex-col" >
+				<div ref={auditModalRef} className="bg-white rounded-2xl shadow-2xl w-full max-w-4xl h-[80vh] flex flex-col" >
 					{/* Header */}
 					<div className="flex items-center justify-between p-6 border-b border-gray-200">
 						<div className="flex items-center space-x-4">
