@@ -3,11 +3,15 @@ import { useAppSelector, useAppDispatch } from '~/store/hooks';
 import { selectItineraryMode } from '~/store/selectors/itinerariesSelectors';
 import { setItineraryMode, setEditingActivity, clearEditingActivity } from '~/store/slices/itinerariesSlice';
 import { ItineraryMode, type Activity } from '~/types/itinerariesTypes';
+import { selectTrip } from '~/store/selectors/appSelectors';
+import { formatDate } from '~/utils/helpers';
+import { CalendarIcon } from 'lucide-react';
 import AddActivity from './AddActivity';
 import TripCalendar from './TripCalendar';
 
 export default function ItinerariesModal() {
 	const mode = useAppSelector(selectItineraryMode);
+	const trip = useAppSelector(selectTrip)!;
 	const dispatch = useAppDispatch();
 
 	const handleEditActivity = (activity: Activity) => {
@@ -21,17 +25,49 @@ export default function ItinerariesModal() {
 		dispatch(setItineraryMode(ItineraryMode.ADD));
 	};
 
+	const { startDate, endDate } = React.useMemo(() => {
+		if (trip === null) {
+			return { startDate: '', endDate: '' };
+		} else {
+			return { 
+				startDate: formatDate(new Date(trip.startDate + 'T00:00:00')), 
+				endDate: formatDate(new Date(trip.endDate + 'T00:00:00'))
+			};
+		}
+	}, [trip]);
+
 	return (
-		<div className="flex flex-col md:flex-row h-full w-full">
-			<div className={`${mode !== ItineraryMode.IDLE ? 'md:w-1/2 lg:w-3/5 xl:w-2/3' : 'w-full'} transition-all duration-700 ease-in-out`}>
-				<TripCalendar onEditActivity={handleEditActivity} />
+		<div className="flex flex-col h-full bg-gray-50">
+			{/* Unified Banner */}
+			<div className="bg-gradient-to-r from-sage to-emerald-600 text-white p-6">
+				<div className="flex items-center gap-3 mb-2">
+					<CalendarIcon size={24} className="text-white/90" />
+					<h2 className="text-2xl font-bold">{trip.name}</h2>
+				</div>
+				<p className="text-white/80 text-sm font-medium">
+					{startDate} - {endDate}
+				</p>
 			</div>
-			<div
-				className={`flex-column gap-3 sm:gap-4 lg:gap-5 py-4 sm:py-6 lg:py-10 text-lg sm:text-xl overflow-hidden 
-                    ${mode !== ItineraryMode.IDLE ? 'ml-0 sm:ml-2 px-2 sm:px-4 opacity-100 md:w-1/2 lg:w-2/5 xl:w-1/3' : 'ml-0 px-0 w-0 opacity-0'}
-                    transition-all duration-700 ease-in-out`}
-			>
-				<AddActivity onCancelEdit={handleCancelEdit} />
+
+			{/* Content Area */}
+			<div className="flex flex-col lg:flex-row flex-1 overflow-hidden">
+				{/* Calendar Section */}
+				<div className={`${mode !== ItineraryMode.IDLE ? 'lg:w-3/5 xl:w-2/3' : 'w-full'} transition-all duration-500 ease-in-out`}>
+					<div className="h-full bg-white shadow-sm border border-gray-100 overflow-hidden">
+						<TripCalendar onEditActivity={handleEditActivity} />
+					</div>
+				</div>
+				
+				{/* Add Activity Section */}
+				<div
+					className={`flex flex-col gap-0 h-full overflow-hidden 
+						${mode !== ItineraryMode.IDLE ? 'lg:w-2/5 xl:w-1/3 opacity-100' : 'w-0 opacity-0'}
+						transition-all duration-500 ease-in-out`}
+				>
+					<div className="h-full bg-white shadow-sm border border-gray-100 overflow-hidden">
+						<AddActivity onCancelEdit={handleCancelEdit} />
+					</div>
+				</div>
 			</div>
 		</div>
 	);

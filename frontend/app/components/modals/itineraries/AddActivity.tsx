@@ -456,51 +456,26 @@ export default function AddActivity({ onCancelEdit }: AddActivityProps) {
 	};
 
 	return (
-		<div className="bg-white w-full border-l border-gray-200 h-full overflow-hidden overflow-y-auto">
-			<div className="flex justify-between items-center p-4 sm:p-6 border-b border-gray-100 w-full flex-shrink">
-				<h2 className="text-lg sm:text-xl font-semibold text-gray-900">
-					{showRecommendations ? 'Recommendations' : (mode === ItineraryMode.EDIT ? 'Edit Activity' : 'Add Activity')}
-				</h2>
-				<div className="flex items-center space-x-2">
-					{mode === ItineraryMode.EDIT && !showRecommendations && (
-						<button
-							onClick={onCancelEdit}
-							className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-full transition-colors"
-						>
-							<XIcon size={20} />
-						</button>
-					)}
-					{showRecommendations && (
-						<button
-							onClick={handleBackToForm}
-							className="px-3 py-1.5 text-sm text-sage hover:bg-light-sage/20 rounded-lg transition-colors"
-						>
-							Back to Form
-						</button>
-					)}
-				</div>
-			</div>
-			
-			<div className={`p-4 sm:p-6 space-y-4 sm:space-y-6 w-full ${showRecommendations ? 'h-full overflow-hidden' : 'flex-grow'}`}>
+		<div className="flex flex-col h-full bg-white">
+			{/* Content */}
+			<div className="flex-1 overflow-hidden">
 				{/* Get Recommendations Button - only show when not viewing recommendations and in ADD mode */}
 				{!showRecommendations && mode === ItineraryMode.ADD && (
-					<div className="mb-6 flex-shrink">
+					<div className="p-4 border-b border-gray-100">
 						<button
 							onClick={handleGetRecommendations}
 							disabled={isLoadingRecommendations}
-							className="w-full bg-blue-100 text-blue-800 hover:bg-blue-200 disabled:bg-gray-200 disabled:text-gray-500 py-2.5 sm:py-3 px-3 sm:px-4 rounded-full transition-colors duration-200 text-sm sm:text-base font-medium flex items-center justify-center space-x-2 disabled:opacity-50 shadow-md hover:shadow-lg"
+							className="w-full bg-blue-100 text-blue-800 hover:bg-blue-200 disabled:bg-gray-200 disabled:text-gray-500 py-3 px-4 rounded-lg transition-all duration-200 text-sm font-medium flex items-center justify-center gap-2 disabled:opacity-50 shadow-sm hover:shadow-md border border-blue-200"
 						>
 							{isLoadingRecommendations ? (
-								<div className="flex items-center space-x-2">
-									<div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+								<div className="flex items-center gap-2">
+									<div className="w-4 h-4 border-2 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
 									<span>Loading Recommendations...</span>
 								</div>
 							) : (
-								<div className="flex items-center space-x-2">
+								<div className="flex items-center gap-2">
 									<i className="fas fa-magic"></i>
-									<span>
-										Get Recommendations
-									</span>
+									<span>Get Recommendations</span>
 								</div>
 							)}
 						</button>
@@ -509,47 +484,78 @@ export default function AddActivity({ onCancelEdit }: AddActivityProps) {
 
 				{/* Recommendations Section */}
 				{showRecommendations ? (
-					<div className="h-full overflow-y-auto pb-20">
+					<div className="h-full overflow-y-auto">
 						{/* Recommendations Header with Refresh */}
-						<div className="flex items-center justify-start  mb-4 ">
-							<button
-								onClick={handleRefreshRecommendations}
-								disabled={isLoadingRecommendations}
-								className="flex items-center space-x-2 px-3 py-1.5 text-sm bg-blue-100 text-blue-700 hover:bg-blue-200 rounded-lg transition-colors duration-200 disabled:opacity-50 font-medium shadow-sm"
-								title="Get new recommendations"
-							>
-								<RefreshCwIcon size={14} className={isLoadingRecommendations ? 'animate-spin' : ''} />
-								<span>Get New Recommendations</span>
-							</button>
+						<div className="p-4 border-b border-gray-100">
+							<h3 className="text-base font-semibold text-gray-900">Recommended Activities</h3>
+							<div className="flex items-center justify-between mb-3">
+								
+								<div className="flex items-center gap-2">
+									<button
+										onClick={handleBackToForm}
+										className="px-3 py-1.5 text-xs bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-md transition-all duration-200 font-medium"
+									>
+										Back to Form
+									</button>
+									<button
+										onClick={handleRefreshRecommendations}
+										disabled={isLoadingRecommendations}
+										className="flex items-center gap-1 px-3 py-1.5 text-xs bg-blue-100 text-blue-700 hover:bg-blue-200 rounded-md transition-all duration-200 disabled:opacity-50 font-medium shadow-sm border border-blue-200"
+										title="Get new recommendations"
+									>
+										<RefreshCwIcon size={12} className={isLoadingRecommendations ? 'animate-spin' : ''} />
+										<span>Get New Recommendations</span>
+									</button>
+								</div>
+							</div>
 						</div>
 						
-						<ActivityRecommendations
-							recommendations={recommendations}
-							onAddRecommendation={handleSelectRecommendation}
-							isLoading={isLoadingRecommendations}
-							streamingContent={streamingContent}
-							expectedRecommendations={expectedRecommendations}
-							streamingCards={streamingCards}
-						/>
+						<div className="p-4">
+							<ActivityRecommendations
+								recommendations={recommendations}
+								onAddRecommendation={handleSelectRecommendation}
+								isLoading={isLoadingRecommendations}
+								streamingContent={streamingContent}
+								expectedRecommendations={expectedRecommendations}
+								streamingCards={streamingCards}
+							/>
+						</div>
 					</div>
 				) : (
-					<>
+					<div className="h-full overflow-y-auto p-4 space-y-4">
+						{/* Activity Type Selection */}
 						<div className="space-y-2">
-							<div className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-3">
+							<label className="block text-sm font-semibold text-gray-900">
+								Activity Type
+							</label>
+							<div className="grid grid-cols-2 gap-2">
 								{[ActivityType.accommodation, ActivityType.attraction, ActivityType.excursion, ActivityType.food, ActivityType.shopping, ActivityType.transportation].map((activity, index) => (
 									<label
 										key={index + 'value'}
-										className={`relative flex-column items-center gap-1 sm:gap-2 p-2 sm:p-3 rounded-lg border cursor-pointer ${type === activity ? 'border-sage bg-light-sage/60' : 'border-gray-200 hover:border-[#5a8f7b] hover:bg-[#c3e2c2]/10 '} transition-colors`}
+										className={`relative flex flex-col items-center gap-1 p-3 rounded-lg border-2 cursor-pointer transition-all duration-200 ${
+											type === activity 
+												? 'border-sage bg-sage/10 shadow-sm' 
+												: 'border-gray-200 hover:border-sage/50 hover:bg-gray-50'
+										}`}
 									>
-										<input checked={type === activity} onClick ={() => setType(activity)} type="radio" name="activityType" value={activity} className="absolute inset-0 opacity-0 cursor-pointer" />
-										{Icon(activity, 20, 'text-sage')}
-										<span className="md:hidden lg:block block text-xs text-gray-600 text-center leading-tight">{activity}</span>
+										<input 
+											checked={type === activity} 
+											onClick={() => setType(activity)} 
+											type="radio" 
+											name="activityType" 
+											value={activity} 
+											className="absolute inset-0 opacity-0 cursor-pointer" 
+										/>
+										{Icon(activity, 20, type === activity ? 'text-sage' : 'text-gray-500')}
+										<span className="text-xs text-gray-600 text-center font-medium">{activity}</span>
 									</label>
 								))}
 							</div>
 						</div>
-						<div className="space-y-2">
-							<label htmlFor="title" className="block text-sm font-medium text-gray-700">
+
+						{/* Activity Title */}
+						<div className="space-y-1">
+							<label htmlFor="title" className="block text-sm font-semibold text-gray-900">
 								Activity Title
 							</label>
 							<input
@@ -558,57 +564,76 @@ export default function AddActivity({ onCancelEdit }: AddActivityProps) {
 								onChange={(e) => setTitle(e.target.value)}
 								id="title"
 								placeholder="e.g., Visit Tokyo Tower"
-								className="w-full px-3 sm:px-4 py-2 text-sm focus:outline-none rounded-lg border border-gray-200 focus:border-[#5a8f7b] focus:ring-2 focus:ring-[#c3e2c2] transition-colors"
+								className="w-full px-3 py-2 text-sm focus:outline-none rounded-lg border-2 border-gray-200 focus:border-sage focus:ring-2 focus:ring-sage/10 transition-all duration-200"
 							/>
 						</div>
-						<div className="flex flex-col sm:flex-row justify-between items-start gap-4 relative">
-							<div className="flex-1 space-y-2 w-full">
-								<label htmlFor="time" className="block text-sm font-medium text-gray-700">
+
+						{/* Time Selection */}
+						<div className="grid grid-cols-2 gap-3">
+							<div className="space-y-1">
+								<label htmlFor="time" className="block text-sm font-semibold text-gray-900">
 									Start Time
 								</label>
-								<input value={time} onChange={(e) => setTime(e.target.value)} type="time" id="time" className="w-full text-sm px-3 sm:px-4 py-2 rounded-lg border border-gray-200 focus:border-[#5a8f7b] focus:ring-2 focus:ring-[#c3e2c2] transition-colors" />
+								<input 
+									value={time} 
+									onChange={(e) => setTime(e.target.value)} 
+									type="time" 
+									id="time" 
+									className="w-full px-3 py-2 text-sm rounded-lg border-2 border-gray-200 focus:border-sage focus:ring-2 focus:ring-sage/10 transition-all duration-200" 
+								/>
 							</div>
-							<div className="flex-1 space-y-2 w-full">
-								<label htmlFor="time" className="block text-sm font-medium text-gray-700">
+							<div className="space-y-1">
+								<label htmlFor="end-time" className="block text-sm font-semibold text-gray-900">
 									End Time (Optional)
 								</label>
-								<input value={endTime} onChange={(e) => setEndTime(e.target.value)} type="time" id="end-time" className="w-full text-sm px-3 sm:px-4 py-2 rounded-lg border border-gray-200 focus:border-[#5a8f7b] focus:ring-2 focus:ring-[#c3e2c2] transition-colors" />
-							</div>
-							<div className={`${error ? 'absolute' : 'hidden'} -bottom-5 left-0 text-red-500 text-xs`}>
-								<span>{error ?? ''}</span>
+								<input 
+									value={endTime} 
+									onChange={(e) => setEndTime(e.target.value)} 
+									type="time" 
+									id="end-time" 
+									className="w-full px-3 py-2 text-sm rounded-lg border-2 border-gray-200 focus:border-sage focus:ring-2 focus:ring-sage/10 transition-all duration-200" 
+								/>
 							</div>
 						</div>
-						<div className="space-y-2">
-							<label htmlFor="notes" className="block text-sm font-medium text-gray-700">
+
+						{/* Error Display */}
+						{error && (
+							<div className="p-3 bg-red-50 border border-red-200 rounded-lg">
+								<p className="text-red-700 text-sm font-medium">{error}</p>
+							</div>
+						)}
+
+						{/* Notes */}
+						<div className="space-y-1">
+							<label htmlFor="notes" className="block text-sm font-semibold text-gray-900">
 								Notes (Optional)
 							</label>
 							<textarea
 								id="notes"
 								value={notes}
 								onChange={(e) => setNotes(e.target.value)}
-								rows={3}
+								rows={2}
 								placeholder="Add any additional details..."
-								className="w-full px-3 sm:px-4 py-2 text-sm rounded-lg border border-gray-200 focus:border-[#5a8f7b] focus:ring-2 focus:ring-[#c3e2c2] transition-colors"
+								className="w-full px-3 py-2 text-sm rounded-lg border-2 border-gray-200 focus:border-sage focus:ring-2 focus:ring-sage/10 transition-all duration-200 resize-none"
 							/>
 						</div>
-						<div className="">
-							<button
-								onClick={handleSubmit}
-								disabled={[title.length, time.length].includes(0) || error !== null || isSubmitting}
-								className="w-full bg-[#5a8f7b] hover:bg-[#4a7b69] disabled:bg-light-sage text-white py-2.5 sm:py-3 px-3 sm:px-4 rounded-full transition-colors duration-200 text-sm sm:text-base"
-							>
-								{isSubmitting ? (
-									<div className="flex items-center space-x-2">
-										<div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
-										<span>Saving...</span>
-									</div>
-								) : (
-									<span>{mode === ItineraryMode.EDIT ? 'Update Activity' : 'Add Activity'}</span>
-								)}
-							</button>
 
-						</div>
-					</>
+						{/* Submit Button */}
+						<button
+							onClick={handleSubmit}
+							disabled={[title.length, time.length].includes(0) || error !== null || isSubmitting}
+							className="w-full bg-sage hover:bg-emerald-600 disabled:bg-gray-300 text-white py-3 px-4 rounded-lg transition-all duration-200 text-sm font-semibold shadow-sm hover:shadow-md disabled:opacity-50"
+						>
+							{isSubmitting ? (
+								<div className="flex items-center justify-center gap-2">
+									<div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+									<span>Saving...</span>
+								</div>
+							) : (
+								<span>{mode === ItineraryMode.EDIT ? 'Update Activity' : 'Add Activity'}</span>
+							)}
+						</button>
+					</div>
 				)}
 			</div>
 		</div>
