@@ -103,14 +103,14 @@ function AddDocumentDialog({ open, onClose, onSave, view }: AddDocumentDialogPro
 			
 			{/* Modal */}
 			<div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-				<div className="w-full max-w-4xl">
+				<div className="w-full max-w-4xl h-[80vh]">
 					{/* Custom styled modal container */}
-					<div className="bg-white rounded-3xl panel-shadow overflow-hidden">
+					<div className="bg-white rounded-3xl panel-shadow overflow-hidden h-full flex flex-col">
 						{/* Modern Header */}
-						<div className="flex items-center justify-between p-6 bg-gradient-to-r from-sage to-emerald-700 text-white">
-							<div className="flex items-center space-x-4">
-								<div className="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center">
-									<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white">
+						<div className="flex items-center justify-between px-3 py-1.5 bg-gradient-to-r from-sage to-emerald-700 text-white">
+							<div className="flex items-center space-x-2">
+								<div className="w-5 h-5 bg-white/20 rounded-full flex items-center justify-center">
+									<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white">
 										<path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"></path>
 										<polyline points="14,2 14,8 20,8"></polyline>
 										<line x1="12" y1="11" x2="12" y2="17"></line>
@@ -118,15 +118,15 @@ function AddDocumentDialog({ open, onClose, onSave, view }: AddDocumentDialogPro
 									</svg>
 								</div>
 								<div>
-									<h1 className="font-bold text-xl sm:text-2xl">Add New Document</h1>
-									<p className="text-sm text-white/80 mt-1">Upload a document to {view === ViewType.Personal ? 'personal' : 'shared'} collection</p>
+									<h1 className="font-semibold text-sm">Add New Document</h1>
+									<p className="text-xs text-white/80 leading-none">Upload to {view === ViewType.Personal ? 'personal' : 'shared'} collection</p>
 								</div>
 							</div>
 							<button
 								onClick={handleClose}
-								className="w-10 h-10 text-white/80 hover:text-white hover:bg-white/10 rounded-full transition-colors duration-200 flex items-center justify-center"
+								className="w-6 h-6 text-white/80 hover:text-white hover:bg-white/10 rounded-full transition-colors duration-200 flex items-center justify-center"
 							>
-								<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+								<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
 									<line x1="18" y1="6" x2="6" y2="18"></line>
 									<line x1="6" y1="6" x2="18" y2="18"></line>
 								</svg>
@@ -134,11 +134,11 @@ function AddDocumentDialog({ open, onClose, onSave, view }: AddDocumentDialogPro
 						</div>
 
 						{/* Content */}
-						<div className="p-4">
-							<div className="flex gap-6">
+						<div className="p-6 flex-1 flex flex-col">
+							<div className="flex gap-6 flex-1">
 								{/* Left side - Preview */}
-								<div className="w-1/2 flex-column items-center">
-									<div className="w-full h-[300px] bg-white rounded-xl border border-gray-200 shadow-sm flex items-center justify-center overflow-hidden">
+								<div className="w-1/2 flex-column items-center flex-1">
+									<div className="w-full flex-1 bg-white rounded-xl border border-gray-200 shadow-sm flex items-center justify-center overflow-hidden">
 										{data ? (
 											<Preview data={data} file={file}/>
 										) : (
@@ -174,7 +174,7 @@ function AddDocumentDialog({ open, onClose, onSave, view }: AddDocumentDialogPro
 									</button>
 
 									{/* Document Name Input */}
-									<div className="flex-column gap-2">
+									<div className="flex-column gap-1">
 										<label className="text-sm font-medium text-gray-700">Document Name</label>
 										<input
 											type="text"
