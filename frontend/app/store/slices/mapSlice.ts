@@ -89,6 +89,10 @@ const mapSlice = createSlice({
 			}
 			console.error(errorMessage);
 		})
+		.addCase(fetchRoutes.pending, (state) => {
+			state.routes = [];
+		})
+
 		.addCase(fetchSavedPlaces.fulfilled, (state, { payload: places }: PayloadAction<MapPlace[]>) => {
 			state.savedPlaces = places;
 			state.error = null;
@@ -102,6 +106,9 @@ const mapSlice = createSlice({
 			}
 			console.error(errorMessage);
 		})
+		.addCase(fetchSavedPlaces.pending, (state) => {
+			state.savedPlaces = [];
+		});
 
 		builder.addCase(saveSelectedRoute.fulfilled, (state, action) => {
 			state.sidePanelMode = SidePanelMode.Overview;

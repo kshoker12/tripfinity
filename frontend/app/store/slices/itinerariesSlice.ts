@@ -116,6 +116,10 @@ const itinerariesSlice = createSlice({
 			})
 			.addCase(fetchItineraryDays.rejected, ( state, { error }) => {
 				console.error(error.message ?? 'Failed to fetch itinerary days');
+			})
+			.addCase(fetchItineraryDays.pending, ( state ) => {
+				state.days = [];
+				state.currentDay = 0;
 			});
 		builder
 			.addCase(initItineraryDays.rejected, ( state, { error }) => {

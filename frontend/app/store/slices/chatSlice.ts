@@ -98,6 +98,9 @@ const chatSlice = createSlice({
 			.addCase(fetchMessages.rejected, ( state, { error }) => {
 				console.error(error.message ?? 'Faield to fetch messages');
 			})
+			.addCase(fetchMessages.pending, ( state ) => {
+				state.messages = [];
+			})
 		builder.addCase(createSendable.rejected, (state, { error}) => {
 			console.error(error.message ?? 'Failed to create sendable');
 		});

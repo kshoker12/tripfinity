@@ -67,6 +67,7 @@ const gallerySlice = createSlice({
 			.addCase(fetchGalleryImages.pending, (state) => {
 				state.error = null;
 				state.loading = true;
+				state.images = [];
 			})
 		builder	
 			.addCase(initGalleryImages.rejected, (state, {error}) => {

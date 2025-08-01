@@ -18,7 +18,6 @@ const initialState: DocumentState = {
 /** Fetch Metadata for all documents in this trip's document drawer */
 export const fetchDocumentDrawerMetadata = createAsyncThunk<{ documents: DocumentMetadata[]; codes: Code[] }, void, { state: RootState }>('document/fetchDocumentDrawerData', async (_, { rejectWithValue, getState }) => {
 	const { _id: activeUserId } = getState().user.user!;
-	console.log("Fetching document drawerData for user: ", activeUserId);
 	return await socketManager.emitWithCallback(`documents:data:get`, 120, activeUserId);
 });
 
@@ -61,7 +60,6 @@ export const fetchDocumentDisplayData = createAsyncThunk<
 	DocumentData,
 	DocumentMetadata
 >('document/fetchDocumentDrawerDisplayData', async (document: DocumentMetadata) => {
-	console.log("Fetching drawer display data for document with id: ", document._id);
 	return await api.get(`/document/data/${document.data_ref}`).then(res => res.data);
 });
 

@@ -71,6 +71,10 @@ const budgetSlice = createSlice({
 			})
 			.addCase(fetchBudgetData.rejected, (_, { error }) => {
 				console.error(error.message ?? 'Failed to fetch budget');
+			})
+			.addCase(fetchBudgetData.pending, (state) => {
+				state.transactions = [];
+				state.groupPurchases = [];
 			});
 		builder
 			.addCase(initGroupExpense.rejected, (state, { error }) => {
