@@ -21,8 +21,8 @@ export default class LLMRouter extends Router {
         // Streaming route (used for chatbot)
         this.post('/stream', this.streamChatResponse);
 
-        // Trip recommendation route
-        this.post('/trip-recommendation', this.getTripRecommendation);
+        // Streaming trip recommendation route (fast mode)
+        this.post('/trip-recommendation/stream', this.streamTripRecommendation);
 
         // Activity recommendations route
         this.post('/activity-recommendations', this.getActivityRecommendations);
@@ -217,54 +217,33 @@ Guidelines:
     }
 
     /**
-     * @description Get trip recommendations based on user preferences and travel history
-     * @param request Body includes user preferences, budget, dates, etc.
-     * @param response Trip recommendations from OpenAI
+     * @description Streams trip recommendation response from OpenAI for faster user feedback
      */
-    private async getTripRecommendation(request: Request, response: Response) {
-        try {        const { 
-            maxPricePerPerson, 
-            startingLocations, 
-            numberOfPeople, 
-            numberOfRecommendations,
-            startDate, 
-            endDate, 
-            customPreferences, 
-            tripHistory,
-            maxWordsPerRecommendation
-        } = request.body;
+    private async streamTripRecommendation(request: Request, response: Response) {
+        try {        
+            const { 
+                maxPricePerPerson, 
+                startingLocations, 
+                numberOfPeople, 
+                numberOfRecommendations,
+                startDate, 
+                endDate, 
+                customPreferences, 
+                tripHistory,
+                maxWordsPerRecommendation
+            } = request.body;
 
-            // Build trip history string if provided
-            let historyString = '';
-            if (tripHistory && tripHistory.length > 0) {
-                historyString = tripHistory.map((trip: any) => 
-                    `${trip.name} (${trip.startDate} to ${trip.endDate}, ${trip.numberOfPeople} people)`
-                ).join(', ');
-            }
-
-            // Build starting locations string
-            const locationsString = startingLocations && startingLocations.length > 0 
-                ? startingLocations.join(', ') 
-                : 'Flexible starting location';
-
-            // Build date string
-            const dateString = (startDate && endDate) 
-                ? `${startDate} to ${endDate}` 
-                : 'Select the dates (optional)';
-
-            // Create a detailed prompt for trip recommendations
+            // Validation logic (same as original)
             const numRecommendations = numberOfRecommendations && numberOfRecommendations.trim() !== '' 
                 ? parseInt(numberOfRecommendations) 
-                : 3; // Default to 3 recommendations
+                : 3;
             
-            // Validate number of recommendations is within allowed range
             if (isNaN(numRecommendations) || numRecommendations < 1 || numRecommendations > 10) {
                 return response
                     .status(StatusCodes.BAD_REQUEST)
                     .json({ error: 'Number of recommendations must be a valid number between 1 and 10.' });
             }
             
-            // Validate date range if both start and end dates are provided
             if (startDate && endDate) {
                 const startDateObj = new Date(startDate);
                 const endDateObj = new Date(endDate);
@@ -275,8 +254,24 @@ Guidelines:
                         .json({ error: 'Start date cannot be after end date.' });
                 }
             }
-            
-            const wordLimit = maxWordsPerRecommendation || 150; // Default to 150 words per recommendation
+
+            // Build context strings
+            let historyString = '';
+            if (tripHistory && tripHistory.length > 0) {
+                historyString = tripHistory.map((trip: any) => 
+                    `${trip.name} (${trip.startDate} to ${trip.endDate}, ${trip.numberOfPeople} people)`
+                ).join(', ');
+            }
+
+            const locationsString = startingLocations && startingLocations.length > 0 
+                ? startingLocations.join(', ') 
+                : 'Flexible starting location';
+
+            const dateString = (startDate && endDate) 
+                ? `${startDate} to ${endDate}` 
+                : 'Select the dates (optional)';
+
+            const wordLimit = maxWordsPerRecommendation || 120; // Reduced for faster generation
             
             const prompt = `You are a travel expert providing personalized trip recommendations. Based on the following information, suggest exactly ${numRecommendations} specific travel destinations with concise details:
 
@@ -305,8 +300,13 @@ Please provide recommendations in this EXACT markdown format for each destinatio
 
 Keep each recommendation concise but compelling (max ${wordLimit} words each). Focus on practical information and clear reasons for the recommendation. Use proper markdown formatting with headers, bold text, and separators.`;
 
-            const completion = await this.client.chat.completions.create({
-                model: this.model,
+            // Set up streaming response
+            response.setHeader('Content-Type', 'text/event-stream');
+            response.setHeader('Cache-Control', 'no-cache');
+            response.setHeader('Connection', 'keep-alive');
+
+            const stream = await this.client.chat.completions.create({
+                model: 'gpt-4o-mini', // Good balance of speed, quality, and cost
                 messages: [
                     {
                         role: 'system',
@@ -318,34 +318,25 @@ Keep each recommendation concise but compelling (max ${wordLimit} words each). F
                     }
                 ],
                 temperature: 0.7,
-                max_tokens: 1500
+                stream: true
             });
 
-            const recommendations = completion.choices[0]?.message?.content || 'No recommendations available';
+            for await (const chunk of stream) {
+                const content = chunk.choices[0]?.delta?.content || '';
+                if (content) {
+                    response.write(`data: ${JSON.stringify({ content })}\n\n`);
+                }
+            }
 
-            response
-                .status(StatusCodes.OK)
-                .json({ 
-                    recommendations,
-                    inputData: {
-                        maxPricePerPerson,
-                        startingLocations,
-                        numberOfPeople,
-                        dateString,
-                        customPreferences,
-                        tripHistoryCount: tripHistory?.length || 0
-                    }
-                });
+            response.write('data: [DONE]\n\n');
+            response.end();
 
         } catch (err: unknown) {
-            console.error('Error generating trip recommendation:', err);
-            response
-                .status(StatusCodes.INTERNAL_SERVER_ERROR)
-                .json({ error: (err as Error).message });
+            console.error('Error streaming trip recommendation:', err);
+            response.write(`data: ${JSON.stringify({ error: (err as Error).message })}\n\n`);
+            response.end();
         }
     }
-
-
 
     /**
      * @description Post a query along with context to get LLM generated response 
