@@ -4,10 +4,15 @@
 
 **Team Name:** Team 23  
 **Group Members:** Roman Sinkus, Nariman Tavakoli, Karandeep Shoker, Billy Li, Dylan Medjnoun
+
+### App Summary
+
+TripFinity is a comprehensive collaborative trip planning platform that eliminates the stress and fragmentation of organizing group travel via an innovative widget-based dashboard. The platform consolidates essential travel tools, including a real-time chat with polling, sophisticated expense splitting, detailed itinerary planning, document management with PDF preview, photo galleries, Google Maps integration, and AI-powered assistance into a single intuitive interface. All features synchronize in real-time between collaborators, enabling seamless group coordination from initial planning through trip completion.
+
 ---
 ## Milestone 5 (M5)
 
-1\. Demo
+### 1\. Demo
 
 * Smart split:  
   1. Users can split costs between different users evenly or with custom splits. Debts are automatically recalculated as members log payments and add additional group purchases resulting in the optimal method to settle debts.  
@@ -26,11 +31,11 @@
 * Interactive map:  
   1. Users can search for destinations with an interactive map, plan routes, and set waypoints.  
 * Customizable widget dashboard:  
-  1. Users can resize widget previews to personalize their dashboard as well as rearrange widgets, and hide them by adding them to a widget drawer. These widgets can later be retrieved.  
+  1. Users can resize widget previews to personalize their dashboard as well as rearrange widgets, and hide them by adding them to a widget drawer. These widgets can later be retrieved.
 * Group history:  
   1. Users can see a log of all the different actions made by group members so they can see at a glance all the different updates in the application. This synergizes the feature-rich nature of the application.
 
-2\. Update the goals list
+### 2\. Update the goals list
 
 * Minimal  
   1. **\[Completed\]** Users can create an account, securely login, and access their trips and personal data. \[See “Task Breakdown” for detailed breakdown of task\]  
@@ -57,7 +62,7 @@
   5. **\[Dropped\]** Users can publish their trips to a public feed where others can browse and get inspiration for their own trips. We are uncertain if we will implement this feature and have discussed with Chris and Ansh that we will likely drop this stretch goal.  
      1. Replacement: **\[Completed\]** Integrated logging system that monitors widgets across the application to serve as a central hub for the latest updates across all users in a group. It helps users stay up to date with changes on the trip dashboard and supports auditing of key trip-related events. It also incorporates a system of pagination for all activity logs and allows users to filter by widget.
 
-3\. Updated non-trivial elements
+### 3\. Updated non-trivial elements
 
 | Feature | Description | Status |
 | :---- | :---- | :---- |
@@ -73,7 +78,7 @@
 | Widget Drawer \+ Dashboard Customization | Highly customizable drag-and-drop dashboard powered by GridStack and React. Supports flexible widget rearrangement, resizing, easy click-to-add functionality, persistent and synchronized layouts, fully responsive design, and smooth animations, providing users a personalized and interactive interface experience. | Completed |
 | Activity History | Integrated logging system that monitors widgets across the application to serve as a central hub for the latest updates across all users in a group. It helps users stay up to date with changes on the trip dashboard and supports auditing of key trip-related events. It also incorporates a system of pagination for all activity logs and allows users to filter by widget. | Completed |
 
-4\. M5 highlights:
+### 4\. M5 highlights:
 
 * Added:  
   1. AI-powered trip recommendations: Users can get recommendations for new trips using the trip recommendation system. They can enter a series of inputs to create a more tailored suggestion and can choose to include their previous trip data when requesting recommendations.  
