@@ -51,7 +51,8 @@ TripFinity is a comprehensive collaborative trip planning platform that eliminat
        
 * Customizable widget dashboard:  
   1. Users can resize widget previews to personalize their dashboard as well as rearrange widgets, and hide them by adding them to a widget drawer. These widgets can later be retrieved.
-  
+  ![Widget Gif](https://github.students.cs.ubc.ca/CPSC455-2025S/team23/assets/26778/5551f445-8df1-4d27-acbd-524686d04bc3)
+
      
 * Group history:  
   1. Users can see a log of all the different actions made by group members so they can see at a glance all the different updates in the application. This synergizes the feature-rich nature of the application.
