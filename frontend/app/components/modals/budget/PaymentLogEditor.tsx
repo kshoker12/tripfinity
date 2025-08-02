@@ -139,7 +139,7 @@ function PaymentLogEditor({ onClose }: PaymentLogEditorProps) {
 	return (
 		<Box display="flex" flexDirection="column" height="100%" minHeight="0">
 			{/* Header: Title stays fixed */}
-			<Box px={2} pb={1} flexShrink={0}>
+			<Box px={2} pb={1} mt={3} flexShrink={0}>
 				<h1 className="font-bold text-2xl">Log Payment</h1>
 			</Box>
 

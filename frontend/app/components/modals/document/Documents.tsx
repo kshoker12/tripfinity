@@ -300,12 +300,11 @@ function DocumentPreview({ view, metadata, onOpenLightbox }: DocumentPreviewProp
 	return (
 		<>				<div
 				ref={containerRef}
-				className="relative group flex-column bg-white rounded-lg sm:rounded-xl shadow-lg overflow-hidden hover:shadow-xl transform hover:-translate-y-1 transition-all duration-200 cursor-pointer w-full"
+				className="relative group flex-column bg-white rounded-lg sm:rounded-xl overflow-hidden hover:shadow-xl transform hover:-translate-y-1 transition-all duration-200 cursor-pointer w-full control-shadow"
 				style={{
 					aspectRatio: `1/${cardAspectRatio}`,
 					margin: '0', 
 					padding: '0',
-					borderWidth: '1px',
 				}}
 				onClick={() => onOpenLightbox(metadata._id)}
 			>
@@ -330,7 +329,7 @@ function DocumentPreview({ view, metadata, onOpenLightbox }: DocumentPreviewProp
 				</div>
 
 				{/* Border overlay */}
-				<div className="absolute inset-0 border border-gray-200 rounded-lg sm:rounded-xl pointer-events-none"></div>
+				<div className="absolute inset-0 rounded-lg sm:rounded-xl pointer-events-none"></div>
 			</div>
 		</>
 	);

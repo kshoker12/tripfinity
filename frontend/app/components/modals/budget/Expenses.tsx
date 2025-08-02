@@ -49,10 +49,10 @@ export default function Expenses() {
 	const totalGroupExpenses = groupPurchases.reduce((sum, purchase) => sum + purchase.cost, 0);
 
 	return (
-		<div className="h-full bg-white rounded-2xl shadow-sm border border-gray-100 flex flex-col">
+		<div className="h-full bg-white flex-column">
 			{showEditor ? (
-				<div className="flex flex-col h-full">
-					<div className="flex justify-end flex-shrink-0 p-4">
+				<div className="relative flex flex-col h-full">
+					<div className="absolute top-0 right-0 flex justify-end flex-shrink-0 p-4">
 						<button 
 							onClick={cancelAddGroupExpense} 
 							className="px-4 py-2 text-sm font-medium text-gray-600 hover:text-gray-800 hover:bg-gray-100 rounded-lg transition-colors"

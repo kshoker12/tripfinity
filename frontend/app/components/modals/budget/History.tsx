@@ -44,7 +44,7 @@ export default function History() {
 		.reduce((sum, t) => sum + t.amount, 0);
 
 	return (
-		<div className="h-full bg-white rounded-2xl shadow-sm border border-gray-100 flex flex-col">
+		<div className="h-full bg-white flex-column">
 			<div className="flex flex-col h-full">
 				{/* Header */}
 				<div className="p-6 flex-shrink-0">

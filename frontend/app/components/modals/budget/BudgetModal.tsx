@@ -42,7 +42,7 @@ export default function BudgetModal() {
 	};
 
 	return (
-		<div className="flex flex-col h-full bg-gradient-to-br from-white via-sage/5 to-light-sage/10 rounded-xl border border-gray-100 overflow-hidden">
+		<div className="flex flex-col h-full bg-gradient-to-br from-white via-sage/5 to-light-sage/10 rounded-xl overflow-hidden">
 			{/* Modern Header with Document-Style Tabs */}
 			<div className="flex items-center justify-start space-x-10 p-6 bg-gradient-to-r from-sage to-emerald-700 text-white shadow-sm">
 				<div className="flex items-center space-x-4">

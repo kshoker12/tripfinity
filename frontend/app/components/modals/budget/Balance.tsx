@@ -137,11 +137,11 @@ export default function Balance() {
 
 	return (
 		<div className={logPaymentForm 
-			? "h-full bg-white rounded-2xl shadow-sm border border-gray-100" 
-			: "h-full bg-white rounded-2xl shadow-sm border border-gray-100 flex flex-col"}>
+			? "h-full bg-white shadow-sm" 
+			: "h-full bg-white shadow-sm flex-column"}>
 			{logPaymentForm ? (
-				<div className="flex flex-col h-full">
-					<div className="flex justify-end flex-shrink-0 p-4">
+				<div className="relative flex flex-col h-full">
+					<div className="absolute top-0 right-0 flex justify-end flex-shrink-0 p-4">
 						<button 
 							onClick={cancelLogPayment} 
 							className="px-4 py-2 text-sm font-medium text-gray-600 hover:text-gray-800 hover:bg-gray-100 rounded-lg transition-colors"
@@ -191,7 +191,7 @@ export default function Balance() {
 							</div>
 							
 							<div className={`border rounded-xl p-4 ${netBalance >= 0 ? 'bg-blue-50 border-blue-200' : 'bg-orange-50 border-orange-200'}`}>
-								<div className="text-sm font-medium text-gray-700 mb-2">Net Balance</div>
+								<div className="text-sm font-medium text-orange-600 mb-2">Net Balance</div>
 								<div className={`text-2xl font-bold ${netBalance >= 0 ? 'text-blue-600' : 'text-orange-600'}`}>
 								{netBalance >= 0 ? '' : '-'}${formatNumber(Math.abs(netBalance))}
 								</div>
