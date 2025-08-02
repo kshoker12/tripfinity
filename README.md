@@ -16,24 +16,47 @@ TripFinity is a comprehensive collaborative trip planning platform that eliminat
 
 * Smart split:  
   1. Users can split costs between different users evenly or with custom splits. Debts are automatically recalculated as members log payments and add additional group purchases resulting in the optimal method to settle debts.  
-       
+       <img width="973" alt="Smart Split Payment History" src="https://github.students.cs.ubc.ca/CPSC455-2025S/team23/assets/16994/fbdf2e3a-5e92-4fa7-b157-97ebfdba6c0d">
+       <img width="981" alt="Smart Split Group Expenses" src="https://github.students.cs.ubc.ca/CPSC455-2025S/team23/assets/16994/b8fc9fad-826d-4691-803a-a9249ec1e96f">
+        <img width="980" alt="Smart Split Balance" src="https://github.students.cs.ubc.ca/CPSC455-2025S/team23/assets/16994/bb20c119-f9ec-4776-ba69-5820ec244783">
+
+
 * Trip recommendation:  
   1. Users can get recommendations for new trips using the trip recommendation system. They can enter a series of inputs to create a more tailored suggestion and can choose to include their previous trip data when requesting recommendations.  
-       
+     <img width="1029" alt="Trip Recommendations Inputs" src="https://github.students.cs.ubc.ca/CPSC455-2025S/team23/assets/16994/0b679ab8-0716-4792-a59c-3b6c1040927f">
+     <img width="1075" alt="Trip Recommendations" src="https://github.students.cs.ubc.ca/CPSC455-2025S/team23/assets/16994/5d6bdef5-2143-4add-add6-610ad474ab73">
+
 * Itinerary and Activity recommendation:  
-  1. Based on the context of the trip, users can get activity recommendations with the click of a button and auto-populate activities in the itinerary modal. These recommendations don’t only take into account the location, but also description, date of trip, etc. in order to provide the user with properly tailored recommendations.  
+  1. Based on the context of the trip, users can get activity recommendations with the click of a button and auto-populate activities in the itinerary modal. These recommendations don’t only take into account the location, but also description, date of trip, etc. in order to provide the user with properly tailored recommendations.
+ <img width="1920" alt="Itineraries Add Activity Populated" src="https://github.students.cs.ubc.ca/CPSC455-2025S/team23/assets/16994/91fffd3c-b6b3-40de-a5a8-bafb111ee04d">
+ <img width="1920" alt="Itineraries Activity Recommendations" src="https://github.students.cs.ubc.ca/CPSC455-2025S/team23/assets/16994/e731c991-a56f-4562-b06a-c8dc013b174d">
+
+     
 * Real-time updates between collaborators:  
   1. Users can receive realtime updates from other collaborators without needing to refresh the page allowing for rapid updates and synchronized working environments between users.  
-* Document upload:  
-  1. Users can upload documents which are accessible to the entire group as well as store their own personal documents.  
-* Photo gallery:  
-  1. Users can bulk upload photos which are accessible to everyone in the group as well as download any images present in the gallery.  
+* Document upload:
+  1. Users can upload documents which are accessible to the entire group as well as store their own personal documents.
+  <img width="1073" alt="Document Drawer" src="https://github.students.cs.ubc.ca/CPSC455-2025S/team23/assets/16994/c0ab3916-ebab-4e2d-aacf-0423c829a98f">
+  
+* Photo gallery:
+  1. Users can bulk upload photos which are accessible to everyone in the group as well as download any images present in the gallery.
+  <img width="1058" alt="Gallery" src="https://github.students.cs.ubc.ca/CPSC455-2025S/team23/assets/16994/333e0af4-e7e4-49ec-93eb-47eb9c53c186">
+
+    
+    
 * Interactive map:  
-  1. Users can search for destinations with an interactive map, plan routes, and set waypoints.  
+  1. Users can search for destinations with an interactive map, plan routes, and set waypoints.
+ <img width="1029" alt="Map" src="https://github.students.cs.ubc.ca/CPSC455-2025S/team23/assets/16994/62cbae9a-8571-417e-9132-0dc2828405f4">
+
+       
 * Customizable widget dashboard:  
   1. Users can resize widget previews to personalize their dashboard as well as rearrange widgets, and hide them by adding them to a widget drawer. These widgets can later be retrieved.
+  
+     
 * Group history:  
   1. Users can see a log of all the different actions made by group members so they can see at a glance all the different updates in the application. This synergizes the feature-rich nature of the application.
+  <img width="796" alt="Activity History" src="https://github.students.cs.ubc.ca/CPSC455-2025S/team23/assets/16994/16ba329a-261d-45d0-a2d7-9725e2c2785c">
+
 
 ### 2\. Update the goals list
 
