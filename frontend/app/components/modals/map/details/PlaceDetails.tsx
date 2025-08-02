@@ -108,7 +108,10 @@ export default function PlaceDetails(props: PlaceDetailsProps) {
 				<motion.div className="w-full h-1/3 min-h-1/3" layout="position">
 					<ContentCarousel>
 						{images.map((imageUrl, index) => (
-							<img src={imageUrl} alt={`Image-${index}: ${selectedPlace.name}`} key={imageUrl} className="size-full object-cover" />
+							<img key={imageUrl} className="size-full object-cover"
+								src={imageUrl} alt={`Image-${index}: ${selectedPlace.name}`}
+								referrerPolicy='origin-when-cross-origin'
+							/>
 						))}
 					</ContentCarousel>
 				</motion.div>

@@ -27,6 +27,56 @@ export const fetchSavedPlaces = createAsyncThunk<MapPlace[]>('map/fetchSavedPlac
 	return await socketManager.emitWithCallback<MapPlace[]>('map:getSavedPlaces', 15);
 });
 
+export const savePlace = createAsyncThunk<void, MapPlace, { dispatch: AppDispatch }>(
+	'map/savePlace',
+	async (place, { dispatch }) => {
+		socketManager
+			.emitWithCallback('map:savePlace', 20, place)
+			.then(() => {
+				dispatch(registerSnackbarItems([{
+					id: '',
+					title: "Place Saved",
+					message: "Successfully saved the place!",
+					type: 'success',
+				}]));
+			})
+			.catch((error) => {
+				// TODO: proper error handling
+				dispatch(registerSnackbarItems([{
+					id: '',
+					title: "Error - Place Not Saved",
+					message: "Unable to save the place, please try again later!",
+					type: 'error',
+				}]));
+			});
+	}
+);
+
+export const unsavePlace = createAsyncThunk<void, MapPlace, { dispatch: AppDispatch }>(
+	'map/unsavePlace',
+	async (place, { dispatch }) => {
+		socketManager
+			.emitWithCallback('map:unsavePlace', 20, place)
+			.then(() => {
+				dispatch(registerSnackbarItems([{
+					id: '',
+					title: "Place Unsaved",
+					message: "Successfully unsaved the place!",
+					type: 'success',
+				}]));
+			})
+			.catch((error) => {
+				// TODO: proper error handling
+				dispatch(registerSnackbarItems([{
+					id: '',
+					title: "Error - Place Not Unsaved",
+					message: "Unable to unsaved the place, please try again later!",
+					type: 'error',
+				}]));
+			});
+	}
+);
+
 export const saveSelectedRoute = createAsyncThunk.withTypes<{
 	state: RootState;
 	dispatch: AppDispatch;
@@ -97,54 +147,44 @@ const mapSlice = createSlice({
 		setSelectedPlace(state, { payload }: PayloadAction<Optional<MapPlace>>) {
 			state.selectedPlace = payload;
 		},
-		savePlace(state, { payload: place }: PayloadAction<MapPlace>) {
-			socketManager.emitWithCallback('map:savePlace', 10, place).catch((error) => {
-				// TODO: error handling
-			});
-		},
-		unsavePlace(state, { payload: place }: PayloadAction<MapPlace>) {
-			socketManager.emitWithCallback('map:unsavePlace', 10, place).catch((error) => {
-				// TODO: error handling
-			});
-		},
 		syncPlaceDetails(state, { payload: place }: PayloadAction<MapPlace>) {
 			socketManager.emit('map:syncPlaceDetails', place);
 		},
 	},
 	extraReducers: (builder) => {
 		builder
-		.addCase(fetchRoutes.fulfilled, (state, { payload: routes }: PayloadAction<MapRoute[]>) => {
-			state.routes = routes;
-			state.error = null;
-		})
-		.addCase(fetchRoutes.rejected, (state, { error }) => {
-			const errorMessage = error.message ?? "Unable to fetch routes due to unknown error.";
-			if (typeof state.error === "string") {
-				state.error += "\n" + errorMessage;
-			} else {
-				state.error = errorMessage;
-			}
-			console.error(errorMessage);
-		})
-		.addCase(fetchRoutes.pending, (state) => {
-			state.routes = [];
-		})
-		.addCase(fetchSavedPlaces.fulfilled, (state, { payload: places }: PayloadAction<MapPlace[]>) => {
-			state.savedPlaces = places;
-			state.error = null;
-		})
-		.addCase(fetchSavedPlaces.rejected, (state, { error }) => {
-			const errorMessage = error.message ?? "Unable to fetch saved places due to unknown error.";
-			if (typeof state.error === "string") {
-				state.error += "\n" + errorMessage;
-			} else {
-				state.error = errorMessage;
-			}
-			console.error(errorMessage);
-		})
-		.addCase(fetchSavedPlaces.pending, (state) => {
-			state.savedPlaces = [];
-		});
+			.addCase(fetchRoutes.fulfilled, (state, { payload: routes }: PayloadAction<MapRoute[]>) => {
+				state.routes = routes;
+				state.error = null;
+			})
+			.addCase(fetchRoutes.rejected, (state, { error }) => {
+				const errorMessage = error.message ?? 'Unable to fetch routes due to unknown error.';
+				if (typeof state.error === 'string') {
+					state.error += '\n' + errorMessage;
+				} else {
+					state.error = errorMessage;
+				}
+				console.error(errorMessage);
+			})
+			.addCase(fetchRoutes.pending, (state) => {
+				state.routes = [];
+			})
+			.addCase(fetchSavedPlaces.fulfilled, (state, { payload: places }: PayloadAction<MapPlace[]>) => {
+				state.savedPlaces = places;
+				state.error = null;
+			})
+			.addCase(fetchSavedPlaces.rejected, (state, { error }) => {
+				const errorMessage = error.message ?? 'Unable to fetch saved places due to unknown error.';
+				if (typeof state.error === 'string') {
+					state.error += '\n' + errorMessage;
+				} else {
+					state.error = errorMessage;
+				}
+				console.error(errorMessage);
+			})
+			.addCase(fetchSavedPlaces.pending, (state) => {
+				state.savedPlaces = [];
+			});
 
 		builder
 			.addCase(saveSelectedRoute.fulfilled, (state, action) => {
@@ -164,8 +204,6 @@ export const {
 	setSidePanelMode,
 	setSelectedRoute,
 	setSelectedPlace,
-	savePlace,
-	unsavePlace,
 	syncPlaceDetails,
 } = mapSlice.actions;
 

@@ -19,7 +19,9 @@ export function RouteCard({ route, onClick }: Props) {
 		>
 			<div className="flex-column gap-3.5 w-1/3 p-3">
 				<div className="h-full rounded-xl control-shadow">
-					<img src={route.images[0]} alt={`Image: ${route.name}`} className="size-full object-cover rounded-xl" />
+					<img src={route.images[0]} alt={`Image: ${route.name}`} className="size-full object-cover rounded-xl"
+						referrerPolicy='origin-when-cross-origin'
+					/>
 				</div>
 				<TagsWall taggable={route} />
 			</div>

@@ -19,7 +19,9 @@ export function PlaceCard({ place, onClick }: Props) {
 			layout
 		>
 			<div className="w-1/3">
-				<img src={place.images[0]} alt={`Image: ${place.name}`} className="size-full object-cover rounded-l-xl" />
+				<img src={place.images[0]} alt={`Image: ${place.name}`} className="size-full object-cover rounded-l-xl"
+					referrerPolicy='origin-when-cross-origin'
+				/>
 			</div>
 			<div className="flex-column gap-1 w-full px-6 pt-4 pb-5 bg-light-beige/60 rounded-r-xl">
 				<p className="font-bold text-lg/[1.5rem]">{place.name}</p>
