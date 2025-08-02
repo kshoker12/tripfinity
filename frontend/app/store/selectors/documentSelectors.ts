@@ -16,4 +16,9 @@ export const selectDocumentState = (state: RootState) => state.document;
 export const selectDocuments = createSelector(selectDocumentState, (documentState) => documentState.documents);
 
 export const selectCodes = createSelector(selectDocumentState, (documentState) => documentState.codes);
+
+export const selectDocumentsData = createSelector(selectDocumentState, (documentState) => documentState.documentsData);
+
+export const selectDocumentDataById = (documentId: string) => createSelector(selectDocumentState, (documentState) => documentState.documentsData[documentId]);
+
 /** export const selectVar = createSelector(selectDocumentState, (appState) => appState.var); */

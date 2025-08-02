@@ -5,7 +5,7 @@ import { DashboardContentContext } from "~/components/dashboard/contexts/Dashboa
 import type { DashboardWidgetSize } from '~/components/dashboard/shared';
 import type { DashboardWidgetProps } from '~/routes/Dashboard';
 import { useAppDispatch, useAppSelector } from '~/store/hooks';
-import { selectDocuments, selectDocumentState } from '~/store/selectors/documentSelectors';
+import { selectDocuments, selectDocumentState, selectDocumentsData } from '~/store/selectors/documentSelectors';
 import {fetchDocumentDisplayData, fetchDocumentDrawerMetadata} from '~/store/slices/documentSlice';
 import type { DocumentMetadata } from '~/types/documentTypes';
 import { DEFAULT_PDF_ICON, generatePdfThumbnail } from '~/utils/pdfUtils';
@@ -23,7 +23,7 @@ const DocumentLoadingState = () => (
 export default function DocumentWidget({ config }: DashboardWidgetProps) {
 	const dispatch = useAppDispatch();
 	const documents = useAppSelector(selectDocuments);
-	const documentState = useAppSelector(selectDocumentState);
+	const documentsData = useAppSelector(selectDocumentsData);
 	const [isLoading, setIsLoading] = useState(true);
 	const { setSelectedWidget } = useContext(DashboardContentContext)!;
 	
@@ -53,12 +53,12 @@ export default function DocumentWidget({ config }: DashboardWidgetProps) {
 
 	useEffect(() => {
 		//Figure out which documents are new
-		const newDocuments = documents.filter(doc => !documentState.documentsData.has(doc.data_ref));
+		const newDocuments = documents.filter(doc => !(doc.data_ref in documentsData));
 
 		Promise.all(newDocuments.map((document => {
 			dispatch(fetchDocumentDisplayData(document))
 		})));
-	}, [dispatch, documents])
+	}, [dispatch, documents, documentsData])
 
 	function renderPreview() {
 		// Show spinner if still loading
@@ -101,7 +101,7 @@ function DocumentPreviewItem({ document, isListItem = false, iconOnly = false }:
 }) {
 	const [pdfThumbnail, setPdfThumbnail] = useState<string | null>(null);
 	const [isLoading, setIsLoading] = useState<boolean>(document.type === 'application/pdf');
-	const doc_data = useAppSelector(state => state.document.documentsData.get(document.data_ref));
+	const doc_data = useAppSelector(state => state.document.documentsData[document.data_ref]);
 	
 	useEffect(() => {
 		if (document.type === 'application/pdf' && typeof window !== 'undefined' && doc_data) {

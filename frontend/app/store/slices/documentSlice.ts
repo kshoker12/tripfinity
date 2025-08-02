@@ -11,7 +11,7 @@ import api from "~/api/axios";
 // Initial State
 const initialState: DocumentState = {
 	documents: [],
-	documentsData: new Map<string, DocumentData>(),
+	documentsData: {},
 	codes: [],
 };
 
@@ -199,7 +199,7 @@ const documentSlice = createSlice({
 		builder
 			.addCase(fetchDocumentDisplayData.fulfilled, (state, action: PayloadAction<DocumentData>) => {
 				const doc_data = action.payload;
-				state.documentsData.set(doc_data._id, doc_data);
+				state.documentsData[doc_data._id] = doc_data;
 			})
 			.addCase(fetchDocumentDisplayData.rejected, ( state, { error } ) => {
 				console.error(error.message ?? "Unexpected error occurred");

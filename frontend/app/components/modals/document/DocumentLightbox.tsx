@@ -14,7 +14,7 @@ interface DocumentLightboxProps {
 
 export default function DocumentLightbox({ document, documents, currentIndex, onClose, onNavigate }: DocumentLightboxProps) {
 	const documentsData =  useAppSelector(state => state.document.documentsData);
-	const doc_data = documentsData.get(document.data_ref) || null;
+	const doc_data = documentsData[document.data_ref] || null;
 
 	// Navigation functions
 	const showPrev = () => {

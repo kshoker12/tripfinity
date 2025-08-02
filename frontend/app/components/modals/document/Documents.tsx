@@ -3,7 +3,7 @@ import { useAppDispatch, useAppSelector } from '~/store/hooks';
 import {ViewType, type UploadedDocument, type DocumentMetadata } from '~/types/documentTypes';
 import AddDocumentDialog from '~/components/modals/document/AddDocumentDialog';
 import DocumentLightbox from '~/components/modals/document/DocumentLightbox';
-import {selectDocuments, selectDocumentState} from '~/store/selectors/documentSelectors';
+import {selectDocuments, selectDocumentState, selectDocumentsData} from '~/store/selectors/documentSelectors';
 import {
 	deletePersonalDocument,
 	deleteSharedDocument,
@@ -42,7 +42,7 @@ function Documents({ view }: DocumentsViewProps) {
 	};
 
 	const documents = useAppSelector(selectDocuments);
-	const documentState = useAppSelector(selectDocumentState);
+	const documentsData = useAppSelector(selectDocumentsData);
 
 	// Filter documents for current view
 	const filteredDocuments = documents.filter(
@@ -74,17 +74,17 @@ function Documents({ view }: DocumentsViewProps) {
 	useEffect(() => {
 		//Figure out which documents are new
 		console.log("new docs");
-		const newDocuments = documents.filter(doc => !documentState.documentsData.has(doc.data_ref));
+		const newDocuments = documents.filter(doc => !(doc.data_ref in documentsData));
 
 		Promise.all(newDocuments.map((document => {
 			dispatch(fetchDocumentDisplayData(document))
 		})))
 			.then(
 				() => {
-					console.log("done fetching data: ", documentState.documentsData);
+					console.log("done fetching data: ", documentsData);
 				}
 			);
-	}, [dispatch, documents])
+	}, [dispatch, documents, documentsData])
 
 	return (
 		<div className="h-full flex flex-col">
@@ -161,7 +161,7 @@ function DocumentPreview({ view, metadata, onOpenLightbox }: DocumentPreviewProp
 	const [pdfError, setPdfError] = useState<boolean>(false);
 	const dispatch = useAppDispatch();
 
-	const doc_data = useAppSelector(state => state.document.documentsData.get(metadata.data_ref) || null);
+	const doc_data = useAppSelector(state => state.document.documentsData[metadata.data_ref] || null);
 
 	useEffect(() => {
 		// Handle image documents

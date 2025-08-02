@@ -50,6 +50,6 @@ export interface DocumentData {
 
 export interface DocumentState {
 	documents: DocumentMetadata[];
-	documentsData: Map<string, DocumentData>;
+	documentsData: Record<string, DocumentData>;
 	codes: Code[];
 }
