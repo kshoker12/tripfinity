@@ -7,10 +7,10 @@ import bcrypt from "bcryptjs";
 import * as crypto from "node:crypto";
 
 const defaultCookieOptions = <CookieOptions>{
-	httpOnly: true,
-	secure: true,
-	maxAge: 1000 * 60 * 60 * 24 * 7,
-	sameSite: 'none'
+    httpOnly: true,
+    secure: false,
+    maxAge: 1000 * 60 * 60 * 24 * 7,
+    sameSite: 'none'
 };
 
 /**
