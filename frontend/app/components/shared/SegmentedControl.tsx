@@ -10,7 +10,7 @@ export default function SegmentedControl<Item>({ titles, selectedItem, setSelect
 	const pillWidth = 100 / labels.length;
 
 	return (
-		<div className="relative flex justify-evenly size-full bg-sage/15 rounded-full control-shadow">
+		<div className="relative flex justify-evenly size-full bg-sage/15 rounded-full control-shadow h-12">
 			<div className="absolute inset-0 rounded-full bg-sage transition-all" style={{ width: `${pillWidth}%`, left: `${pillWidth * selectedIndex}%` }}></div>
 			{labels.map((label) => {
 				const item = titles[label];
@@ -20,7 +20,7 @@ export default function SegmentedControl<Item>({ titles, selectedItem, setSelect
 						key={label}
 						onClick={handleClick}
 						className={`w-full z-10 font-medium ${selectedItem === item ? 'text-white' : 'text-black'}
-                                        transition-all`}
+                                        transition-all py-3 px-4`}
 					>
 						<span>{label}</span>
 					</button>

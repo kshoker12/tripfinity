@@ -183,7 +183,8 @@ export default function Landing() {
 	};
 
 	const formatDate = (dateStr: string) => {
-		const date = new Date(dateStr);
+		// Use the same approach as parseLocalDate to avoid timezone issues
+		const date = new Date(`${dateStr}T00:00:00`);
 		return date.toLocaleDateString('en-US', { 
 			month: 'short', 
 			day: 'numeric',

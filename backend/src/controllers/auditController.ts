@@ -93,34 +93,57 @@ export default class AuditController {
 export const auditSocketController: SocketController = {
 	general: {},
 	trip: {
-		'audit:logs:get': async (sessionInfo, io: SocketIOServer, socket: Socket, callback) => {
+		'audit:logs:get': async (sessionInfo, io: SocketIOServer, socket: Socket, callback, queryParams) => {
 			try {
-				const { page = 1, limit = 50, module } = sessionInfo.query || {};
+				const { page = 1, limit = 20, module } = queryParams || {};
+				
+				console.log('Backend received query:', { page, limit, module, tripId: sessionInfo.tripId });
 
 				const query: any = { trip_id: sessionInfo.tripId };
 				if (module && module !== 'all') {
 					query.module = module;
 				}
 
-				const skip = (Number(page) - 1) * Number(limit);
+				// Get total count first
+				const total = await AuditLog.countDocuments(query);
+				
+				// Always use exactly 20 logs per page
+				const pageSize = 20;
+				const pageNumber = Number(page) || 1;
+				const skip = (pageNumber - 1) * pageSize;
+				
+				console.log('Backend pagination:', { 
+					skip, 
+					limit: pageSize, 
+					page: pageNumber,
+					total
+				});
 
 				const auditLogs = await AuditLog.find(query)
 					.populate('user_id', 'firstName lastName username photo')
 					.sort({ createdAt: -1 })
 					.skip(skip)
-					.limit(Number(limit));
+					.limit(pageSize);
 
-				const total = await AuditLog.countDocuments(query);
+				const totalPages = Math.ceil(total / pageSize);
+				
+				console.log('Backend results:', { 
+					found: auditLogs.length, 
+					total, 
+					currentPage: pageNumber,
+					totalPages,
+					itemsPerPage: pageSize
+				});
 
 				callback!({
 					data: {
 						auditLogs,
 						pagination: {
-							currentPage: Number(page),
-							totalPages: Math.ceil(total / Number(limit)),
+							currentPage: pageNumber,
+							totalPages,
 							totalItems: total,
-							hasNext: skip + auditLogs.length < total,
-							hasPrev: Number(page) > 1,
+							hasNext: pageNumber < totalPages,
+							hasPrev: pageNumber > 1,
 						},
 					},
 				});
@@ -130,8 +153,10 @@ export const auditSocketController: SocketController = {
 			}
 		},
 
-		'audit:logs:module:get': async (sessionInfo, io: SocketIOServer, socket: Socket, callback, { module, limit = 20 }) => {
+		'audit:logs:module:get': async (sessionInfo, io: SocketIOServer, socket: Socket, callback, queryParams) => {
 			try {
+				const { module, limit = 20 } = queryParams || {};
+				
 				const auditLogs = await AuditLog.find({
 					trip_id: sessionInfo.tripId,
 					module: module,

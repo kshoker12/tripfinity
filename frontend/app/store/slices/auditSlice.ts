@@ -22,6 +22,12 @@ export const fetchAuditLogs = createAsyncThunk(
 		{ rejectWithValue }
 	) => {
 		try {
+			console.log('Frontend sending audit logs request:', { 
+				page: params.page, 
+				limit: params.limit, 
+				tripId: params.tripId,
+				module: params.module 
+			});
 			const response = await socketManager.emitWithCallback<{
 				auditLogs: AuditLog[];
 				pagination: {
@@ -32,6 +38,7 @@ export const fetchAuditLogs = createAsyncThunk(
 					hasPrev: boolean;
 				};
 			}>('audit:logs:get', 15, {
+				tripId: params.tripId,
 				page: params.page || 1,
 				limit: params.limit || 50,
 				module: params.module || 'all',
@@ -57,6 +64,7 @@ export const fetchModuleAuditLogs = createAsyncThunk(
 			const response = await socketManager.emitWithCallback<{
 				auditLogs: AuditLog[];
 			}>('audit:logs:module:get', 15, {
+				tripId: params.tripId,
 				module: params.module,
 				limit: params.limit || 20,
 			});
@@ -79,6 +87,11 @@ const auditSlice = createSlice({
 		addAuditLog: (state, action: PayloadAction<AuditLog>) => {
 			state.auditLogs.unshift(action.payload);
 		},
+		setCurrentPage: (state, action: PayloadAction<number>) => {
+			if (state.pagination) {
+				state.pagination.currentPage = action.payload;
+			}
+		}
 	},
 	extraReducers: (builder) => {
 		builder
@@ -111,5 +124,5 @@ const auditSlice = createSlice({
 	},
 });
 
-export const { clearAuditLogs, addAuditLog } = auditSlice.actions;
+export const { clearAuditLogs, addAuditLog, setCurrentPage } = auditSlice.actions;
 export default auditSlice.reducer; 

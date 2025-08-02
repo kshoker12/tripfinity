@@ -7,7 +7,7 @@ import MaterialIcon from '~/components/shared/MaterialIcon';
 import socketManager from "~/lib/socket";
 import { useAppDispatch, useAppSelector } from '~/store/hooks';
 import { selectSnackbarItems, selectSnackbarItemStack } from '~/store/selectors/snackbarSelectors';
-import { selectUserProfile } from '~/store/selectors/userSelector';
+import { selectUserProfile, selectAuthStatus } from '~/store/selectors/userSelector';
 import { fetchUserProfile, logout } from "~/store/slices/userSlice";
 import { defaultSnackbarBackgroundColors, defaultSnackbarIcons, defaultSnackbarMessages, defaultSnackbarTitles } from '~/types/snackbarTypes';
 import type { UserProfile } from "~/types/userTypes";
@@ -19,6 +19,7 @@ export default function Navigation() {
 	const dispatch = useAppDispatch();
 	const location = useLocation();
 	const userProfile = useAppSelector(selectUserProfile);
+	const authStatus = useAppSelector(selectAuthStatus);
 
 	const handleTripsClick = () => {
 		dispatch(fetchUserProfile());
@@ -43,24 +44,27 @@ export default function Navigation() {
 								</div>
 							</NavLink>
 						</div>
-						<div className="flex justify-center items-center space-x-10">
-							{[
-								{ name: 'Trips', route: '/trips' },
-								// { name: 'Explore', route: '/explore' },
-								// { name: 'Dashboard', route: '/dashboard' },
-							].map(({ name, route }) => (
-								<NavLink
-									to={`${route}`}
-									key={name}
-									className={`${location.pathname === route ? 'text-gray-800 font-semibold' : 'text-gray-500 font-medium'} text-lg hover:text-gray-800 ease-in-out duration-300`}
-									onClick={name === 'Trips' ? handleTripsClick : undefined}
-								>
-									<button className="">
-										<span>{name}</span>
-									</button>
-								</NavLink>
-							))}
-						</div>
+						{/* Only show navigation tabs when user is authenticated */}
+						{authStatus.name === 'Authenticated' && (
+							<div className="flex justify-center items-center space-x-10">
+								{[
+									{ name: 'Trips', route: '/trips' },
+									// { name: 'Explore', route: '/explore' },
+									// { name: 'Dashboard', route: '/dashboard' },
+								].map(({ name, route }) => (
+									<NavLink
+										to={`${route}`}
+										key={name}
+										className={`${location.pathname === route ? 'text-gray-800 font-semibold' : 'text-gray-500 font-medium'} text-lg hover:text-gray-800 ease-in-out duration-300`}
+										onClick={name === 'Trips' ? handleTripsClick : undefined}
+									>
+										<button className="">
+											<span>{name}</span>
+										</button>
+									</NavLink>
+								))}
+							</div>
+						)}
 						{userProfile && <AccountButton userProfile={userProfile} />}
 					</div>
 				</nav>
