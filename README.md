@@ -4,6 +4,88 @@
 
 **Team Name:** Team 23  
 **Group Members:** Roman Sinkus, Nariman Tavakoli, Karandeep Shoker, Billy Li, Dylan Medjnoun
+---
+## Milestone 5 (M5)
+
+1\. Demo
+
+* Smart split:  
+  1. Users can split costs between different users evenly or with custom splits. Debts are automatically recalculated as members log payments and add additional group purchases resulting in the optimal method to settle debts.  
+       
+* Trip recommendation:  
+  1. Users can get recommendations for new trips using the trip recommendation system. They can enter a series of inputs to create a more tailored suggestion and can choose to include their previous trip data when requesting recommendations.  
+       
+* Itinerary and Activity recommendation:  
+  1. Based on the context of the trip, users can get activity recommendations with the click of a button and auto-populate activities in the itinerary modal. These recommendations don’t only take into account the location, but also description, date of trip, etc. in order to provide the user with properly tailored recommendations.  
+* Real-time updates between collaborators:  
+  1. Users can receive realtime updates from other collaborators without needing to refresh the page allowing for rapid updates and synchronized working environments between users.  
+* Document upload:  
+  1. Users can upload documents which are accessible to the entire group as well as store their own personal documents.  
+* Photo gallery:  
+  1. Users can bulk upload photos which are accessible to everyone in the group as well as download any images present in the gallery.  
+* Interactive map:  
+  1. Users can search for destinations with an interactive map, plan routes, and set waypoints.  
+* Customizable widget dashboard:  
+  1. Users can resize widget previews to personalize their dashboard as well as rearrange widgets, and hide them by adding them to a widget drawer. These widgets can later be retrieved.  
+* Group history:  
+  1. Users can see a log of all the different actions made by group members so they can see at a glance all the different updates in the application. This synergizes the feature-rich nature of the application.
+
+2\. Update the goals list
+
+* Minimal  
+  1. **\[Completed\]** Users can create an account, securely login, and access their trips and personal data. \[See “Task Breakdown” for detailed breakdown of task\]  
+  2. **\[Completed\]** Users can create new trips, set destinations, and invite friends to collaborate with and plan trips in real time through live sync.   
+  3. **\[Completed\]** Users can create and organize notes, upload travel documents, store images, and keep track of Airbnb/Vrbo entry codes.  
+  4. **\[Completed\]** Users can upload shared expenses and the widget automatically divides shared expenses based on the method the user desires (equal, charge to one person, custom). Users can view how much they are owed from others and how much they owe. \[See “Task Breakdown” for detailed breakdown of task\]  
+     1. Adjustment: Instead of custom cost splits being made using percentages, these custom splits are defined using the dollar amount.  
+  5. **\[Completed\]** Each trip includes an itinerary view with a calendar that displays events like flights, dinners, or tours. This keeps the group updated on daily plans.  
+* Standard  
+  1. **\[Completed\]** Users can quickly invite other users to their trip by searching for their username.  
+     1. Adjustment: This feature was modified from “building a friend list and inviting people from the friends list”. Since the application is a collaborative productivity tool and not a social media platform, we changed this requirement to inviting someone via username since we decided the application made more sense to not have a “friends list” (similar to google docs). We spoke with both Chris and Ansh about this and they both approved this change.  
+  2. **\[Completed\]** Users can create and participate in polls to help decide destinations, activities, or meal plans. Results are displayed in real-time to help groups reach consensus faster.  
+  3. **\[Completed\]** A real-time chat widget allows group members to communicate in real time about trip planning. Messages are organized per trip and retained after trip completion for future reference.  
+  4. **\[Completed\]** Users can upload and view trip photos via the gallery widget, with all photos stored in the database and accessible to all trip collaborators.  
+     1. Adjustment: This feature initially entailed integration with Google Drive/Google Photos, but since people may not have google drive accounts it makes more sense for the prototype to simply store these photos in the database. Chris agreed with this change and Ansh approved as well.  
+  5. **\[Completed\]** Users have access to an interactive map powered by Google Maps API to explore amenities, plan routes, and discover activities.  
+  6. **\[Completed\]** All collaborators in a trip can make edits in the dashboard widgets, edit trip details, and add/remove members. This feature follows a similar workflow to other collaborative productivity applications like Google Docs and Canva.  
+     1. Adjustment: This requirement initially entailed one trip creator who could edit the permissions of the different users in the trip, but after further developing the user experience, we decided it made more sense for all collaborators to have the same access level to reduce unnecessary complexity for the user. Both Chris and Ansh approved this change.  
+* Stretch  
+  1. **\[Completed\]** Users can use an AI chatbot to ask questions and get suggestions for each trip. This chatbot responds in a controlled and focused manner to users' questions by being concise and informative. It also has the context of the user's trip, so users don't need to explicitly mention trip details. The chatbot also remembers previous chats, allowing users to have threaded conversations.  
+  2. **\[Completed\]** Users can get recommendations based on popular travel destinations and if they have pre-existing active or previous trips, the recommendation will take this information into account. Users are able to access this feature on the “Your Trips” page when adding a new trip.  
+  3. **\[Completed\]** Users can press "Get Recommendations" in the itinerary widget and receive focused suggestions based on the activities they are currently planning for the trip. They can then press the "Add Activity" button, choose a time, and add the suggested activity to their itinerary.  
+  4. **\[Completed\]** Users can drag to rearrange and resize widgets according to their preferences to create a more customized layout. They can also hide widgets they don't need and add hidden widgets back from the widget drawer. Finally, the custom layout is persisted across sessions.  
+  5. **\[Dropped\]** Users can publish their trips to a public feed where others can browse and get inspiration for their own trips. We are uncertain if we will implement this feature and have discussed with Chris and Ansh that we will likely drop this stretch goal.  
+     1. Replacement: **\[Completed\]** Integrated logging system that monitors widgets across the application to serve as a central hub for the latest updates across all users in a group. It helps users stay up to date with changes on the trip dashboard and supports auditing of key trip-related events. It also incorporates a system of pagination for all activity logs and allows users to filter by widget.
+
+3\. Updated non-trivial elements
+
+| Feature | Description | Status |
+| :---- | :---- | :---- |
+| AI Chatbot | Context-aware chatbot with detailed knowledge of each trip, streaming responses token-by-token for real-time markdown rendering, injected trip data for better relevance, persistent chat history, and precision-crafted prompts to deliver helpful, high-quality suggestions in threaded conversations. | Completed |
+| Trip Recommendation System | AI-powered recommendation engine using OpenAI to analyze user preferences, past travel choices, and trending destinations. Delivers personalized suggestions with optimized performance by utilizing streaming infrastructure and precise prompt design for accurate, meaningful trip recommendations. | Completed |
+| Live Sync via Socket Server | Robust real-time synchronization infrastructure handling secure, isolated socket rooms for each trip, consistent broadcasting to reflect frequent updates across widgets, precise user session tracking, and resilient reconnection logic ensuring a stable, scalable, and secure collaboration environment. | Completed |
+| Smart Cost-Split Budget | Smart expense management enables real-time splitting and tracking of trip finances. Features robust mathematical logic for fair and customizable expense splits, dynamic recalculation when adding new payments or expenses, complex debt handling, and accurate real-time balance updates with user-friendly comma-separated formatting. | Completed |
+| Itinerary with AI-powered Recommendations | Dynamic day-by-day activity planning powered by AI-generated activity suggestions tailored to current trip details. Features real-time updates when adding new content for seamless collaboration, context-aware AI recommendations, and intuitive snackbar notifications to enhance user interaction and feedback. | Completed |
+| Real-time Chat | Interactive chat featuring reactions, polls, message pinning, and real-time messaging tightly integrated with our resilient socket infrastructure. Offers seamless, synchronized communication to enhance collaboration throughout trips. | Completed |
+| Document Drawer | Enhanced file management supporting PDFs and images, with thumbnails generated for collective views, file previews, optimized loading speeds, and improved backend architecture for reliable document handling. | Completed |
+| Interactive Map | Interactive mapping using Google Maps API, providing easy location searches, detailed route planning, waypoint management, direction assistance, and reliable location saving with comprehensive error handling. | Completed |
+| Gallery | User-friendly gallery supporting image uploads with autoplay carousel dashboard preview, download feature, quick-loading image preview via lightbox, and instant real-time photo sharing among trip members. | Completed |
+| Widget Drawer \+ Dashboard Customization | Highly customizable drag-and-drop dashboard powered by GridStack and React. Supports flexible widget rearrangement, resizing, easy click-to-add functionality, persistent and synchronized layouts, fully responsive design, and smooth animations, providing users a personalized and interactive interface experience. | Completed |
+| Activity History | Integrated logging system that monitors widgets across the application to serve as a central hub for the latest updates across all users in a group. It helps users stay up to date with changes on the trip dashboard and supports auditing of key trip-related events. It also incorporates a system of pagination for all activity logs and allows users to filter by widget. | Completed |
+
+4\. M5 highlights:
+
+* Added:  
+  1. AI-powered trip recommendations: Users can get recommendations for new trips using the trip recommendation system. They can enter a series of inputs to create a more tailored suggestion and can choose to include their previous trip data when requesting recommendations.  
+  2. AI-powered activity recommendations: Within the itineraries widget, when a user opens the \`Add Activity\` Panel, they now have a new option to get recommendations. This feature generates recommended activities for the user based on the trip information. Users can then choose from recommendations and add to their trip. As more activities are added to trips, the quality of responses gets better as now there is more context for the recommendation system.   
+  3. Activity History: The Activity history feature maintains a record of each \`ADD\`, \`EDIT\`, and \`DELETE\` operation which occurred in the trip for each widget and who conducted the operation and a timestamp as well. This allows users to get a summary of latest updates in the trip and also is useful for auditing purposes.   
+  4. Snackbar: The app is now powered with a snackbar that provides a nice interface to present information, warnings, and error messages in real time. The snackbar uses a message queue that can show multiple messages at a time.  
+* Changed:  
+  1. Overall UI Redesign: The UI has been redesigned to maintain a consistent sage theme throughout the application, glass polymorphism accents, and gentle gradients. Each modal and widget preview has been adjusted to create a more uniform user experience. The overall dashboard, each individual modal, the trip details page, and the trips page were all included in this redesign.  
+* Removed:  
+  1. N/A (nothing has been removed during this milestone)  
+* Dropped:  
+  1. N/A (nothing has been dropped during this milestone)
 
 ---
 
