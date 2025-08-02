@@ -33,7 +33,12 @@ TripFinity is a comprehensive collaborative trip planning platform that eliminat
 
      
 * Real-time updates between collaborators:  
-  1. Users can receive realtime updates from other collaborators without needing to refresh the page allowing for rapid updates and synchronized working environments between users.  
+  1. Users can receive realtime updates from other collaborators without needing to refresh the page allowing for rapid updates and synchronized working environments between users.
+
+https://github.students.cs.ubc.ca/CPSC455-2025S/team23/assets/22144/244b37b3-9156-4d44-a002-3d7a4c8a646d
+
+
+
 * Document upload:
   1. Users can upload documents which are accessible to the entire group as well as store their own personal documents.
   <img width="1073" alt="Document Drawer" src="https://github.students.cs.ubc.ca/CPSC455-2025S/team23/assets/16994/c0ab3916-ebab-4e2d-aacf-0423c829a98f">
