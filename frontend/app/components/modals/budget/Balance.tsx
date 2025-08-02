@@ -191,7 +191,7 @@ export default function Balance() {
 							</div>
 							
 							<div className={`border rounded-xl p-4 ${netBalance >= 0 ? 'bg-blue-50 border-blue-200' : 'bg-orange-50 border-orange-200'}`}>
-								<div className="text-sm font-medium text-orange-600 mb-2">Net Balance</div>
+								<div className="text-sm font-medium text-blue-600 mb-2">Net Balance</div>
 								<div className={`text-2xl font-bold ${netBalance >= 0 ? 'text-blue-600' : 'text-orange-600'}`}>
 								{netBalance >= 0 ? '' : '-'}${formatNumber(Math.abs(netBalance))}
 								</div>
