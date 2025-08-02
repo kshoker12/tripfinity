@@ -67,7 +67,6 @@ export function TripRecommendation({ setShowRecommendationModal, onOpenAddTripMo
     const tripRecommendationFormRef = useRef<HTMLDivElement>(null);
 
     useOutsideClick(() => setShowRecommendationModal(false), [tripRecommendationRef, tripRecommendationFormRef]);
-    useOutsideClick(() => setShowRecommendationModal(false), [tripRecommendationFormRef]);
 
     // Parse streaming content into individual cards as data arrives
     const parseStreamingIntoCards = useCallback((content: string, expectedCount: number): Array<{id: number, content: string}> => {

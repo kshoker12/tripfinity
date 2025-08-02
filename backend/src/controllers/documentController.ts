@@ -5,6 +5,7 @@ import { Server as SocketIOServer, Socket } from 'socket.io';
 import {checkBodyContainsElements, MissingRequiredFieldError} from "./auth/inputChecker";
 import {UserTripRoomSessionInfo} from "../session";
 import DocumentData from "../models/DocumentDrawer/DocumentData";
+import { logActivityAdd, logActivityDelete } from '../utils/auditHelper';
 
 const DOCUMENT_DATA_MAX_SIZE = 2 * 1024 * 1024; //2MB
 
@@ -55,6 +56,15 @@ const documentController: SocketController = {
 				if (code.type === 'personal') {
 					callback!({ data: code });
 				} else {
+					// Log audit for shared codes only
+					await logActivityAdd(
+						sessionInfo.tripId,
+						sessionInfo.userId,
+						'document',
+						`code "${code.name || 'Untitled'}"`,
+						{ codeId: code._id, codeName: code.name }
+					);
+					
 					io.to(`trip-${sessionInfo.tripId}`).emit('document:code:added', code);
 					callback!({ data: 'success' });
 				}
@@ -71,10 +81,27 @@ const documentController: SocketController = {
 			{ codeId, type }
 		) => {
 			try {
+				// Get code details before deletion for audit log (shared codes only)
+				let codeDetails = null;
+				if (type === 'shared') {
+					codeDetails = await Code.findById(codeId);
+				}
+				
 				await Code.findByIdAndDelete(codeId);
 				if (type === 'personal') {
 					callback!({ data: codeId });
 				} else {
+					// Log audit for shared codes only
+					if (codeDetails) {
+						await logActivityDelete(
+							sessionInfo.tripId,
+							sessionInfo.userId,
+							'document',
+							`code "${codeDetails.name || 'Untitled'}"`,
+							{ codeId: codeDetails._id, codeName: codeDetails.name }
+						);
+					}
+					
 					io.to(`trip-${sessionInfo.tripId}`).emit('document:code:deleted', codeId);
 					callback!({ data: 'success' });
 				}
@@ -140,6 +167,15 @@ const documentController: SocketController = {
 			if (uploadedData.kind === 'personal') {
 				callback!({ data: metadataObj });
 			} else {
+				// Log audit for shared documents only
+				await logActivityAdd(
+					sessionInfo.tripId,
+					sessionInfo.userId,
+					'document',
+					`document "${uploadedData.name}"`,
+					{ documentId: metadataObj._id, fileName: uploadedData.name, fileType: uploadedData.type }
+				);
+				
 				io.to(`trip-${sessionInfo.tripId}`).emit('document:added', metadataObj);
 				callback!({ data: 'success' });
 			}
@@ -161,6 +197,15 @@ const documentController: SocketController = {
 				if (type === 'personal') {
 					callback!({ data: documentId });
 				} else {
+					// Log audit for shared documents only
+					await logActivityDelete(
+						sessionInfo.tripId,
+						sessionInfo.userId,
+						'document',
+						`document "${docMetadata.name}"`,
+						{ documentId: docMetadata._id, fileName: docMetadata.name, fileType: docMetadata.type }
+					);
+					
 					io.to(`trip-${sessionInfo.tripId}`).emit('document:deleted', documentId);
 					callback!({ data: 'success' });
 				}

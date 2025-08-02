@@ -2,6 +2,7 @@ import { Types } from 'mongoose';
 import TripPlace from '../models/Map/TripPlace';
 import TripRoute from '../models/Map/TripRoute';
 import type { SocketController } from './controllers';
+import { logActivityAdd, logActivityEdit, logActivityDelete } from '../utils/auditHelper';
 
 export default {
 	trip: {
@@ -14,20 +15,38 @@ export default {
 				callback!({ error: `Failed to get routes: ${(error as Error).message}` });
 			}
 		},
-		'map:saveRoute': async ({ tripId, roomName }, server, sender, callback, route) => {
+		'map:saveRoute': async ({ tripId, roomName, userId }, server, sender, callback, route) => {
 			try {
 				if (route._id) {
+					// Editing existing route
 					await TripRoute.findOneAndUpdate({ _id: route._id, trip_id: tripId }, route, {
 						upsert: true,
 						new: true,
 						setDefaultsOnInsert: true,
 					}).exec();
+					
+					await logActivityEdit(
+						tripId,
+						userId,
+						'map',
+						`route "${route.name || 'Untitled'}"`,
+						{ routeId: route._id, routeName: route.name }
+					);
 				} else {
+					// Adding new route
 					const newRoute = new TripRoute({
 						...route,
 						trip_id: tripId,
 					});
 					await newRoute.save();
+					
+					await logActivityAdd(
+						tripId,
+						userId,
+						'map',
+						`route "${route.name || 'Untitled'}"`,
+						{ routeId: newRoute._id, routeName: route.name }
+					);
 				}
 
 				const routes = await TripRoute.find({ trip_id: tripId }).populate('tags').exec();
@@ -40,9 +59,23 @@ export default {
 				callback!({ error: `Failed to save route: ${(error as Error).message}` });
 			}
 		},
-		'map:deleteRoutes': async ({ tripId, roomName }, server, sender, callback, routeIds) => {
+		'map:deleteRoutes': async ({ tripId, roomName, userId }, server, sender, callback, routeIds) => {
 			try {
+				// Get route details before deletion for audit log
+				const routesToDelete = await TripRoute.find({ _id: { $in: routeIds } }).exec();
+				
 				await TripRoute.deleteMany({ _id: { $in: routeIds } }).exec();
+				
+				// Log audit for each deleted route
+				for (const route of routesToDelete) {
+					await logActivityDelete(
+						tripId,
+						userId,
+						'map',
+						`route "${route.name || 'Untitled'}"`,
+						{ routeId: route._id, routeName: route.name }
+					);
+				}
 				
 				const routes = await TripRoute.find({ trip_id: tripId }).populate('tags').exec();
 				server.in(roomName).emit('map:updateRoutes', routes);
@@ -65,11 +98,19 @@ export default {
 				callback!({ error: `Failed to get saved places: ${(error as Error).message}` });
 			}
 		},
-		'map:savePlace': async ({ tripId, roomName }, server, socket, callback, newPlace) => {
+		'map:savePlace': async ({ tripId, roomName, userId }, server, socket, callback, newPlace) => {
 			try {
 				const place = new TripPlace(newPlace);
 				place.trip_id = new Types.ObjectId(tripId);
 				await place.save();
+
+				await logActivityAdd(
+					tripId,
+					userId,
+					'map',
+					`place "${newPlace.name || 'Untitled'}"`,
+					{ placeId: place._id, placeName: newPlace.name }
+				);
 
 				const places = await TripPlace.find({ trip_id: tripId }).populate('tags').exec();
 				server.in(roomName).emit('map:updateSavedPlaces', places);
@@ -81,8 +122,16 @@ export default {
 				callback!({ error: `Failed to save place: ${(error as Error).message}` });
 			}
 		},
-		'map:unsavePlace': async ({ tripId, roomName }, server, _, callback, place) => {
+		'map:unsavePlace': async ({ tripId, roomName, userId }, server, _, callback, place) => {
 			try {
+				await logActivityDelete(
+					tripId,
+					userId,
+					'map',
+					`place "${place.name || 'Untitled'}"`,
+					{ placeId: place._id, placeName: place.name }
+				);
+
 				await TripPlace.findByIdAndDelete(place._id).exec();
 
 				const places = await TripPlace.find({ trip_id: tripId }).populate('tags').exec();
