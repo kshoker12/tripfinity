@@ -5,7 +5,7 @@ import Sendable from '../models/Chat/Sendable';
 import type { SocketController } from './controllers';
 import { Server as SocketIOServer, Socket } from 'socket.io';
 import { Poll as PollType, PollOption } from '../types/chatTypes';
-import { logActivityAdd } from '../utils/auditHelper';
+import { logActivityAdd, logActivityDelete } from '../utils/auditHelper';
 
 const chatController: SocketController = {
 	general: {},
@@ -127,13 +127,28 @@ const chatController: SocketController = {
 			try {
 				const sendable = await Sendable.findById(sendableId);
 				if (!sendable) throw new Error('Sendable not found');
+				
+				const isHiding = sendable.active;
+				
 				sendable.active = !sendable.active;
 				await sendable.save();
+				
+				if (isHiding) {
+					// Create audit log for message deletion (hiding) - without message content
+					await logActivityDelete(
+						sessionInfo.tripId,
+						sessionInfo.userId,
+						'chat',
+						`${sendable.type}`,
+						{ sendableId: sendable._id, type: sendable.type, action: 'hidden' }
+					);
+				}
+				
 				io.to(`trip-${sendable.trip_id}`).emit('chat:sendable:updated', sendable);
 				callback!({ data: 'success' });
 			} catch (err: unknown) {
-				console.error('❌ Error pinning message:', err);
-				callback!({ error: `Failed to update reaction: ${(err as Error).message}` });
+				console.error('❌ Error hiding/unhiding message:', err);
+				callback!({ error: `Failed to hide/unhide message: ${(err as Error).message}` });
 			}
 		},
 		'chat:sendables:react': async (

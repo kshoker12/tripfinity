@@ -63,14 +63,6 @@ export const getConversationExpiryTime = (tripId: string): string | null => {
     const now = new Date();
     const timeLeft = expiryDate.getTime() - now.getTime();
     
-    console.log('🕐 Expiry calculation:', {
-      tripId,
-      expiryTimestamp: parsedItem.expiry,
-      expiryDate: expiryDate.toLocaleString(),
-      now: now.toLocaleString(),
-      timeLeftMs: timeLeft,
-      timeLeftMinutes: Math.floor(timeLeft / (1000 * 60))
-    });
     
     if (timeLeft <= 0) return null;
     
