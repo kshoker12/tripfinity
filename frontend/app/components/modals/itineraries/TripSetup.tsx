@@ -25,7 +25,8 @@ export default function TripSetupModal({ close }: { close: () => void }) {
     const [membersObj, setMembersObj] = useState<User[]>([...allUsers]);
     const tripSetupRef = useRef<HTMLDivElement>(null);
     const addMemberRef = useRef<HTMLDivElement>(null);
-    useOutsideClick(() => close(), [tripSetupRef, addMemberRef]);
+    const startDateRef = useRef<HTMLInputElement>(null);
+    const endDateRef = useRef<HTMLInputElement>(null);
 
     // UI state
     const [deleteMode, setDeleteMode] = useState(false);
@@ -162,7 +163,7 @@ export default function TripSetupModal({ close }: { close: () => void }) {
                         </div>
 
                         {/* dates */}
-                        <LocalizationProvider dateAdapter={AdapterDateFns}>
+                        <LocalizationProvider  dateAdapter={AdapterDateFns}>
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                                 <div className="space-y-2">
                                     <label
@@ -172,6 +173,7 @@ export default function TripSetupModal({ close }: { close: () => void }) {
                                         Start Date
                                     </label>
                                     <DatePicker
+                                        ref={startDateRef}
                                         value={startDate}
                                         onChange={handleStartDateChange}
                                         maxDate={endDate || undefined}
@@ -213,6 +215,7 @@ export default function TripSetupModal({ close }: { close: () => void }) {
                                         End Date
                                     </label>
                                     <DatePicker
+                                        ref={endDateRef}
                                         value={endDate}
                                         onChange={handleEndDateChange}
                                         minDate={startDate || undefined}

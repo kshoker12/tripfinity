@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { searchUsers } from '~/api/users';
 import type { User } from '~/types/userTypes';
@@ -7,6 +7,10 @@ import type { ReactSetter } from '~/utils/types';
 import { useAppSelector } from '~/store/hooks';
 import { selectUserProfile } from '~/store/selectors/userSelector';
 import { useOutsideClick } from '~/utils/hooks';
+import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
+import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
+import { DatePicker } from '@mui/x-date-pickers/DatePicker';
+import dayjs, { type Dayjs } from 'dayjs';
 
 export type AddTripModalProps = {
 	onClose: () => void;
@@ -30,7 +34,54 @@ export function AddTripModal({
 	const [errors, setErrors] = useState({ name: '', dates: '' });
 	const addTripRef = useRef<HTMLDivElement>(null);
 
-	useOutsideClick(() => onClose(), [addTripRef]);
+	// Custom outside click handler that ignores MUI date picker popups
+	const handleOutsideClick = useCallback((event: MouseEvent) => {
+		// Check if the click target is inside the modal or is a MUI date picker element
+		const target = event.target as Element;
+		
+		// Don't close if clicking on MUI date picker elements
+		if (target.closest('.MuiPickersPopper-root') || 
+			target.closest('.MuiPaper-root') || 
+			target.closest('.MuiPickersLayout-root') ||
+			target.closest('.MuiDateCalendar-root') ||
+			target.closest('.MuiDayCalendar-root') ||
+			target.closest('.MuiPickersDay-root')) {
+			return;
+		}
+		
+		// Don't close if clicking inside the modal
+		if (addTripRef.current && addTripRef.current.contains(target)) {
+			return;
+		}
+		
+		// Close the modal
+		onClose();
+	}, [onClose]);
+
+	useEffect(() => {
+		document.addEventListener('mousedown', handleOutsideClick);
+		return () => {
+			document.removeEventListener('mousedown', handleOutsideClick);
+		};
+	}, [handleOutsideClick]);
+
+	// Helper function to validate date range
+	const validateDateRange = useCallback((startDate: string, endDate: string) => {
+		if (!startDate || !endDate) return 'Both start and end dates are required';
+		
+		const start = dayjs(startDate);
+		const end = dayjs(endDate);
+		
+		if (start.isAfter(end)) {
+			return 'Start date cannot be after end date';
+		}
+		
+		if (start.isBefore(dayjs(), 'day')) {
+			return 'Start date cannot be in the past';
+		}
+		
+		return null;
+	}, []);
 
 	useEffect(() => {
 		const delayDebounce = setTimeout(() => {
@@ -70,10 +121,9 @@ export function AddTripModal({
 			newErrors.name = 'Trip name is required';
 		}
 		
-		if (!newTrip.startDate || !newTrip.endDate) {
-			newErrors.dates = 'Both start and end dates are required';
-		} else if (new Date(newTrip.startDate) > new Date(newTrip.endDate)) {
-			newErrors.dates = 'Start date must be before end date';
+		const dateError = validateDateRange(newTrip.startDate, newTrip.endDate);
+		if (dateError) {
+			newErrors.dates = dateError;
 		}
 		
 		setErrors(newErrors);
@@ -116,20 +166,88 @@ export function AddTripModal({
 							}}
 							className="border rounded-md p-2"
 						/>
-						<input type="date" value={newTrip.startDate}
-							onChange={(e) => {
-								setNewTrip({ ...newTrip, startDate: e.target.value });
-								if (errors.dates) setErrors({ ...errors, dates: '' });
-							}}
-							className="border rounded-md p-2"
-						/>
-						<input type="date" value={newTrip.endDate}
-							onChange={(e) => {
-								setNewTrip({ ...newTrip, endDate: e.target.value });
-								if (errors.dates) setErrors({ ...errors, dates: '' });
-							}}
-							className="border rounded-md p-2"
-						/>
+						
+						<LocalizationProvider dateAdapter={AdapterDayjs}>
+							<div className="grid grid-cols-2 gap-2">
+								<div>
+									<label className="block text-xs text-gray-600 mb-1">Start Date</label>
+									<DatePicker
+										value={newTrip.startDate ? dayjs(newTrip.startDate) : null}
+										onChange={(value) => {
+											if (value && 'format' in value) {
+												setNewTrip({ ...newTrip, startDate: value.format('YYYY-MM-DD') });
+											} else {
+												setNewTrip({ ...newTrip, startDate: '' });
+											}
+											if (errors.dates) setErrors({ ...errors, dates: '' });
+										}}
+										slotProps={{
+											textField: {
+												placeholder: 'Select start date',
+												className: 'w-full',
+												size: 'small',
+												sx: {
+													'& .MuiOutlinedInput-root': {
+														borderRadius: '6px',
+														border: '1px solid #d1d5db',
+														'&:hover': {
+															borderColor: '#3b82f6',
+														},
+														'&.Mui-focused': {
+															borderColor: '#3b82f6',
+															boxShadow: '0 0 0 2px rgba(59, 130, 246, 0.1)',
+														},
+													},
+													'& .MuiOutlinedInput-input': {
+														padding: '8px 12px',
+														fontSize: '14px',
+													},
+												},
+											},
+										}}
+									/>
+								</div>
+								<div>
+									<label className="block text-xs text-gray-600 mb-1">End Date</label>
+									<DatePicker
+										value={newTrip.endDate ? dayjs(newTrip.endDate) : null}
+										onChange={(value) => {
+											if (value && 'format' in value) {
+												setNewTrip({ ...newTrip, endDate: value.format('YYYY-MM-DD') });
+											} else {
+												setNewTrip({ ...newTrip, endDate: '' });
+											}
+											if (errors.dates) setErrors({ ...errors, dates: '' });
+										}}
+										slotProps={{
+											textField: {
+												placeholder: 'Select end date',
+												className: 'w-full',
+												size: 'small',
+												sx: {
+													'& .MuiOutlinedInput-root': {
+														borderRadius: '6px',
+														border: '1px solid #d1d5db',
+														'&:hover': {
+															borderColor: '#3b82f6',
+														},
+														'&.Mui-focused': {
+															borderColor: '#3b82f6',
+															boxShadow: '0 0 0 2px rgba(59, 130, 246, 0.1)',
+														},
+													},
+													'& .MuiOutlinedInput-input': {
+														padding: '8px 12px',
+														fontSize: '14px',
+													},
+												},
+											},
+										}}
+									/>
+								</div>
+							</div>
+						</LocalizationProvider>
+						
 						<textarea placeholder="Description" value={newTrip.description}
 							onChange={(e) => setNewTrip({ ...newTrip, description: e.target.value })}
 							className="border rounded-md p-2"

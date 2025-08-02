@@ -14,6 +14,7 @@ export interface UserState {
         errorMessage: Optional<string>;
     };
 	accessToken: Optional<string>;
+	isLoadingProfile: boolean;
 }
 
 // This represents the User entity, not the user state.

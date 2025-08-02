@@ -9,6 +9,10 @@ import type { ReactSetter } from '~/utils/types';
 import { useAppSelector } from '~/store/hooks';
 import { selectUserProfile } from '~/store/selectors/userSelector';
 import { useOutsideClick } from '~/utils/hooks';
+import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
+import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
+import { DatePicker } from '@mui/x-date-pickers/DatePicker';
+import dayjs, { type Dayjs } from 'dayjs';
 
 interface TripInfo {
     name: string;
@@ -56,6 +60,24 @@ export function TripRecommendation({ setShowRecommendationModal, onOpenAddTripMo
         tripHistory: [],
     });
 
+    // Helper function to validate date range
+    const validateDateRange = useCallback((startDate: string, endDate: string) => {
+        if (!startDate || !endDate) return null;
+        
+        const start = dayjs(startDate);
+        const end = dayjs(endDate);
+        
+        if (start.isAfter(end)) {
+            return 'Start date cannot be after end date';
+        }
+        
+        if (start.isBefore(dayjs(), 'day')) {
+            return 'Start date cannot be in the past';
+        }
+        
+        return null;
+    }, []);
+
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [addingTripId, setAddingTripId] = useState<number | null>(null);
@@ -66,7 +88,36 @@ export function TripRecommendation({ setShowRecommendationModal, onOpenAddTripMo
     const tripRecommendationRef = useRef<HTMLDivElement>(null);
     const tripRecommendationFormRef = useRef<HTMLDivElement>(null);
 
-    useOutsideClick(() => setShowRecommendationModal(false), [tripRecommendationRef, tripRecommendationFormRef]);
+    // Custom outside click handler that ignores MUI date picker popups
+    const handleOutsideClick = useCallback((event: MouseEvent) => {
+        // Check if the click target is inside the modal or is a MUI date picker element
+        const target = event.target as Element;
+        
+        // Don't close if clicking on MUI date picker elements
+        if (target.closest('.MuiPickersPopper-root') || 
+            target.closest('.MuiPaper-root') || 
+            target.closest('.MuiPickersLayout-root') ||
+            target.closest('.MuiDateCalendar-root') ||
+            target.closest('.MuiDayCalendar-root') ||
+            target.closest('.MuiPickersDay-root')) {
+            return;
+        }
+        
+        // Don't close if clicking inside the modal
+        if (tripRecommendationRef.current && tripRecommendationRef.current.contains(target)) {
+            return;
+        }
+        
+        // Close the modal
+        setShowRecommendationModal(false);
+    }, [setShowRecommendationModal]);
+
+    useEffect(() => {
+        document.addEventListener('mousedown', handleOutsideClick);
+        return () => {
+            document.removeEventListener('mousedown', handleOutsideClick);
+        };
+    }, [handleOutsideClick]);
 
     // Parse streaming content into individual cards as data arrives
     const parseStreamingIntoCards = useCallback((content: string, expectedCount: number): Array<{id: number, content: string}> => {
@@ -193,22 +244,13 @@ export function TripRecommendation({ setShowRecommendationModal, onOpenAddTripMo
                 // Validate date range
                 if ((field === 'startDate' || field === 'endDate') && typeof value === 'string') {
                     const newForm = { ...form, [field]: value };
-                    if (newForm.startDate && newForm.endDate) {
-                        const startDate = new Date(newForm.startDate);
-                        const endDate = new Date(newForm.endDate);
-                        
-                        if (startDate > endDate) {
-                            setValidationErrors(prev => ({
-                                ...prev,
-                                dateRange: 'Start date cannot be after end date'
-                            }));
-                        } else {
-                            setValidationErrors(prev => {
-                                const newErrors = { ...prev };
-                                delete newErrors.dateRange;
-                                return newErrors;
-                            });
-                        }
+                    const dateError = validateDateRange(newForm.startDate, newForm.endDate);
+                    
+                    if (dateError) {
+                        setValidationErrors(prev => ({
+                            ...prev,
+                            dateRange: dateError
+                        }));
                     } else {
                         setValidationErrors(prev => {
                             const newErrors = { ...prev };
@@ -551,26 +593,84 @@ export function TripRecommendation({ setShowRecommendationModal, onOpenAddTripMo
                                 Select dates <span className="text-gray-400">(optional)</span>
                             </p>
                             
-                            <div className="grid grid-cols-2 gap-2">
-                                <div>
-                                    <label className="block text-xs text-gray-600 mb-1">Start Date</label>
-                                    <input 
-                                        type="date" 
-                                        value={form.startDate}
-                                        onChange={(e) => handleInputChange('startDate', e.target.value)}
-                                        className="w-full border rounded-md p-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                                    />
+                            <LocalizationProvider dateAdapter={AdapterDayjs}>
+                                <div className="grid grid-cols-2 gap-2">
+                                    <div>
+                                        <label className="block text-xs text-gray-600 mb-1">Start Date</label>
+                                        <DatePicker
+                                            value={form.startDate ? dayjs(form.startDate) : null}
+                                            onChange={(value) => {
+                                                if (value && 'format' in value) {
+                                                    handleInputChange('startDate', value.format('YYYY-MM-DD'));
+                                                } else {
+                                                    handleInputChange('startDate', '');
+                                                }
+                                            }}
+                                            slotProps={{
+                                                textField: {
+                                                    placeholder: 'Select start date',
+                                                    className: 'w-full',
+                                                    size: 'small',
+                                                    sx: {
+                                                        '& .MuiOutlinedInput-root': {
+                                                            borderRadius: '6px',
+                                                            border: '1px solid #d1d5db',
+                                                            '&:hover': {
+                                                                borderColor: '#3b82f6',
+                                                            },
+                                                            '&.Mui-focused': {
+                                                                borderColor: '#3b82f6',
+                                                                boxShadow: '0 0 0 2px rgba(59, 130, 246, 0.1)',
+                                                            },
+                                                        },
+                                                        '& .MuiOutlinedInput-input': {
+                                                            padding: '8px 12px',
+                                                            fontSize: '14px',
+                                                        },
+                                                    },
+                                                },
+                                            }}
+                                        />
+                                    </div>
+                                    <div>
+                                        <label className="block text-xs text-gray-600 mb-1">End Date</label>
+                                        <DatePicker
+                                            value={form.endDate ? dayjs(form.endDate) : null}
+                                            onChange={(value) => {
+                                                if (value && 'format' in value) {
+                                                    handleInputChange('endDate', value.format('YYYY-MM-DD'));
+                                                } else {
+                                                    handleInputChange('endDate', '');
+                                                }
+                                            }}
+                                            slotProps={{
+                                                textField: {
+                                                    placeholder: 'Select end date',
+                                                    className: 'w-full',
+                                                    size: 'small',
+                                                    sx: {
+                                                        '& .MuiOutlinedInput-root': {
+                                                            borderRadius: '6px',
+                                                            border: '1px solid #d1d5db',
+                                                            '&:hover': {
+                                                                borderColor: '#3b82f6',
+                                                            },
+                                                            '&.Mui-focused': {
+                                                                borderColor: '#3b82f6',
+                                                                boxShadow: '0 0 0 2px rgba(59, 130, 246, 0.1)',
+                                                            },
+                                                        },
+                                                        '& .MuiOutlinedInput-input': {
+                                                            padding: '8px 12px',
+                                                            fontSize: '14px',
+                                                        },
+                                                    },
+                                                },
+                                            }}
+                                        />
+                                    </div>
                                 </div>
-                                <div>
-                                    <label className="block text-xs text-gray-600 mb-1">End Date</label>
-                                    <input 
-                                        type="date" 
-                                        value={form.endDate}
-                                        onChange={(e) => handleInputChange('endDate', e.target.value)}
-                                        className="w-full border rounded-md p-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                                    />
-                                </div>
-                            </div>
+                            </LocalizationProvider>
                             {validationErrors.dateRange && (
                                 <p className="text-red-500 text-sm mt-1">{validationErrors.dateRange}</p>
                             )}

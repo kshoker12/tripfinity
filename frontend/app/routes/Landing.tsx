@@ -6,7 +6,7 @@ import { AddTripModal } from '../components/AddTrip';
 import { clearTrip, joinTripRoom } from '~/store/slices/appSlice';
 import { useAppDispatch, useAppSelector } from '~/store/hooks';
 import { createItineraryDays } from '~/api/itinerary';
-import { selectAuthStatus, selectUserProfile } from '~/store/selectors/userSelector';
+import { selectAuthStatus, selectUserProfile, selectIsLoadingProfile } from '~/store/selectors/userSelector';
 import { fetchUserProfile } from '~/store/slices/userSlice';
 import {AuthStatus, type UserProfile} from '~/types/userTypes';
 import type { Optional } from '~/utils/types';
@@ -43,6 +43,7 @@ export default function Landing() {
 	const dispatch = useAppDispatch();
 	const userProfile = useAppSelector(selectUserProfile);
 	const { name: authStatus, errorMessage: authErrorMessage } = useAppSelector(selectAuthStatus);
+	const isLoadingProfile = useAppSelector(selectIsLoadingProfile);
 	const [selectedButton, setSelectedButton] = useState(TabType.Active);
 
 	const [newTrip, setNewTrip] = useState<TemplateTrip>(getTemplateTrip(userProfile));
@@ -309,7 +310,15 @@ export default function Landing() {
 							exit={{ opacity: 0, y: -20 }}
 							transition={{ duration: 0.3 }}
 						>
-							{(userProfile?.trips ?? []).length === 0 ? (
+							{isLoadingProfile ? (
+								<div className="text-center py-16">
+									<div className="w-24 h-24 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-6">
+										<div className="w-8 h-8 border-4 border-sage border-t-transparent rounded-full animate-spin"></div>
+									</div>
+									<h3 className="text-xl font-semibold text-gray-900 mb-2">Loading trips...</h3>
+									<p className="text-gray-600">Please wait while we fetch your trips</p>
+								</div>
+							) : (userProfile?.trips ?? []).length === 0 ? (
 								<div className="text-center py-16">
 									<div className="w-24 h-24 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-6">
 										<MapIcon size={32} className="text-gray-400" />
@@ -402,7 +411,15 @@ export default function Landing() {
 							exit={{ opacity: 0, y: -20 }}
 							transition={{ duration: 0.3 }}
 						>
-							{activeTrips.length === 0 ? (
+							{isLoadingProfile ? (
+								<div className="text-center py-16">
+									<div className="w-24 h-24 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-6">
+										<div className="w-8 h-8 border-4 border-sage border-t-transparent rounded-full animate-spin"></div>
+									</div>
+									<h3 className="text-xl font-semibold text-gray-900 mb-2">Loading trips...</h3>
+									<p className="text-gray-600">Please wait while we fetch your trips</p>
+								</div>
+							) : activeTrips.length === 0 ? (
 								<div className="text-center py-16">
 									<div className="w-24 h-24 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
 										<MapIcon size={32} className="text-green-600" />
@@ -486,7 +503,15 @@ export default function Landing() {
 							exit={{ opacity: 0, y: -20 }}
 							transition={{ duration: 0.3 }}
 						>
-							{upcomingTrips.length === 0 ? (
+							{isLoadingProfile ? (
+								<div className="text-center py-16">
+									<div className="w-24 h-24 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-6">
+										<div className="w-8 h-8 border-4 border-sage border-t-transparent rounded-full animate-spin"></div>
+									</div>
+									<h3 className="text-xl font-semibold text-gray-900 mb-2">Loading trips...</h3>
+									<p className="text-gray-600">Please wait while we fetch your trips</p>
+								</div>
+							) : upcomingTrips.length === 0 ? (
 								<div className="text-center py-16">
 									<div className="w-24 h-24 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-6">
 										<CalendarIcon size={32} className="text-blue-600" />
@@ -570,7 +595,15 @@ export default function Landing() {
 							exit={{ opacity: 0, y: -20 }}
 							transition={{ duration: 0.3 }}
 						>
-							{previousTrips.length === 0 ? (
+							{isLoadingProfile ? (
+								<div className="text-center py-16">
+									<div className="w-24 h-24 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-6">
+										<div className="w-8 h-8 border-4 border-sage border-t-transparent rounded-full animate-spin"></div>
+									</div>
+									<h3 className="text-xl font-semibold text-gray-900 mb-2">Loading trips...</h3>
+									<p className="text-gray-600">Please wait while we fetch your trips</p>
+								</div>
+							) : previousTrips.length === 0 ? (
 								<div className="text-center py-16">
 									<div className="w-24 h-24 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-6">
 										<MapIcon size={32} className="text-gray-400" />

@@ -23,19 +23,16 @@ export default function DashboardModal(props: DashboardModalProps) {
 	} = props;
 
 	// modal content transition configs
-	const modalRef = useRef<HTMLDivElement>(null);
 	const contentInitial = transition && { opacity: 0, y: 30 };
 	const contentAnimate = transition && { opacity: 1, y: 0 };
 	const contentExit = transition ? { opacity: 0, y: 30 } : undefined;
-
-	useOutsideClick(() => close(), [modalRef]);
 
 	return (
 		<motion.div  className={`absolute size-full p-10 z-[400]
 			backdrop-blur-xl ${containerStyles ?? ''}`}
 			exit={{ opacity: 0 }}
 		>
-			<motion.div ref={modalRef} className={`relative size-full z-[400]
+			<motion.div className={`relative size-full z-[400]
 				overflow-hidden
 				bg-white rounded-3xl panel-shadow ${contentStyles ?? ''}`}
 				layoutId={layoutId}

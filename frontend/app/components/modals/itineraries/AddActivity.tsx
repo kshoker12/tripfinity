@@ -11,6 +11,10 @@ import socketManager from '~/lib/socket';
 import { recommendationStorage } from '~/utils/recommendationStorage';
 import { registerSnackbarItems } from '~/store/slices/snackbarSlice';
 import type { SnackbarItem } from '~/types/snackbarTypes';
+import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
+import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
+import { TimePicker } from '@mui/x-date-pickers/TimePicker';
+import dayjs, { type Dayjs } from 'dayjs';
 
 const Icon = (type: ActivityType, size: number, color: string) => {
 	switch (type) {
@@ -575,25 +579,92 @@ export default function AddActivity({ onCancelEdit }: AddActivityProps) {
 								<label htmlFor="time" className="block text-sm font-semibold text-gray-900">
 									Start Time
 								</label>
-								<input 
-									value={time} 
-									onChange={(e) => setTime(e.target.value)} 
-									type="time" 
-									id="time" 
-									className="w-full px-3 py-2 text-sm rounded-lg border-2 border-gray-200 focus:border-sage focus:ring-2 focus:ring-sage/10 transition-all duration-200" 
-								/>
+								<LocalizationProvider dateAdapter={AdapterDayjs}>
+									<TimePicker
+										value={time ? dayjs(time, 'HH:mm') : null}
+										onChange={(value) => {
+											if (value && 'format' in value) {
+												setTime(value.format('HH:mm'));
+											} else {
+												setTime('');
+											}
+										}}
+										slotProps={{
+											textField: {
+												placeholder: 'Select time',
+												className: 'w-full',
+												size: "small",
+												sx: {
+													'& .MuiOutlinedInput-root': {
+														borderRadius: '8px',
+														border: '2px solid #e5e7eb',
+														minHeight: '32px',
+														height: '32px',
+														'&:hover': {
+															borderColor: '#10b981',
+														},
+														'&.Mui-focused': {
+															borderColor: '#10b981',
+															boxShadow: '0 0 0 2px rgba(16, 185, 129, 0.1)',
+														},
+													},
+													'& .MuiOutlinedInput-input': {
+														padding: '4px 6px',
+														fontSize: '10px',
+														height: '24px',
+														boxSizing: 'border-box',
+													},
+												},
+											},
+										}}
+									/>		
+								</LocalizationProvider>
 							</div>
 							<div className="space-y-1">
 								<label htmlFor="end-time" className="block text-sm font-semibold text-gray-900">
 									End Time (Optional)
 								</label>
-								<input 
-									value={endTime} 
-									onChange={(e) => setEndTime(e.target.value)} 
-									type="time" 
-									id="end-time" 
-									className="w-full px-3 py-2 text-sm rounded-lg border-2 border-gray-200 focus:border-sage focus:ring-2 focus:ring-sage/10 transition-all duration-200" 
-								/>
+								<LocalizationProvider dateAdapter={AdapterDayjs}>
+									<TimePicker
+										value={endTime ? dayjs(endTime, 'HH:mm') : null}
+										onChange={(value) => {
+											if (value && 'format' in value) {
+												setEndTime(value.format('HH:mm'));
+											} else {
+												setEndTime('');
+											}
+										}}
+										
+										slotProps={{
+											textField: {
+												placeholder: 'Select time',
+												className: 'w-full',
+												size: "small",
+												sx: {
+													'& .MuiOutlinedInput-root': {
+														borderRadius: '8px',
+														border: '2px solid #e5e7eb',
+														minHeight: '32px',
+														height: '32px',
+														'&:hover': {
+															borderColor: '#10b981',
+														},
+														'&.Mui-focused': {
+															borderColor: '#10b981',
+															boxShadow: '0 0 0 2px rgba(16, 185, 129, 0.1)',
+														},
+													},
+													'& .MuiOutlinedInput-input': {
+														padding: '4px 6px',
+														fontSize: '10px',
+														height: '24px',
+														boxSizing: 'border-box',
+													},
+												},
+											},
+										}}
+									/>
+								</LocalizationProvider>
 							</div>
 						</div>
 

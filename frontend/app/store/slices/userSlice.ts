@@ -9,7 +9,8 @@ const initialState: UserState = {
         name: AuthStatus.loading,
         errorMessage: null
     },
-    accessToken: null
+    accessToken: null,
+    isLoadingProfile: true
 };
 
 export const fetchUserProfile = createAsyncThunk<UserProfile>(
@@ -153,11 +154,14 @@ const userSlice = createSlice({
     extraReducers: builder => {
         builder.addCase(fetchUserProfile.fulfilled, (state, { payload }: PayloadAction<UserProfile>) => {
             state.user = payload;
+            state.isLoadingProfile = false;
         })
         .addCase(fetchUserProfile.pending, (state) => {
+            state.isLoadingProfile = true;
         })
         .addCase(fetchUserProfile.rejected, (state, { payload: errorMessage }) => {
             state.user = null;
+            state.isLoadingProfile = false;
         });
 
         builder
